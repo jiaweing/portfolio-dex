@@ -12,6 +12,7 @@ import { Ticker } from "./parts";
 import { PatchNotes } from "./patch-notes";
 import { Queue } from "./queue";
 import { RoomGate } from "./room/room-gate";
+import { Sequel } from "./sequel";
 import { Trail } from "./trail";
 import type { WrappedData } from "./types";
 
@@ -39,6 +40,7 @@ export function Wrapped2026({
   days,
   posts,
   postTotal,
+  postTotalLast,
   perMonth,
   social,
   socialSince,
@@ -88,8 +90,15 @@ export function Wrapped2026({
           perMonth={perMonth}
           posts={posts}
           postTotal={postTotal}
+          postTotalLast={postTotalLast}
           social={social}
           socialSince={socialSince}
+        />
+        <Sequel
+          contributions={contributions}
+          postTotal={postTotal}
+          postTotalLast={postTotalLast}
+          social={social}
         />
         <div className="u26-tape" />
         <PatchNotes
@@ -108,11 +117,20 @@ export function Wrapped2026({
               : undefined
           }
           postTotal={postTotal}
+          postTotalLast={postTotalLast}
         />
         <Finale />
       </main>
       <RoomGate
-        data={{ days, posts, postTotal, perMonth, social, socialSince }}
+        data={{
+          days,
+          posts,
+          postTotal,
+          postTotalLast,
+          perMonth,
+          social,
+          socialSince,
+        }}
         fonts={`${display.variable} ${body.variable} ${hand.variable}`}
       />
     </div>

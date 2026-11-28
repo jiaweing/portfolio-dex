@@ -63,14 +63,17 @@ export default async function Wrapped2026Page() {
   const days = live.length > 0 ? live : contributionsSnapshot;
 
   const yearPosts = allPosts.filter((p) => p.date?.startsWith(YEAR));
+  const lastYearPosts = allPosts.filter((p) => p.date?.startsWith("2025"));
   const perMonth = Array.from({ length: 12 }, () => 0);
   for (const p of yearPosts) {
     perMonth[Number(p.date.slice(5, 7)) - 1]++;
   }
-  // Every 7th post keeps the feed varied without shipping 800+ titles
+  // A short run of titles spread across the whole year, not a dump of all
+  // of them
+  const step = Math.max(1, Math.floor(yearPosts.length / 24));
   const posts = yearPosts
-    .filter((_, i) => i % 7 === 0)
-    .slice(0, 90)
+    .filter((_, i) => i % step === 0)
+    .slice(0, 24)
     .map((p) => ({ title: p.title, slug: p.slug }));
 
   // One point a week is plenty for a chart
@@ -98,6 +101,7 @@ export default async function Wrapped2026Page() {
       perMonth={perMonth}
       posts={posts}
       postTotal={yearPosts.length}
+      postTotalLast={lastYearPosts.length}
       social={social}
       socialSince={socialSince}
     />

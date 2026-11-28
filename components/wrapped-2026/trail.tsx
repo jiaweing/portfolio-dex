@@ -11,6 +11,7 @@ const STOPS = [
   { id: "grind", label: "Chapter 3", name: "The grind" },
   { id: "drops", label: "Chapter 4", name: "Item drops" },
   { id: "broadcast", label: "Chapter 5", name: "Now live" },
+  { id: "sequel", label: "Chapter 6", name: "The sequel" },
   { id: "recap", label: "Recap", name: "The recap" },
   { id: "next", label: "Next", name: "2027" },
 ] as const;

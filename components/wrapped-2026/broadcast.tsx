@@ -1,12 +1,13 @@
 import Image from "next/image";
 import Link from "next/link";
 import { LINKEDIN, THREADS } from "@/lib/wrapped-2026-data";
-import { ChapterHead, CountUp, Rise, type Vars } from "./parts";
+import { ChapterHead, CountUp, Delta, Rise, type Vars } from "./parts";
 import type { PostTitle, SocialSeries } from "./types";
 
-/* Chapter 5: going live. An old set shows the year's posts month by month, the
-   channels line up on a leaderboard with their follower growth since the
-   first stream, and the post titles run past underneath. */
+/* Chapter 5: going live. An old set shows the year's posts month by month
+   against last year's, the channels line up on a leaderboard with their
+   follower growth since the first stream, and a few post titles run past
+   underneath. */
 
 const MONTHS = ["J", "F", "M", "A", "M", "J", "J", "A", "S", "O", "N", "D"];
 const MONTH_NAMES = [
@@ -26,7 +27,15 @@ const MONTH_NAMES = [
 
 const nf = new Intl.NumberFormat("en-US");
 
-function TvSet({ perMonth, total }: { perMonth: number[]; total: number }) {
+function TvSet({
+  perMonth,
+  total,
+  lastTotal,
+}: {
+  perMonth: number[];
+  total: number;
+  lastTotal: number;
+}) {
   const max = Math.max(1, ...perMonth);
   const peak = perMonth.indexOf(max);
   return (
@@ -51,6 +60,12 @@ function TvSet({ perMonth, total }: { perMonth: number[]; total: number }) {
               </>
             ) : null}
           </p>
+          {lastTotal > 0 ? (
+            <p className="u26-tv-then">
+              <Delta now={total} then={lastTotal} />
+              <span>{nf.format(lastTotal)} in all of 2025</span>
+            </p>
+          ) : null}
           <ol aria-label="Posts per month" className="u26-tv-bars">
             {perMonth.map((n, i) => {
               const vars: Vars = {
@@ -131,6 +146,10 @@ function Leaderboard({
         <h3 className="u26-display">Channels</h3>
         <p className="u26-dim">followers, since {since}</p>
       </div>
+      <p className="u26-lead-new">
+        <Delta now={1} then={0} />
+        <span>Every channel started at zero this year.</span>
+      </p>
       <ol>
         {rows.map((row, i) => (
           <li key={row.key}>
@@ -161,9 +180,9 @@ function Leaderboard({
   );
 }
 
-function Feed({ posts, reverse }: { posts: PostTitle[]; reverse?: boolean }) {
+function Feed({ posts }: { posts: PostTitle[] }) {
   const row = (hidden: boolean) => (
-    <ul aria-hidden={hidden} className="u26-feed-row" data-reverse={reverse}>
+    <ul aria-hidden={hidden} className="u26-feed-row">
       {posts.map((p) => (
         <li key={p.slug}>
           <Link href={`/blog/${p.slug}`} tabIndex={hidden ? -1 : undefined}>
@@ -184,17 +203,18 @@ function Feed({ posts, reverse }: { posts: PostTitle[]; reverse?: boolean }) {
 export function Broadcast({
   perMonth,
   postTotal,
+  postTotalLast,
   posts,
   social,
   socialSince,
 }: {
   perMonth: number[];
   postTotal: number;
+  postTotalLast: number;
   posts: PostTitle[];
   social: SocialSeries[];
   socialSince: string;
 }) {
-  const half = Math.ceil(posts.length / 2);
   return (
     <section
       aria-labelledby="broadcast-title"
@@ -207,7 +227,11 @@ export function Broadcast({
           posting every single day.
         </ChapterHead>
         <div className="u26-broadcast-grid">
-          <TvSet perMonth={perMonth} total={postTotal} />
+          <TvSet
+            lastTotal={postTotalLast}
+            perMonth={perMonth}
+            total={postTotal}
+          />
           <div className="u26-broadcast-side">
             <Leaderboard series={social} since={socialSince} />
             <Rise className="u26-linkedin" delay={160}>
@@ -222,8 +246,8 @@ export function Broadcast({
                   />
                 </span>
                 <span>
-                  <b className="u26-num">{nf.format(THREADS.views)}</b> views
-                  on Threads, and{" "}
+                  <b className="u26-num">{nf.format(THREADS.views)}</b> views on
+                  Threads, and{" "}
                   <b className="u26-num">{nf.format(THREADS.likes)}</b> likes
                 </span>
               </a>
@@ -252,10 +276,9 @@ export function Broadcast({
       {posts.length > 0 ? (
         <div className="u26-feeds">
           <p className="u26-wrap u26-hand u26-feeds-label">
-            some of what went out
+            a few of the {nf.format(postTotal)} that went out
           </p>
-          <Feed posts={posts.slice(0, half)} />
-          <Feed posts={posts.slice(half)} reverse />
+          <Feed posts={posts} />
         </div>
       ) : null}
     </section>

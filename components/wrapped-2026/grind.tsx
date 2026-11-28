@@ -1,8 +1,8 @@
 "use client";
 
 import { useEffect, useMemo, useRef, useState } from "react";
-import { CODE_STATS } from "@/lib/wrapped-2026-data";
-import { ChapterHead, CountUp, Rise, useSeen, type Vars } from "./parts";
+import { CODE_STATS, LAST_YEAR } from "@/lib/wrapped-2026-data";
+import { ChapterHead, CountUp, Delta, Rise, useSeen, type Vars } from "./parts";
 import type { Day } from "./types";
 
 /* Chapter 3: GitHub. The year's calendar is laid out like a tile map, the best
@@ -153,9 +153,22 @@ export function Grind({ days }: { days: Day[] }) {
   const times = (contributions / last).toFixed(1);
   const lastBar: Vars = { "--w": `${(last / contributions) * 100}%` };
 
-  const board = [
-    { label: "Pull requests", value: nf.format(CODE_STATS.pullRequests) },
-    { label: "Issues", value: nf.format(CODE_STATS.issues) },
+  const board: { label: string; value: string; was?: [number, number] }[] = [
+    {
+      label: "Public pull requests",
+      value: nf.format(CODE_STATS.pullRequests),
+      was: [CODE_STATS.pullRequests, LAST_YEAR.pullRequests],
+    },
+    {
+      label: "Issues",
+      value: nf.format(CODE_STATS.issues),
+      was: [CODE_STATS.issues, LAST_YEAR.issues],
+    },
+    {
+      label: "Public commits",
+      value: nf.format(CODE_STATS.commits),
+      was: [CODE_STATS.commits, LAST_YEAR.commits],
+    },
     { label: "New repos at A Major", value: nf.format(CODE_STATS.amajorRepos) },
     ...(best
       ? [
@@ -224,7 +237,12 @@ export function Grind({ days }: { days: Day[] }) {
           <dl>
             {board.map((row) => (
               <div className="u26-board-row" key={row.label}>
-                <dt>{row.label}</dt>
+                <dt>
+                  {row.label}
+                  {row.was ? (
+                    <Delta now={row.was[0]} then={row.was[1]} />
+                  ) : null}
+                </dt>
                 <i aria-hidden="true" />
                 <dd className="u26-num">{row.value}</dd>
               </div>

@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import { CODE_STATS, HOOK, LINKEDIN } from "@/lib/wrapped-2026-data";
+import { CODE_STATS, HOOK, LAST_YEAR, LINKEDIN } from "@/lib/wrapped-2026-data";
 import { Rise, type Vars } from "./parts";
 
 /* The recap: the whole year again as plain lines, sorted into what was
@@ -18,11 +18,13 @@ export function PatchNotes({
   contributions,
   bestDay,
   postTotal,
+  postTotalLast,
   postPeak,
 }: {
   contributions: number;
   bestDay?: { count: number; label: string };
   postTotal: number;
+  postTotalLast: number;
   postPeak?: { count: number; month: string };
 }) {
   const times = (contributions / CODE_STATS.contributions2025).toFixed(1);
@@ -88,16 +90,19 @@ export function PatchNotes({
             : ""}
         </>,
         <>
-          {nf.format(CODE_STATS.pullRequests)} pull requests,{" "}
-          {nf.format(CODE_STATS.issues)} issues and {CODE_STATS.amajorRepos} new
+          Public pull requests raised from {LAST_YEAR.pullRequests} to{" "}
+          {nf.format(CODE_STATS.pullRequests)}, issues from {LAST_YEAR.issues}{" "}
+          to {nf.format(CODE_STATS.issues)}, and {CODE_STATS.amajorRepos} new
           repos at A Major.
         </>,
         <>
-          DropDrawer is up to {CODE_STATS.dropDrawerStars} stars. Ryu has its
-          first {CODE_STATS.ryuStars}.
+          DropDrawer is up from {LAST_YEAR.dropDrawerStars} to{" "}
+          {CODE_STATS.dropDrawerStars} stars. Ryu has its first{" "}
+          {CODE_STATS.ryuStars}.
         </>,
         <>
-          Writing output: {nf.format(postTotal)} posts
+          Writing output raised from {nf.format(postTotalLast)} posts in 2025 to{" "}
+          {nf.format(postTotal)}
           {postPeak
             ? `, ${nf.format(postPeak.count)} of them in ${postPeak.month}`
             : ""}

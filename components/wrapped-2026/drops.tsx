@@ -2,12 +2,19 @@
 
 import Image from "next/image";
 import { type ReactNode, useEffect, useRef, useState } from "react";
-import { CODE_STATS, MILESTONES, RYU_APPS } from "@/lib/wrapped-2026-data";
-import { ChapterHead, Rise, Tilt, useSeen, type Vars } from "./parts";
+import {
+  CODE_STATS,
+  LAST_YEAR,
+  MILESTONES,
+  RYU_APPS,
+} from "@/lib/wrapped-2026-data";
+import { Builds } from "./builds";
+import { ChapterHead, Tilt, useSeen, type Vars } from "./parts";
 
 /* Chapter 4: what shipped. A supply crate that opens into three item cards
-   sorted by rarity (Ryu is the foil one), and under it the inventory: every
-   app that ships inside Ryu, one slot each. */
+   sorted by rarity (Ryu is the foil one), then a shelf of the standout builds
+   of the year. Every app inside Ryu is still there, folded away in a drawer
+   for anyone who wants the full list. */
 
 const RYU = MILESTONES.find((m) => m.id === "ryu");
 
@@ -197,15 +204,19 @@ const REPO_ART = (
 
 function Inventory() {
   return (
-    <Rise className="u26-inv">
-      <div className="u26-inv-head">
-        <h3 className="u26-display u26-inv-title">
+    <details className="u26-inv">
+      <summary className="u26-inv-head">
+        <span className="u26-display u26-inv-title">
           Inventory: the apps inside Ryu
-        </h3>
-        <p className="u26-tag u26-tag--paper">
+        </span>
+        <span className="u26-tag u26-tag--paper">
           {RYU_APPS.length} of {RYU_APPS.length} slots filled
-        </p>
-      </div>
+        </span>
+        <span className="u26-inv-open">
+          <span className="u26-inv-show">Show all</span>
+          <span className="u26-inv-hide">Fold away</span>
+        </span>
+      </summary>
       <ul className="u26-inv-grid">
         {RYU_APPS.map((app, i) => {
           const vars: Vars = { "--slot": INKS[i % INKS.length] };
@@ -217,7 +228,7 @@ function Inventory() {
           );
         })}
       </ul>
-    </Rise>
+    </details>
   );
 }
 
@@ -282,6 +293,10 @@ export function Drops() {
                   value: String(CODE_STATS.dropDrawerStars),
                   label: "stars on GitHub",
                 },
+                {
+                  value: `+${CODE_STATS.dropDrawerStars - LAST_YEAR.dropDrawerStars}`,
+                  label: "since 2025",
+                },
               ]}
               tier="Rare"
             >
@@ -332,6 +347,7 @@ export function Drops() {
           </div>
         </div>
 
+        <Builds />
         <Inventory />
       </div>
     </section>
