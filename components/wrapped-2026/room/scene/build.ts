@@ -677,29 +677,34 @@ function buildWindowWall(k: Kit) {
   return glass;
 }
 
+/** The front edge of the main desk, where the cabinets on the left wall start */
+const DESK_FRONT = 0.47 + 0.4;
+
 /* The main desk (window wall, left) */
 function buildMainDesk(k: Kit) {
   const { root, screens, add, foil } = k;
 
   // It runs left almost to the wall
-  box(root, C.wood, [2.38, 0.05, 0.8], [1.25, 0.72, 0.47], { corner: 0.08 });
+  box(root, C.wood, [2.38, 0.05, 0.8], [1.25, 0.72, DESK_FRONT - 0.4], {
+    corner: 0.08,
+  });
   for (const x of [0.16, 2.28]) {
     box(root, C.black, [0.1, 0.72, 0.08], [x, 0, 0.44]);
     box(root, C.black, [0.1, 0.03, 0.7], [x, 0, 0.46]);
   }
   // The glow behind the monitors
   foil(root, softBox([1.36, 0.06, 0.05]), [1.42, 0.8, 0.11], 0.1, 0.5);
-  // Two light bars, left of the monitors
-  for (const [i, x] of [0.56, 0.64].entries()) {
-    box(root, C.black, [0.06, 0.02, 0.06], [x, 0.77, 0.13]);
-    foil(
-      root,
-      softBox([0.035, 0.9, 0.035], { r: 0.017 }),
-      [x, 1.24, 0.13],
-      0.1 + i * 0.45,
-      0.16 + i * 0.45
-    );
-  }
+  // One rainbow light stick, left of the monitors. It is made lying along x
+  // and stood up, so the rainbow runs up its length.
+  box(root, C.black, [0.07, 0.02, 0.07], [0.6, 0.77, 0.13]);
+  foil(
+    root,
+    softBox([0.9, 0.04, 0.04], { r: 0.019 }),
+    [0.6, 1.24, 0.13],
+    0,
+    0.6,
+    [0, 0, TURN]
+  );
   // Keyboard, desk mat, mouse and a cup
   box(root, C.grey, [0.44, 0.022, 0.17], [1.32, 0.77, 0.68]);
   box(root, C.cream, [0.4, 0.012, 0.13], [1.32, 0.792, 0.68]);
@@ -1054,26 +1059,27 @@ function buildHighShelfAndItsTrophies(k: Kit) {
    MALM chest of 3 drawers, 80 wide, 48 deep, 78 high. Three equal fronts
    set between the sides under a top that sits over them, no handles, and a
    low plinth.
-   ALEX drawer unit on castors, 36 wide, 58 deep, 76 high. Five fronts set
-   inside the frame, two shallow over three deep, each with a scoop cut out
-   of its top edge.
+   ALEX drawer unit on castors, 58 deep and 76 high as on its page, but
+   drawn 48 wide instead of 36 so it holds its own next to the MALM. Five
+   fronts set inside the frame, two shallow over three deep, each with a
+   scoop cut out of its top edge.
    ALEX storage unit on castors, the same size. One door inside the frame
    with a scoop cut out of its opening edge.
-   The three come to 1.52 m, so they sit at the door end, pushed into the
-   corner, and the wall between them and the desk stays open.
+   The MALM starts right where the main desk ends, and the two ALEX units
+   follow it toward the door.
    The desk fan stands at the back of the desk, by the wall. */
 const MALM = { w: 0.8, d: 0.48, h: 0.78 };
 /** A 70 cm body on 6 cm castors */
-const ALEX = { w: 0.36, d: 0.58, h: 0.76, castor: 0.06 };
+const ALEX = { w: 0.48, d: 0.58, h: 0.76, castor: 0.06 };
 /** Flat-pack board: rounded like the rest of the room, but tighter */
 const BOARD = { r: 0.02, corner: 0.035 };
-/** Where the three end: against the door wall, in the corner */
-const RUN_END = D;
+/** Where the three start: the front edge of the main desk */
+const RUN_START = DESK_FRONT;
 // From the desk toward the door: MALM, then the ALEX storage unit, then the
-// ALEX drawer unit by the door.
-const ALEX_Z = RUN_END - ALEX.w / 2;
-const STORE_Z = ALEX_Z - ALEX.w - 0.015;
-const MALM_Z = STORE_Z - ALEX.w / 2 - 0.02 - MALM.w / 2;
+// ALEX drawer unit.
+const MALM_Z = RUN_START + MALM.w / 2;
+const STORE_Z = MALM_Z + MALM.w / 2 + 0.02 + ALEX.w / 2;
+const ALEX_Z = STORE_Z + ALEX.w + 0.015;
 /** The middle of the top of the two ALEX units, where the tree stands */
 export const ALEX_TOP: V3 = [ALEX.d / 2, ALEX.h, (STORE_Z + ALEX_Z) / 2];
 
@@ -1129,7 +1135,7 @@ function alexUnit(parent: Object3D, z: number) {
   return unit;
 }
 /** The opening in the front of an ALEX frame */
-const ALEX_OPEN = { y: ALEX.castor + 0.019, h: 0.664, w: 0.328 };
+const ALEX_OPEN = { y: ALEX.castor + 0.019, h: 0.664, w: ALEX.w - 0.032 };
 /** Where the face of an ALEX front is */
 const ALEX_FACE = ALEX.d / 2 + 0.0115;
 
@@ -1167,7 +1173,7 @@ function buildDrawersAndTheFan(k: Kit) {
       [ALEX.d / 2 + 0.004, y, 0],
       { r: 0.004 }
     );
-    scoop(alex, [ALEX_FACE, y + h - 0.003, 0], 0.07, 0.026, Math.PI);
+    scoop(alex, [ALEX_FACE, y + h - 0.003, 0], 0.085, 0.026, Math.PI);
     y += h + gap;
   }
 
@@ -1478,18 +1484,24 @@ function buildDeskEnd(k: Kit) {
    plush toys and the lights on the wall over its head */
 function buildBed(k: Kit, dream: Mesh) {
   const { root, screens, add } = k;
-  // Flush into the corner, against both walls
-  const bx = W - 1.025;
-  const bz = D - 0.725;
+  // A queen: a Singapore queen mattress is 152 by 190. The padded base is a
+  // little bigger and runs under the headboard. Flush into the corner,
+  // against both walls.
+  const base = { l: 2.08, w: 1.58 };
+  const bx = W - base.l / 2;
+  const bz = D - base.w / 2;
 
   // A padded base, a fat mattress, a headboard with round shoulders, and
   // bedding that looks filled
-  box(root, C.coal, [2.05, 0.26, 1.45], [bx, 0, bz], { r: 0.05, corner: 0.12 });
-  box(root, C.sheet, [2.0, 0.2, 1.41], [bx, 0.26, bz], {
+  box(root, C.coal, [base.l, 0.26, base.w], [bx, 0, bz], {
+    r: 0.05,
+    corner: 0.12,
+  });
+  box(root, C.sheet, [1.9, 0.2, 1.52], [W - 0.14 - 0.95, 0.26, bz], {
     r: 0.08,
     corner: 0.14,
   });
-  box(root, C.grey, [0.14, 0.98, 1.45], [W - 0.07, 0, bz], {
+  box(root, C.grey, [0.14, 0.98, base.w], [W - 0.07, 0, bz], {
     r: 0.055,
     corner: 0.18,
   });
@@ -1498,12 +1510,12 @@ function buildBed(k: Kit, dream: Mesh) {
     r: 0.066,
     corner: 0.15,
   });
-  const duvet = group(bed, [-0.32, 0, -0.14], true);
-  box(duvet, C.duvet, [1.42, 0.13, 1.16], [0, -0.01, 0], {
+  const duvet = group(bed, [-0.34, 0, -0.13], true);
+  box(duvet, C.duvet, [1.42, 0.13, 1.3], [0, -0.01, 0], {
     r: 0.06,
     corner: 0.16,
   });
-  box(duvet, C.duvet2, [0.28, 0.07, 1.16], [0.57, 0.105, 0], {
+  box(duvet, C.duvet2, [0.28, 0.07, 1.3], [0.57, 0.105, 0], {
     r: 0.034,
     corner: 0.13,
   });
@@ -1522,7 +1534,7 @@ function buildBed(k: Kit, dream: Mesh) {
     zeds.push(z);
   }
   add("bed", bed, {
-    hit: [2.0, 0.5, 1.4],
+    hit: [2.0, 0.5, 1.55],
     hitAt: [0, 0.05, 0],
     top: 0.75,
     markAt: [-0.2, 0.62, -0.3],

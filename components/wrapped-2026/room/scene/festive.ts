@@ -12,7 +12,7 @@ import {
   TubeGeometry,
   Vector3,
 } from "three";
-import { C, DOOR_X, group, type Kit, ROOM, type V3 } from "./build";
+import { ALEX_TOP, C, DOOR_X, group, type Kit, ROOM, type V3 } from "./build";
 import { arc, ball, box, cyl, INK, INK_LIST, oklch, shape } from "./kit";
 
 /* December in the room. A tree with presents by the door-side wall, fairy
@@ -151,12 +151,11 @@ function hat(parent: Object3D, at: V3, r: number, rot: V3) {
   ball(tip, X.snow, r * 0.3, [0, r * 1.2, 0]);
 }
 
-/* A small tree on top of the two ALEX units by the door, and what is
-   under it */
+/* A small tree on top of the two ALEX units, and what is under it */
 function buildTree(k: Kit) {
   const { root, add, foil, idles } = k;
 
-  const tree = group(root, [0.29, 0.76, 3.08], true);
+  const tree = group(root, ALEX_TOP, true);
   tree.scale.setScalar(0.7);
   cyl(tree, X.red, [0.16, 0.125, 0.18], [0, 0, 0]);
   cyl(tree, C.trim, [0.168, 0.168, 0.035], [0, 0.15, 0]);
