@@ -522,19 +522,41 @@ function fan(parent: Object3D, at: V3, stem: number, r: number) {
 function buildShell(k: Kit) {
   const { root, foil, walls } = k;
 
-  // The slab the room stands on. Its corners turn with the walls above them.
-  const slab = { r: 0.05, corner: CORNER };
-  box(root, C.floor, [W + T * 2, 0.3, D + T * 2], [W / 2, -0.3, D / 2], {
-    ...slab,
+  // The slab the room stands on. The floor inside the walls stays put. The
+  // strip under each wall belongs to that wall and drops with it, so when a
+  // wall is out of the way the floor ends where the wall stood, and the bed
+  // and the cabinets that stood against it sit right on the edge.
+  const inside = { r: 0.012, corner: 0.012 };
+  box(root, C.floor, [W, 0.3, D], [W / 2, -0.3, D / 2], {
+    ...inside,
     flush: true,
   });
-  box(
-    root,
-    C.plinth,
-    [W + T * 2, 0.14, D + T * 2],
-    [W / 2, -0.44, D / 2],
-    slab
+  box(root, C.plinth, [W, 0.14, D], [W / 2, -0.44, D / 2], inside);
+  // A footing: floor over plinth, the same length as its wall. The long ones
+  // own the corners, as their walls do, and turn them the same way.
+  const footing = (
+    id: WallId,
+    size: [number, number],
+    at: [number, number],
+    corner: [number, number, number, number]
+  ) => {
+    const g = walls[id].node;
+    const soft = { r: 0.05, corner, axis: "y" as const };
+    box(g, C.floor, [size[0], 0.3, size[1]], [at[0], -0.3, at[1]], {
+      ...soft,
+      flush: true,
+    });
+    box(g, C.plinth, [size[0], 0.14, size[1]], [at[0], -0.44, at[1]], soft);
+  };
+  footing("n", [W + T * 2, T], [W / 2, -T / 2], [EDGE, EDGE, CORNER, CORNER]);
+  footing(
+    "s",
+    [W + T * 2, T],
+    [W / 2, D + T / 2],
+    [CORNER, CORNER, EDGE, EDGE]
   );
+  footing("w", [T, D], [-T / 2, D / 2], [EDGE, EDGE, EDGE, EDGE]);
+  footing("e", [T, D], [W + T / 2, D / 2], [EDGE, EDGE, EDGE, EDGE]);
 
   // The window wall and the door wall run the full width and own the corners
   // A wall is a soft slab: its top is rolled over, and the two long ones
@@ -1037,16 +1059,16 @@ function buildHighShelfAndItsTrophies(k: Kit) {
    of its top edge.
    ALEX storage unit on castors, the same size. One door inside the frame
    with a scoop cut out of its opening edge.
-   The three come to 1.52 m, so they sit at the door end with a little space
-   before the door, and the wall between them and the desk stays open.
+   The three come to 1.52 m, so they sit at the door end, pushed into the
+   corner, and the wall between them and the desk stays open.
    The desk fan stands at the back of the desk, by the wall. */
 const MALM = { w: 0.8, d: 0.48, h: 0.78 };
 /** A 70 cm body on 6 cm castors */
 const ALEX = { w: 0.36, d: 0.58, h: 0.76, castor: 0.06 };
 /** Flat-pack board: rounded like the rest of the room, but tighter */
 const BOARD = { r: 0.02, corner: 0.035 };
-/** Where the three end, just short of the door wall */
-const RUN_END = D - 0.05;
+/** Where the three end: against the door wall, in the corner */
+const RUN_END = D;
 // From the desk toward the door: MALM, then the ALEX storage unit, then the
 // ALEX drawer unit by the door.
 const ALEX_Z = RUN_END - ALEX.w / 2;
