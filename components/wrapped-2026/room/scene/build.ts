@@ -30,6 +30,7 @@ import {
   INK_LIST,
   type Mats,
   oklch,
+  shape,
   weld,
 } from "./kit";
 import type { Screens } from "./screens";
@@ -37,14 +38,14 @@ import { softBox, softPlane } from "./soft";
 
 /* The room itself. It follows the real one, wall by wall. The window wall
    has both desks in one line: the main desk on the left with its two
-   monitors, the tall third one and the stream light over them, then the
+   monitors, the tall third one and the SM7B on its boom arm, then the
    second desk in front of the curtain with the white chair, running all the
    way into the corner. The high shelf and the air conditioner sit above.
    The wardrobe stands on the next wall, just past the end of that desk, with
    the neon on top. Then straight to the bed, which runs along the far wall
    with its row of plush toys under the wavy light. The TV and the
-   door close the loop, and the white drawers with the fan sit by the main
-   desk. The mess is left out. Sizes are in metres, more or less. */
+   door close the loop, and the IKEA MALM and two ALEX units run along the
+   left wall to just short of the door. The mess is left out. Sizes are in metres, more or less. */
 
 export const ROOM = { w: 4.4, d: 3.5, h: 2.7 };
 /** Where the camera rests: on the window wall, a little from the left */
@@ -386,24 +387,110 @@ function turned(parent: Object3D, at: V3, rotY: number) {
   return g;
 }
 
-/** A vase of three flowers, standing on `at` */
+/* CJ Hendry's plush flowers, from her Flower Market: fat felt stems with a
+   leaf, and soft stuffed heads. A spiky chrysanthemum, a tulip cup, a rose
+   and a fluffy pompom, the mix in the vase in the real room. */
+type Bloom = "mum" | "tulip" | "rose" | "pom";
+
+const STEM = oklch(0.56, 0.13, 148);
+
+/** A spiky chrysanthemum: two rings of long petals round a small heart */
+function mum(g: Object3D, petal: Color, heart: Color) {
+  ball(g, heart, 0.022, [0, 0.012, 0], { squash: [1, 0.7, 1] });
+  for (const [n, reach, lift, tip, turn] of [
+    [11, 0.046, 0.008, 0.32, 0],
+    [9, 0.034, 0.022, 0.75, 0.3],
+  ]) {
+    for (let i = 0; i < n; i++) {
+      const a = (i / n) * Math.PI * 2 + turn;
+      const p = ball(
+        g,
+        petal,
+        0.03,
+        [Math.cos(a) * reach, lift, Math.sin(a) * reach],
+        { squash: [1, 0.26, 0.34] }
+      );
+      p.rotation.set(0, -a, tip);
+    }
+  }
+}
+
+/** A tulip: three fat petals closed into a cup */
+function tulip(g: Object3D, petal: Color, heart: Color) {
+  for (let i = 0; i < 3; i++) {
+    const a = (i / 3) * Math.PI * 2;
+    const p = ball(
+      g,
+      petal,
+      0.032,
+      [Math.cos(a) * 0.018, 0.04, Math.sin(a) * 0.018],
+      { squash: [0.62, 1.35, 0.9] }
+    );
+    p.rotation.set(0, -a, -0.2);
+  }
+  ball(g, heart, 0.02, [0, 0.03, 0]);
+}
+
+/** A rose: a round bud wrapped in five soft outer petals */
+function rose(g: Object3D, petal: Color, heart: Color) {
+  ball(g, petal, 0.042, [0, 0.03, 0], { squash: [1, 0.82, 1] });
+  for (let i = 0; i < 5; i++) {
+    const a = (i / 5) * Math.PI * 2;
+    const p = ball(
+      g,
+      petal,
+      0.026,
+      [Math.cos(a) * 0.034, 0.024, Math.sin(a) * 0.034],
+      { squash: [0.5, 0.9, 1] }
+    );
+    p.rotation.y = -a;
+  }
+  ball(g, heart, 0.022, [0, 0.058, 0], { squash: [1, 0.7, 1] });
+}
+
+/** A fluffy pompom: a ball covered in little tufts */
+function pom(g: Object3D, petal: Color, heart: Color) {
+  ball(g, petal, 0.044, [0, 0.04, 0]);
+  for (let i = 0; i < 16; i++) {
+    // Spread evenly over the ball, a golden-angle spiral
+    const yy = 1 - (i + 0.5) / 8;
+    const r = Math.sqrt(Math.max(0, 1 - yy * yy));
+    const a = i * 2.4;
+    ball(g, i % 3 ? petal : heart, 0.016, [
+      Math.cos(a) * r * 0.044,
+      0.04 + yy * 0.044,
+      Math.sin(a) * r * 0.044,
+    ]);
+  }
+}
+
+/** Each plush flower head, built facing up from its own origin */
+const BLOOMS: Record<Bloom, (g: Object3D, petal: Color, heart: Color) => void> =
+  { mum, tulip, rose, pom };
+
+/** A white vase of CJ Hendry plush flowers, standing on `at` */
 function flowers(parent: Object3D, at: V3) {
   const [x, y, z] = at;
-  cyl(parent, C.trim, [0.045, 0.035, 0.16], [x, y, z]);
-  [INK.amber, INK.pink, C.yellow].forEach((petal, i) => {
-    const a = i * 2.1;
-    box(
-      parent,
-      C.leaf,
-      [0.012, 0.16, 0.012],
-      [x + Math.cos(a) * 0.03, y + 0.13, z + Math.sin(a) * 0.03]
-    );
-    ball(parent, petal, 0.05, [
-      x + Math.cos(a) * 0.05,
-      y + 0.32 + i * 0.03,
-      z + Math.sin(a) * 0.05,
-    ]);
-  });
+  cyl(parent, C.trim, [0.048, 0.04, 0.17], [x, y, z]);
+  cyl(parent, C.cream, [0.05, 0.05, 0.02], [x, y + 0.16, z]);
+  const heads: [Bloom, Color, Color, number, number, number][] = [
+    // kind, petal, heart, angle round the vase, lean, height
+    ["mum", C.red, INK.amber, 0.3, 0.32, 0.36],
+    ["tulip", INK.pink, C.yellow, 2.2, 0.26, 0.31],
+    ["pom", C.cream, INK.pink, 4.1, 0.2, 0.28],
+    ["rose", oklch(0.58, 0.2, 18), oklch(0.5, 0.19, 18), 5.3, 0.12, 0.4],
+  ];
+  for (const [kind, petal, heart, a, lean, tall] of heads) {
+    const g = group(parent, [x, y + 0.08, z], false);
+    g.rotation.set(Math.sin(a) * lean, 0, -Math.cos(a) * lean);
+    cyl(g, STEM, [0.009, 0.011, tall], [0, 0, 0]);
+    const leaf = ball(g, STEM, 0.03, [0.024, tall * 0.5, 0], {
+      squash: [0.9, 0.3, 0.5],
+    });
+    leaf.rotation.z = 0.7;
+    const head = group(g, [0, tall, 0], false);
+    BLOOMS[kind](head, petal, heart);
+  }
 }
 
 /** A fan on a stem, blowing toward +x. Its blades turn on their own group. */
@@ -496,6 +583,33 @@ function buildShell(k: Kit) {
   short("w", 0, 1, 3.4);
 }
 
+/** One fabric curtain from x0 to x1 on the window wall: a single sheet in
+    soft pleats, a little deeper at the hem where it falls loose */
+function drape(
+  parent: Object3D,
+  x0: number,
+  x1: number,
+  z: number,
+  deep: number
+) {
+  const w = x1 - x0;
+  const h = 2.26;
+  const pleats = Math.max(3, Math.round(w / 0.1));
+  const geo = new PlaneGeometry(w, h, pleats * 10, 4);
+  const pos = geo.attributes.position;
+  for (let i = 0; i < pos.count; i++) {
+    const u = (pos.getX(i) + w / 2) / w;
+    const v = (pos.getY(i) + h / 2) / h;
+    const fall = deep * (1 + 0.5 * (1 - v));
+    pos.setZ(i, Math.sin(u * pleats * Math.PI * 2) * fall);
+  }
+  geo.translate(w / 2, h / 2, 0);
+  geo.computeVertexNormals();
+  shape(parent, geo, C.curtain, [x0, 0.18, z]);
+  // The heading tape along the top
+  box(parent, oklch(0.4, 0.03, 165), [w, 0.06, 0.03], [x0 + w / 2, 2.38, z]);
+}
+
 /* The window wall: the curtained window behind the second desk, the air
    conditioner, and the high shelf over the main desk */
 function buildWindowWall(k: Kit) {
@@ -519,25 +633,15 @@ function buildWindowWall(k: Kit) {
   cyl(n, C.black, [0.014, 0.014, 1.62], [cx, 2.44, 0.13], {
     rot: [0, 0, TURN],
   }).position.y = 2.44;
-  // Full-height curtains, drawn almost shut
-  const slat = (x: number, i: number) =>
-    box(
-      n,
-      i % 2 ? C.curtain : oklch(0.4, 0.03, 165),
-      [0.125, 2.26, 0.05],
-      [x, 0.18, i % 2 ? 0.1 : 0.14],
-      { r: 0.024, corner: 0.03 }
-    );
-  // In December they are pulled back a little, to watch the snow
-  const [left, right, pitch] = k.festive
-    ? [2.36, 3.57, 0.07]
-    : [2.44, 3.38, 0.12];
-  for (let i = 0; i < 7; i++) {
-    slat(left + i * pitch, i);
-  }
-  for (let i = 0; i < 4; i++) {
-    slat(right + i * pitch, i);
-  }
+  // Full-height fabric curtains, one soft pleated drape on each side, drawn
+  // almost shut. In December they are pulled back a little, to watch the
+  // snow, and bunch up deeper.
+  const [l0, l1, r0, r1] = k.festive
+    ? [2.36, 2.86, 3.5, 3.92]
+    : [2.38, 3.25, 3.31, 3.92];
+  const deep = k.festive ? 0.045 : 0.03;
+  drape(n, l0, l1, 0.12, deep);
+  drape(n, r0, r1, 0.12, deep);
 
   // The air conditioner
   box(n, C.white, [0.92, 0.28, 0.2], [1.92, 2.14, 0.1], {
@@ -555,15 +659,16 @@ function buildWindowWall(k: Kit) {
 function buildMainDesk(k: Kit) {
   const { root, screens, add, foil } = k;
 
-  box(root, C.wood, [1.7, 0.05, 0.8], [1.59, 0.72, 0.47], { corner: 0.08 });
-  for (const x of [0.9, 2.28]) {
+  // It runs left almost to the wall
+  box(root, C.wood, [2.38, 0.05, 0.8], [1.25, 0.72, 0.47], { corner: 0.08 });
+  for (const x of [0.16, 2.28]) {
     box(root, C.black, [0.1, 0.72, 0.08], [x, 0, 0.44]);
     box(root, C.black, [0.1, 0.03, 0.7], [x, 0, 0.46]);
   }
   // The glow behind the monitors
   foil(root, softBox([1.36, 0.06, 0.05]), [1.42, 0.8, 0.11], 0.1, 0.5);
-  // Two light bars at the left end
-  for (const [i, x] of [0.8, 0.88].entries()) {
+  // Two light bars, left of the monitors
+  for (const [i, x] of [0.56, 0.64].entries()) {
     box(root, C.black, [0.06, 0.02, 0.06], [x, 0.77, 0.13]);
     foil(
       root,
@@ -694,55 +799,115 @@ function buildPC(k: Kit) {
   });
 }
 
-/* The stream light, on its boom over the main desk */
-function buildStreamLight(k: Kit) {
-  const { root, screens, add } = k;
-  const tilt = -1.15;
+/** A round rod from a to b, for arms and stands */
+function rod(parent: Object3D, color: Color, a: V3, b: V3, r: number) {
+  const from = new Vector3(...a);
+  const to = new Vector3(...b);
+  const run = to.clone().sub(from);
+  const mesh = shape(
+    parent,
+    new CylinderGeometry(r, r, run.length(), 10),
+    color,
+    [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2, (a[2] + b[2]) / 2]
+  );
+  mesh.quaternion.setFromUnitVectors(new Vector3(0, 1, 0), run.normalize());
+  return mesh;
+}
 
-  box(root, C.black, [0.03, 1.2, 0.03], [0.96, 0.77, 0.1]);
-  box(root, C.black, [0.5, 0.03, 0.03], [1.2, 1.94, 0.1]);
-  box(root, C.black, [0.03, 0.03, 0.3], [1.44, 1.94, 0.24]);
-  const light = group(root, [1.44, 1.8, 0.48], true);
-  light.rotation.x = tilt;
-  box(light, C.black, [0.64, 0.16, 0.56], [0, -0.08, 0], {
-    r: 0.045,
-    corner: 0.09,
+/* The Shure SM7B on a boom arm clamped to the left end of the main desk,
+   swung in toward the chair. The SM7B as it really looks: a black tube held
+   in a yoke from the top, with two big side knobs, a fat rounded foam
+   windscreen on the front, and the switch plate on the back. It carries
+   the find that used to sit on the stream light: going live. */
+function buildMic(k: Kit) {
+  const { root, add } = k;
+  const clamp: V3 = [0.11, 0.77, 0.62];
+  const elbow: V3 = [0.42, 1.36, 0.8];
+  const tip: V3 = [0.86, 1.3, 1.02];
+
+  // The clamp on the desk edge, and the riser
+  box(root, C.black, [0.07, 0.05, 0.09], [clamp[0], 0.72 - 0.08, clamp[2]], {
+    r: 0.012,
   });
-  const diffuser = plain(
-    light,
-    softPlane(0.55, 0.47, 0.06),
-    new MeshBasicMaterial({ map: screens.softbox.tex }),
-    [0, -0.084, 0],
-    [TURN, 0, 0]
+  box(root, C.black, [0.07, 0.03, 0.09], [clamp[0], clamp[1], clamp[2]], {
+    r: 0.01,
+  });
+  rod(
+    root,
+    C.coal,
+    [clamp[0], 0.66, clamp[2]],
+    [clamp[0], 0.92, clamp[2]],
+    0.014
   );
-  const beam = plain(
-    light,
-    new CylinderGeometry(0.3, 0.72, 1.05, 24, 1, true),
-    new MeshBasicMaterial({
-      color: INK.amber,
-      transparent: true,
-      opacity: 0,
-      depthWrite: false,
-      side: DoubleSide,
-    }),
-    [0, -0.62, 0],
-    [0, Math.PI / 4, 0]
-  );
-  beam.visible = false;
-  add("light", light, {
-    hit: [0.7, 0.4, 0.66],
-    hitAt: [0, -0.02, 0],
-    top: 0.42,
-    zoom: 2.9,
-    dur: 1,
-    react: (p) => {
-      const on = p > 0.12;
-      screens.softbox.draw(on ? 1 : 0);
-      beam.visible = on;
-      (beam.material as MeshBasicMaterial).opacity =
-        0.13 * easeOut(part(p, 0.12, 0.7));
-      diffuser.scale.setScalar(1 + 0.06 * arc(part(p, 0.1, 0.5)));
-      light.rotation.x = tilt - 0.12 * arc(part(p, 0, 0.4));
+  ball(root, C.black, 0.026, [clamp[0], 0.94, clamp[2]]);
+  // The two arm sections, each a pair of rods with a spring between them
+  const lower: V3 = [clamp[0], 0.94, clamp[2]];
+  for (const off of [-0.018, 0.018]) {
+    rod(
+      root,
+      C.black,
+      [lower[0], lower[1] + off, lower[2]],
+      [elbow[0], elbow[1] + off, elbow[2]],
+      0.009
+    );
+    rod(
+      root,
+      C.black,
+      [elbow[0], elbow[1] + off, elbow[2]],
+      [tip[0], tip[1] + off, tip[2]],
+      0.009
+    );
+  }
+  rod(root, C.grey, [0.2, 1.08, 0.67], [0.33, 1.28, 0.75], 0.006);
+  rod(root, C.grey, [0.55, 1.37, 0.86], [0.7, 1.35, 0.93], 0.006);
+  ball(root, C.black, 0.028, elbow);
+  ball(root, C.black, 0.022, tip);
+
+  // The mic hangs from the end of the arm, pointed at the chair
+  const mic = group(root, [tip[0], tip[1] - 0.05, tip[2]], true);
+  mic.rotation.set(0.32, 1.0, 0);
+  // The yoke: a short stem, a bar over the top, plates down both sides,
+  // and the two big knobs where it holds the body
+  box(mic, C.black, [0.02, 0.04, 0.02], [0, 0.01, 0]);
+  box(mic, C.black, [0.13, 0.016, 0.03], [0, 0, 0], { r: 0.006 });
+  const body = group(mic, [0, -0.08, 0], true);
+  for (const side of [-1, 1]) {
+    box(mic, C.black, [0.012, 0.09, 0.034], [side * 0.058, -0.088, 0], {
+      r: 0.005,
+    });
+    cyl(mic, C.coal, [0.024, 0.024, 0.02], [0, 0, 0], {
+      rot: [0, 0, side * (Math.PI / 2)],
+    }).position.set(side * 0.07, -0.08, 0);
+  }
+  // The body: a black tube along +z, ribbed at the back, with the switch
+  // plate on its tail
+  const tube = cyl(body, C.black, [0.042, 0.042, 0.15], [0, 0, 0], {
+    rot: [Math.PI / 2, 0, 0],
+    r: 0.01,
+  });
+  tube.position.set(0, 0, -0.01);
+  for (const z of [-0.06, -0.035]) {
+    cyl(body, C.coal, [0.044, 0.044, 0.01], [0, 0, 0], {
+      rot: [Math.PI / 2, 0, 0],
+    }).position.set(0, 0, z);
+  }
+  box(body, C.grey, [0.05, 0.03, 0.008], [0, -0.015, -0.088], { r: 0.004 });
+  // The foam windscreen: a fat soft dome a little wider than the body
+  cyl(body, C.coal, [0.05, 0.05, 0.05], [0, 0, 0], {
+    rot: [Math.PI / 2, 0, 0],
+    r: 0.02,
+  }).position.set(0, 0, 0.085);
+  ball(body, C.coal, 0.05, [0, 0, 0.11], { squash: [1, 1, 0.8] });
+
+  add("light", mic, {
+    hit: [0.24, 0.26, 0.32],
+    hitAt: [0, -0.08, 0.03],
+    top: 0.14,
+    zoom: 2.2,
+    dur: 1.1,
+    react: (p, t) => {
+      body.rotation.x = Math.sin(t * 16) * 0.12 * (1 - p);
+      body.scale.setScalar(1 + 0.12 * arc(part(p, 0, 0.4)));
     },
   });
 }
@@ -861,46 +1026,178 @@ function buildHighShelfAndItsTrophies(k: Kit) {
   });
 }
 
-/* The white drawers in the corner left of the main desk, with the fan and
-   the flowers on top. They face into the room, away from the wall. */
+/* The IKEA pieces along the left wall, at the sizes on their product pages,
+   all white and flush to the wall, facing into the room. From the desk
+   toward the door:
+   MALM chest of 3 drawers, 80 wide, 48 deep, 78 high. Three equal fronts
+   set between the sides under a top that sits over them, no handles, and a
+   low plinth.
+   ALEX drawer unit on castors, 36 wide, 58 deep, 76 high. Five fronts set
+   inside the frame, two shallow over three deep, each with a scoop cut out
+   of its top edge.
+   ALEX storage unit on castors, the same size. One door inside the frame
+   with a scoop cut out of its opening edge.
+   The three come to 1.52 m, so they sit at the door end with a little space
+   before the door, and the wall between them and the desk stays open.
+   The desk fan stands at the back of the desk, by the wall. */
+const MALM = { w: 0.8, d: 0.48, h: 0.78 };
+/** A 70 cm body on 6 cm castors */
+const ALEX = { w: 0.36, d: 0.58, h: 0.76, castor: 0.06 };
+/** Flat-pack board: rounded like the rest of the room, but tighter */
+const BOARD = { r: 0.02, corner: 0.035 };
+/** Where the three end, just short of the door wall */
+const RUN_END = D - 0.05;
+// From the desk toward the door: MALM, then the ALEX storage unit, then the
+// ALEX drawer unit by the door.
+const ALEX_Z = RUN_END - ALEX.w / 2;
+const STORE_Z = ALEX_Z - ALEX.w - 0.015;
+const MALM_Z = STORE_Z - ALEX.w / 2 - 0.02 - MALM.w / 2;
+/** The middle of the top of the two ALEX units, where the tree stands */
+export const ALEX_TOP: V3 = [ALEX.d / 2, ALEX.h, (STORE_Z + ALEX_Z) / 2];
+
+/** The dark of a pull cut out of a front: half a disc on the face of a unit
+    that looks along +x. `wide` runs along the wall and `tall` up it. */
+function scoop(
+  parent: Object3D,
+  at: V3,
+  wide: number,
+  tall: number,
+  from: number
+) {
+  const cut = shape(
+    parent,
+    new CircleGeometry(1, 16, from, Math.PI),
+    C.coal,
+    at
+  );
+  cut.rotation.y = TURN;
+  cut.scale.set(wide, tall, 1);
+  return cut;
+}
+
+/** An ALEX body: the white frame on four black twin-wheel castors, and the
+    shadow inside it that shows as the thin gap round each front */
+function alexUnit(parent: Object3D, z: number) {
+  const unit = group(parent, [ALEX.d / 2, 0, z]);
+  for (const x of [-0.235, 0.235]) {
+    for (const cz of [-0.125, 0.125]) {
+      box(unit, C.black, [0.042, 0.012, 0.042], [x, ALEX.castor - 0.012, cz], {
+        r: 0.004,
+      });
+      cyl(unit, C.black, [0.011, 0.011, 0.026], [x, ALEX.castor - 0.036, cz]);
+      cyl(unit, C.black, [0.026, 0.026, 0.036], [x - 0.008, 0.008, cz], {
+        rot: [TURN, 0, 0],
+        r: 0.008,
+      });
+    }
+  }
+  box(
+    unit,
+    C.white,
+    [ALEX.d, ALEX.h - ALEX.castor, ALEX.w],
+    [0, ALEX.castor, 0],
+    BOARD
+  );
+  box(
+    unit,
+    C.grey,
+    [0.004, ALEX_OPEN.h, ALEX_OPEN.w],
+    [ALEX.d / 2, ALEX_OPEN.y, 0]
+  );
+  return unit;
+}
+/** The opening in the front of an ALEX frame */
+const ALEX_OPEN = { y: ALEX.castor + 0.019, h: 0.664, w: 0.328 };
+/** Where the face of an ALEX front is */
+const ALEX_FACE = ALEX.d / 2 + 0.0115;
+
 function buildDrawersAndTheFan(k: Kit) {
   const { root, add, idles } = k;
 
-  const front = (parent: Object3D, i: number) => {
-    const g = group(parent, [0.3, 0.05 + i * 0.225, 0], true);
-    box(g, C.white, [0.03, 0.2, 0.6], [0.015, 0, 0]);
-    box(g, C.grey, [0.02, 0.025, 0.16], [0.04, 0.13, 0]);
-    box(g, C.cream, [0.26, 0.16, 0.56], [-0.13, 0.01, 0]);
-    return g;
-  };
+  // ALEX storage unit on castors, in the middle: one door, with the scoop on
+  // its opening edge a little over half way up
+  const store = alexUnit(root, STORE_Z);
+  const door = { h: ALEX_OPEN.h - 0.004, w: ALEX_OPEN.w - 0.004 };
+  box(
+    store,
+    C.trim,
+    [0.012, door.h, door.w],
+    [ALEX.d / 2 + 0.004, ALEX_OPEN.y + 0.002, 0],
+    { r: 0.004 }
+  );
+  scoop(
+    store,
+    [ALEX_FACE, ALEX_OPEN.y + door.h * 0.56, -door.w / 2],
+    0.03,
+    0.085,
+    TURN
+  );
 
-  // The unit in the corner stays shut
-  const corner = group(root, [0.37, 0, 0.47]);
-  box(corner, C.white, [0.6, 0.72, 0.66], [0, 0, 0], CHEST);
-  for (let i = 0; i < 3; i++) {
-    front(corner, i).userData.own = false;
+  // ALEX drawer unit on castors: three deep drawers under two shallow ones
+  const alex = alexUnit(root, ALEX_Z);
+  const gap = 0.004;
+  let y = ALEX_OPEN.y + 0.002;
+  for (const h of [0.15, 0.15, 0.15, 0.097, 0.097]) {
+    box(
+      alex,
+      C.trim,
+      [0.012, h, ALEX_OPEN.w - 0.004],
+      [ALEX.d / 2 + 0.004, y, 0],
+      { r: 0.004 }
+    );
+    scoop(alex, [ALEX_FACE, y + h - 0.003, 0], 0.07, 0.026, Math.PI);
+    y += h + gap;
   }
 
-  const drawers = group(root, [0.37, 0, 1.15], true);
-  box(drawers, C.white, [0.6, 0.72, 0.66], [0, 0, 0], CHEST);
-  const fronts = [0, 1, 2].map((i) => front(drawers, i));
+  // MALM chest of 3 drawers, nearer the desk, carrying the drawers find and
+  // the flowers. The body stops short of the front so the top sits over the
+  // drawer fronts, as it does on the real one.
+  const top = 0.036;
+  const face = MALM.d / 2 - 0.016;
+  const drawers = group(root, [MALM.d / 2, 0, MALM_Z], true);
+  box(
+    drawers,
+    C.white,
+    [MALM.d - 0.016, MALM.h - 0.016, MALM.w],
+    [-0.008, 0, 0],
+    BOARD
+  );
+  box(drawers, C.white, [MALM.d, top, MALM.w], [0, MALM.h - top, 0], {
+    r: 0.014,
+    corner: 0.03,
+  });
+  // The shadow behind the fronts: it shows as the gap you pull each one by
+  box(drawers, C.grey, [0.004, 0.7, MALM.w - 0.036], [face, 0.044, 0]);
+  const fronts = [0, 1, 2].map((i) => {
+    const g = group(drawers, [face, 0.046 + i * 0.233, 0], true);
+    box(g, C.trim, [0.014, 0.227, MALM.w - 0.04], [0.007, 0, 0], {
+      r: 0.005,
+    });
+    box(
+      g,
+      C.cream,
+      [MALM.d - 0.08, 0.18, MALM.w - 0.08],
+      [-(MALM.d - 0.08) / 2, 0.02, 0]
+    );
+    return g;
+  });
   const stars: Mesh[] = [];
   for (let i = 0; i < 6; i++) {
     const star = plain(
       drawers,
       new OctahedronGeometry(0.05, 0),
       new MeshBasicMaterial({ color: i % 2 ? INK.amber : INK.lime }),
-      [0.42, 0.6, 0]
+      [0.36, 0.6, 0]
     );
     star.visible = false;
     stars.push(star);
   }
-  flowers(drawers, [-0.06, 0.72, 0.18]);
+  flowers(drawers, [-0.04, MALM.h, -0.22]);
   add("drawers", drawers, {
-    hit: [0.7, 0.76, 0.7],
-    hitAt: [0.03, 0.38, 0],
+    hit: [0.58, 0.82, 0.84],
+    hitAt: [0.03, 0.4, 0],
     top: 1,
-    markAt: [0.1, 1.0, -0.12],
+    markAt: [0.1, 1.04, 0.14],
     zoom: 2.6,
     az: 38,
     dur: 1.6,
@@ -908,15 +1205,15 @@ function buildDrawersAndTheFan(k: Kit) {
       fronts.forEach((f, i) => {
         const order = 2 - i;
         f.position.x =
-          0.3 + 0.2 * easeBack(part(p, order * 0.1, order * 0.1 + 0.35));
+          face + 0.2 * easeBack(part(p, order * 0.1, order * 0.1 + 0.35));
       });
       stars.forEach((star, i) => {
         const q = part(p, 0.18 + i * 0.05, 0.75 + i * 0.05);
         star.visible = q > 0 && q < 1;
         const a = (i / stars.length) * Math.PI * 2 + 0.6;
         star.position.set(
-          0.42 + Math.cos(a) * 0.32 * q,
-          0.62 + arc(q) * (0.5 + (i % 3) * 0.14),
+          0.36 + Math.cos(a) * 0.32 * q,
+          0.66 + arc(q) * (0.5 + (i % 3) * 0.14),
           Math.sin(a) * 0.36 * q
         );
         star.rotation.y = t * 6 + i;
@@ -925,9 +1222,9 @@ function buildDrawersAndTheFan(k: Kit) {
     },
   });
 
-  // The desk fan, in the corner by the light bars
+  // The desk fan, at the back of the desk by the wall
   const desk = fan(
-    turned(root, [0.34, 0.72, 0.42], -0.7),
+    turned(root, [0.22, 0.77, 0.26], -0.6),
     [0, 0, 0],
     0.16,
     0.17
@@ -1004,6 +1301,16 @@ function buildSecondDesk(k: Kit) {
   flowers(root, [2.64, 0.77, 0.2]);
   // The small fan
   fan(turned(root, [3.6, 0.77, 0.62], -1.3), [0, 0, 0], 0.05, 0.08);
+  // The Mac mini, on the left of the desk beside the screen: a small silver
+  // square with round corners, its dark foot, and the white power light
+  const mini = turned(root, [2.7, 0.77, 0.5], -TURN + 0.15);
+  box(mini, C.coal, [0.14, 0.008, 0.14], [0, 0, 0], { corner: 0.03 });
+  box(mini, oklch(0.88, 0.006, 250), [0.17, 0.055, 0.17], [0, 0.008, 0], {
+    r: 0.012,
+    corner: 0.035,
+  });
+  box(mini, oklch(0.8, 0.008, 250), [0.004, 0.014, 0.05], [0.086, 0.025, 0.03]);
+  ball(mini, C.white, 0.0045, [0.087, 0.03, -0.055], { glow: true });
 
   // The white chair, turned to the desk, with its blanket and blue cushion
   const spin = Math.PI + 0.6;
@@ -1031,49 +1338,39 @@ function buildSecondDesk(k: Kit) {
   });
 }
 
-/* The wardrobe, along the right-hand wall just past the end of the second
-   desk, so nothing stands in front of its doors. Then comes the bed. */
+/* The wardrobe, all white with sliding doors, along the right-hand wall just
+   past the end of the second desk. Then comes the bed. */
 function buildWardrobe(k: Kit) {
   const { root, screens } = k;
-  const face = W - 0.62;
+  const face = W - 0.61;
   // How far along the wall it starts: just clear of the desk
   const z0 = 0.82;
 
-  box(root, C.white, [0.6, 2.1, 1.0], [W - 0.31, 0, z0 + 0.5], CHEST);
-  // One plain door and one mirror door
-  box(root, C.trim, [0.02, 1.94, 0.46], [face, 0.08, z0 + 0.255]);
-  box(
-    root,
-    oklch(0.86, 0.035, 225),
-    [0.02, 1.94, 0.46],
-    [face, 0.08, z0 + 0.745]
-  );
-  box(root, C.trim, [0.006, 0.9, 0.05], [face - 0.012, 0.7, z0 + 0.66], {
-    rot: [0.5, 0, 0],
-  });
-  for (const z of [z0 + 0.46, z0 + 0.54]) {
-    box(root, C.grey, [0.02, 0.14, 0.02], [face - 0.015, 1.0, z]);
+  box(root, C.white, [0.6, 2.1, 1.0], [W - 0.3, 0, z0 + 0.5], CHEST);
+  // Two white sliding doors on their tracks, the front one overlapping the
+  // back one, each with a long recessed pull
+  box(root, C.trim, [0.035, 0.03, 0.96], [face - 0.012, 2.02, z0 + 0.5]);
+  box(root, C.trim, [0.035, 0.03, 0.96], [face - 0.012, 0.06, z0 + 0.5]);
+  const doors: [number, number][] = [
+    [z0 + 0.27, 0],
+    [z0 + 0.73, -0.022],
+  ];
+  for (const [z, out] of doors) {
+    box(root, C.white, [0.02, 1.92, 0.5], [face + out, 0.09, z], {
+      r: 0.008,
+      corner: 0.02,
+    });
   }
-  // The black tee on its hanger
-  box(root, C.black, [0.02, 0.42, 0.34], [face - 0.03, 1.22, z0 + 0.25]);
-  for (const side of [-1, 1]) {
-    box(
-      root,
-      C.black,
-      [0.02, 0.12, 0.16],
-      [face - 0.03, 1.5, z0 + 0.25 + side * 0.21],
-      { rot: [-side * 0.5, 0, 0] }
-    );
-  }
-  box(root, C.grey, [0.012, 0.1, 0.012], [face - 0.03, 1.64, z0 + 0.25]);
+  box(root, C.cream, [0.008, 0.7, 0.025], [face - 0.012, 0.7, z0 + 0.045]);
+  box(root, C.cream, [0.008, 0.7, 0.025], [face - 0.034, 0.7, z0 + 0.955]);
   // On top: the neon and two more toys
   const dream = picture(
     root,
     screens.dream.tex,
     0.62,
     0.27,
-    [W - 0.36, 2.27, z0 + 0.54],
-    -1.05,
+    [W - 0.56, 2.245, z0 + 0.5],
+    -TURN,
     true
   );
   plush(
@@ -1159,8 +1456,9 @@ function buildDeskEnd(k: Kit) {
    plush toys and the lights on the wall over its head */
 function buildBed(k: Kit, dream: Mesh) {
   const { root, screens, add } = k;
-  const bx = W - 1.05;
-  const bz = D - 0.76;
+  // Flush into the corner, against both walls
+  const bx = W - 1.025;
+  const bz = D - 0.725;
 
   // A padded base, a fat mattress, a headboard with round shoulders, and
   // bedding that looks filled
@@ -1169,7 +1467,7 @@ function buildBed(k: Kit, dream: Mesh) {
     r: 0.08,
     corner: 0.14,
   });
-  box(root, C.grey, [0.14, 0.98, 1.45], [W - 0.1, 0, bz], {
+  box(root, C.grey, [0.14, 0.98, 1.45], [W - 0.07, 0, bz], {
     r: 0.055,
     corner: 0.18,
   });
@@ -1220,18 +1518,34 @@ function buildBed(k: Kit, dream: Mesh) {
     },
   });
 
-  // The plush toys, lined up along the wall side of the bed
+  // The plush toys along the wall side of the bed, dropped there any old
+  // way: uneven gaps, some forward, some back, each looking somewhere else
+  // and a few leaning
   const pile = group(root, [bx, 0.46, D - 0.3], true);
   const look = -1.9;
   const toys = [
-    plush(pile, [-0.78, 0, -0.02], 0.2, C.teal, C.cream, look + 0.2),
-    plush(pile, [-0.42, 0, 0.04], 0.12, C.trim, INK.pink, look - 0.2),
-    plush(pile, [-0.17, 0, -0.03], 0.1, C.black, C.grey, look + 0.1, true),
-    plush(pile, [0.08, 0, 0.03], 0.13, C.sky, C.trim, look - 0.1),
-    plush(pile, [0.34, 0, -0.02], 0.1, C.red, C.cream, look + 0.3),
-    plush(pile, [0.56, 0, 0.04], 0.11, INK.amber, C.trim, look, true),
-    plush(pile, [0.8, 0, 0], 0.12, INK.pink, C.cream, look - 0.3),
+    plush(pile, [-0.8, 0, -0.04], 0.2, C.teal, C.cream, look + 0.45),
+    plush(pile, [-0.47, 0, -0.16], 0.12, C.trim, INK.pink, look - 0.75),
+    plush(pile, [-0.24, 0, 0.05], 0.1, C.black, C.grey, look + 0.9, true),
+    plush(pile, [0.02, 0, -0.1], 0.13, C.sky, C.trim, look - 0.35),
+    plush(pile, [0.37, 0, 0.04], 0.1, C.red, C.cream, look + 1.4),
+    plush(pile, [0.5, 0, -0.2], 0.11, INK.amber, C.trim, look - 1.1, true),
+    plush(pile, [0.84, 0, -0.02], 0.12, INK.pink, C.cream, look + 0.25),
   ];
+  // Leans, as [forward, sideways]
+  const leans: [number, number][] = [
+    [0.08, -0.1],
+    [0, 0.22],
+    [-0.12, 0],
+    [0.1, 0.14],
+    [0, -0.3],
+    [0.16, 0.06],
+    [-0.06, -0.16],
+  ];
+  toys.forEach((toy, i) => {
+    toy.rotation.x = leans[i][0];
+    toy.rotation.z = leans[i][1];
+  });
   k.refs.bigPlush = toys[0];
   add("plush", pile, {
     collect: false,
@@ -1338,34 +1652,39 @@ function buildOverTheBed(k: Kit, dream: Mesh, bz: number) {
   box(e, INK.cyan, [0.006, 0.15, 0.19], [W - 0.035, 1.365, bz + 0.34]);
 }
 
+/** The middle of the door, on the door wall, clear of the ALEX units */
+export const DOOR_X = 1.17;
+/** The TV on its arm, past the door frame */
+const TV_X = 2.2;
+
 /* The door wall: the TV on its arm by the foot of the bed, then the door,
    with the name on the shelf over it */
 function buildDoorWall(k: Kit) {
   const { screens, add, walls } = k;
   const s = walls.s.node;
 
-  box(s, C.trim, [1.02, 2.08, 0.03], [0.66, 0, D - 0.015]);
-  box(s, C.white, [0.86, 2.0, 0.05], [0.66, 0, D - 0.04]);
-  box(s, C.cream, [0.6, 0.7, 0.012], [0.66, 1.1, D - 0.068]);
-  box(s, C.cream, [0.6, 0.7, 0.012], [0.66, 0.22, D - 0.068]);
-  box(s, C.grey, [0.12, 0.03, 0.05], [0.98, 1.0, D - 0.09]);
+  box(s, C.trim, [1.02, 2.08, 0.03], [DOOR_X, 0, D - 0.015]);
+  box(s, C.white, [0.86, 2.0, 0.05], [DOOR_X, 0, D - 0.04]);
+  box(s, C.cream, [0.6, 0.7, 0.012], [DOOR_X, 1.1, D - 0.068]);
+  box(s, C.cream, [0.6, 0.7, 0.012], [DOOR_X, 0.22, D - 0.068]);
+  box(s, C.grey, [0.12, 0.03, 0.05], [DOOR_X + 0.32, 1.0, D - 0.09]);
   // The shelf over the door, and the name
-  box(s, C.trim, [1.02, 0.04, 0.22], [0.66, 2.12, D - 0.11]);
-  box(s, C.trim, [0.86, 0.22, 0.03], [0.66, 2.16, D - 0.13]);
+  box(s, C.trim, [1.02, 0.04, 0.22], [DOOR_X, 2.12, D - 0.11]);
+  box(s, C.trim, [0.86, 0.22, 0.03], [DOOR_X, 2.16, D - 0.13]);
   picture(
     s,
     screens.sign.tex,
     0.8,
     0.19,
-    [0.66, 2.27, D - 0.1465],
+    [DOOR_X, 2.27, D - 0.1465],
     Math.PI,
     false,
     0.03
   );
 
-  box(s, C.black, [0.06, 0.06, 0.2], [1.66, 1.4, D - 0.1]);
+  box(s, C.black, [0.06, 0.06, 0.2], [TV_X, 1.4, D - 0.1]);
   const tv = group(
-    turned(s, [1.66, 1.12, D - 0.22], TURN - 0.12),
+    turned(s, [TV_X, 1.12, D - 0.22], TURN - 0.12),
     [0, 0, 0],
     true
   );
@@ -1585,7 +1904,7 @@ export function buildRoom(
   const glass = buildWindowWall(k);
   buildMainDesk(k);
   buildPC(k);
-  buildStreamLight(k);
+  buildMic(k);
   buildHighShelfAndItsTrophies(k);
   buildDrawersAndTheFan(k);
   buildSecondDesk(k);

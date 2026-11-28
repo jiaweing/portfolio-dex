@@ -177,7 +177,7 @@ export function roomItems(data: WrappedData): RoomItem[] {
     },
     {
       id: "light",
-      thing: "The stream light",
+      thing: "The SM7B on its boom arm",
       kicker: live.kicker,
       title: live.title,
       body: live.body,
