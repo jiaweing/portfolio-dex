@@ -85,11 +85,15 @@ export function ThemeToggle() {
   return (
     <>
       <CommandPalette onOpenChange={setIsSearchOpen} open={isSearchOpen} />
-      <div className="fixed top-6 right-6 z-50 flex items-center gap-1">
+      <div
+        className="fixed top-6 right-6 z-50 flex items-center gap-1"
+        data-site-chrome="controls"
+      >
         <EggTracker />
         <button
           aria-label="Search (⌘K)"
           className="inline-flex h-9 w-9 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-accent hover:text-foreground"
+          data-site-chrome="button"
           onClick={() => setIsSearchOpen(true)}
           type="button"
         >
@@ -97,6 +101,7 @@ export function ThemeToggle() {
         </button>
         <Button
           aria-label={`Current theme: ${getLabel()}. Click to change theme.`}
+          data-site-chrome="button"
           onClick={cycleTheme}
           variant="ghost"
         >

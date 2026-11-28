@@ -1,0 +1,384 @@
+/* The site chrome on 2026 Wrapped: the header controls, the search and
+   command dialog, the egg menu and the avatar, printed like the page under
+   them (ink outlines, hard offset shadows, cream paper, the spot inks). The
+   page sets body.u26-chrome while it is open, so no other page changes.
+   The palette copies u26.css under its own names, since these pieces are
+   portalled outside the page's .u26 root. */
+
+body.u26-chrome {
+  --u26c-ink: oklch(0.2 0.02 62);
+  --u26c-ink-2: oklch(0.255 0.022 62);
+  --u26c-paper: oklch(0.955 0.032 88);
+  --u26c-paper-2: oklch(0.915 0.042 86);
+  --u26c-paper-3: oklch(0.985 0.016 90);
+  --u26c-pink: oklch(0.699 0.226 351.9);
+  --u26c-lime: oklch(0.938 0.2 122.8);
+  --u26c-cyan: oklch(0.878 0.138 202.9);
+  --u26c-amber: oklch(0.831 0.139 72);
+  --u26c-foil: linear-gradient(
+    90deg in oklch,
+    oklch(0.831 0.139 72) 0%,
+    oklch(0.699 0.226 351.9) 17%,
+    oklch(0.674 0.289 320.6) 33%,
+    oklch(0.649 0.189 276) 50%,
+    oklch(0.878 0.138 202.9) 67%,
+    oklch(0.896 0.184 152.9) 83%,
+    oklch(0.938 0.2 122.8) 100%
+  );
+
+  /* Day print */
+  --u26c-bg: var(--u26c-paper-3);
+  --u26c-bg-2: var(--u26c-paper-2);
+  --u26c-fg: var(--u26c-ink);
+  --u26c-fg-dim: oklch(0.43 0.03 62);
+  --u26c-line: var(--u26c-ink);
+  --u26c-shade: var(--u26c-ink);
+  --u26c-body: var(--font-u26-body), ui-sans-serif, system-ui, sans-serif;
+  --u26c-display: var(--font-u26-display), "Arial Black", sans-serif;
+  --u26c-hand: var(--font-u26-hand), "Comic Sans MS", cursive;
+}
+
+.dark body.u26-chrome {
+  /* Night print */
+  --u26c-bg: var(--u26c-ink-2);
+  --u26c-bg-2: var(--u26c-ink);
+  --u26c-fg: var(--u26c-paper);
+  --u26c-fg-dim: oklch(0.8 0.03 86);
+  --u26c-line: var(--u26c-paper);
+  --u26c-shade: var(--u26c-pink);
+}
+
+/* ---------- Header controls ---------- */
+
+body.u26-chrome [data-site-chrome="controls"] {
+  gap: 10px;
+}
+
+body.u26-chrome [data-site-chrome="button"],
+body.u26-chrome [data-site-chrome="eggs"] {
+  width: 40px;
+  min-width: 40px;
+  height: 40px;
+  padding: 0;
+  color: var(--u26c-ink);
+  font-family: var(--u26c-body);
+  background: var(--u26c-paper-3);
+  border: 2.5px solid var(--u26c-ink);
+  border-radius: 12px;
+  box-shadow: 3px 3px 0 var(--u26c-shade);
+  transition:
+    translate 140ms ease,
+    box-shadow 140ms ease,
+    background-color 140ms ease;
+}
+
+.dark body.u26-chrome [data-site-chrome="button"],
+.dark body.u26-chrome [data-site-chrome="eggs"] {
+  box-shadow: 3px 3px 0 var(--u26c-paper);
+}
+
+body.u26-chrome [data-site-chrome="button"]:hover,
+body.u26-chrome [data-site-chrome="eggs"]:hover {
+  color: var(--u26c-ink);
+  background: var(--u26c-cyan);
+  translate: -1px -1px;
+  box-shadow: 4px 4px 0 var(--u26c-shade);
+}
+
+.dark body.u26-chrome [data-site-chrome="button"]:hover,
+.dark body.u26-chrome [data-site-chrome="eggs"]:hover {
+  box-shadow: 4px 4px 0 var(--u26c-paper);
+}
+
+body.u26-chrome [data-site-chrome="button"]:active,
+body.u26-chrome [data-site-chrome="eggs"]:active {
+  translate: 2px 2px;
+  box-shadow: 1px 1px 0 var(--u26c-shade);
+}
+
+body.u26-chrome [data-site-chrome="button"]:focus-visible,
+body.u26-chrome [data-site-chrome="eggs"]:focus-visible,
+body.u26-chrome [data-site-chrome="avatar"] a:focus-visible {
+  outline: 3px solid var(--u26c-cyan);
+  outline-offset: 3px;
+}
+
+body.u26-chrome [data-site-chrome="button"] svg,
+body.u26-chrome [data-site-chrome="eggs"] > svg {
+  width: 18px;
+  height: 18px;
+  stroke-width: 2.5;
+}
+
+/* The egg counter is a lime sticker with the count in the display face */
+body.u26-chrome [data-site-chrome="eggs"] {
+  gap: 6px;
+  background: var(--u26c-lime);
+}
+
+body.u26-chrome [data-site-chrome="eggs"] > span:first-child {
+  width: 18px;
+  height: 18px;
+}
+
+body.u26-chrome [data-site-chrome="eggs"][aria-expanded="true"],
+body.u26-chrome [data-site-chrome="eggs"][data-popup-open] {
+  background: var(--u26c-amber);
+}
+
+@media (min-width: 640px) {
+  body.u26-chrome [data-site-chrome="eggs"] {
+    width: auto;
+    padding: 0 12px 0 10px;
+  }
+}
+
+body.u26-chrome [data-site-chrome="eggs"] > span.hidden {
+  font-family: var(--u26c-display);
+  font-size: 13px;
+  letter-spacing: -0.01em;
+}
+
+@media (min-width: 640px) {
+  body.u26-chrome [data-site-chrome="eggs"] > span.hidden {
+    display: inline;
+  }
+}
+
+body.u26-chrome [data-site-chrome="eggs-badge"] {
+  top: -8px;
+  right: -8px;
+  min-width: 20px;
+  padding: 2px 5px;
+  color: var(--u26c-ink);
+  font-family: var(--u26c-display);
+  font-size: 11px;
+  line-height: 1;
+  text-align: center;
+  background: var(--u26c-pink);
+  border: 2px solid var(--u26c-ink);
+  border-radius: 999px;
+}
+
+/* ---------- The avatar, now the way home ---------- */
+
+body.u26-chrome [data-site-chrome="avatar"] a {
+  border-radius: 999px;
+  transition: translate 140ms ease;
+}
+
+body.u26-chrome [data-site-chrome="avatar"] [data-slot="avatar"] {
+  border: 2.5px solid var(--u26c-ink);
+  box-shadow: 3px 3px 0 var(--u26c-shade);
+  transition: box-shadow 140ms ease;
+}
+
+.dark body.u26-chrome [data-site-chrome="avatar"] [data-slot="avatar"] {
+  border-color: var(--u26c-paper);
+}
+
+body.u26-chrome [data-site-chrome="avatar"] a:hover {
+  translate: -1px -1px;
+}
+
+body.u26-chrome [data-site-chrome="avatar"] a:hover [data-slot="avatar"] {
+  box-shadow: 4px 4px 0 var(--u26c-shade);
+}
+
+/* ---------- Popover and dialog panels: one printed card ---------- */
+
+body.u26-chrome [data-site-chrome="eggs-menu"],
+body.u26-chrome .site-command {
+  /* The site tokens these pieces already read, in the page's print */
+  --popover: var(--u26c-bg);
+  --popover-foreground: var(--u26c-fg);
+  --foreground: var(--u26c-fg);
+  --muted-foreground: var(--u26c-fg-dim);
+  --muted: var(--u26c-bg-2);
+  --border: var(--u26c-line);
+  --input: transparent;
+
+  color: var(--u26c-fg);
+  font-family: var(--u26c-body);
+  background: var(--u26c-bg);
+  border: 3px solid var(--u26c-line);
+  box-shadow: 7px 7px 0 var(--u26c-shade);
+}
+
+/* The egg menu */
+
+body.u26-chrome [data-site-chrome="eggs-menu"] {
+  border-radius: 18px;
+}
+
+body.u26-chrome [data-site-chrome="eggs-title"] {
+  font-family: var(--u26c-display);
+  font-size: 17px;
+  line-height: 1;
+  letter-spacing: -0.01em;
+  text-transform: uppercase;
+}
+
+body.u26-chrome [data-site-chrome="eggs-count"] {
+  font-family: var(--u26c-hand);
+  font-size: 16px;
+  color: var(--u26c-fg);
+}
+
+body.u26-chrome [data-site-chrome="eggs-bar"] {
+  height: 14px;
+  margin-top: 10px;
+  background: var(--u26c-bg-2);
+  border: 2.5px solid var(--u26c-line);
+  border-radius: 999px;
+}
+
+body.u26-chrome [data-site-chrome="eggs-fill"] {
+  background: var(--u26c-foil);
+  border-radius: 0;
+  box-shadow: 2.5px 0 0 var(--u26c-line);
+}
+
+body.u26-chrome [data-site-chrome="eggs-menu"] p {
+  font-stretch: 92%;
+}
+
+body.u26-chrome [data-site-chrome="eggs-rule"] {
+  height: 0;
+  margin-inline: 0;
+  background: none;
+  border-top: 2.5px dashed var(--u26c-line);
+  opacity: 0.35;
+}
+
+body.u26-chrome [data-site-chrome="egg"] {
+  border-radius: 12px;
+}
+
+body.u26-chrome [data-site-chrome="egg"] p:first-child {
+  font-weight: 800;
+}
+
+body.u26-chrome [data-site-chrome="egg"] > svg {
+  width: 18px;
+  height: 18px;
+  padding: 2px;
+  margin-top: 1px;
+  stroke-width: 3;
+  border: 2px solid currentColor;
+  border-radius: 6px;
+}
+
+body.u26-chrome [data-site-chrome="egg"][data-found="true"] > svg {
+  color: var(--u26c-ink);
+  background: var(--u26c-lime);
+  border-color: var(--u26c-ink);
+}
+
+/* The search and command dialog */
+
+body.u26-chrome [data-slot="dialog-overlay"] {
+  background-color: color-mix(in oklch, var(--u26c-ink) 45%, transparent);
+  background-image: radial-gradient(
+    color-mix(in oklch, var(--u26c-ink) 30%, transparent) 1.3px,
+    transparent 1.6px
+  );
+  background-size: 14px 14px;
+  backdrop-filter: none;
+}
+
+body.u26-chrome .site-command {
+  border-radius: 22px !important;
+  box-shadow: 9px 9px 0 var(--u26c-shade);
+  --tw-ring-shadow: 0 0 #0000;
+}
+
+body.u26-chrome .site-command [cmdk-root] {
+  background: transparent;
+  border-radius: 0;
+}
+
+body.u26-chrome .site-command [cmdk-input] {
+  color: var(--u26c-fg);
+  font-family: var(--u26c-body);
+  font-size: 18px;
+  font-weight: 700;
+}
+
+body.u26-chrome .site-command [cmdk-input]::placeholder {
+  color: var(--u26c-fg-dim);
+  font-family: var(--u26c-hand);
+  font-size: 20px;
+  font-weight: 400;
+}
+
+body.u26-chrome .site-command [data-slot="command-input-wrapper"] svg {
+  width: 20px;
+  height: 20px;
+  stroke-width: 2.75;
+  opacity: 1;
+}
+
+body.u26-chrome .site-command [cmdk-list] {
+  background: var(--u26c-bg);
+  border: 0;
+  border-top: 2.5px solid var(--u26c-line);
+  border-radius: 0;
+}
+
+body.u26-chrome .site-command [cmdk-group-heading] {
+  padding-top: 14px;
+  color: var(--u26c-fg-dim);
+  font-size: 11.5px;
+  font-weight: 800;
+  font-stretch: 90%;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+body.u26-chrome .site-command [cmdk-item] {
+  margin-inline: 8px;
+  border-radius: 12px !important;
+  font-weight: 700;
+}
+
+body.u26-chrome .site-command [cmdk-item] svg {
+  stroke-width: 2.25;
+}
+
+body.u26-chrome .site-command [cmdk-item][data-selected="true"] {
+  color: var(--u26c-ink);
+  background: var(--u26c-lime);
+  box-shadow:
+    inset 0 0 0 2.5px var(--u26c-ink),
+    3px 3px 0 var(--u26c-ink);
+}
+
+body.u26-chrome .site-command [cmdk-item][data-selected="true"] *,
+body.u26-chrome .site-command [cmdk-item][data-selected="true"] svg {
+  color: var(--u26c-ink);
+}
+
+body.u26-chrome .site-command [cmdk-empty] {
+  font-family: var(--u26c-hand);
+  font-size: 20px;
+}
+
+body.u26-chrome .site-command kbd,
+body.u26-chrome .site-command [data-slot="command-shortcut"] {
+  font-family: var(--u26c-body);
+  font-weight: 800;
+}
+
+body.u26-chrome .site-command kbd {
+  color: var(--u26c-fg);
+  background: var(--u26c-bg-2);
+  border: 2px solid var(--u26c-line);
+  border-radius: 6px;
+  box-shadow: 2px 2px 0 var(--u26c-line);
+}
+
+body.u26-chrome [data-site-chrome="command-footer"] {
+  padding-block: 10px;
+  border-top: 2.5px solid var(--u26c-line);
+}

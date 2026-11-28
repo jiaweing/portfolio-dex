@@ -28,7 +28,11 @@ function EggRow({ egg, found }: { egg: Egg; found: EggId[] }) {
   const isFound = found.includes(egg.id);
   const inSeason = egg.season ? isSeason(egg.season) : false;
   return (
-    <li className="flex items-start gap-2.5 rounded-2xl px-3 py-2 text-sm">
+    <li
+      className="flex items-start gap-2.5 rounded-2xl px-3 py-2 text-sm"
+      data-found={isFound}
+      data-site-chrome="egg"
+    >
       {isFound ? (
         <Check className="mt-0.5 size-4 shrink-0 text-foreground" />
       ) : (
@@ -74,6 +78,7 @@ export function EggTracker() {
       <PopoverTrigger
         aria-label={`Easter eggs: ${count} of ${TOTAL_EGGS} found`}
         className="relative inline-flex h-9 min-w-9 items-center justify-center gap-1.5 rounded-md text-muted-foreground text-xs tabular-nums transition-colors hover:bg-accent hover:text-foreground sm:px-2"
+        data-site-chrome="eggs"
       >
         {complete ? (
           <Trophy className="size-4" />
@@ -83,21 +88,37 @@ export function EggTracker() {
         <span className="hidden sm:inline">
           {count}/{TOTAL_EGGS}
         </span>
-        <span className="absolute top-0.5 right-0 rounded-full bg-foreground px-1 font-medium text-[9px] text-background leading-tight sm:hidden">
+        <span
+          className="absolute top-0.5 right-0 rounded-full bg-foreground px-1 font-medium text-[9px] text-background leading-tight sm:hidden"
+          data-site-chrome="eggs-badge"
+        >
           {count}
         </span>
       </PopoverTrigger>
-      <PopoverContent align="end" className="w-80 gap-0 p-1.5">
+      <PopoverContent
+        align="end"
+        className="w-80 gap-0 p-1.5"
+        data-site-chrome="eggs-menu"
+      >
         <div className="px-3 pt-2.5 pb-2">
           <div className="flex items-baseline justify-between text-sm">
-            <p className="font-medium">Easter eggs</p>
-            <p className="text-muted-foreground text-xs tabular-nums">
+            <p className="font-medium" data-site-chrome="eggs-title">
+              Easter eggs
+            </p>
+            <p
+              className="text-muted-foreground text-xs tabular-nums"
+              data-site-chrome="eggs-count"
+            >
               {count} of {TOTAL_EGGS}
             </p>
           </div>
-          <div className="mt-2 h-1 w-full overflow-hidden rounded-full bg-muted">
+          <div
+            className="mt-2 h-1 w-full overflow-hidden rounded-full bg-muted"
+            data-site-chrome="eggs-bar"
+          >
             <div
               className="h-full rounded-full bg-foreground transition-[width] duration-500"
+              data-site-chrome="eggs-fill"
               style={{ width: `${(count / TOTAL_EGGS) * 100}%` }}
             />
           </div>
@@ -114,7 +135,10 @@ export function EggTracker() {
           </div>
         )}
 
-        <div className="-mx-1.5 my-1 h-px bg-border/50" />
+        <div
+          className="-mx-1.5 my-1 h-px bg-border/50"
+          data-site-chrome="eggs-rule"
+        />
 
         <div
           className="scroll-fade-effect-y max-h-[min(50vh,360px)] overflow-y-auto"
