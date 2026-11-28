@@ -411,24 +411,6 @@ export function createScreens(
     ctx.stroke();
   });
 
-  /* The front of the stream light, off and on */
-  const softbox = screen(256, 256, (ctx, p) => {
-    ctx.fillStyle = p > 0.5 ? P.paper3 : "oklch(0.5 0.01 80)";
-    ctx.fillRect(0, 0, 256, 256);
-    ctx.strokeStyle = "oklch(0.22 0.01 280)";
-    ctx.lineWidth = 9;
-    for (let i = 0; i <= 6; i++) {
-      const v = (256 / 6) * i;
-      ctx.beginPath();
-      ctx.moveTo(v, 0);
-      ctx.lineTo(v, 256);
-      ctx.moveTo(0, v);
-      ctx.lineTo(256, v);
-      ctx.stroke();
-    }
-  });
-  softbox.draw(0);
-
   /* The name over the door */
   const sign = screen(640, 160, (ctx) => {
     ctx.fillStyle = P.paper3;
@@ -446,13 +428,18 @@ export function createScreens(
     ctx.textAlign = "center";
     ctx.textBaseline = "middle";
     ctx.lineJoin = "round";
-    ctx.shadowColor = P.amber;
-    ctx.shadowBlur = 22;
-    ctx.strokeStyle = P.amber;
-    ctx.lineWidth = 12;
+    // White neon: a soft cool edge so it still reads on the cream wall,
+    // then the white tube and its glow
+    ctx.strokeStyle = "oklch(0.78 0.02 250)";
+    ctx.lineWidth = 16;
+    ctx.strokeText("dream", 256, 104);
+    ctx.shadowColor = "#ffffff";
+    ctx.shadowBlur = 24;
+    ctx.strokeStyle = "#ffffff";
+    ctx.lineWidth = 11;
     ctx.strokeText("dream", 256, 104);
     ctx.shadowBlur = 0;
-    ctx.fillStyle = P.paper3;
+    ctx.fillStyle = "#ffffff";
     ctx.fillText("dream", 256, 104);
   });
   const bubble = screen(256, 256, (ctx) => {
@@ -586,7 +573,6 @@ export function createScreens(
     code,
     hills,
     phone,
-    softbox,
     sign,
     dream,
     bubble,

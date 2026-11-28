@@ -12,7 +12,7 @@ import {
   TubeGeometry,
   Vector3,
 } from "three";
-import { C, group, type Kit, ROOM, type V3 } from "./build";
+import { C, DOOR_X, group, type Kit, ROOM, type V3 } from "./build";
 import { arc, ball, box, cyl, INK, INK_LIST, oklch, shape } from "./kit";
 
 /* December in the room. A tree with presents by the door-side wall, fairy
@@ -151,12 +151,12 @@ function hat(parent: Object3D, at: V3, r: number, rot: V3) {
   ball(tip, X.snow, r * 0.3, [0, r * 1.2, 0]);
 }
 
-/* A small tree on top of the two short cabinets by the left wall, and what
-   is under it */
+/* A small tree on top of the two ALEX units by the door, and what is
+   under it */
 function buildTree(k: Kit) {
   const { root, add, foil, idles } = k;
 
-  const tree = group(root, [0.3, 0.5, 2.19], true);
+  const tree = group(root, [0.29, 0.76, 3.08], true);
   tree.scale.setScalar(0.7);
   cyl(tree, X.red, [0.16, 0.125, 0.18], [0, 0, 0]);
   cyl(tree, C.trim, [0.168, 0.168, 0.035], [0, 0.15, 0]);
@@ -237,7 +237,7 @@ function buildLights(k: Kit) {
 /* The wreath on the door */
 function buildWreath(k: Kit) {
   const s = k.walls.s.node;
-  const wreath = group(s, [0.66, 1.6, ROOM.d - 0.12]);
+  const wreath = group(s, [DOOR_X, 1.6, ROOM.d - 0.12]);
   shape(wreath, new TorusGeometry(0.17, 0.056, 10, 28), X.pine, [0, 0, 0]);
   for (let i = 0; i < 7; i++) {
     const a = (i / 7) * Math.PI * 2 + 0.5;
