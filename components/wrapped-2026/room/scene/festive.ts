@@ -264,7 +264,7 @@ function buildHatsAndSnowman(k: Kit) {
     hat(refs.bigPlush, [0, 0.49, -0.01], 0.118, [-0.12, 0.4, 0.14]);
   }
   if (refs.monitor) {
-    hat(refs.monitor, [-0.3, 0.385, 0], 0.085, [0, 0.3, 0.42]);
+    hat(refs.monitor, [-0.4, 0.552, 0], 0.085, [0, 0.3, 0.42]);
   }
 
   const man = group(root, [2.69, 0.77, 0.58]);

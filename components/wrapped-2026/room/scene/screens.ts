@@ -2,6 +2,7 @@ import { CanvasTexture, SRGBColorSpace } from "three";
 import { CODE_STATS } from "@/lib/wrapped-2026-data";
 import type { WrappedData } from "../../types";
 import { summarise } from "../items";
+import type { SkyPhase } from "../season";
 
 /* Everything in the room that shows a picture: the screens, the signs and
    the frame. Each one is a small canvas drawn with the page's own fonts and
@@ -106,16 +107,30 @@ const FLAKES = Array.from({ length: 54 }, (_, i) => {
   };
 });
 
-/** The sky outside, top and bottom: at night, on a snowy day, on a clear day */
-function skyColours(night: boolean, snowy: boolean) {
-  if (night) {
+/** The sky outside, top and bottom, for each part of the day */
+function skyColours(phase: SkyPhase, snowy: boolean) {
+  if (phase === "night") {
     return ["oklch(0.3 0.09 280)", "oklch(0.46 0.14 300)"];
+  }
+  if (phase === "dawn") {
+    return ["oklch(0.66 0.09 285)", "oklch(0.88 0.08 40)"];
+  }
+  if (phase === "dusk") {
+    return ["oklch(0.46 0.13 295)", "oklch(0.78 0.14 45)"];
   }
   if (snowy) {
     return ["oklch(0.74 0.09 238)", "oklch(0.92 0.04 225)"];
   }
   return ["oklch(0.86 0.09 215)", "oklch(0.96 0.05 95)"];
 }
+
+/** Where the sun or moon sits, how big, and in what colour */
+const LIGHTS: Record<SkyPhase, [number, number, number, string]> = {
+  dawn: [76, 176, 30, "oklch(0.86 0.13 60)"],
+  day: [214, 74, 34, P.amber],
+  dusk: [226, 180, 32, "oklch(0.72 0.18 38)"],
+  night: [214, 74, 26, P.paper3],
+};
 
 /** Turns the round moon into a crescent, and puts the stars out */
 function nightSky(ctx: Ctx) {
@@ -543,18 +558,20 @@ export function createScreens(
   });
 
   /* What is outside the window, by day and by night */
-  const sky = (night: boolean) =>
+  const sky = (phase: SkyPhase) =>
     // Here the second number is the time, so the snow can fall
     screen(300, 240, (ctx, time) => {
+      const night = phase === "night";
       const g = ctx.createLinearGradient(0, 0, 0, 240);
-      const [top, bottom] = skyColours(night, snowy);
+      const [top, bottom] = skyColours(phase, snowy);
       g.addColorStop(0, top);
       g.addColorStop(1, bottom);
       ctx.fillStyle = g;
       ctx.fillRect(0, 0, 300, 240);
-      ctx.fillStyle = night ? P.paper3 : P.amber;
+      const [x, y, r, colour] = LIGHTS[phase];
+      ctx.fillStyle = colour;
       ctx.beginPath();
-      ctx.arc(214, 74, night ? 26 : 34, 0, Math.PI * 2);
+      ctx.arc(x, y, r, 0, Math.PI * 2);
       ctx.fill();
       if (night) {
         nightSky(ctx);
@@ -581,24 +598,29 @@ export function createScreens(
     zed,
     secretlab,
     secretlabInk,
-    day: sky(false),
-    night: sky(true),
+    skies: {
+      dawn: sky("dawn"),
+      day: sky("day"),
+      dusk: sky("dusk"),
+      night: sky("night"),
+    } satisfies Record<SkyPhase, Screen>,
   };
 
   const dispose = () => {
     left.dispose();
     right.dispose();
-    for (const value of Object.values(all)) {
+    for (const value of [...Object.values(all), ...Object.values(all.skies)]) {
       if (typeof value === "object" && "tex" in value) {
         value.tex.dispose();
       }
     }
   };
 
-  /** Moves the snow on. Does nothing outside December. */
-  const snow = (time: number, night: boolean) => {
+  /** Moves the snow on in the sky that is showing. Does nothing outside
+      December. */
+  const snow = (time: number, phase: SkyPhase) => {
     if (snowy) {
-      (night ? all.night : all.day).draw(time);
+      all.skies[phase].draw(time);
     }
   };
 
