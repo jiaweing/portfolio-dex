@@ -24,6 +24,8 @@ export interface WrappedData {
   days: Day[];
   posts: PostTitle[];
   postTotal: number;
+  /** Posts dated in 2025, for the comparison */
+  postTotalLast: number;
   perMonth: number[];
   social: SocialSeries[];
   socialSince: string;

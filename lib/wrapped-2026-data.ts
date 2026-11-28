@@ -91,19 +91,205 @@ export const MILESTONES: Milestone[] = [
   },
 ];
 
-// GitHub, from the GraphQL API on 27 Nov 2026
+// GitHub, from the GraphQL API on 27 Nov 2026 (pull requests and issues
+// recounted on 28 Nov). Pull requests and commits are public only: most
+// contributions are private.
 export const CODE_STATS = {
   contributions2025: 2045,
   contributionsFallback: 6019,
-  pullRequests: 186,
+  pullRequests: 190,
+  commits: 1610,
   issues: 272,
   amajorRepos: 99,
   ryuApps: 72,
   models: 400,
   mcpTools: 250,
-  ryuStars: 45,
+  ryuStars: 47,
   dropDrawerStars: 207,
 };
+
+/* 2025, for the sequel. GitHub numbers are for the 2025 calendar year from
+   the GraphQL API, read on 28 Nov 2026, public only like the ones above.
+   DropDrawer's stars and the startups are as 2025 Wrapped printed them
+   (lib/wrapped-data.ts). 2025 had no channels: every follower is new. */
+export const LAST_YEAR = {
+  pullRequests: 13,
+  commits: 524,
+  issues: 5,
+  dropDrawerStars: 182,
+  followers: 0,
+};
+
+export interface Promise2025 {
+  id: string;
+  /** What 2025 Wrapped said, word for word */
+  said: string;
+  saidStat?: string;
+  saidNote?: string;
+  did: string;
+  stamp: string;
+  href?: string;
+}
+
+export const PROMISES: Promise2025[] = [
+  {
+    id: "startup-18",
+    said: "Launching my 18th startup",
+    saidStat: "2026",
+    did: "Ryu launched on Oct 29, 2026, with 72 apps inside.",
+    stamp: "Kept",
+    href: "https://ryuhq.com",
+  },
+  {
+    id: "rust",
+    said: "My next startup build in Rust",
+    did: "Ryu's core and gateway are Rust services, and layer0, a memory layer for agents, is Rust end to end.",
+    stamp: "Kept",
+    href: "https://github.com/amajorai/ryu",
+  },
+  {
+    id: "startups",
+    said: "New startups built",
+    saidStat: "5",
+    saidNote: "2 gave up, 3 in progress",
+    did: "This year one went out to the world, Ryu, and a shelf of tools came with it.",
+    stamp: "Shipped",
+    href: "#builds",
+  },
+];
+
+/** Things that did not exist in 2025, by milestone id */
+export const FIRSTS = [
+  "ceo",
+  "ryu",
+  "live",
+  "anthropic",
+  "block71",
+  "comebck",
+  "graduated",
+] as const;
+
+export interface Build {
+  id: string;
+  name: string;
+  line: string;
+  href: string;
+  /** What to call the link */
+  go: string;
+  tags: string[];
+  stat?: string;
+  art:
+    | "eye"
+    | "hand"
+    | "brain"
+    | "night"
+    | "skills"
+    | "chat"
+    | "gate"
+    | "server"
+    | "phone";
+  ink: string;
+}
+
+/* The standout builds of 2026, picked from the repos made this year. Each
+   line was written from the repo's README, checked on 28 Nov 2026. */
+export const BUILDS: Build[] = [
+  {
+    id: "shadow",
+    name: "Shadow",
+    line: "Captures your screen, audio and input on device, with OCR and search for agents.",
+    href: "https://github.com/amajorai/shadow",
+    go: "amajorai/shadow",
+    tags: ["Rust", "On device"],
+    stat: "32 releases",
+    art: "eye",
+    ink: "var(--indigo)",
+  },
+  {
+    id: "ghost",
+    name: "Ghost",
+    line: "An MCP server that gives AI agents eyes and hands on your desktop.",
+    href: "https://github.com/amajorai/ghost",
+    go: "amajorai/ghost",
+    tags: ["Rust", "MCP"],
+    stat: "32 releases",
+    art: "hand",
+    ink: "var(--magenta)",
+  },
+  {
+    id: "layer0",
+    name: "layer0",
+    line: "Self-hosted memory and hybrid RAG for AI agents, in one offline binary.",
+    href: "https://github.com/amajorai/layer0",
+    go: "amajorai/layer0",
+    tags: ["Rust", "Memory"],
+    art: "brain",
+    ink: "var(--pink)",
+  },
+  {
+    id: "updatenight",
+    name: "Update Night",
+    line: "A catalog of AI dev tools, skills and MCP servers, with a terminal app and an MCP server to search it.",
+    href: "https://updatenight.com",
+    go: "updatenight.com",
+    tags: ["Catalog", "CLI", "MCP"],
+    art: "night",
+    ink: "var(--amber)",
+  },
+  {
+    id: "md",
+    name: "The .md series",
+    line: "Claude Code workflows, one per job: ship.md ships features, spec.md turns a task into issues, fix.md hunts bugs and party.md works a kanban board around the clock.",
+    href: "https://github.com/amajorai/amajor.md",
+    go: "amajorai/amajor.md",
+    tags: ["Claude Code", "Skills"],
+    stat: "10 repos",
+    art: "skills",
+    ink: "var(--lime)",
+  },
+  {
+    id: "hiroba",
+    name: "Hiroba",
+    line: "All your livestream chats in one resizable browser tab.",
+    href: "https://multichat-pi.vercel.app",
+    go: "Try it",
+    tags: ["Live", "Streaming"],
+    art: "chat",
+    ink: "var(--cyan)",
+  },
+  {
+    id: "torii",
+    name: "Torii",
+    line: "A desktop app starter with licensing, auto-updates and secure storage built in.",
+    href: "https://github.com/amajorai/torii",
+    go: "amajorai/torii",
+    tags: ["Tauri", "Template"],
+    stat: "10 releases",
+    art: "gate",
+    ink: "var(--green)",
+  },
+  {
+    id: "alchemy",
+    name: "Alchemy",
+    line: "Open-source game server hosting for Minecraft, TF2 and CS2.",
+    href: "https://github.com/amajorai/alchemy",
+    go: "amajorai/alchemy",
+    tags: ["Games", "Open source"],
+    art: "server",
+    ink: "var(--amber)",
+  },
+  {
+    id: "duo-stock-watch",
+    name: "Duo Stock Watch",
+    line: "Shows which Apple Stores have the iPhone Duo in stock.",
+    href: "https://github.com/jiaweing/duo-stock-watch",
+    go: "jiaweing/duo-stock-watch",
+    tags: ["Weekend build"],
+    stat: "6 stars",
+    art: "phone",
+    ink: "var(--pink)",
+  },
+];
 
 export const RYU_APPS = [
   "activity",

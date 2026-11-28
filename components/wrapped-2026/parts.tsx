@@ -40,23 +40,27 @@ export function Rise({
   className = "",
   delay = 0,
   style,
+  as = "div",
 }: {
   children: ReactNode;
   className?: string;
   delay?: number;
   style?: CSSProperties;
+  /** A list item, when it sits in a list */
+  as?: "div" | "li";
 }) {
-  const [ref, seen] = useSeen<HTMLDivElement>(0.15);
+  const [ref, seen] = useSeen<HTMLDivElement & HTMLLIElement>(0.15);
   const vars: Vars = { ...style, "--delay": `${delay}ms` };
+  const Tag = as;
   return (
-    <div
+    <Tag
       className={`u26-rise ${className}`}
       data-in={seen}
       ref={ref}
       style={vars}
     >
       {children}
-    </div>
+    </Tag>
   );
 }
 
@@ -159,6 +163,40 @@ export function CountUp({
         {nf.format(value)}
         {suffix}
       </span>
+    </span>
+  );
+}
+
+/** How a number moved since 2025: "3.0x vs 2025", "+25 since 2025", or
+    "New in 2026" when there was nothing to compare with */
+export function growth(now: number, then: number, mode: "times" | "plus") {
+  if (then <= 0) {
+    return "New in 2026";
+  }
+  if (mode === "plus") {
+    return `${now >= then ? "+" : ""}${nf.format(now - then)} since 2025`;
+  }
+  const times = now / then;
+  return `${times >= 10 ? Math.round(times) : times.toFixed(1)}x vs 2025`;
+}
+
+/** A small stamped chip with the change since 2025 */
+export function Delta({
+  now,
+  then,
+  mode = "times",
+  className = "",
+}: {
+  now: number;
+  then: number;
+  mode?: "times" | "plus";
+  className?: string;
+}) {
+  return (
+    <span
+      className={`u26-delta ${then <= 0 ? "u26-delta--new" : ""} ${className}`}
+    >
+      {growth(now, then, mode)}
     </span>
   );
 }
