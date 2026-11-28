@@ -904,12 +904,44 @@ a.u26-ach:hover {
   margin-top: 4px;
 }
 
+/* Four cards, the two startups in the middle. The row reaches a little past
+   the page column on wide screens so each card keeps a readable width. */
 .u26-items {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1.16fr) minmax(0, 1fr);
-  gap: clamp(16px, 2.6vw, 30px);
+  grid-template-columns:
+    minmax(0, 1fr) minmax(0, 1.12fr) minmax(0, 1.12fr)
+    minmax(0, 1fr);
+  gap: clamp(16px, 2vw, 26px);
   align-items: center;
-  width: 100%;
+  width: min(100vw - 48px, 1320px);
+  margin-inline: calc((100% - min(100vw - 48px, 1320px)) / 2);
+}
+
+.u26-items .u26-item-name {
+  font-size: clamp(1.3rem, 1.85vw, 1.7rem);
+}
+
+.u26-items .u26-item--foil .u26-item-name {
+  font-size: clamp(2.2rem, 3.6vw, 3rem);
+}
+
+@media (max-width: 1180px) {
+  .u26-items {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    width: 100%;
+    max-width: 820px;
+    margin-inline: auto;
+  }
+
+  .u26-items .u26-item-name {
+    font-size: clamp(1.4rem, 3.4vw, 1.9rem);
+  }
+
+  /* Startups on the top row */
+  .u26-items > .u26-item:nth-child(2),
+  .u26-items > .u26-item:nth-child(3) {
+    order: -1;
+  }
 }
 
 .u26-item {
@@ -928,9 +960,16 @@ a.u26-ach:hover {
   transform: rotateY(0deg);
 }
 
+/* Some browsers ignore backface-visibility (Safari on a face with no
+   transform of its own, and any browser drawing without 3D), and a closed
+   card then showed its front mirrored instead of the "?" back. So each face
+   also hides itself with visibility, switched at the moment the card turns
+   edge-on: about 14% into the flip on this easing, in both directions. */
 .u26-item-frame,
 .u26-item-back {
+  -webkit-backface-visibility: hidden;
   backface-visibility: hidden;
+  transition: visibility 0s linear calc(var(--deal, 0ms) + 105ms);
   border: 2.5px solid var(--ink);
   border-radius: 22px;
   box-shadow: 8px 8px 0 var(--shade-2);
@@ -940,6 +979,16 @@ a.u26-ach:hover {
   height: 100%;
   padding: 10px;
   background: var(--tier);
+  transform: rotateY(0deg);
+  visibility: hidden;
+}
+
+.u26-items[data-open="true"] .u26-item-frame {
+  visibility: visible;
+}
+
+.u26-items[data-open="true"] .u26-item-back {
+  visibility: hidden;
 }
 
 .u26-item-frame.u26-foil {
@@ -972,6 +1021,7 @@ a.u26-ach:hover {
   position: relative;
   z-index: 1;
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 10px;
   align-content: start;
   height: 100%;
@@ -2529,5 +2579,11 @@ a.u26-ach:hover {
   .u26-stamp,
   .u26-versus-rows .u26-delta {
     transition: none;
+  }
+
+  .u26-item-flip,
+  .u26-item-frame,
+  .u26-item-back {
+    transition-delay: 0s !important;
   }
 }

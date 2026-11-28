@@ -1106,7 +1106,7 @@ function bar(parent: Object3D, color: Color, a: V3, b: V3, w: number) {
 }
 
 /* The Shure SM7B on a low-profile arm, the flat kind that stays low: it is
-   clamped to the back edge of the main desk, rises a hand's width, then
+   clamped to the left edge of the main desk, rises a hand's width, then
    runs out in two flat sections just over the desk and under the monitors,
    and holds the mic up in front of the chair. The SM7B as it really looks:
    a black tube in a yoke, with two big side knobs, a fat rounded foam
@@ -1114,12 +1114,12 @@ function bar(parent: Object3D, color: Color, a: V3, b: V3, w: number) {
    find that used to sit on the stream light: going live. */
 function buildMic(k: Kit) {
   const { root, add } = k;
-  const clamp: V3 = [0.38, 0.77, 0.1];
+  const clamp: V3 = [0.1, 0.77, 0.48];
   const post: V3 = [clamp[0], 0.86, clamp[2]];
-  const elbow: V3 = [0.5, 0.87, 0.42];
+  const elbow: V3 = [0.44, 0.87, 0.5];
   const tip: V3 = [0.86, 0.88, 0.6];
 
-  // The clamp over the back edge, and the short post
+  // The clamp over the left edge, and the short post
   box(root, C.black, [0.07, 0.06, 0.08], [clamp[0], 0.72 - 0.07, clamp[2]], {
     r: 0.012,
   });

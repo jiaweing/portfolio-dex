@@ -130,7 +130,13 @@ export default function RootLayout({
   modal: React.ReactNode;
 }>) {
   return (
-    <html className={`${geistSans.variable} ${geistMono.variable}`} lang="en">
+    // next-themes sets the theme class and color-scheme on <html> before
+    // React hydrates, so the mismatch on this one element is expected
+    <html
+      className={`${geistSans.variable} ${geistMono.variable}`}
+      lang="en"
+      suppressHydrationWarning
+    >
       <head>
         {process.env.NODE_ENV === "development" && (
           <Script

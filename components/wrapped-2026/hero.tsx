@@ -1,3 +1,4 @@
+import { MILESTONES } from "@/lib/wrapped-2026-data";
 import { HeroParallax } from "./hero-parallax";
 import { HeroScene } from "./hero-scene";
 import type { Vars } from "./parts";
@@ -17,7 +18,7 @@ const STUBS = [
     href: "#founder",
     day: "02",
     title: "New class: Founder",
-    what: "9 achievements unlocked",
+    what: `${MILESTONES.length} achievements unlocked`,
     ink: "var(--amber)",
   },
   {

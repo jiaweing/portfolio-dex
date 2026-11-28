@@ -74,6 +74,28 @@ const PINS: Record<string, { ink: string; art: ReactNode }> = {
     ink: "var(--lime)",
     art: <span className="u26-pin-word">71</span>,
   },
+  // A thumbnail in the making: a layer behind a frame with a cut-out head
+  backstage: {
+    ink: "var(--pink)",
+    art: (
+      <Glyph>
+        <rect {...stroke} height="14" rx="2.5" width="20" x="8" y="5" />
+        <rect
+          fill="var(--paper-3)"
+          height="15"
+          rx="2.5"
+          stroke="var(--ink)"
+          strokeWidth="2.2"
+          width="21"
+          x="4"
+          y="10"
+        />
+        <rect fill="var(--ink)" height="3.5" rx="1.2" width="8" x="7" y="14" />
+        <circle cx="19" cy="16" fill="var(--ink)" r="2.6" />
+        <path d="M14.5 25 C14.5 20.5 23.5 20.5 23.5 25Z" fill="var(--ink)" />
+      </Glyph>
+    ),
+  },
   ryu: {
     ink: "var(--paper-3)",
     art: (
@@ -220,7 +242,7 @@ export function Founder() {
           }
         >
           Nobody hands you this class. You pick it, and then the achievements
-          start coming in. Nine of them this year.
+          start coming in. Ten of them this year.
         </ChapterHead>
         <div className="u26-founder-grid">
           <div className="u26-founder-side">

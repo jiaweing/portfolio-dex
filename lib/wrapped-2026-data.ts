@@ -60,6 +60,13 @@ export const MILESTONES: Milestone[] = [
     body: "Got in with no product. Just an idea people already wanted.",
   },
   {
+    id: "backstage",
+    kicker: "May 16",
+    title: "Shipped Backstage",
+    body: "A Major's second startup. An open-source YouTube thumbnail studio that runs on your machine.",
+    href: "https://backstage.amajor.ai",
+  },
+  {
     id: "ryu",
     kicker: "Oct 29",
     title: "Introduced Ryu to the world",
@@ -108,6 +115,16 @@ export const CODE_STATS = {
   dropDrawerStars: 207,
 };
 
+/* Backstage, A Major's second startup (amajorai/backstage), read from GitHub
+   on 29 Nov 2026. The repo was created on 26 Dec 2025, but 176 of its 198
+   commits and all 30 releases are from 2026, the first (v1.0.2) on 16 May. */
+export const BACKSTAGE = {
+  href: "https://backstage.amajor.ai",
+  repo: "https://github.com/amajorai/backstage",
+  releases: 30,
+  commits2026: 176,
+};
+
 /* 2025, for the sequel. GitHub numbers are for the 2025 calendar year from
    the GraphQL API, read on 28 Nov 2026, public only like the ones above.
    DropDrawer's stars and the startups are as 2025 Wrapped printed them
@@ -152,7 +169,7 @@ export const PROMISES: Promise2025[] = [
     said: "New startups built",
     saidStat: "5",
     saidNote: "2 gave up, 3 in progress",
-    did: "This year one went out to the world, Ryu, and a shelf of tools came with it.",
+    did: "This year two went out to the world, Ryu and Backstage, and a shelf of tools came with them.",
     stamp: "Shipped",
     href: "#builds",
   },
@@ -162,6 +179,7 @@ export const PROMISES: Promise2025[] = [
 export const FIRSTS = [
   "ceo",
   "ryu",
+  "backstage",
   "live",
   "anthropic",
   "block71",

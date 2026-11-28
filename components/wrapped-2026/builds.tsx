@@ -174,8 +174,8 @@ export function Builds() {
           <span className="u26-hand u26-builds-then">
             2025: 5 startups built, 2 gave up, 3 in progress.
           </span>{" "}
-          In 2026 Ryu went out to the world, and these came out of the same
-          crate.
+          In 2026 Ryu and Backstage went out to the world, and these came out of
+          the same crate.
         </p>
       </Rise>
       <ul className="u26-build-grid">
