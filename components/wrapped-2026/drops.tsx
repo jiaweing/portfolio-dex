@@ -3,6 +3,7 @@
 import Image from "next/image";
 import { type ReactNode, useEffect, useRef, useState } from "react";
 import {
+  BACKSTAGE,
   CODE_STATS,
   LAST_YEAR,
   MILESTONES,
@@ -11,8 +12,9 @@ import {
 import { Builds } from "./builds";
 import { ChapterHead, Tilt, useSeen, type Vars } from "./parts";
 
-/* Chapter 4: what shipped. A supply crate that opens into three item cards
-   sorted by rarity (Ryu is the foil one), then a shelf of the standout builds
+/* Chapter 4: what shipped. A supply crate that opens into four item cards
+   sorted by rarity, with A Major's two startups in the middle (Ryu is the
+   foil one, Backstage beside it), then a shelf of the standout builds
    of the year. Every app inside Ryu is still there, folded away in a drawer
    for anyone who wants the full list. */
 
@@ -202,6 +204,23 @@ const REPO_ART = (
   </svg>
 );
 
+// A thumbnail being made: layers stacked behind a 16:9 frame, a cut-out
+// head and a bold title bar
+const STUDIO_ART = (
+  <svg aria-hidden="true" viewBox="0 0 120 90">
+    <g stroke="var(--ink)" strokeLinejoin="round" strokeWidth="3.5">
+      <rect fill="var(--paper-3)" height="50" rx="7" width="84" x="26" y="6" />
+      <rect fill="var(--paper-3)" height="50" rx="7" width="84" x="18" y="14" />
+      <rect fill="var(--tier)" height="50" rx="7" width="84" x="10" y="22" />
+      <circle cx="74" cy="42" fill="var(--paper-3)" r="10" />
+      <path d="M58 72 Q58 55 74 55 Q90 55 90 72Z" fill="var(--paper-3)" />
+      <rect fill="var(--ink)" height="10" rx="3" width="34" x="18" y="32" />
+      <rect fill="var(--paper-3)" height="8" rx="3" width="24" x="18" y="48" />
+      <path d="M36 84 h48" strokeLinecap="round" />
+    </g>
+  </svg>
+);
+
 function Inventory() {
   return (
     <details className="u26-inv">
@@ -284,7 +303,7 @@ export function Drops() {
               art={DRAWER_ART}
               go="DropDrawer on GitHub"
               href="https://github.com/jiaweing/DropDrawer"
-              index={1}
+              index={2}
               ink="var(--cyan)"
               name="DropDrawer"
               open={open}
@@ -328,8 +347,29 @@ export function Drops() {
               {RYU?.body} Introduced to the world on Oct 29.
             </Card>
             <Card
+              art={STUDIO_ART}
+              go="backstage.amajor.ai"
+              href={BACKSTAGE.href}
+              index={1}
+              ink="var(--pink)"
+              name="Backstage"
+              open={open}
+              stats={[
+                { value: String(BACKSTAGE.releases), label: "releases" },
+                {
+                  value: String(BACKSTAGE.commits2026),
+                  label: "commits this year",
+                },
+              ]}
+              tier="Legendary"
+            >
+              A Major&apos;s second startup. An open-source YouTube thumbnail
+              studio that runs on your machine, with layers, video frame grabs,
+              local background removal and Gemini images. First release in May.
+            </Card>
+            <Card
               art={REPO_ART}
-              index={2}
+              index={3}
               ink="var(--magenta)"
               name="The A Major shelf"
               open={open}
