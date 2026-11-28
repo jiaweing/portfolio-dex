@@ -1047,9 +1047,11 @@ const ALEX = { w: 0.36, d: 0.58, h: 0.76, castor: 0.06 };
 const BOARD = { r: 0.02, corner: 0.035 };
 /** Where the three end, just short of the door wall */
 const RUN_END = D - 0.05;
-const STORE_Z = RUN_END - ALEX.w / 2;
-const ALEX_Z = STORE_Z - ALEX.w - 0.015;
-const MALM_Z = ALEX_Z - ALEX.w / 2 - 0.02 - MALM.w / 2;
+// From the desk toward the door: MALM, then the ALEX storage unit, then the
+// ALEX drawer unit by the door.
+const ALEX_Z = RUN_END - ALEX.w / 2;
+const STORE_Z = ALEX_Z - ALEX.w - 0.015;
+const MALM_Z = STORE_Z - ALEX.w / 2 - 0.02 - MALM.w / 2;
 /** The middle of the top of the two ALEX units, where the tree stands */
 export const ALEX_TOP: V3 = [ALEX.d / 2, ALEX.h, (STORE_Z + ALEX_Z) / 2];
 
@@ -1112,7 +1114,7 @@ const ALEX_FACE = ALEX.d / 2 + 0.0115;
 function buildDrawersAndTheFan(k: Kit) {
   const { root, add, idles } = k;
 
-  // ALEX storage unit on castors, by the door: one door, with the scoop on
+  // ALEX storage unit on castors, in the middle: one door, with the scoop on
   // its opening edge a little over half way up
   const store = alexUnit(root, STORE_Z);
   const door = { h: ALEX_OPEN.h - 0.004, w: ALEX_OPEN.w - 0.004 };
