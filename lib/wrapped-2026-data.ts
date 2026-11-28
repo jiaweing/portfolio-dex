@@ -104,7 +104,7 @@ export const CODE_STATS = {
   ryuApps: 72,
   models: 400,
   mcpTools: 250,
-  ryuStars: 45,
+  ryuStars: 47,
   dropDrawerStars: 207,
 };
 
@@ -182,7 +182,7 @@ export interface Build {
     | "eye"
     | "hand"
     | "brain"
-    | "sdk"
+    | "night"
     | "skills"
     | "chat"
     | "gate"
@@ -227,23 +227,23 @@ export const BUILDS: Build[] = [
     ink: "var(--pink)",
   },
   {
-    id: "ryu-sdk",
-    name: "Ryu SDK",
-    line: "Call Ryu and build plugins from TypeScript, Rust, Python, Go, Java, C#, Swift or Kotlin.",
-    href: "https://github.com/amajorai/ryu-sdk",
-    go: "amajorai/ryu-sdk",
-    tags: ["8 languages"],
-    art: "sdk",
+    id: "updatenight",
+    name: "Update Night",
+    line: "A catalog of AI dev tools, skills and MCP servers, with a terminal app and an MCP server to search it.",
+    href: "https://updatenight.com",
+    go: "updatenight.com",
+    tags: ["Catalog", "CLI", "MCP"],
+    art: "night",
     ink: "var(--amber)",
   },
   {
-    id: "skills",
-    name: "The .md skills",
-    line: "Claude Code skills that each turn one dev chore into a command: ship, spec, fix, vibe and more.",
-    href: "https://github.com/amajorai/skills",
-    go: "amajorai/skills",
-    tags: ["Claude Code"],
-    stat: "9 skills",
+    id: "md",
+    name: "The .md series",
+    line: "Claude Code workflows, one per job: ship.md ships features, spec.md turns a task into issues, fix.md hunts bugs and party.md works a kanban board around the clock.",
+    href: "https://github.com/amajorai/amajor.md",
+    go: "amajorai/amajor.md",
+    tags: ["Claude Code", "Skills"],
+    stat: "10 repos",
     art: "skills",
     ink: "var(--lime)",
   },

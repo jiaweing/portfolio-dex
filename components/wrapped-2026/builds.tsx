@@ -45,13 +45,16 @@ const ART: Record<Build["art"], ReactNode> = {
       <path d="M36 21 h12 M36 43 h20 M36 65 h14" />
     </g>
   ),
-  // Brackets round a plug: an SDK
-  sdk: (
+  // A crescent moon over a short list: a catalog you read at night
+  night: (
     <g {...S}>
-      <path d="M36 16 L18 41 L36 66" fill="none" strokeWidth="5" />
-      <path d="M84 16 L102 41 L84 66" fill="none" strokeWidth="5" />
-      <rect fill="var(--build)" height="30" rx="7" width="34" x="43" y="30" />
-      <path d="M52 22 v8 M68 22 v8 M60 60 v12" />
+      <path
+        d="M44 10 A22 22 0 1 0 66 40 A17 17 0 1 1 44 10Z"
+        fill="var(--build)"
+      />
+      <path d="M88 14 v10 M83 19 h10 M100 34 v6 M97 37 h6" />
+      <rect fill="var(--paper-3)" height="26" rx="6" width="64" x="44" y="50" />
+      <path d="M54 59 h26 M54 67 h40" />
     </g>
   ),
   // A fan of .md cards: skills
