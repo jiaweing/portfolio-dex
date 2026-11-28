@@ -60,6 +60,13 @@ export const MILESTONES: Milestone[] = [
     body: "Got in with no product. Just an idea people already wanted.",
   },
   {
+    id: "backstage",
+    kicker: "May 16",
+    title: "Shipped Backstage",
+    body: "A Major's second startup. An open-source YouTube thumbnail studio that runs on your machine.",
+    href: "https://backstage.amajor.ai",
+  },
+  {
     id: "ryu",
     kicker: "Oct 29",
     title: "Introduced Ryu to the world",
@@ -172,6 +179,7 @@ export const PROMISES: Promise2025[] = [
 export const FIRSTS = [
   "ceo",
   "ryu",
+  "backstage",
   "live",
   "anthropic",
   "block71",
