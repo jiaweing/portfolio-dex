@@ -164,6 +164,7 @@ export function CommandPalette({ open, onOpenChange }: CommandPaletteProps) {
 
   return (
     <CommandDialog
+      className="site-command"
       commandClassName="p-0"
       description="Search pages"
       filter={searchFilter}
@@ -292,7 +293,10 @@ export function CommandPalette({ open, onOpenChange }: CommandPaletteProps) {
           </CommandGroup>
         </ScrollFadeEffect>
       </CommandList>
-      <div className="hidden items-center gap-4 px-4 py-2 text-muted-foreground sm:flex">
+      <div
+        className="hidden items-center gap-4 px-4 py-2 text-muted-foreground sm:flex"
+        data-site-chrome="command-footer"
+      >
         <span className="flex items-center gap-1 text-muted-foreground text-xs">
           <kbd className="rounded bg-popover px-1 py-0.5 font-mono text-[10px]">
             ⌃.

@@ -263,6 +263,17 @@ export function YouTubeLiveFloat() {
     </span>
   );
 
+  // 2026 Wrapped: the avatar is the way home, with no stream popover
+  if (pathname === "/2026") {
+    return (
+      <div className={wrapperCls} data-site-chrome="avatar">
+        <Link aria-label="Home" className="relative block" href="/">
+          <SantaAvatar className="size-10" />
+        </Link>
+      </div>
+    );
+  }
+
   // Offline with replay
   if (!effectiveStatus.isLive && effectiveStatus.latestReplay) {
     return (
