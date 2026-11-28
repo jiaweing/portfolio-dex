@@ -61,7 +61,7 @@ export const MILESTONES: Milestone[] = [
   },
   {
     id: "backstage",
-    kicker: "May 16",
+    kicker: "May 12",
     title: "Shipped Backstage",
     body: "A Major's second startup. An open-source YouTube thumbnail studio that runs on your machine.",
     href: "https://backstage.amajor.ai",
@@ -117,11 +117,12 @@ export const CODE_STATS = {
 
 /* Backstage, A Major's second startup (amajorai/backstage), read from GitHub
    on 29 Nov 2026. The repo was created on 26 Dec 2025, but 176 of its 198
-   commits and all 30 releases are from 2026, the first (v1.0.2) on 16 May. */
+   commits and all 32 releases are from 2026: v1.0.0 on 12 May, v1.5.3 on
+   17 Jun. */
 export const BACKSTAGE = {
   href: "https://backstage.amajor.ai",
   repo: "https://github.com/amajorai/backstage",
-  releases: 30,
+  releases: 32,
   commits2026: 176,
 };
 
