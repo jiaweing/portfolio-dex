@@ -24,6 +24,7 @@ import {
   WebGLRenderer,
 } from "three";
 import type { WrappedData } from "../../types";
+import { skyPhase } from "../season";
 import { type Actor, buildRoom, HOME_AZ, type Logos, ROOM } from "./build";
 import { createMats, foilAt, foilSlice, INK_LIST, oklch } from "./kit";
 import { createScreens, type Fonts } from "./screens";
@@ -194,6 +195,9 @@ export async function createRoom(o: RoomOptions): Promise<RoomHandle> {
   };
   let dark = o.dark;
   let night = dark ? 1 : 0;
+  // Decided here, on the client, so the server never has to guess the hour
+  let sky = skyPhase();
+  let skyAt = 0;
   const applyLight = (time: number) => {
     hemi.color.copy(DAY.sky).lerp(NIGHT.sky, night);
     hemi.groundColor.copy(DAY.ground).lerp(NIGHT.ground, night);
@@ -204,8 +208,13 @@ export async function createRoom(o: RoomOptions): Promise<RoomHandle> {
     desk.intensity = NIGHT.desk * night;
     strip.color.copy(foilAt(time * 0.03 + 0.55));
     desk.color.copy(foilAt(time * 0.03 + 0.1));
+    // The window follows the visitor's own clock, not the site's theme
+    if (time - skyAt > 60) {
+      skyAt = time;
+      sky = skyPhase();
+    }
     const glass = room.glass.material as MeshBasicMaterial;
-    const want = night > 0.5 ? screens.night.tex : screens.day.tex;
+    const want = screens.skies[sky].tex;
     if (glass.map !== want) {
       glass.map = want;
       glass.needsUpdate = true;
@@ -473,7 +482,7 @@ export async function createRoom(o: RoomOptions): Promise<RoomHandle> {
     room.idle(time, still ? 0 : dt);
     if (time - snowAt > 0.045) {
       snowAt = time;
-      screens.snow(time, night > 0.5);
+      screens.snow(time, sky);
     }
     moveMarkers(ease);
     moveConfetti();

@@ -8,6 +8,7 @@ import {
   DoubleSide,
   Group,
   type Material,
+  Matrix4,
   Mesh,
   MeshBasicMaterial,
   type Object3D,
@@ -36,16 +37,19 @@ import {
 import type { Screens } from "./screens";
 import { softBox, softPlane } from "./soft";
 
-/* The room itself. It follows the real one, wall by wall. The window wall
-   has both desks in one line: the main desk on the left with its two
-   monitors, the tall third one and the SM7B on its boom arm, then the
-   second desk in front of the curtain with the white chair, running all the
-   way into the corner. The high shelf and the air conditioner sit above.
-   The wardrobe stands on the next wall, just past the end of that desk, with
-   the neon on top. Then straight to the bed, which runs along the far wall
-   with its row of plush toys under the wavy light. The TV and the
-   door close the loop, and the IKEA MALM and two ALEX units run along the
-   left wall to just short of the door. The mess is left out. Sizes are in metres, more or less. */
+/* The room itself. It follows the real one, wall by wall, and the gear on
+   the desks follows the gear page. The window wall has both desks in one
+   line, both topped with IKEA SÄLJAN worktops: the main desk on the left
+   with the 43 inch PRISM+, the Dell on its end and the SM7B on a low arm,
+   then the second desk in front of the curtain, its right end on an ALEX,
+   with the white chair, running all the way into the corner. The high
+   shelf and the air conditioner sit above. The wardrobe stands on the next
+   wall, just past the end of that desk, with the neon on top. Then the
+   queen bed along the far wall, with its row of plush toys under the wavy
+   light, and a third ALEX at its foot. The TV and the door close the loop,
+   and the IKEA MALM and two ALEX units run along the left wall from the
+   end of the main desk. The mess is left out. Sizes are in metres, more or
+   less. */
 
 export const ROOM = { w: 4.4, d: 3.5, h: 2.7 };
 /** Where the camera rests: on the window wall, a little from the left */
@@ -178,26 +182,6 @@ function picture(
   }
   const geo = round > 0 ? softPlane(w, h, round) : new PlaneGeometry(w, h);
   return plain(parent, geo, mat, at, [0, rotY, 0]);
-}
-
-/** A screen on a stand, facing +z, standing on `at` */
-function monitor(
-  parent: Object3D,
-  at: V3,
-  w: number,
-  h: number,
-  tex: Texture,
-  rotY: number,
-  neck = 0.14
-) {
-  const g = group(parent, at, true);
-  g.rotation.y = rotY;
-  cyl(g, C.black, [0.09, 0.11, 0.02], [0, 0, -0.04]);
-  box(g, C.black, [0.035, neck + h / 2, 0.035], [0, 0.02, -0.045]);
-  const head = group(g, [0, neck, 0], true);
-  box(head, C.black, [w + 0.04, h + 0.04, 0.03], [0, 0, 0], { corner: 0.03 });
-  picture(head, tex, w, h, [0, (h + 0.04) / 2, 0.0165], 0, false, 0.014);
-  return { g, head };
 }
 
 /** A Secretlab gaming chair, facing +z, like the two in the room. The seat
@@ -522,19 +506,41 @@ function fan(parent: Object3D, at: V3, stem: number, r: number) {
 function buildShell(k: Kit) {
   const { root, foil, walls } = k;
 
-  // The slab the room stands on. Its corners turn with the walls above them.
-  const slab = { r: 0.05, corner: CORNER };
-  box(root, C.floor, [W + T * 2, 0.3, D + T * 2], [W / 2, -0.3, D / 2], {
-    ...slab,
+  // The slab the room stands on. The floor inside the walls stays put. The
+  // strip under each wall belongs to that wall and drops with it, so when a
+  // wall is out of the way the floor ends where the wall stood, and the bed
+  // and the cabinets that stood against it sit right on the edge.
+  const inside = { r: 0.012, corner: 0.012 };
+  box(root, C.floor, [W, 0.3, D], [W / 2, -0.3, D / 2], {
+    ...inside,
     flush: true,
   });
-  box(
-    root,
-    C.plinth,
-    [W + T * 2, 0.14, D + T * 2],
-    [W / 2, -0.44, D / 2],
-    slab
+  box(root, C.plinth, [W, 0.14, D], [W / 2, -0.44, D / 2], inside);
+  // A footing: floor over plinth, the same length as its wall. The long ones
+  // own the corners, as their walls do, and turn them the same way.
+  const footing = (
+    id: WallId,
+    size: [number, number],
+    at: [number, number],
+    corner: [number, number, number, number]
+  ) => {
+    const g = walls[id].node;
+    const soft = { r: 0.05, corner, axis: "y" as const };
+    box(g, C.floor, [size[0], 0.3, size[1]], [at[0], -0.3, at[1]], {
+      ...soft,
+      flush: true,
+    });
+    box(g, C.plinth, [size[0], 0.14, size[1]], [at[0], -0.44, at[1]], soft);
+  };
+  footing("n", [W + T * 2, T], [W / 2, -T / 2], [EDGE, EDGE, CORNER, CORNER]);
+  footing(
+    "s",
+    [W + T * 2, T],
+    [W / 2, D + T / 2],
+    [CORNER, CORNER, EDGE, EDGE]
   );
+  footing("w", [T, D], [-T / 2, D / 2], [EDGE, EDGE, EDGE, EDGE]);
+  footing("e", [T, D], [W + T / 2, D / 2], [EDGE, EDGE, EDGE, EDGE]);
 
   // The window wall and the door wall run the full width and own the corners
   // A wall is a soft slab: its top is rolled over, and the two long ones
@@ -620,7 +626,7 @@ function buildWindowWall(k: Kit) {
   box(n, C.trim, [1.3, 1.4, 0.05], [cx, 0.9, 0.025], { corner: 0.09 });
   const glass = picture(
     n,
-    screens.day.tex,
+    screens.skies.day.tex,
     WINDOW.w,
     WINDOW.h,
     [cx, WINDOW.y, 0.052],
@@ -655,97 +661,376 @@ function buildWindowWall(k: Kit) {
   return glass;
 }
 
+/** A static group turned about y. Unlike `turned`, it welds with the room. */
+function spun(parent: Object3D, at: V3, rotY: number) {
+  const g = group(parent, at);
+  g.rotation.y = rotY;
+  return g;
+}
+
+/* IKEA SÄLJAN worktop, white/light grey stone effect: a pale grey top with
+   faint darker veins running through it */
+const STONE = oklch(0.93, 0.005, 250);
+const VEIN = oklch(0.84, 0.008, 250);
+function worktop(
+  k: Kit,
+  size: [number, number, number],
+  at: V3,
+  veins: number
+) {
+  box(k.root, STONE, size, at, { corner: 0.08, r: 0.012 });
+  const top = at[1] + size[1] + 0.0006;
+  for (let i = 0; i < veins; i++) {
+    const vein = shape(
+      k.root,
+      new BoxGeometry(0.12 + k.rand() * 0.22, 0.001, 0.003 + k.rand() * 0.003),
+      VEIN,
+      [
+        at[0] + (k.rand() - 0.5) * (size[0] - 0.3),
+        top,
+        at[2] + (k.rand() - 0.5) * (size[2] - 0.2),
+      ]
+    );
+    vein.rotation.y = (k.rand() - 0.5) * 1.2;
+  }
+}
+
+/** Keyboard rows in key units; a negative number is a gap */
+type KeyRows = number[][];
+const ROWS_75: KeyRows = [
+  [1, -0.25, 1, 1, 1, 1, -0.25, 1, 1, 1, 1, -0.25, 1, 1, 1, 1, -1.25, 1],
+  [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 2, 1],
+  [1.5, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1.5, 1],
+  [1.75, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 2.25, 1],
+  [2.25, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1.75, 1, 1],
+  [1.25, 1.25, 1.25, 6.25, 1, 1, 1, 1, 1, 1],
+];
+const ROWS_60: KeyRows = [
+  [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 2],
+  [1.5, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1.5],
+  [1.75, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 2.25],
+  [2.25, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 2.75],
+  [1.25, 1.25, 1.25, 6.25, 1.25, 1.25, 1.25, 1.25],
+];
+
+/** A keyboard, front edge toward +z, standing on `at`: a case with its
+    keys in real rows. `glow` lights the plate so it shows between keys. */
+function keyboard(
+  k: Kit,
+  parent: Object3D,
+  at: V3,
+  rotY: number,
+  o: {
+    w: number;
+    d: number;
+    h: number;
+    body: Color;
+    cap: Color;
+    rows: KeyRows;
+    glow?: boolean;
+  }
+) {
+  const g = spun(parent, at, rotY);
+  box(g, o.body, [o.w, o.h, o.d], [0, 0, 0], { r: 0.006, corner: 0.012 });
+  const rim = 0.01;
+  const units = o.rows[0].reduce((a, n) => a + Math.abs(n), 0);
+  const u = (o.w - rim * 2) / units;
+  const deep = (o.d - rim * 2) / o.rows.length;
+  if (o.glow) {
+    k.foil(
+      g,
+      softBox([o.w - rim * 1.6, 0.003, o.d - rim * 1.6], { r: 0.001 }),
+      [0, o.h + 0.0015, 0],
+      0,
+      0.55
+    );
+  }
+  o.rows.forEach((row, r) => {
+    let x = -o.w / 2 + rim;
+    const z = -o.d / 2 + rim + deep * (r + 0.5);
+    for (const n of row) {
+      const span = Math.abs(n) * u;
+      if (n > 0) {
+        shape(g, new BoxGeometry(span - 0.0022, 0.009, deep - 0.0022), o.cap, [
+          x + span / 2,
+          o.h + 0.0075,
+          z,
+        ]);
+      }
+      x += span;
+    }
+  });
+  return g;
+}
+
+/** Logitech G502 LIGHTSPEED, nose toward -z: black and angular, a wide
+    thumb shelf, a metal wheel and the lit G on the palm */
+function g502(parent: Object3D, at: V3, rotY: number) {
+  const g = spun(parent, at, rotY);
+  ball(g, C.black, 0.04, [0, 0.016, 0.004], { squash: [0.85, 0.5, 1.55] });
+  box(g, C.coal, [0.03, 0.01, 0.07], [-0.034, 0, 0.012], {
+    r: 0.004,
+    rot: [0, 0.12, 0],
+  });
+  box(g, C.coal, [0.018, 0.02, 0.05], [0.032, 0.004, -0.01], { r: 0.006 });
+  cyl(g, C.grey, [0.008, 0.008, 0.012], [0, 0.028, -0.032], {
+    rot: [0, 0, TURN],
+  });
+  ball(g, INK.cyan, 0.007, [0, 0.036, 0.03], {
+    glow: true,
+    squash: [1, 0.4, 1],
+  });
+  return g;
+}
+
+/** Logitech MX Master 3 in Graphite, nose toward -z: a big sculpted body,
+    a thumb rest on the left with its side wheel, and the steel wheel */
+function mxMaster(parent: Object3D, at: V3, rotY: number) {
+  const g = spun(parent, at, rotY);
+  const graphite = oklch(0.42, 0.008, 260);
+  ball(g, graphite, 0.042, [0.004, 0.02, 0.006], { squash: [0.95, 0.6, 1.45] });
+  ball(g, oklch(0.34, 0.008, 260), 0.026, [-0.034, 0.012, 0.016], {
+    squash: [0.9, 0.55, 1.6],
+  });
+  cyl(g, C.grey, [0.008, 0.008, 0.012], [0.004, 0.04, -0.034], {
+    rot: [0, 0, TURN],
+  });
+  cyl(g, C.grey, [0.006, 0.006, 0.018], [-0.044, 0.018, 0.004], {
+    rot: [TURN, 0, 0],
+  });
+  return g;
+}
+
+/** Focusrite Scarlett 2i2, front toward +z: the red sleeve, the black front
+    with two inputs, two gain knobs in green halos and the big monitor knob */
+function scarlett(parent: Object3D, at: V3, rotY: number) {
+  const g = spun(parent, at, rotY);
+  const red = oklch(0.52, 0.2, 25);
+  box(g, red, [0.18, 0.0475, 0.11], [0, 0, 0], { r: 0.008, corner: 0.012 });
+  box(g, C.black, [0.172, 0.04, 0.006], [0, 0.004, 0.055], { r: 0.003 });
+  const face = 0.06;
+  for (const x of [-0.072, -0.044]) {
+    cyl(g, C.coal, [0.01, 0.01, 0.004], [x, 0.024, face], {
+      rot: [TURN, 0, 0],
+    });
+  }
+  for (const x of [-0.012, 0.016]) {
+    cyl(g, INK.green, [0.011, 0.011, 0.003], [x, 0.024, face], {
+      rot: [TURN, 0, 0],
+      glow: true,
+    });
+    cyl(g, C.black, [0.008, 0.008, 0.008], [x, 0.024, face + 0.001], {
+      rot: [TURN, 0, 0],
+    });
+  }
+  cyl(g, C.black, [0.014, 0.014, 0.012], [0.052, 0.024, face + 0.002], {
+    rot: [TURN, 0, 0],
+  });
+  cyl(g, C.coal, [0.006, 0.006, 0.006], [0.078, 0.024, face], {
+    rot: [TURN, 0, 0],
+  });
+  return g;
+}
+
+/** Sony WH-1000XM5 in black, lying flat: two smooth oval cups and the thin
+    band between them */
+function xm5(parent: Object3D, at: V3, rotY: number) {
+  const g = spun(parent, at, rotY);
+  for (const side of [-1, 1]) {
+    ball(g, C.black, 0.045, [side * 0.075, 0.018, 0], {
+      squash: [0.75, 0.42, 1.05],
+    });
+    ball(g, C.coal, 0.03, [side * 0.075, 0.034, 0], {
+      squash: [0.75, 0.15, 1.05],
+    });
+  }
+  const band = new CatmullRomCurve3(
+    Array.from({ length: 9 }, (_, i) => {
+      const a = Math.PI * (i / 8);
+      return new Vector3(
+        -Math.cos(a) * 0.075,
+        0.012,
+        -0.04 - Math.sin(a) * 0.1
+      );
+    })
+  );
+  shape(g, new TubeGeometry(band, 24, 0.008, 6, false), C.black, [0, 0, 0]);
+  return g;
+}
+
+/** The front edge of the main desk, where the cabinets on the left wall start */
+const DESK_FRONT = 0.47 + 0.4;
+
 /* The main desk (window wall, left) */
 function buildMainDesk(k: Kit) {
   const { root, screens, add, foil } = k;
 
   // It runs left almost to the wall
-  box(root, C.wood, [2.38, 0.05, 0.8], [1.25, 0.72, 0.47], { corner: 0.08 });
+  worktop(k, [2.38, 0.05, 0.8], [1.25, 0.72, DESK_FRONT - 0.4], 9);
   for (const x of [0.16, 2.28]) {
     box(root, C.black, [0.1, 0.72, 0.08], [x, 0, 0.44]);
     box(root, C.black, [0.1, 0.03, 0.7], [x, 0, 0.46]);
   }
   // The glow behind the monitors
   foil(root, softBox([1.36, 0.06, 0.05]), [1.42, 0.8, 0.11], 0.1, 0.5);
-  // Two light bars, left of the monitors
-  for (const [i, x] of [0.56, 0.64].entries()) {
-    box(root, C.black, [0.06, 0.02, 0.06], [x, 0.77, 0.13]);
-    foil(
-      root,
-      softBox([0.035, 0.9, 0.035], { r: 0.017 }),
-      [x, 1.24, 0.13],
-      0.1 + i * 0.45,
-      0.16 + i * 0.45
+  // One rainbow light stick, left of the monitors. It is made lying along x
+  // and stood up, so the rainbow runs up its length.
+  box(root, C.black, [0.07, 0.02, 0.07], [0.6, 0.77, 0.13]);
+  foil(
+    root,
+    softBox([0.9, 0.04, 0.04], { r: 0.019 }),
+    [0.6, 1.24, 0.13],
+    0,
+    0.6,
+    [0, 0, TURN]
+  );
+  // The Yunzii AL75: a silver aluminium case, Aifei Stealth caps in one dark
+  // charcoal, and the thin light bar beside the arrows
+  const yunzii = keyboard(k, root, [1.32, 0.77, 0.68], 0, {
+    w: 0.315,
+    d: 0.138,
+    h: 0.026,
+    body: oklch(0.84, 0.006, 250),
+    cap: oklch(0.33, 0.008, 270),
+    rows: ROWS_75,
+  });
+  box(yunzii, INK.cyan, [0.03, 0.004, 0.004], [0.06, 0.03, 0.066], {
+    glow: true,
+  });
+  // The desk mat, the G502 and a cup
+  box(root, C.coal, [0.3, 0.006, 0.27], [1.86, 0.77, 0.68]);
+  g502(root, [1.86, 0.776, 0.68], -0.1);
+  cyl(root, C.cream, [0.04, 0.032, 0.11], [2.1, 0.77, 0.56]);
+  // The Scarlett 2i2 for the SM7B, and the XM5s put down beside it
+  scarlett(root, [0.5, 0.77, 0.66], 0.35);
+  xm5(root, [0.2, 0.77, 0.68], 0.5);
+
+  // The PRISM+ Q43-QE: a 43 inch screen on two splayed feet with next to no
+  // bezel. It is big enough to show two windows side by side.
+  const TV = { w: 0.955, h: 0.54 };
+  const tv = group(root, [1.38, 0.77, 0.3], true);
+  for (const side of [-1, 1]) {
+    const foot = spun(tv, [side * 0.4, 0, 0.02], side * 0.4);
+    box(foot, C.coal, [0.03, 0.012, 0.2], [0, 0, 0], { r: 0.005 });
+    box(foot, C.coal, [0.022, 0.07, 0.022], [0, 0, -0.04], { r: 0.006 });
+  }
+  const tvHead = group(tv, [0, 0.07, 0], true);
+  box(tvHead, C.black, [TV.w + 0.012, TV.h + 0.012, 0.03], [0, 0, 0], {
+    corner: 0.012,
+  });
+  box(tvHead, oklch(0.26, 0.04, 285), [TV.w, TV.h, 0.002], [0, 0.006, 0.015], {
+    glow: true,
+  });
+  const win = { w: 0.455, h: 0.256 };
+  for (const [i, tex] of [screens.left, screens.right].entries()) {
+    picture(
+      tvHead,
+      tex,
+      win.w,
+      win.h,
+      [(i - 0.5) * 0.47, 0.006 + TV.h / 2, 0.0168],
+      0,
+      false,
+      0.01
     );
   }
-  // Keyboard, desk mat, mouse and a cup
-  box(root, C.grey, [0.44, 0.022, 0.17], [1.32, 0.77, 0.68]);
-  box(root, C.cream, [0.4, 0.012, 0.13], [1.32, 0.792, 0.68]);
-  box(root, INK.pink, [0.03, 0.014, 0.03], [1.13, 0.792, 0.725]);
-  box(root, INK.cyan, [0.06, 0.014, 0.03], [1.5, 0.792, 0.725]);
-  box(root, C.coal, [0.3, 0.006, 0.27], [1.86, 0.77, 0.68]);
-  ball(root, C.black, 0.035, [1.86, 0.795, 0.68], {
-    squash: [1, 0.6, 1.5],
-  });
-  cyl(root, C.cream, [0.04, 0.032, 0.11], [2.1, 0.77, 0.56]);
-
-  // The two monitors
-  const monA = monitor(root, [1.04, 0.77, 0.3], 0.64, 0.36, screens.left, 0.14);
-  const monB = monitor(
-    root,
-    [1.72, 0.77, 0.3],
-    0.64,
-    0.36,
-    screens.right,
-    -0.14
-  );
-  k.refs.monitor = monA.head;
+  ball(tvHead, C.grey, 0.005, [0, 0.001, 0.016]);
+  k.refs.monitor = tvHead;
   const monitors = group(root, [1.38, 0.77, 0.3], true);
   add("monitors", monitors, {
-    hit: [1.45, 0.6, 0.3],
+    hit: [1.0, 0.66, 0.3],
     hitAt: [0, 0.36, 0.03],
     top: 0.72,
     zoom: 2.5,
     dur: 1.5,
     react: (p) => {
       screens.drawMonitors(easeOut(p));
-      const s = 1 + 0.07 * arc(part(p, 0, 0.35));
-      monA.head.scale.setScalar(s);
-      monB.head.scale.setScalar(s);
+      tvHead.scale.setScalar(1 + 0.05 * arc(part(p, 0, 0.35)));
     },
   });
-  // The monitors lift with their marker's group
-  monitors.attach(monA.g);
-  monitors.attach(monB.g);
+  // The screen lifts with its marker's group
+  monitors.attach(tv);
 
-  // The third screen, stood on its end at the right of the desk and turned in
-  monitor(root, [2.29, 0.77, 0.36], 0.36, 0.62, screens.code.tex, -0.5, 0.16);
-  // The tablet on its arm, in front of it
-  box(root, C.black, [0.025, 0.2, 0.025], [2.3, 0.77, 0.76]);
-  box(root, C.coal, [0.3, 0.21, 0.016], [2.26, 0.94, 0.76], {
-    rot: [-0.3, -0.5, 0],
+  // The Dell S2721DS, turned on its end at the right of the desk and angled
+  // in: a flat silver foot, a slim silver column and a silver back
+  const silver = oklch(0.86, 0.006, 250);
+  const dell = spun(root, [2.29, 0.77, 0.36], -0.5);
+  box(dell, silver, [0.22, 0.012, 0.16], [0, 0, -0.03], {
+    r: 0.005,
+    corner: 0.03,
   });
+  box(dell, silver, [0.05, 0.32, 0.024], [0, 0.012, -0.07], { r: 0.008 });
+  const dellHead = group(dell, [0, 0.15, -0.03]);
+  box(dellHead, silver, [0.36, 0.6, 0.03], [0, 0.01, -0.018], {
+    corner: 0.03,
+  });
+  box(dellHead, C.black, [0.375, 0.635, 0.012], [0, 0, 0.002], {
+    corner: 0.012,
+  });
+  picture(
+    dellHead,
+    screens.code.tex,
+    0.36,
+    0.615,
+    [0, 0.32, 0.0085],
+    0,
+    false,
+    0.008
+  );
 
-  // The phone on its stand
-  const phone = group(root, [1.63, 0.77, 0.52], true);
-  box(phone, C.coal, [0.09, 0.02, 0.09], [0, 0, 0]);
-  const handset = group(phone, [0, 0.02, 0], true);
-  handset.rotation.set(0, -0.2, 0);
-  box(handset, C.black, [0.095, 0.19, 0.014], [0, 0, 0], {
-    rot: [-0.22, 0, 0],
+  // The iPad Air on its arm in front of it, stood on end, with the hills on
+  box(root, C.black, [0.025, 0.2, 0.025], [2.3, 0.77, 0.76]);
+  const ipad = spun(root, [2.27, 0.92, 0.76], -0.5);
+  const slate = group(ipad, [0, 0, 0]);
+  slate.rotation.x = -0.28;
+  box(slate, oklch(0.5, 0.006, 260), [0.179, 0.248, 0.007], [0, 0, 0], {
+    r: 0.003,
     corner: 0.018,
   });
-  const phoneScreen = picture(
-    handset,
-    screens.phone.tex,
-    0.08,
+  picture(
+    slate,
+    screens.hills.tex,
     0.165,
-    [0, 0.096, 0.012],
+    0.234,
+    [0, 0.124, 0.0045],
     0,
     false,
     0.012
   );
-  phoneScreen.rotation.x = -0.22;
+
+  // The iPhone 14 Pro Max on its stand: the Dynamic Island on the screen
+  // and the square bump with three cameras on the back
+  const phone = group(root, [1.63, 0.77, 0.52], true);
+  box(phone, C.coal, [0.09, 0.02, 0.09], [0, 0, 0]);
+  const handset = group(phone, [0, 0.02, 0], true);
+  handset.rotation.set(0, -0.2, 0);
+  const slab = group(handset, [0, 0, 0], true);
+  slab.rotation.x = -0.22;
+  box(slab, C.black, [0.08, 0.165, 0.009], [0, 0, 0], { corner: 0.012 });
+  picture(
+    slab,
+    screens.phone.tex,
+    0.072,
+    0.156,
+    [0, 0.0825, 0.0048],
+    0,
+    false,
+    0.01
+  );
+  box(slab, C.black, [0.02, 0.006, 0.002], [0, 0.149, 0.0055], { r: 0.0009 });
+  box(slab, C.coal, [0.036, 0.036, 0.004], [-0.016, 0.12, -0.0062], {
+    r: 0.002,
+    corner: 0.008,
+  });
+  for (const [x, y] of [
+    [-0.025, 0.146],
+    [-0.025, 0.128],
+    [-0.008, 0.137],
+  ]) {
+    cyl(slab, C.black, [0.0068, 0.0068, 0.004], [x, y, -0.008], {
+      rot: [TURN, 0, 0],
+    });
+  }
   add("phone", phone, {
     hit: [0.24, 0.34, 0.24],
     hitAt: [0, 0.14, 0],
@@ -799,83 +1084,77 @@ function buildPC(k: Kit) {
   });
 }
 
-/** A round rod from a to b, for arms and stands */
-function rod(parent: Object3D, color: Color, a: V3, b: V3, r: number) {
+/** A flat bar from a to b, lying flat side up, for low arms */
+function bar(parent: Object3D, color: Color, a: V3, b: V3, w: number) {
   const from = new Vector3(...a);
   const to = new Vector3(...b);
   const run = to.clone().sub(from);
   const mesh = shape(
     parent,
-    new CylinderGeometry(r, r, run.length(), 10),
+    softBox([w, run.length(), 0.016], { r: 0.006 }),
     color,
     [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2, (a[2] + b[2]) / 2]
   );
-  mesh.quaternion.setFromUnitVectors(new Vector3(0, 1, 0), run.normalize());
+  // Lay the bar along the run, with its flat face looking up
+  const dir = run.clone().normalize();
+  const side = new Vector3(0, 1, 0).cross(dir).normalize();
+  const up = dir.clone().cross(side).normalize();
+  mesh.quaternion.setFromRotationMatrix(
+    new Matrix4().makeBasis(side, dir, up.negate())
+  );
   return mesh;
 }
 
-/* The Shure SM7B on a boom arm clamped to the left end of the main desk,
-   swung in toward the chair. The SM7B as it really looks: a black tube held
-   in a yoke from the top, with two big side knobs, a fat rounded foam
-   windscreen on the front, and the switch plate on the back. It carries
-   the find that used to sit on the stream light: going live. */
+/* The Shure SM7B on a low-profile arm, the flat kind that stays low: it is
+   clamped to the back edge of the main desk, rises a hand's width, then
+   runs out in two flat sections just over the desk and under the monitors,
+   and holds the mic up in front of the chair. The SM7B as it really looks:
+   a black tube in a yoke, with two big side knobs, a fat rounded foam
+   windscreen on the front, and the switch plate on the back. It carries the
+   find that used to sit on the stream light: going live. */
 function buildMic(k: Kit) {
   const { root, add } = k;
-  const clamp: V3 = [0.11, 0.77, 0.62];
-  const elbow: V3 = [0.42, 1.36, 0.8];
-  const tip: V3 = [0.86, 1.3, 1.02];
+  const clamp: V3 = [0.38, 0.77, 0.1];
+  const post: V3 = [clamp[0], 0.86, clamp[2]];
+  const elbow: V3 = [0.5, 0.87, 0.42];
+  const tip: V3 = [0.86, 0.88, 0.6];
 
-  // The clamp on the desk edge, and the riser
-  box(root, C.black, [0.07, 0.05, 0.09], [clamp[0], 0.72 - 0.08, clamp[2]], {
+  // The clamp over the back edge, and the short post
+  box(root, C.black, [0.07, 0.06, 0.08], [clamp[0], 0.72 - 0.07, clamp[2]], {
     r: 0.012,
   });
-  box(root, C.black, [0.07, 0.03, 0.09], [clamp[0], clamp[1], clamp[2]], {
-    r: 0.01,
+  box(root, C.black, [0.08, 0.02, 0.09], [clamp[0], clamp[1], clamp[2]], {
+    r: 0.008,
   });
-  rod(
+  cyl(
     root,
-    C.coal,
-    [clamp[0], 0.66, clamp[2]],
-    [clamp[0], 0.92, clamp[2]],
-    0.014
+    C.black,
+    [0.016, 0.018, post[1] - clamp[1]],
+    [clamp[0], clamp[1], clamp[2]]
   );
-  ball(root, C.black, 0.026, [clamp[0], 0.94, clamp[2]]);
-  // The two arm sections, each a pair of rods with a spring between them
-  const lower: V3 = [clamp[0], 0.94, clamp[2]];
-  for (const off of [-0.018, 0.018]) {
-    rod(
-      root,
-      C.black,
-      [lower[0], lower[1] + off, lower[2]],
-      [elbow[0], elbow[1] + off, elbow[2]],
-      0.009
-    );
-    rod(
-      root,
-      C.black,
-      [elbow[0], elbow[1] + off, elbow[2]],
-      [tip[0], tip[1] + off, tip[2]],
-      0.009
-    );
-  }
-  rod(root, C.grey, [0.2, 1.08, 0.67], [0.33, 1.28, 0.75], 0.006);
-  rod(root, C.grey, [0.55, 1.37, 0.86], [0.7, 1.35, 0.93], 0.006);
-  ball(root, C.black, 0.028, elbow);
-  ball(root, C.black, 0.022, tip);
+  ball(root, C.coal, 0.024, post);
+  // The two flat sections, with a round joint between them
+  bar(root, C.black, post, elbow, 0.036);
+  bar(root, C.black, elbow, tip, 0.032);
+  ball(root, C.coal, 0.022, elbow);
+  ball(root, C.coal, 0.02, tip);
 
-  // The mic hangs from the end of the arm, pointed at the chair
-  const mic = group(root, [tip[0], tip[1] - 0.05, tip[2]], true);
-  mic.rotation.set(0.32, 1.0, 0);
+  // The mic stands up off the end of the arm, pointed at the chair. Its yoke
+  // sits under it here, so the whole mic is turned over inside its group.
+  const mic = group(root, tip, true);
+  mic.rotation.set(-0.18, 0.62, 0);
+  const held = group(mic, [0, 0.06, 0], true);
+  held.rotation.z = Math.PI;
   // The yoke: a short stem, a bar over the top, plates down both sides,
   // and the two big knobs where it holds the body
-  box(mic, C.black, [0.02, 0.04, 0.02], [0, 0.01, 0]);
-  box(mic, C.black, [0.13, 0.016, 0.03], [0, 0, 0], { r: 0.006 });
-  const body = group(mic, [0, -0.08, 0], true);
+  box(held, C.black, [0.02, 0.04, 0.02], [0, 0.01, 0]);
+  box(held, C.black, [0.13, 0.016, 0.03], [0, 0, 0], { r: 0.006 });
+  const body = group(held, [0, -0.08, 0], true);
   for (const side of [-1, 1]) {
-    box(mic, C.black, [0.012, 0.09, 0.034], [side * 0.058, -0.088, 0], {
+    box(held, C.black, [0.012, 0.09, 0.034], [side * 0.058, -0.088, 0], {
       r: 0.005,
     });
-    cyl(mic, C.coal, [0.024, 0.024, 0.02], [0, 0, 0], {
+    cyl(held, C.coal, [0.024, 0.024, 0.02], [0, 0, 0], {
       rot: [0, 0, side * (Math.PI / 2)],
     }).position.set(side * 0.07, -0.08, 0);
   }
@@ -901,8 +1180,8 @@ function buildMic(k: Kit) {
 
   add("light", mic, {
     hit: [0.24, 0.26, 0.32],
-    hitAt: [0, -0.08, 0.03],
-    top: 0.14,
+    hitAt: [0, 0.14, 0.03],
+    top: 0.3,
     zoom: 2.2,
     dur: 1.1,
     react: (p, t) => {
@@ -1032,26 +1311,27 @@ function buildHighShelfAndItsTrophies(k: Kit) {
    MALM chest of 3 drawers, 80 wide, 48 deep, 78 high. Three equal fronts
    set between the sides under a top that sits over them, no handles, and a
    low plinth.
-   ALEX drawer unit on castors, 36 wide, 58 deep, 76 high. Five fronts set
-   inside the frame, two shallow over three deep, each with a scoop cut out
-   of its top edge.
+   ALEX drawer unit on castors, 58 deep and 76 high as on its page, but
+   drawn 48 wide instead of 36 so it holds its own next to the MALM. Five
+   fronts set inside the frame, two shallow over three deep, each with a
+   scoop cut out of its top edge.
    ALEX storage unit on castors, the same size. One door inside the frame
    with a scoop cut out of its opening edge.
-   The three come to 1.52 m, so they sit at the door end with a little space
-   before the door, and the wall between them and the desk stays open.
+   The MALM starts right where the main desk ends, and the two ALEX units
+   follow it toward the door.
    The desk fan stands at the back of the desk, by the wall. */
 const MALM = { w: 0.8, d: 0.48, h: 0.78 };
 /** A 70 cm body on 6 cm castors */
-const ALEX = { w: 0.36, d: 0.58, h: 0.76, castor: 0.06 };
+const ALEX = { w: 0.48, d: 0.58, h: 0.76, castor: 0.06 };
 /** Flat-pack board: rounded like the rest of the room, but tighter */
 const BOARD = { r: 0.02, corner: 0.035 };
-/** Where the three end, just short of the door wall */
-const RUN_END = D - 0.05;
+/** Where the three start: the front edge of the main desk */
+const RUN_START = DESK_FRONT;
 // From the desk toward the door: MALM, then the ALEX storage unit, then the
-// ALEX drawer unit by the door.
-const ALEX_Z = RUN_END - ALEX.w / 2;
-const STORE_Z = ALEX_Z - ALEX.w - 0.015;
-const MALM_Z = STORE_Z - ALEX.w / 2 - 0.02 - MALM.w / 2;
+// ALEX drawer unit.
+const MALM_Z = RUN_START + MALM.w / 2;
+const STORE_Z = MALM_Z + MALM.w / 2 + 0.02 + ALEX.w / 2;
+const ALEX_Z = STORE_Z + ALEX.w + 0.015;
 /** The middle of the top of the two ALEX units, where the tree stands */
 export const ALEX_TOP: V3 = [ALEX.d / 2, ALEX.h, (STORE_Z + ALEX_Z) / 2];
 
@@ -1107,9 +1387,29 @@ function alexUnit(parent: Object3D, z: number) {
   return unit;
 }
 /** The opening in the front of an ALEX frame */
-const ALEX_OPEN = { y: ALEX.castor + 0.019, h: 0.664, w: 0.328 };
+const ALEX_OPEN = { y: ALEX.castor + 0.019, h: 0.664, w: ALEX.w - 0.032 };
 /** Where the face of an ALEX front is */
 const ALEX_FACE = ALEX.d / 2 + 0.0115;
+
+/** An ALEX drawer unit on castors: three deep drawers under two shallow
+    ones. It stands with its back on x = 0 of `parent`, facing +x. */
+function alexDrawers(parent: Object3D, z: number) {
+  const alex = alexUnit(parent, z);
+  const gap = 0.004;
+  let y = ALEX_OPEN.y + 0.002;
+  for (const h of [0.15, 0.15, 0.15, 0.097, 0.097]) {
+    box(
+      alex,
+      C.trim,
+      [0.012, h, ALEX_OPEN.w - 0.004],
+      [ALEX.d / 2 + 0.004, y, 0],
+      { r: 0.004 }
+    );
+    scoop(alex, [ALEX_FACE, y + h - 0.003, 0], 0.085, 0.026, Math.PI);
+    y += h + gap;
+  }
+  return alex;
+}
 
 function buildDrawersAndTheFan(k: Kit) {
   const { root, add, idles } = k;
@@ -1133,21 +1433,8 @@ function buildDrawersAndTheFan(k: Kit) {
     TURN
   );
 
-  // ALEX drawer unit on castors: three deep drawers under two shallow ones
-  const alex = alexUnit(root, ALEX_Z);
-  const gap = 0.004;
-  let y = ALEX_OPEN.y + 0.002;
-  for (const h of [0.15, 0.15, 0.15, 0.097, 0.097]) {
-    box(
-      alex,
-      C.trim,
-      [0.012, h, ALEX_OPEN.w - 0.004],
-      [ALEX.d / 2 + 0.004, y, 0],
-      { r: 0.004 }
-    );
-    scoop(alex, [ALEX_FACE, y + h - 0.003, 0], 0.07, 0.026, Math.PI);
-    y += h + gap;
-  }
+  // ALEX drawer unit on castors
+  alexDrawers(root, ALEX_Z);
 
   // MALM chest of 3 drawers, nearer the desk, carrying the drawers find and
   // the flowers. The body stops short of the front so the top sits over the
@@ -1251,33 +1538,55 @@ function buildDrawersAndTheFan(k: Kit) {
 /* The second desk (window wall, right, in front of the curtain). It runs all
    the way into the corner, and the wardrobe stands just past its end. */
 function buildSecondDesk(k: Kit) {
-  const { root, screens, add } = k;
+  const { root, screens, add, foil } = k;
   const right = W - 0.015;
 
-  box(
-    root,
-    C.wood,
-    [right - 2.52, 0.05, 0.72],
-    [(right + 2.52) / 2, 0.72, 0.43],
-    {
-      corner: 0.08,
-    }
-  );
-  for (const x of [2.58, right - 0.06]) {
-    for (const z of [0.14, 0.72]) {
-      box(root, C.white, [0.05, 0.72, 0.05], [x, 0, z]);
-    }
+  worktop(k, [right - 2.52, 0.05, 0.72], [(right + 2.52) / 2, 0.72, 0.43], 7);
+  // White legs at the left end. The right end stands on an ALEX drawer
+  // unit tucked under the worktop, drawn a little short to fit under it.
+  for (const z of [0.14, 0.72]) {
+    box(root, C.white, [0.05, 0.72, 0.05], [2.58, 0, z]);
   }
-  // The wide screen: posts on the blog
-  const wide = monitor(
+  const under = turned(root, [right - ALEX.w / 2 - 0.01, 0, 0.08], -TURN);
+  under.scale.y = 0.72 / ALEX.h;
+  alexDrawers(under, 0);
+
+  // The second PC, a smaller tower under the left end, one fan lit
+  box(root, C.black, [0.2, 0.42, 0.42], [2.74, 0.03, 0.36], {
+    r: 0.025,
+    corner: 0.04,
+  });
+  foil(
     root,
-    [3.07, 0.77, 0.28],
-    0.56,
-    0.33,
-    screens.posts.tex,
-    0.06
+    new CylinderGeometry(0.055, 0.055, 0.01, 20),
+    [2.74, 0.3, 0.575],
+    0.55,
+    0.8,
+    [TURN, 0, 0]
   );
-  add("posts", wide.g, {
+
+  // The Acer KG251Q: black, on a three-pronged foot, with a deeper bezel
+  // along the bottom. It shows the posts on the blog.
+  const acer = group(root, [3.07, 0.77, 0.28], true);
+  acer.rotation.y = 0.06;
+  for (const a of [0.75, -0.75, Math.PI]) {
+    const prong = spun(acer, [0, 0, -0.04], a);
+    box(prong, C.black, [0.024, 0.012, 0.13], [0, 0, 0.055], { r: 0.004 });
+  }
+  box(acer, C.black, [0.04, 0.2, 0.03], [0, 0.012, -0.045], { r: 0.008 });
+  const acerHead = group(acer, [0, 0.12, 0], true);
+  box(acerHead, C.black, [0.575, 0.35, 0.03], [0, 0, 0], { corner: 0.012 });
+  picture(
+    acerHead,
+    screens.posts.tex,
+    0.56,
+    0.315,
+    [0, 0.0255 + 0.1575, 0.0158],
+    0,
+    false,
+    0.008
+  );
+  add("posts", acer, {
     hit: [0.66, 0.56, 0.2],
     hitAt: [0, 0.3, 0],
     top: 0.62,
@@ -1285,14 +1594,43 @@ function buildSecondDesk(k: Kit) {
     dur: 1.5,
     react: (p) => {
       screens.posts.draw(easeOut(p));
-      wide.head.scale.setScalar(1 + 0.07 * arc(part(p, 0, 0.3)));
+      acerHead.scale.setScalar(1 + 0.07 * arc(part(p, 0, 0.3)));
     },
   });
-  // The tall screen: the green hills
-  monitor(root, [3.55, 0.77, 0.3], 0.31, 0.55, screens.hills.tex, -0.22, 0.1);
-  // The white keyboard on its wooden rest
+
+  // The M2 MacBook Air in Midnight, open on the right of the screen
+  const midnight = oklch(0.3, 0.025, 265);
+  const mac = spun(root, [3.6, 0.77, 0.32], -0.25);
+  box(mac, midnight, [0.304, 0.011, 0.215], [0, 0, 0], {
+    r: 0.004,
+    corner: 0.015,
+  });
+  box(mac, C.black, [0.27, 0.002, 0.1], [0, 0.011, -0.03]);
+  box(mac, oklch(0.26, 0.02, 265), [0.11, 0.001, 0.065], [0, 0.011, 0.065]);
+  const lid = group(mac, [0, 0.011, -0.104]);
+  lid.rotation.x = -0.26;
+  box(lid, midnight, [0.304, 0.2, 0.006], [0, 0, 0], {
+    r: 0.003,
+    corner: 0.015,
+  });
+  box(lid, oklch(0.42, 0.13, 290), [0.284, 0.182, 0.001], [0, 0.01, 0.0035], {
+    glow: true,
+  });
+  box(lid, C.black, [0.03, 0.008, 0.001], [0, 0.183, 0.0042]);
+
+  // The Ducky One 2 Mini, white on white with its lights showing between the
+  // keys, on its wooden rest, and the MX Master 3 beside it
   box(root, C.woodDark, [0.46, 0.015, 0.2], [3.1, 0.77, 0.64]);
-  box(root, C.white, [0.4, 0.025, 0.13], [3.1, 0.785, 0.64]);
+  keyboard(k, root, [3.1, 0.785, 0.64], 0, {
+    w: 0.302,
+    d: 0.108,
+    h: 0.024,
+    body: C.white,
+    cap: C.trim,
+    rows: ROWS_60,
+    glow: true,
+  });
+  mxMaster(root, [3.42, 0.77, 0.66], -0.15);
   // A row of small toys, one in each ink of the year
   box(root, C.woodDark, [0.52, 0.035, 0.08], [3.1, 0.77, 0.48]);
   INK_LIST.forEach((ink, i) => {
@@ -1300,7 +1638,7 @@ function buildSecondDesk(k: Kit) {
   });
   flowers(root, [2.64, 0.77, 0.2]);
   // The small fan
-  fan(turned(root, [3.6, 0.77, 0.62], -1.3), [0, 0, 0], 0.05, 0.08);
+  fan(turned(root, [3.82, 0.77, 0.66], -1.3), [0, 0, 0], 0.05, 0.08);
   // The Mac mini, on the left of the desk beside the screen: a small silver
   // square with round corners, its dark foot, and the white power light
   const mini = turned(root, [2.7, 0.77, 0.5], -TURN + 0.15);
@@ -1386,8 +1724,7 @@ function buildWardrobe(k: Kit) {
 }
 
 /* The far end of the second desk, in the corner: the stack of mail and the
-   big fan. There are no drawers by the bed: the wardrobe comes straight
-   before it. */
+   big fan. The wardrobe comes straight after it. */
 function buildDeskEnd(k: Kit) {
   const { root, add, rand, idles } = k;
 
@@ -1456,18 +1793,24 @@ function buildDeskEnd(k: Kit) {
    plush toys and the lights on the wall over its head */
 function buildBed(k: Kit, dream: Mesh) {
   const { root, screens, add } = k;
-  // Flush into the corner, against both walls
-  const bx = W - 1.025;
-  const bz = D - 0.725;
+  // A queen: a Singapore queen mattress is 152 by 190. The padded base is a
+  // little bigger and runs under the headboard. Flush into the corner,
+  // against both walls.
+  const base = { l: 2.08, w: 1.58 };
+  const bx = W - base.l / 2;
+  const bz = D - base.w / 2;
 
   // A padded base, a fat mattress, a headboard with round shoulders, and
   // bedding that looks filled
-  box(root, C.coal, [2.05, 0.26, 1.45], [bx, 0, bz], { r: 0.05, corner: 0.12 });
-  box(root, C.sheet, [2.0, 0.2, 1.41], [bx, 0.26, bz], {
+  box(root, C.coal, [base.l, 0.26, base.w], [bx, 0, bz], {
+    r: 0.05,
+    corner: 0.12,
+  });
+  box(root, C.sheet, [1.9, 0.2, 1.52], [W - 0.14 - 0.95, 0.26, bz], {
     r: 0.08,
     corner: 0.14,
   });
-  box(root, C.grey, [0.14, 0.98, 1.45], [W - 0.07, 0, bz], {
+  box(root, C.grey, [0.14, 0.98, base.w], [W - 0.07, 0, bz], {
     r: 0.055,
     corner: 0.18,
   });
@@ -1476,12 +1819,21 @@ function buildBed(k: Kit, dream: Mesh) {
     r: 0.066,
     corner: 0.15,
   });
-  const duvet = group(bed, [-0.32, 0, -0.14], true);
-  box(duvet, C.duvet, [1.42, 0.13, 1.16], [0, -0.01, 0], {
+  // The Kindle Paperwhite, put down between the duvet and the pillow
+  const kindle = spun(bed, [0.445, 0, -0.34], 0.25);
+  box(kindle, C.black, [0.125, 0.008, 0.175], [0, 0, 0], {
+    r: 0.003,
+    corner: 0.012,
+  });
+  box(kindle, oklch(0.9, 0.006, 90), [0.1, 0.001, 0.135], [0, 0.008, -0.01], {
+    glow: true,
+  });
+  const duvet = group(bed, [-0.34, 0, -0.13], true);
+  box(duvet, C.duvet, [1.42, 0.13, 1.3], [0, -0.01, 0], {
     r: 0.06,
     corner: 0.16,
   });
-  box(duvet, C.duvet2, [0.28, 0.07, 1.16], [0.57, 0.105, 0], {
+  box(duvet, C.duvet2, [0.28, 0.07, 1.3], [0.57, 0.105, 0], {
     r: 0.034,
     corner: 0.13,
   });
@@ -1500,7 +1852,7 @@ function buildBed(k: Kit, dream: Mesh) {
     zeds.push(z);
   }
   add("bed", bed, {
-    hit: [2.0, 0.5, 1.4],
+    hit: [2.0, 0.5, 1.55],
     hitAt: [0, 0.05, 0],
     top: 0.75,
     markAt: [-0.2, 0.62, -0.3],
@@ -1653,6 +2005,130 @@ function buildOverTheBed(k: Kit, dream: Mesh, bz: number) {
 }
 
 /** The middle of the door, on the door wall, clear of the ALEX units */
+/* The third ALEX drawer unit, at the foot of the bed against the door wall,
+   clear of the wardrobe and the door. On it: the Switch OLED in its white
+   dock, the ANBERNIC RG40XX V and the Nest Mini. */
+function buildFootOfTheBed(k: Kit) {
+  const { root } = k;
+  const x = 2.06;
+  alexDrawers(turned(root, [x, 0, D], TURN), 0);
+  const top = ALEX.h;
+  const chalk = oklch(0.95, 0.006, 90);
+
+  // The dock, long side to the room, and the Switch standing in it
+  const dock = group(root, [x - 0.1, top, D - 0.2]);
+  box(dock, C.black, [0.242, 0.1, 0.014], [0, 0.035, 0.004], { corner: 0.01 });
+  box(dock, chalk, [0.175, 0.105, 0.054], [0, 0, 0], {
+    r: 0.012,
+    corner: 0.018,
+  });
+  box(dock, C.red, [0.02, 0.012, 0.001], [-0.06, 0.07, 0.0275]);
+  // The two white Joy-Con lying in front of it
+  for (const dx of [-0.05, 0.05]) {
+    box(root, chalk, [0.036, 0.014, 0.102], [x - 0.1 + dx, top, D - 0.38], {
+      r: 0.006,
+      corner: 0.014,
+    });
+  }
+
+  // The ANBERNIC RG40XX V lying flat: an upright Game Boy shape with the
+  // screen in the top half, a d-pad, four buttons and the lit stick ring
+  const rg = spun(root, [x + 0.12, top, D - 0.34], -0.3);
+  const indigo = oklch(0.5, 0.14, 275);
+  box(rg, indigo, [0.092, 0.022, 0.139], [0, 0, 0], { r: 0.01, corner: 0.012 });
+  box(rg, C.black, [0.078, 0.001, 0.064], [0, 0.022, -0.03], { corner: 0.004 });
+  box(rg, oklch(0.4, 0.06, 240), [0.066, 0.001, 0.05], [0, 0.0228, -0.03], {
+    glow: true,
+  });
+  box(rg, C.coal, [0.02, 0.004, 0.006], [-0.026, 0.022, 0.025]);
+  box(rg, C.coal, [0.006, 0.004, 0.02], [-0.026, 0.022, 0.025]);
+  for (const [bx, bz] of [
+    [0.026, 0.017],
+    [0.026, 0.033],
+    [0.018, 0.025],
+    [0.034, 0.025],
+  ]) {
+    ball(rg, C.coal, 0.004, [bx, 0.024, bz]);
+  }
+  cyl(rg, INK.cyan, [0.01, 0.01, 0.003], [-0.024, 0.022, 0.053], {
+    glow: true,
+  });
+
+  // The Nest Mini in Chalk, at the back
+  cyl(root, chalk, [0.049, 0.049, 0.042], [x + 0.13, top, D - 0.12], {
+    r: 0.018,
+  });
+}
+
+/* On the MALM: the Nest Hub in Chalk, the DJI Pocket 3 and the Fujifilm
+   X-T50 with its Sigma zoom, all facing into the room */
+function buildOnTheMalm(k: Kit) {
+  const { root } = k;
+  const top = MALM.h;
+  const chalk = oklch(0.95, 0.006, 90);
+
+  // Nest Hub: the screen floats over a fabric speaker
+  const hub = spun(root, [0.22, top, MALM_Z - 0.06], TURN);
+  box(hub, chalk, [0.165, 0.065, 0.07], [0, 0, -0.012], {
+    r: 0.022,
+    corner: 0.03,
+  });
+  const screen = group(hub, [0, 0.03, 0.03]);
+  screen.rotation.x = -0.26;
+  box(screen, C.white, [0.178, 0.12, 0.01], [0, 0, 0], { corner: 0.014 });
+  box(
+    screen,
+    oklch(0.35, 0.05, 250),
+    [0.15, 0.095, 0.001],
+    [0, 0.012, 0.0055],
+    {
+      glow: true,
+    }
+  );
+
+  // DJI Pocket 3: a dark bar with the gimbal head on top
+  const pocket = spun(root, [0.14, top, MALM_Z + 0.14], TURN);
+  box(pocket, C.coal, [0.042, 0.11, 0.034], [0, 0, 0], {
+    r: 0.012,
+    corner: 0.014,
+  });
+  box(pocket, oklch(0.3, 0.04, 250), [0.03, 0.04, 0.001], [0, 0.05, 0.0175], {
+    glow: true,
+  });
+  ball(pocket, C.black, 0.022, [0, 0.128, 0.002]);
+  cyl(pocket, C.coal, [0.01, 0.01, 0.006], [0, 0.128, 0.02], {
+    rot: [TURN, 0, 0],
+  });
+
+  // Fujifilm X-T50 with the Sigma 18-50mm: silver top plate over black, the
+  // hump in the middle, dials on the top, and the black zoom on the front
+  const cam = spun(root, [0.24, top, MALM_Z + 0.27], TURN);
+  const silver = oklch(0.86, 0.006, 250);
+  box(cam, C.black, [0.124, 0.072, 0.049], [0, 0, 0], {
+    r: 0.008,
+    corner: 0.01,
+  });
+  box(cam, silver, [0.124, 0.014, 0.049], [0, 0.072, 0], {
+    r: 0.004,
+    corner: 0.01,
+  });
+  box(cam, silver, [0.048, 0.024, 0.04], [0, 0.084, -0.002], { r: 0.008 });
+  for (const [dx, r] of [
+    [-0.044, 0.011],
+    [0.032, 0.012],
+    [0.052, 0.009],
+  ]) {
+    cyl(cam, silver, [r, r, 0.01], [dx, 0.086, 0]);
+  }
+  cyl(cam, C.black, [0.031, 0.031, 0.077], [0, 0, 0], {
+    rot: [TURN, 0, 0],
+    r: 0.006,
+  }).position.set(0.004, 0.038, 0.062);
+  cyl(cam, C.coal, [0.033, 0.033, 0.022], [0, 0, 0], {
+    rot: [TURN, 0, 0],
+  }).position.set(0.004, 0.038, 0.07);
+}
+
 export const DOOR_X = 1.17;
 /** The TV on its arm, past the door frame */
 const TV_X = 2.2;
@@ -1911,6 +2387,8 @@ export function buildRoom(
   const dream = buildWardrobe(k);
   buildDeskEnd(k);
   buildBed(k, dream);
+  buildFootOfTheBed(k);
+  buildOnTheMalm(k);
   buildDoorWall(k);
   buildBossChair(k);
   buildSupplyCrate(k);
