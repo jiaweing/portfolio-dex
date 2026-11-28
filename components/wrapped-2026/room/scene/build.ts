@@ -922,6 +922,43 @@ const breathe = (time: number, rate: number, phase = 0) =>
   0.3 * Math.sin(time * rate + phase) +
   0.2 * Math.sin(time * rate * 0.37 + phase * 2.1);
 
+/* The screens throw a soft cool light onto what is in front of them: the
+   desk under the PRISM+ and the Acer, and the floor under the TV. It dips and
+   lifts a little, slowly, the way a screen does as what is on it changes. */
+function buildScreenGlow(k: Kit) {
+  const { root, idles } = k;
+  const cool = oklch(0.86, 0.07, 235);
+  const spots = [
+    {
+      mat: wash(root, 1.15, 0.5, [1.38, 0.7726, 0.56], [-TURN, 0, 0]),
+      power: 0.24,
+    },
+    {
+      mat: wash(root, 0.66, 0.4, [3.07, 0.7726, 0.5], [-TURN, 0, 0]),
+      power: 0.2,
+    },
+    {
+      mat: wash(
+        root,
+        1.3,
+        1.0,
+        [TV_X - 0.14, 0.004, ROOM.d - 0.85],
+        [-TURN, 0, 0]
+      ),
+      power: 0.16,
+    },
+  ];
+  for (const spot of spots) {
+    spot.mat.color.copy(cool);
+  }
+  idles.push((time) => {
+    spots.forEach((spot, i) => {
+      const flicker = 0.82 + 0.18 * breathe(time, 1.6 + i * 0.4, i * 1.7);
+      spot.mat.opacity = spot.power * flicker;
+    });
+  });
+}
+
 /* The rainbow light stick: a tall bar on its own little foot, standing on the
    floor in the corner left of the main desk. Its colour turns slowly, and the
    light it gives off washes over the floor, both walls of the corner and the
@@ -1009,8 +1046,20 @@ function buildMainDesk(k: Kit) {
     cap: oklch(0.33, 0.008, 270),
     rows: ROWS_75,
   });
-  box(yunzii, INK.cyan, [0.03, 0.004, 0.004], [0.06, 0.03, 0.066], {
-    glow: true,
+  // Its light bar breathes, and the glow under the board breathes with it
+  const backlight = new MeshBasicMaterial({ color: INK.cyan.clone() });
+  plain(
+    yunzii,
+    new BoxGeometry(0.03, 0.004, 0.004),
+    backlight,
+    [0.06, 0.032, 0.066]
+  );
+  const under = wash(root, 0.46, 0.26, [1.32, 0.7724, 0.68], [-TURN, 0, 0]);
+  under.color.copy(INK.cyan);
+  k.idles.push((time) => {
+    const b = breathe(time, 1.3, 0.4);
+    backlight.color.copy(INK.cyan).multiplyScalar(0.55 + 0.45 * b);
+    under.opacity = 0.12 + 0.16 * b;
   });
   // The desk mat, the G502 and a cup
   box(root, C.coal, [0.3, 0.006, 0.27], [1.86, 0.77, 0.68]);
@@ -1178,6 +1227,28 @@ function buildPC(k: Kit) {
       )
     );
   }
+  // Two light strips down the front edges, in a slow rainbow wave, and the
+  // colour they throw on the floor in front
+  const strips = [-1, 1].map((side) => {
+    const mat = new MeshBasicMaterial();
+    plain(pc, new BoxGeometry(0.008, 0.44, 0.006), mat, [
+      side * 0.104,
+      0.26,
+      0.252,
+    ]);
+    return mat;
+  });
+  const floorGlow = wash(root, 0.62, 0.42, [2.04, 0.004, 0.86], [-TURN, 0, 0]);
+  idles.push((time) => {
+    const b = breathe(time, 0.8, 1.1);
+    strips.forEach((mat, i) => {
+      mat.color
+        .copy(foilAt(time * 0.06 + i * 0.18))
+        .multiplyScalar(0.7 + 0.3 * b);
+    });
+    floorGlow.color.copy(foilAt(time * 0.06 + 0.09));
+    floorGlow.opacity = 0.16 + 0.14 * b;
+  });
   let pcSpin = 1.4;
   idles.push((_time, dt) => {
     pcSpin += (1.4 - pcSpin) * Math.min(1, dt * 0.8);
@@ -2495,6 +2566,7 @@ export function buildRoom(
   const glass = buildWindowWall(k);
   buildMainDesk(k);
   buildFloorLight(k);
+  buildScreenGlow(k);
   buildPC(k);
   buildMic(k);
   buildHighShelfAndItsTrophies(k);
