@@ -86,7 +86,7 @@ export function ThemeToggle() {
     <>
       <CommandPalette onOpenChange={setIsSearchOpen} open={isSearchOpen} />
       <div
-        className="fixed top-6 right-6 z-50 flex items-center gap-1"
+        className="fixed top-[calc(1.5rem+var(--site-bar,0px))] right-6 z-50 flex items-center gap-1"
         data-site-chrome="controls"
       >
         <EggTracker />

@@ -14,7 +14,24 @@ const CLASSES = ["u26-chrome", display.variable, body.variable, hand.variable];
 export function U26Chrome() {
   useLayoutEffect(() => {
     document.body.classList.add(...CLASSES);
-    return () => document.body.classList.remove(...CLASSES);
+    // Nothing on the page can be picked up and dragged: text, pictures and
+    // links. Typed fields keep their own drag so editing works as usual. The
+    // room looks around with pointer events, which never fire dragstart.
+    const blockDrag = (event: DragEvent) => {
+      const target = event.target;
+      if (
+        target instanceof Element &&
+        target.closest("input, textarea, [contenteditable='true']")
+      ) {
+        return;
+      }
+      event.preventDefault();
+    };
+    document.addEventListener("dragstart", blockDrag);
+    return () => {
+      document.body.classList.remove(...CLASSES);
+      document.removeEventListener("dragstart", blockDrag);
+    };
   }, []);
   return null;
 }
