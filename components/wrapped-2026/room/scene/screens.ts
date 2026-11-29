@@ -3,6 +3,10 @@ import { CODE_STATS } from "@/lib/wrapped-2026-data";
 import type { WrappedData } from "../../types";
 import { summarise } from "../items";
 import type { SkyPhase } from "../season";
+import { paintSky, SKY_H, SKY_W } from "./sky";
+
+/** Canvas pixels for each unit of the sky */
+const SKY_PX = 1.6;
 
 /* Everything in the room that shows a picture: the screens, the signs and
    the frame. Each one is a small canvas drawn with the page's own fonts and
@@ -91,117 +95,6 @@ function round(
 ) {
   ctx.beginPath();
   ctx.roundRect(x, y, w, h, r);
-}
-
-/* Snow for the window in December: where each flake starts, how fast it
-   falls and how big it is. The same every visit. */
-const FLAKES = Array.from({ length: 54 }, (_, i) => {
-  const unit = (n: number) =>
-    Math.abs((Math.sin(i * 127.1 + n * 311.7) * 43_758.5453) % 1);
-  return {
-    x: unit(1) * 300,
-    y: unit(2),
-    fall: 0.045 + unit(3) * 0.06,
-    size: 2.6 + unit(4) * 3.4,
-    sway: unit(5) * 6.3,
-  };
-});
-
-/** The sky outside, top and bottom, for each part of the day */
-function skyColours(phase: SkyPhase, snowy: boolean) {
-  if (phase === "night") {
-    return ["oklch(0.3 0.09 280)", "oklch(0.46 0.14 300)"];
-  }
-  if (phase === "dawn") {
-    return ["oklch(0.66 0.09 285)", "oklch(0.88 0.08 40)"];
-  }
-  if (phase === "dusk") {
-    return ["oklch(0.46 0.13 295)", "oklch(0.78 0.14 45)"];
-  }
-  if (snowy) {
-    return ["oklch(0.74 0.09 238)", "oklch(0.92 0.04 225)"];
-  }
-  return ["oklch(0.86 0.09 215)", "oklch(0.96 0.05 95)"];
-}
-
-/** Where the sun or moon sits, how big, and in what colour */
-const LIGHTS: Record<SkyPhase, [number, number, number, string]> = {
-  dawn: [76, 176, 30, "oklch(0.86 0.13 60)"],
-  day: [214, 74, 34, P.amber],
-  dusk: [226, 180, 32, "oklch(0.72 0.18 38)"],
-  night: [214, 74, 26, P.paper3],
-};
-
-/** Turns the round moon into a crescent, and puts the stars out */
-function nightSky(ctx: Ctx) {
-  ctx.fillStyle = "oklch(0.3 0.09 280)";
-  ctx.beginPath();
-  ctx.arc(226, 66, 22, 0, Math.PI * 2);
-  ctx.fill();
-  ctx.fillStyle = P.paper3;
-  for (const [x, y] of [
-    [40, 40],
-    [96, 92],
-    [140, 30],
-    [60, 150],
-    [262, 160],
-    [170, 130],
-  ]) {
-    ctx.fillRect(x, y, 5, 5);
-  }
-}
-
-/** The winter view: white hills, three firs and the snow coming down */
-function snowscape(ctx: Ctx, night: boolean, time: number) {
-  const far = night ? "oklch(0.62 0.07 285)" : "oklch(0.9 0.035 235)";
-  const near = night ? "oklch(0.8 0.045 285)" : P.paper3;
-  const fir = night ? "oklch(0.36 0.07 200)" : "oklch(0.5 0.1 165)";
-  ctx.fillStyle = far;
-  ctx.beginPath();
-  ctx.moveTo(0, 240);
-  ctx.lineTo(0, 176);
-  ctx.quadraticCurveTo(70, 132, 150, 170);
-  ctx.quadraticCurveTo(230, 204, 300, 150);
-  ctx.lineTo(300, 240);
-  ctx.fill();
-  for (const [x, y, s] of [
-    [58, 168, 1],
-    [96, 178, 0.7],
-    [246, 176, 0.85],
-  ]) {
-    ctx.fillStyle = fir;
-    for (let i = 0; i < 3; i++) {
-      const w = (22 - i * 5) * s;
-      const top = y - (26 + i * 15) * s;
-      ctx.beginPath();
-      ctx.moveTo(x, top);
-      ctx.lineTo(x + w, top + 24 * s);
-      ctx.lineTo(x - w, top + 24 * s);
-      ctx.fill();
-    }
-    ctx.fillStyle = near;
-    ctx.beginPath();
-    ctx.moveTo(x, y - 58 * s);
-    ctx.lineTo(x + 8 * s, y - 44 * s);
-    ctx.lineTo(x - 8 * s, y - 44 * s);
-    ctx.fill();
-  }
-  ctx.fillStyle = near;
-  ctx.beginPath();
-  ctx.moveTo(0, 240);
-  ctx.lineTo(0, 206);
-  ctx.quadraticCurveTo(90, 176, 170, 204);
-  ctx.quadraticCurveTo(240, 226, 300, 196);
-  ctx.lineTo(300, 240);
-  ctx.fill();
-  ctx.fillStyle = night ? "oklch(0.97 0.02 280)" : "oklch(1 0 0)";
-  for (const f of FLAKES) {
-    const y = ((f.y + time * f.fall) % 1) * 256 - 8;
-    const x = f.x + Math.sin(time * 0.8 + f.sway) * 9;
-    ctx.beginPath();
-    ctx.arc(x, y, f.size, 0, Math.PI * 2);
-    ctx.fill();
-  }
 }
 
 export function createScreens(
@@ -557,28 +450,14 @@ export function createScreens(
     ctx.fillText("Z", 64, 70);
   });
 
-  /* What is outside the window, by day and by night */
+  /* What is outside the window, by day and by night. Drawn at a little
+     more than one pixel per unit, the shape of the glass. */
   const sky = (phase: SkyPhase) =>
-    // Here the second number is the time, so the snow can fall
-    screen(300, 240, (ctx, time) => {
-      const night = phase === "night";
-      const g = ctx.createLinearGradient(0, 0, 0, 240);
-      const [top, bottom] = skyColours(phase, snowy);
-      g.addColorStop(0, top);
-      g.addColorStop(1, bottom);
-      ctx.fillStyle = g;
-      ctx.fillRect(0, 0, 300, 240);
-      const [x, y, r, colour] = LIGHTS[phase];
-      ctx.fillStyle = colour;
-      ctx.beginPath();
-      ctx.arc(x, y, r, 0, Math.PI * 2);
-      ctx.fill();
-      if (night) {
-        nightSky(ctx);
-      }
-      if (snowy) {
-        snowscape(ctx, night, time);
-      }
+    // Here the second number is the time, so the clouds drift and snow falls
+    screen(SKY_W * SKY_PX, SKY_H * SKY_PX, (ctx, time) => {
+      ctx.setTransform(SKY_PX, 0, 0, SKY_PX, 0, 0);
+      paintSky(ctx, phase, snowy, time);
+      ctx.setTransform(1, 0, 0, 1, 0, 0);
     });
 
   const all = {
@@ -616,10 +495,12 @@ export function createScreens(
     }
   };
 
-  /** Moves the snow on in the sky that is showing. Does nothing outside
-      December. */
+  /** Moves the sky that is showing along: falling snow in December, or
+      just the drifting clouds and the windows, a few times a second */
+  let skyAt = -1;
   const snow = (time: number, phase: SkyPhase) => {
-    if (snowy) {
+    if (snowy || time - skyAt > 0.25) {
+      skyAt = time;
       all.skies[phase].draw(time);
     }
   };
