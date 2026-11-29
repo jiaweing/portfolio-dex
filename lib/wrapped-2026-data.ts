@@ -408,3 +408,90 @@ export const SOCIAL_LINKS = {
   instagram: "https://instagram.com/jiaweihq",
   tiktok: "https://tiktok.com/@jiaweihq",
 } as const;
+
+/* AI usage, as tracked by Tokscale (tokscale.ai/u/jiaweing), read on 29 Nov
+   2026. Its daily data starts on 3 Oct 2025, so its all-time figures carry
+   a little of late 2025; the 2026 figures below are summed from its daily
+   data for 1 Jan to 28 Nov 2026. Sessions and rank only exist as all-time
+   figures on the profile. */
+export const TOKSCALE = {
+  href: "https://tokscale.ai/u/jiaweing",
+  readOn: "29 Nov 2026",
+  tokens2026: 261_698_948_821,
+  cost2026: 76_706,
+  activeDays2026: 277,
+  tokensAllTime: 261_997_114_239,
+  costAllTime: 76_859,
+  sessionsAllTime: 14_529,
+  rank: 135,
+  joined: "Feb 2026",
+  favoriteModel: "claude-opus-4-8",
+  models: 80,
+  peak: { date: "2026-09-24", tokens: 8_965_508_362 },
+  /** Shares of all-time tokens, in percent */
+  mix: [
+    { label: "Cache read", share: 97.5 },
+    { label: "Input", share: 1.5 },
+    { label: "Cache write", share: 0.8 },
+    { label: "Output", share: 0.2 },
+    { label: "Reasoning", share: 0.1 },
+  ],
+  /** Billions of tokens a month, January to November 2026 */
+  perMonth: [
+    0.4, 0.13, 0.56, 1.57, 2.54, 15.57, 24.93, 67.32, 118.69, 22.74, 7.26,
+  ],
+  tools: [
+    "Claude",
+    "Gemini",
+    "OpenCode",
+    "Cursor",
+    "Codex",
+    "Kilo",
+    "Amp",
+    "OpenClaw",
+    "Pi",
+    "Grok",
+  ],
+} as const;
+
+/* Claude cloud agents, which Tokscale cannot see: Jia Wei's own figure for
+   what he used across the five accounts from Claude for Startups, since
+   they were announced. Shown beside Tokscale, never added to it. */
+export const CLAUDE_CLOUD = {
+  cost: 92_828,
+  accounts: 5,
+} as const;
+
+/* The GitHub profile, read from the GitHub API on 29 Nov 2026. Last year's
+   figures are the ones 2025 Wrapped showed. */
+export const GITHUB_PROFILE = {
+  /** Repos owned by jiaweing, private ones included */
+  repos: 198,
+  reposLast: 182,
+  /** And the A Major org and the amajorhq account on top */
+  amajoraiRepos: 116,
+  amajorhqRepos: 1,
+  reposCreated2026: 15,
+  /** Stars given, both accounts */
+  starsGiven: 2766,
+  starsGivenLast: 1500,
+  /** Stars received across every repo: jiaweing, A Major and amajorhq */
+  starsReceived: 406,
+  followers: 54,
+  followersLast: 38,
+} as const;
+
+/* X analytics, last 12 months (30 Nov 2025 to 29 Nov 2026), from Jia Wei's
+   screenshot */
+export const X_STATS = {
+  href: "https://x.com/jiaweing",
+  impressions: 83_400,
+  engagements: 791,
+  engagementRate: "0.9%",
+  likes: 420,
+  replies: 154,
+  reposts: 17,
+  bookmarks: 25,
+  profileVisits: 172,
+  followers: 255,
+} as const;
