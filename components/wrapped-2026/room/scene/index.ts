@@ -876,6 +876,22 @@ export async function createRoom(o: RoomOptions): Promise<RoomHandle> {
         goal.target.copy(aim).setY(aim.y + 0.06);
         wake();
       },
+      /** Points the camera at any spot in the room, for stills of a surface */
+      point(
+        x: number,
+        y: number,
+        z: number,
+        azDeg: number,
+        elDeg = 31,
+        size = 1
+      ) {
+        selected = null;
+        goal.az = azDeg * DEG;
+        goal.el = elDeg * DEG;
+        goal.size = size;
+        goal.target.set(x, y, z);
+        wake();
+      },
       /** Stands a figure somewhere else, to photograph the model in the open */
       move(id: string, x: number, y: number, z: number, turn = 0) {
         const node = figs.figures.find((f) => f.id === id)?.node;

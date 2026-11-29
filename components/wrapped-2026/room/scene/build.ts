@@ -1719,8 +1719,8 @@ function buildDrawersAndTheFan(k: Kit) {
   // ALEX drawer unit on castors
   alexDrawers(root, ALEX_Z);
 
-  // MALM chest of 3 drawers, nearer the desk, carrying the drawers find and
-  // the flowers. The body stops short of the front so the top sits over the
+  // MALM chest of 3 drawers, nearer the desk, carrying the drawers find. The
+  // body stops short of the front so the top sits over the
   // drawer fronts, as it does on the real one.
   const top = 0.036;
   const face = MALM.d / 2 - 0.016;
@@ -1762,7 +1762,6 @@ function buildDrawersAndTheFan(k: Kit) {
     star.visible = false;
     stars.push(star);
   }
-  flowers(drawers, [-0.04, MALM.h, -0.22]);
   add("drawers", drawers, {
     hit: [0.58, 0.82, 0.84],
     hitAt: [0.03, 0.4, 0],
@@ -2362,20 +2361,22 @@ function buildFootOfTheBed(k: Kit) {
   });
 }
 
-/* On the MALM, in two rows after the flowers. At the back, by the wall: the
-   Nest Hub in Chalk and the Switch OLED in its white dock. In front: the
-   Fujifilm X-T50 with its Sigma zoom, the Joy-Con, and the DJI Pocket 3 at
-   the far end. Everything faces into the room and sits well inside the top,
-   clear of the wall, the edges and each other. */
+/* Spread over the three cabinets by the main desk, so no top is crowded.
+   The MALM keeps the Switch OLED in its white dock with the two Joy-Con in
+   front, and leaves its front corner by the desk free for the gold figure.
+   The ALEX storage unit next to it takes the cameras at its MALM end: the
+   Fujifilm X-T50 at the front and the DJI Pocket 3 behind it. The ALEX
+   drawer unit takes the Nest Hub at its door end and the flowers beside it.
+   Everything faces into the room, clear of the wall, the edges, each other
+   and the tree that stands between the two ALEX units in December. */
 function buildOnTheMalm(k: Kit) {
   const { root } = k;
   const top = MALM.h;
   const chalk = oklch(0.95, 0.006, 90);
-  /** Along the top, from its desk end */
+  /** Along the MALM top, from its desk end */
   const along = (d: number) => MALM_Z - MALM.w / 2 + d;
-
   // Nest Hub: the screen floats over a fabric speaker
-  const hub = spun(root, [0.15, top, along(0.36)], TURN);
+  const hub = spun(root, [0.12, ALEX.h, ALEX_Z + 0.12], TURN);
   box(hub, chalk, [0.165, 0.065, 0.07], [0, 0, -0.012], {
     r: 0.022,
     corner: 0.03,
@@ -2395,7 +2396,7 @@ function buildOnTheMalm(k: Kit) {
 
   // The Switch OLED standing in its dock, long side to the room, and the two
   // white Joy-Con lying in front of it
-  const dock = spun(root, [0.14, top, along(0.62)], TURN);
+  const dock = spun(root, [0.14, top, along(0.5)], TURN);
   box(dock, chalk, [0.175, 0.105, 0.054], [0, 0, 0], {
     r: 0.012,
     corner: 0.018,
@@ -2413,7 +2414,7 @@ function buildOnTheMalm(k: Kit) {
   }
 
   // DJI Pocket 3: a dark bar with the gimbal head on top
-  const pocket = spun(root, [0.38, top, along(0.76)], TURN);
+  const pocket = spun(root, [0.15, ALEX.h, STORE_Z - 0.17], TURN);
   box(pocket, C.coal, [0.042, 0.11, 0.034], [0, 0, 0], {
     r: 0.012,
     corner: 0.014,
@@ -2428,7 +2429,7 @@ function buildOnTheMalm(k: Kit) {
 
   // Fujifilm X-T50 with the Sigma 18-50mm: silver top plate over black, the
   // hump in the middle, dials on the top, and the black zoom on the front
-  const cam = spun(root, [0.33, top, along(0.36)], TURN - 0.3);
+  const cam = spun(root, [0.4, ALEX.h, STORE_Z - 0.1], TURN - 0.3);
   const silver = oklch(0.86, 0.006, 250);
   box(cam, C.black, [0.124, 0.072, 0.049], [0, 0, 0], {
     r: 0.008,
@@ -2453,6 +2454,14 @@ function buildOnTheMalm(k: Kit) {
   cyl(cam, C.coal, [0.033, 0.033, 0.022], [0, 0, 0], {
     rot: [TURN, 0, 0],
   }).position.set(0.004, 0.038, 0.07);
+
+  // The flowers stand beside the Nest Hub, nearer the room. In December the
+  // tree and its presents take the ALEX tops, so the vase moves to the back
+  // corner of the MALM, behind where the gold figure stands.
+  flowers(
+    root,
+    k.festive ? [0.14, top, along(0.14)] : [0.37, ALEX.h, ALEX_Z - 0.08]
+  );
 }
 
 export const DOOR_X = 1.17;
