@@ -1,27 +1,47 @@
 import {
   BoxGeometry,
+  BufferGeometry,
+  CapsuleGeometry,
   CircleGeometry,
   type Color,
   CylinderGeometry,
+  ExtrudeGeometry,
+  Float32BufferAttribute,
   type Group,
+  LatheGeometry,
+  type Material,
   type Mesh,
   MeshBasicMaterial,
+  MeshPhysicalMaterial,
+  MeshStandardMaterial,
   type Object3D,
+  Path,
+  Quaternion,
+  Shape,
+  ShapeGeometry,
+  SphereGeometry,
+  SplineCurve,
   Mesh as ThreeMesh,
   TorusGeometry,
+  Vector2,
   Vector3,
 } from "three";
 import { C, group, MALM, MALM_Z, type V3 } from "./build";
-import { ball, box, cyl, INK, type Mats, oklch, shape, weld } from "./kit";
+import { box, INK, type Mats, oklch, shape, weld } from "./kit";
 
 /* Five little vinyl figures of Jia Wei, hidden round the room, and a gold
-   one for whoever finds all five. A collectible's proportions: a big square
-   head, a small body. The look is his own character, the one on his stream
-   background: short black hair parted to one side with volume on top, thick
-   round black glasses, a big open smile, a plain black tee, khaki cargo
-   trousers with side pockets, and white trainers.
+   one for whoever finds all five. They are his own character, the one on
+   his stream background, made as a soft chibi collectible: a big smooth
+   head about as tall as the body, glossy black hair swept from a side
+   parting into big locks over the forehead, thick charcoal glasses with
+   rounded square lenses, big brown eyes, a wide open smile, a black tee,
+   roomy khaki cargo trousers and chunky white trainers.
 
-   Each figure is welded on its own, so it can pop and vanish when found. */
+   Everything is round: spheres, capsules, lathed shells and a few soft
+   boxes, cut finely enough to read smooth up close. The figures get their
+   own glossy vinyl paint instead of the room's stepped print shading, so
+   they read as a toy sat in the room. Each is welded on its own, so it can
+   pop and vanish when found. */
 
 /** How a figure stands, and what it holds */
 type Pose = "stand" | "sit";
@@ -29,258 +49,948 @@ type Prop = "none" | "cup" | "laptop" | "wave" | "light";
 
 interface Look {
   skin: Color;
+  skinShade: Color;
   hair: Color;
   shirt: Color;
+  collar: Color;
   legs: Color;
+  pocket: Color;
   shoes: Color;
+  sole: Color;
+  laces: Color;
   frames: Color;
-  blush: Color;
+  white: Color;
+  iris: Color;
+  pupil: Color;
+  lid: Color;
+  mouth: Color;
+  teeth: Color;
+  tongue: Color;
 }
 
 const LOOK: Look = {
-  skin: oklch(0.86, 0.05, 65),
-  hair: oklch(0.2, 0.012, 280),
-  shirt: oklch(0.24, 0.012, 285),
-  legs: oklch(0.8, 0.045, 82),
-  shoes: oklch(0.97, 0.006, 90),
-  frames: oklch(0.17, 0.01, 280),
-  blush: oklch(0.8, 0.09, 20),
+  skin: oklch(0.8, 0.075, 58),
+  skinShade: oklch(0.72, 0.08, 45),
+  hair: oklch(0.19, 0.012, 270),
+  shirt: oklch(0.23, 0.01, 285),
+  collar: oklch(0.3, 0.01, 285),
+  legs: oklch(0.8, 0.035, 85),
+  pocket: oklch(0.74, 0.04, 82),
+  shoes: oklch(0.97, 0.005, 90),
+  sole: oklch(0.93, 0.01, 85),
+  laces: oklch(0.86, 0.012, 250),
+  frames: oklch(0.26, 0.008, 270),
+  white: oklch(0.98, 0.005, 90),
+  iris: oklch(0.42, 0.075, 55),
+  pupil: oklch(0.16, 0.02, 40),
+  lid: oklch(0.3, 0.04, 40),
+  mouth: oklch(0.34, 0.1, 20),
+  teeth: oklch(0.98, 0.005, 90),
+  tongue: oklch(0.66, 0.13, 18),
 };
-
-/** The inside of the open smile, and the tongue */
-const MOUTH = oklch(0.36, 0.09, 20);
-const TONGUE = oklch(0.7, 0.14, 15);
 
 const GOLD = oklch(0.84, 0.15, 86);
 const GOLD_DEEP = oklch(0.7, 0.14, 76);
+const GOLD_DARK = oklch(0.55, 0.11, 70);
 const GOLD_LOOK: Look = {
   skin: GOLD,
+  skinShade: GOLD_DEEP,
   hair: GOLD_DEEP,
   shirt: GOLD_DEEP,
+  collar: GOLD,
   legs: GOLD,
+  pocket: GOLD_DEEP,
   shoes: GOLD,
-  frames: GOLD_DEEP,
-  blush: GOLD,
+  sole: GOLD_DEEP,
+  laces: GOLD_DEEP,
+  frames: GOLD_DARK,
+  white: GOLD,
+  iris: GOLD_DEEP,
+  pupil: GOLD_DARK,
+  lid: GOLD_DARK,
+  mouth: GOLD_DARK,
+  teeth: GOLD,
+  tongue: GOLD_DEEP,
 };
 
-/** Khaki cargo trousers, a pocket on the side of each leg, and white
+/* ---------- Smooth parts ---------- */
+
+const UP = new Vector3(0, 1, 0);
+const v3 = (p: V3) => new Vector3(p[0], p[1], p[2]);
+
+/** A finely cut ball, squashed if asked. `at` is its centre. */
+function orb(
+  parent: Object3D,
+  color: Color,
+  r: number,
+  at: V3,
+  squash?: V3,
+  glow?: boolean
+) {
+  const seg = r > 0.012 ? 32 : 20;
+  const mesh = shape(
+    parent,
+    new SphereGeometry(r, seg, Math.round(seg * 0.7)),
+    color,
+    at,
+    { glow }
+  );
+  if (squash) {
+    mesh.scale.set(...squash);
+  }
+  return mesh;
+}
+
+/** A capsule from one point to another */
+function pill(
+  parent: Object3D,
+  color: Color,
+  r: number,
+  from: V3,
+  to: V3,
+  glow?: boolean
+) {
+  const a = v3(from);
+  const dir = v3(to).sub(a);
+  const len = dir.length();
+  const mesh = shape(
+    parent,
+    new CapsuleGeometry(r, Math.max(0.0001, len), 6, 16),
+    color,
+    [0, 0, 0],
+    { glow }
+  );
+  mesh.position.copy(a).addScaledVector(dir, 0.5);
+  mesh.quaternion.setFromUnitVectors(UP, dir.normalize());
+  return mesh;
+}
+
+/** An open tapered tube from one point to another, radius r0 at `from` */
+function tube(
+  parent: Object3D,
+  color: Color,
+  r0: number,
+  r1: number,
+  from: V3,
+  to: V3
+) {
+  const a = v3(from);
+  const dir = v3(to).sub(a);
+  const len = dir.length();
+  const mesh = shape(
+    parent,
+    new CylinderGeometry(r1, r0, len, 28, 1, true),
+    color,
+    [0, 0, 0]
+  );
+  mesh.position.copy(a).addScaledVector(dir, 0.5);
+  mesh.quaternion.setFromUnitVectors(UP, dir.normalize());
+  return mesh;
+}
+
+/** A ring, lying flat unless turned */
+function ring(
+  parent: Object3D,
+  color: Color,
+  r: number,
+  thick: number,
+  at: V3,
+  squashZ = 1
+) {
+  const mesh = shape(parent, new TorusGeometry(r, thick, 10, 40), color, at);
+  mesh.rotation.x = Math.PI / 2;
+  mesh.scale.set(1, squashZ, 1);
+  return mesh;
+}
+
+/** A body of revolution from a side profile of [radius, height] pairs */
+function lathe(
+  parent: Object3D,
+  color: Color,
+  profile: [number, number][],
+  at: V3,
+  squashZ = 1
+) {
+  const mesh = shape(
+    parent,
+    new LatheGeometry(
+      profile.map(([r, y]) => new Vector2(r, y)),
+      40
+    ),
+    color,
+    at
+  );
+  mesh.scale.z = squashZ;
+  return mesh;
+}
+
+/* ---------- The head ---------- */
+
+/** Half its height, its widest radius, how much fuller it is low down (a
+    soft egg, wider at the cheeks), and how much flatter front to back */
+const H = 0.034;
+const R = 0.0372;
+const EGG = 0.09;
+const DZ = 0.93;
+
+/** The head's radius at a height */
+function rAt(y: number) {
+  const t = Math.max(-1, Math.min(1, y / H));
+  return R * Math.sqrt(1 - t * t) * (1 - EGG * t);
+}
+
+/** A point on the head, by angle round from the front (toward +x) and
+    height */
+function onHead(theta: number, y: number, out = new Vector3()) {
+  const r = rAt(y);
+  return out.set(r * Math.sin(theta), y, DZ * r * Math.cos(theta));
+}
+
+/** A point on the face, by its x and height */
+function onFace(x: number, y: number, out = new Vector3()) {
+  const r = rAt(y);
+  const z = DZ * Math.sqrt(Math.max(0, r * r - x * x));
+  return out.set(x, y, z);
+}
+
+const E = 0.0004;
+const _a = new Vector3();
+const _b = new Vector3();
+const _c = new Vector3();
+const _d = new Vector3();
+
+function faceNormal(x: number, y: number, out = new Vector3()) {
+  onFace(x + E, y, _a).sub(onFace(x - E, y, _b));
+  onFace(x, y + E, _c).sub(onFace(x, y - E, _d));
+  return out.crossVectors(_a, _c).normalize();
+}
+
+function headNormal(theta: number, y: number, out = new Vector3()) {
+  onHead(theta + E * 10, y, _a).sub(onHead(theta - E * 10, y, _b));
+  onHead(theta, y + E, _c).sub(onHead(theta, y - E, _d));
+  return out.crossVectors(_a, _c).normalize();
+}
+
+/** Paints a flat shape onto the face: every point is laid on the curve of
+    the head, `lift` off it */
+function decal(
+  head: Object3D,
+  geo: BufferGeometry,
+  color: Color,
+  at: [number, number],
+  lift: number,
+  opts: { glow?: boolean; turn?: number; squash?: [number, number] } = {}
+) {
+  const pos = geo.attributes.position;
+  const out: number[] = [];
+  const nor: number[] = [];
+  const p = new Vector3();
+  const n = new Vector3();
+  const cos = Math.cos(opts.turn ?? 0);
+  const sin = Math.sin(opts.turn ?? 0);
+  const [sx, sy] = opts.squash ?? [1, 1];
+  for (let i = 0; i < pos.count; i++) {
+    const lx = pos.getX(i) * sx;
+    const ly = pos.getY(i) * sy;
+    const x = at[0] + lx * cos - ly * sin;
+    const y = at[1] + lx * sin + ly * cos;
+    onFace(x, y, p);
+    faceNormal(x, y, n);
+    p.addScaledVector(n, lift);
+    out.push(p.x, p.y, p.z);
+    nor.push(n.x, n.y, n.z);
+  }
+  const g = new BufferGeometry();
+  g.setAttribute("position", new Float32BufferAttribute(out, 3));
+  g.setAttribute("normal", new Float32BufferAttribute(nor, 3));
+  if (geo.index) {
+    g.setIndex(geo.index.clone());
+  }
+  geo.dispose();
+  return shape(head, g, color, [0, 0, 0], { glow: opts.glow });
+}
+
+const disc = (r: number) => new CircleGeometry(r, 28);
+
+/** A rounded rectangle, as a flat shape centred on the origin */
+function roundRect<T extends Path>(
+  w: number,
+  h: number,
+  r: number,
+  path: T
+): T {
+  const x = w / 2;
+  const y = h / 2;
+  path.moveTo(-x + r, -y);
+  path.lineTo(x - r, -y);
+  path.absarc(x - r, -y + r, r, -Math.PI / 2, 0, false);
+  path.lineTo(x, y - r);
+  path.absarc(x - r, y - r, r, 0, Math.PI / 2, false);
+  path.lineTo(-x + r, y);
+  path.absarc(-x + r, y - r, r, Math.PI / 2, Math.PI, false);
+  path.lineTo(-x, -y + r);
+  path.absarc(-x + r, -y + r, r, Math.PI, Math.PI * 1.5, false);
+  return path;
+}
+
+const EYE_Y = -0.0015;
+const EYE_X = 0.0138;
+
+/** Big eyes: a dark rim, the white, a brown iris, the pupil and a shine */
+function eyes(head: Object3D, look: Look) {
+  for (const side of [-1, 1]) {
+    const x = side * EYE_X;
+    decal(head, disc(0.0086), look.lid, [x, EYE_Y], 0.0003, {
+      squash: [0.95, 1.08],
+    });
+    decal(head, disc(0.0077), look.white, [x, EYE_Y - 0.0002], 0.0006, {
+      squash: [0.95, 1.08],
+    });
+    // Looking a touch toward +x, the way the reference glances
+    const ix = x + 0.0009;
+    decal(head, disc(0.0062), look.iris, [ix, EYE_Y - 0.0006], 0.0009, {
+      squash: [0.96, 1.08],
+    });
+    decal(head, disc(0.0034), look.pupil, [ix, EYE_Y - 0.0006], 0.0012);
+    if (look !== GOLD_LOOK) {
+      decal(
+        head,
+        disc(0.0017),
+        look.white,
+        [ix + 0.0021, EYE_Y + 0.0024],
+        0.0015,
+        {
+          glow: true,
+        }
+      );
+      decal(
+        head,
+        disc(0.0008),
+        look.white,
+        [ix - 0.0022, EYE_Y - 0.0028],
+        0.0015,
+        {
+          glow: true,
+        }
+      );
+    }
+    // A slight brow, half under the fringe
+    decal(
+      head,
+      new ShapeGeometry(roundRect(0.0095, 0.0024, 0.0012, new Shape()), 6),
+      look.hair,
+      [x + side * 0.0004, 0.0142],
+      0.0005,
+      { turn: side * -0.12 }
+    );
+  }
+}
+
+/** The wide open smile, a little off to one side and lifted at that end:
+    dark inside, a line of top teeth and the tongue */
+function mouth(head: Object3D, look: Look) {
+  const hw = 0.0088;
+  const top = (s: number) => {
+    // The upper lip: corners up, a gentle dip in the middle
+    const x = -hw + 2 * hw * s;
+    const y = 0.0012 + 0.0012 * (2 * s - 1) ** 2 + 0.0008 * s;
+    return new Vector2(x, y);
+  };
+  const lip = new Shape();
+  const n = 16;
+  for (let i = 0; i <= n; i++) {
+    const p = top(i / n);
+    if (i === 0) {
+      lip.moveTo(p.x, p.y);
+    } else {
+      lip.lineTo(p.x, p.y);
+    }
+  }
+  lip.bezierCurveTo(hw * 0.75, -0.0088, -hw * 0.75, -0.0088, -hw, top(0).y);
+  const at: [number, number] = [0.0028, -0.0158];
+  const turn = 0.1;
+  decal(head, new ShapeGeometry(lip, 12), look.mouth, at, 0.0005, { turn });
+
+  const teeth = new Shape();
+  const from = 0.12;
+  const to = 0.9;
+  for (let i = 0; i <= n; i++) {
+    const p = top(from + ((to - from) * i) / n);
+    if (i === 0) {
+      teeth.moveTo(p.x, p.y - 0.0003);
+    } else {
+      teeth.lineTo(p.x, p.y - 0.0003);
+    }
+  }
+  for (let i = n; i >= 0; i--) {
+    const s = from + ((to - from) * i) / n;
+    const p = top(s);
+    const drop = 0.0024 * Math.sin(Math.PI * ((s - from) / (to - from))) ** 0.4;
+    teeth.lineTo(p.x, p.y - 0.0003 - drop);
+  }
+  decal(head, new ShapeGeometry(teeth, 6), look.teeth, at, 0.0008, { turn });
+
+  const tongue = new Shape();
+  tongue.absellipse(0.0006, -0.0047, 0.0046, 0.0018, 0, Math.PI * 2, false, 0);
+  decal(head, new ShapeGeometry(tongue, 16), look.tongue, at, 0.0008, {
+    turn,
+  });
+}
+
+/** Thick charcoal glasses: rounded square rims, a bridge on the nose and
+    arms back to the ears */
+function glasses(head: Object3D, look: Look) {
+  const w = 0.0218;
+  const h = 0.0178;
+  const t = 0.0027;
+  const rim = roundRect(w, h, 0.0062, new Shape());
+  rim.holes.push(roundRect(w - 2 * t, h - 2 * t, 0.0062 - t * 0.6, new Path()));
+  const geo = new ExtrudeGeometry(rim, {
+    depth: 0.0016,
+    bevelEnabled: true,
+    bevelThickness: 0.0006,
+    bevelSize: 0.0006,
+    bevelSegments: 3,
+    curveSegments: 10,
+  });
+  geo.translate(0, 0, -0.0008);
+  const lift = 0.0042;
+  const n = new Vector3();
+  const z = new Vector3(0, 0, 1);
+  for (const side of [-1, 1]) {
+    const x = side * EYE_X;
+    const at = onFace(x, EYE_Y);
+    faceNormal(x, EYE_Y, n);
+    at.addScaledVector(n, lift);
+    const lens = shape(head, side === 1 ? geo : geo.clone(), look.frames, [
+      at.x,
+      at.y,
+      at.z,
+    ]);
+    lens.quaternion.copy(new Quaternion().setFromUnitVectors(z, n));
+
+    // The arm: from the outer edge of the rim, round the side of the head,
+    // to just above the ear
+    const ey = EYE_Y + 0.003;
+    const edge = onFace(side * (EYE_X + w / 2 - 0.0008), ey);
+    edge.addScaledVector(faceNormal(side * (EYE_X + w / 2), ey), lift - 0.0006);
+    const mid = onHead(side * 1.05, ey);
+    mid.addScaledVector(headNormal(side * 1.05, ey), 0.0016);
+    const ear = onHead(side * 1.62, ey - 0.001);
+    ear.addScaledVector(headNormal(side * 1.62, ey), 0.0012);
+    pill(
+      head,
+      look.frames,
+      0.0011,
+      [edge.x, edge.y, edge.z],
+      [mid.x, mid.y, mid.z]
+    );
+    pill(
+      head,
+      look.frames,
+      0.0011,
+      [mid.x, mid.y, mid.z],
+      [ear.x, ear.y, ear.z]
+    );
+  }
+  // The bridge, arched over the nose
+  const bridge = shape(
+    head,
+    new TorusGeometry(0.0034, 0.0012, 8, 16, Math.PI),
+    look.frames,
+    [0, 0, 0]
+  );
+  const b = onFace(0, EYE_Y + 0.0012);
+  b.addScaledVector(faceNormal(0, EYE_Y + 0.0012), lift + 0.0004);
+  bridge.position.copy(b);
+}
+
+/* ---------- Hair ---------- */
+
+const PART = -0.78;
+
+/** How far down the hair comes, by angle round the head: high on the
+    forehead (the fringe covers it), just over the ears, low at the nape */
+function hairline(theta: number) {
+  const c = Math.cos(theta);
+  const base =
+    c > 0 ? 1.54 + (1.1 - 1.54) * c ** 0.7 : 1.54 + (2.5 - 1.54) * (-c) ** 0.9;
+  // Short sideburns in front of each ear
+  const burn = Math.exp(-(((Math.abs(theta) - 1.2) / 0.11) ** 2));
+  return base + 0.22 * burn;
+}
+
+/** How thick the hair is: a little all over, volume on top heavier on the
+    far side of the parting, a groove along the parting */
+function hairRaw(theta: number, phi: number) {
+  const c = Math.cos(phi);
+  const top = Math.max(0, (c - 0.15) / 0.85) ** 1.1;
+  // Both fade out toward the crown, where every angle meets at one point
+  const crown = Math.min(1, phi / 0.45);
+  const far = 1 + 0.45 * Math.sin(theta) * crown;
+  const back = Math.max(0, -Math.cos(theta)) * Math.sin(phi);
+  const d = Math.atan2(Math.sin(theta - PART), Math.cos(theta - PART));
+  const groove =
+    Math.exp(-((d / 0.1) ** 2)) *
+    (phi < 1.1 ? 1 : 0) *
+    Math.max(0, 1 - phi) *
+    crown;
+  return 0.0034 + 0.0082 * top * far + 0.0022 * back - 0.0028 * groove;
+}
+
+/** The way out from the head at a point, from the shape's own slope, so it
+    stays true right up to the crown */
+function outward(p: Vector3, out = new Vector3()) {
+  const rz = DZ * R;
+  return out.set(p.x / (R * R), p.y / (H * H), p.z / (rz * rz)).normalize();
+}
+
+function hairPoint(
+  theta: number,
+  phi: number,
+  off: number,
+  out = new Vector3()
+) {
+  onHead(theta, H * Math.cos(phi), out);
+  return out.addScaledVector(outward(out, _d), off);
+}
+
+/** The cap: the head's own shape grown outward, rolled in under the skin
+    at its edge so it has no paper edge */
+function hairCap(head: Object3D, look: Look) {
+  const cols = 64;
+  const rows = 28;
+  const pos: number[] = [];
+  const idx: number[] = [];
+  const p = new Vector3();
+  for (let j = 0; j <= rows; j++) {
+    for (let i = 0; i < cols; i++) {
+      const theta = (i / cols) * Math.PI * 2;
+      const max = hairline(theta);
+      const v = j / rows;
+      const phi = 0.02 + (max - 0.02) * v;
+      const s = Math.min(1, (max - phi) / 0.3);
+      const ease = s * s * (3 - 2 * s);
+      const off = hairRaw(theta, phi) * ease - 0.0007 * (1 - ease);
+      hairPoint(theta, phi, off, p);
+      pos.push(p.x, p.y, p.z);
+    }
+  }
+  for (let j = 0; j < rows; j++) {
+    for (let i = 0; i < cols; i++) {
+      const a = j * cols + i;
+      const b = j * cols + ((i + 1) % cols);
+      const c = a + cols;
+      const d = b + cols;
+      idx.push(a, c, b, b, c, d);
+    }
+  }
+  // Close the crown with one point at the top
+  const pole = pos.length / 3;
+  hairPoint(0, 0, hairRaw(0, 0), p);
+  pos.push(p.x, p.y, p.z);
+  for (let i = 0; i < cols; i++) {
+    idx.push(pole, i, (i + 1) % cols);
+  }
+  const geo = new BufferGeometry();
+  geo.setAttribute("position", new Float32BufferAttribute(pos, 3));
+  geo.setIndex(idx);
+  geo.computeVertexNormals();
+  shape(head, geo, look.hair, [0, 0, 0]);
+}
+
+interface Lock {
+  /** The path over the head, as [angle round, angle down] */
+  path: [number, number][];
+  width: number;
+  thick: number;
+}
+
+/** A lock of hair: a tapered, flattened strand laid along a path over the
+    head, wide where it leaves the cap and pointed at the tip */
+function lock(head: Object3D, look: Look, l: Lock) {
+  const curve = new SplineCurve(l.path.map(([a, b]) => new Vector2(a, b)));
+  const steps = 26;
+  const around = 12;
+  const centres: Vector3[] = [];
+  const normals: Vector3[] = [];
+  const sizes: [number, number][] = [];
+  for (let k = 0; k <= steps; k++) {
+    const t = k / steps;
+    const q = curve.getPoint(t);
+    const width =
+      l.width *
+      (1 - t ** 1.6) *
+      (0.75 + 0.25 * Math.sin(Math.PI * Math.min(1, t * 2)));
+    const thick = l.thick * (1 - 0.75 * t);
+    const raw = hairRaw(q.x, Math.min(q.y, hairline(q.x)));
+    const off = raw * (1 - 0.8 * t ** 1.3) + thick * 0.45;
+    centres.push(hairPoint(q.x, q.y, off));
+    normals.push(outward(onHead(q.x, H * Math.cos(q.y))));
+    sizes.push([Math.max(width, 0.0003), Math.max(thick, 0.0002)]);
+  }
+  const pos: number[] = [];
+  const idx: number[] = [];
+  const tan = new Vector3();
+  const side = new Vector3();
+  for (let k = 0; k <= steps; k++) {
+    const c = centres[k];
+    const n = normals[k];
+    tan
+      .copy(centres[Math.min(steps, k + 1)])
+      .sub(centres[Math.max(0, k - 1)])
+      .normalize();
+    side.crossVectors(n, tan).normalize();
+    const [w, th] = sizes[k];
+    for (let i = 0; i < around; i++) {
+      const a = (i / around) * Math.PI * 2;
+      // Flat underneath, domed on top
+      const up = Math.sin(a);
+      const lift = up > 0 ? up : up * 0.25;
+      pos.push(
+        c.x + side.x * Math.cos(a) * w * 0.5 + n.x * lift * th * 0.5,
+        c.y + side.y * Math.cos(a) * w * 0.5 + n.y * lift * th * 0.5,
+        c.z + side.z * Math.cos(a) * w * 0.5 + n.z * lift * th * 0.5
+      );
+    }
+  }
+  for (let k = 0; k < steps; k++) {
+    for (let i = 0; i < around; i++) {
+      const a = k * around + i;
+      const b = k * around + ((i + 1) % around);
+      const c = a + around;
+      const d = b + around;
+      idx.push(a, b, c, b, d, c);
+    }
+  }
+  // Close both ends
+  const first = pos.length / 3;
+  const s0 = centres[0];
+  const s1 = centres[steps];
+  pos.push(s0.x, s0.y, s0.z, s1.x, s1.y, s1.z);
+  for (let i = 0; i < around; i++) {
+    const j = (i + 1) % around;
+    idx.push(first, j, i);
+    idx.push(first + 1, steps * around + i, steps * around + j);
+  }
+  const geo = new BufferGeometry();
+  geo.setAttribute("position", new Float32BufferAttribute(pos, 3));
+  geo.setIndex(idx);
+  geo.computeVertexNormals();
+  shape(head, geo, look.hair, [0, 0, 0]);
+}
+
+/** The fringe, swept from the parting across the forehead in big, chunky
+    locks that overlap, so no forehead shows between them */
+const LOCKS: Lock[] = [
+  // Over the far temple
+  {
+    path: [
+      [-0.2, 0.3],
+      [0.4, 0.62],
+      [0.9, 0.98],
+      [1.16, 1.22],
+    ],
+    width: 0.022,
+    thick: 0.007,
+  },
+  {
+    path: [
+      [-0.45, 0.3],
+      [0.05, 0.66],
+      [0.45, 1.0],
+      [0.76, 1.22],
+    ],
+    width: 0.024,
+    thick: 0.0075,
+  },
+  // The big lock that falls across the forehead
+  {
+    path: [
+      [-0.68, 0.36],
+      [-0.34, 0.78],
+      [0.0, 1.1],
+      [0.22, 1.26],
+    ],
+    width: 0.025,
+    thick: 0.008,
+  },
+  {
+    path: [
+      [-0.9, 0.48],
+      [-0.76, 0.88],
+      [-0.54, 1.16],
+      [-0.38, 1.28],
+    ],
+    width: 0.021,
+    thick: 0.007,
+  },
+  // A short one by the parting
+  {
+    path: [
+      [-1.12, 0.6],
+      [-1.14, 0.98],
+      [-1.02, 1.28],
+    ],
+    width: 0.017,
+    thick: 0.0055,
+  },
+];
+function head(parent: Object3D, look: Look, at: V3) {
+  const g = group(parent, at);
+  const prof: [number, number][] = [];
+  const n = 36;
+  for (let i = 0; i <= n; i++) {
+    const phi = Math.PI - (i / n) * Math.PI;
+    const y = H * Math.cos(phi);
+    prof.push([Math.max(0.000_01, rAt(y)), y]);
+  }
+  prof[0][0] = 0;
+  prof[n][0] = 0;
+  lathe(g, look.skin, prof, [0, 0, 0], DZ);
+
+  // Small ears, with a hint of shade inside
+  for (const side of [-1, 1]) {
+    const y = -0.0035;
+    const x = side * (rAt(y) - 0.0006);
+    orb(g, look.skin, 0.0074, [x, y, -0.003], [0.55, 1, 0.78]);
+    orb(
+      g,
+      look.skinShade,
+      0.0042,
+      [x + side * 0.0028, y, -0.0022],
+      [0.3, 0.9, 0.7]
+    );
+  }
+  // A small round nose
+  const nose = onFace(0.0006, -0.0086);
+  orb(
+    g,
+    look.skin,
+    0.0043,
+    [nose.x, nose.y, nose.z - 0.0018],
+    [1.15, 0.88, 0.8]
+  );
+
+  eyes(g, look);
+  mouth(g, look);
+  glasses(g, look);
+  // The hair is welded apart, for its own softer gloss
+  const hair = group(g, [0, 0, 0], true);
+  hair.userData.hair = true;
+  hairCap(hair, look);
+  for (const l of LOCKS) {
+    lock(hair, look, l);
+  }
+  return g;
+}
+
+/* ---------- The body ---------- */
+
+/** Standing, the hips are this high; sitting, they drop to the seat */
+const HIP = 0.041;
+const SIT_HIP = 0.0125;
+
+/** A chunky white trainer, built standing with its ankle on (0, 0.011, 0) */
+function shoe(parent: Object3D, look: Look, at: V3, tilt = 0) {
+  const g = group(parent, at);
+  g.rotation.x = tilt;
+  box(g, look.sole, [0.0188, 0.0056, 0.031], [0, 0, 0.004], {
+    r: 0.0024,
+    corner: 0.0088,
+  });
+  // Grey rubber tread under the sole, which shows when sat with feet up
+  box(g, look.laces, [0.0146, 0.0012, 0.0262], [0, -0.0005, 0.004], {
+    r: 0.0005,
+    corner: 0.0068,
+  });
+  orb(g, look.shoes, 0.0096, [0, 0.0088, 0.0034], [0.93, 0.78, 1.36]);
+  // A thin stripe where the upper meets the sole
+  ring(g, look.sole, 0.0094, 0.0007, [0, 0.0058, 0.004], 1.55).scale.x = 0.97;
+  // Laces over the top
+  for (const z of [0.0068, 0.0098, 0.0126]) {
+    const dz = (z - 0.0034) / (0.0096 * 1.36);
+    const y =
+      0.0088 + 0.0096 * 0.78 * Math.sqrt(Math.max(0, 1 - dz * dz)) + 0.0002;
+    pill(
+      g,
+      look.laces,
+      0.0008,
+      [-0.0034, y - 0.0004, z],
+      [0.0034, y - 0.0004, z]
+    );
+  }
+  return g;
+}
+
+/** Roomy khaki cargo trousers with a flapped pocket on each thigh, and the
     trainers: standing, or sat with the legs out in front */
 function legs(g: Object3D, look: Look, sit: boolean) {
+  const hip = sit ? SIT_HIP : HIP;
+  orb(g, look.legs, 0.0205, [0, hip, 0], [1.06, 0.62, 0.92]);
   for (const side of [-1, 1]) {
-    const x = side * 0.0125;
+    const x = side * 0.0112;
     if (sit) {
-      const leg = cyl(g, look.legs, [0.011, 0.011, 0.036], [x, 0, 0], {
-        rot: [Math.PI / 2, 0, 0],
-      });
-      leg.position.set(x, 0.011, 0.02);
+      const y = 0.0112;
+      tube(g, look.legs, 0.0115, 0.0092, [x, y, -0.002], [x, y, 0.034]);
+      ring(g, look.legs, 0.0092, 0.0012, [x, y, 0.0335]).rotation.x = 0;
+      // The pocket, lying along the thigh
       box(
         g,
         look.legs,
-        [0.004, 0.012, 0.014],
-        [x + side * 0.011, 0.007, 0.02],
+        [0.0046, 0.0105, 0.0128],
+        [x + side * 0.0104, y - 0.0052, 0.014],
         {
-          r: 0.002,
+          r: 0.0018,
         }
       );
-      ball(g, look.shoes, 0.0115, [x, 0.011, 0.042], {
-        squash: [1, 1.1, 0.95],
-      });
+      box(
+        g,
+        look.pocket,
+        [0.0052, 0.0032, 0.0136],
+        [x + side * 0.0106, y + 0.0036, 0.014],
+        {
+          r: 0.0014,
+        }
+      );
+      shoe(g, look, [x, y + 0.001, 0.045], -1.0);
     } else {
-      cyl(g, look.legs, [0.011, 0.0115, 0.032], [x, 0.008, 0]);
-      box(g, look.legs, [0.004, 0.012, 0.014], [x + side * 0.011, 0.016, 0], {
-        r: 0.002,
-      });
-      ball(g, look.shoes, 0.0115, [x, 0.007, 0.005], {
-        squash: [1, 0.65, 1.45],
-      });
+      tube(g, look.legs, 0.0088, 0.0116, [x, 0.0108, 0], [x, hip, 0]);
+      ring(g, look.legs, 0.0089, 0.0012, [x, 0.0122, 0]);
+      box(
+        g,
+        look.legs,
+        [0.0046, 0.0122, 0.0128],
+        [x + side * 0.0103, 0.0215, 0],
+        {
+          r: 0.0018,
+        }
+      );
+      box(
+        g,
+        look.pocket,
+        [0.0052, 0.0034, 0.0136],
+        [x + side * 0.0106, 0.0322, 0],
+        {
+          r: 0.0014,
+        }
+      );
+      shoe(g, look, [x, 0, 0.0025]);
     }
   }
 }
 
-/** What the right hand holds */
+/** What the right hand holds, in the arm's own space */
 function held(arm: Object3D, prop: Prop) {
   if (prop === "cup") {
-    cyl(arm, C.cream, [0.008, 0.007, 0.014], [0, -0.048, 0.006], {
-      rot: [0.9, 0, 0],
-    });
+    const cup = group(arm, [0, -0.031, 0.006]);
+    cup.rotation.x = 0.9;
+    lathe(
+      cup,
+      C.cream,
+      [
+        [0, -0.007],
+        [0.0056, -0.007],
+        [0.0066, 0.007],
+        [0.0062, 0.0074],
+        [0.0052, 0.0068],
+        [0, 0.0068],
+      ],
+      [0, 0, 0]
+    );
+    const handle = shape(
+      cup,
+      new TorusGeometry(0.0034, 0.0011, 8, 18),
+      C.cream,
+      [0.0066, 0, 0]
+    );
+    handle.rotation.y = Math.PI / 2;
   } else if (prop === "light") {
-    cyl(arm, INK.pink, [0.0035, 0.0035, 0.05], [0, -0.05, 0.004], {
-      glow: true,
-      rot: [0.9, 0, 0],
-    });
+    const stick = group(arm, [0, -0.03, 0.004]);
+    stick.rotation.x = 0.9;
+    pill(stick, INK.pink, 0.0034, [0, -0.022, 0], [0, 0.022, 0], true);
   }
 }
 
-/** Arms: short sleeves, bare forearms */
-function arms(g: Object3D, look: Look, chest: number, prop: Prop) {
+/** Arms: short sleeves with a hem, stubby arms and round mitten hands */
+function arms(g: Object3D, look: Look, shoulder: number, prop: Prop) {
   for (const side of [-1, 1]) {
     const right = side === 1;
-    const arm = group(g, [side * 0.026, chest + 0.036, 0]);
+    const arm = group(g, [side * 0.0198, shoulder, 0]);
     const up = prop === "wave" && right;
     const reach = prop === "laptop" || (prop === "cup" && right);
-    arm.rotation.z = up ? side * 2.5 : side * 0.18;
-    arm.rotation.x = reach ? -0.9 : 0;
-    cyl(arm, look.shirt, [0.009, 0.01, 0.014], [0, -0.014, 0]);
-    cyl(arm, look.skin, [0.0068, 0.0075, 0.02], [0, -0.032, 0]);
-    ball(arm, look.skin, 0.0078, [0, -0.034, 0]);
+    arm.rotation.z = up ? side * 2.45 : side * 0.26;
+    arm.rotation.x = reach ? -0.95 : 0;
+    orb(arm, look.shirt, 0.0088, [0, 0, 0]);
+    tube(arm, look.shirt, 0.0088, 0.0094, [0, 0, 0], [0, -0.0125, 0]);
+    ring(arm, look.shirt, 0.0092, 0.0011, [0, -0.0125, 0]);
+    pill(arm, look.skin, 0.0056, [0, -0.01, 0], [0, -0.0225, 0]);
+    orb(arm, look.skin, 0.0066, [0, -0.0262, 0.0006], [1, 0.95, 0.92]);
     if (right) {
       held(arm, prop);
     }
   }
 }
 
-/** A laptop open on the lap */
-function laptop(g: Object3D, chest: number) {
-  box(g, C.grey, [0.05, 0.004, 0.034], [0, chest + 0.008, 0.032]);
-  const lid = group(g, [0, chest + 0.012, 0.016]);
-  lid.rotation.x = -0.35;
-  box(lid, C.grey, [0.05, 0.034, 0.003], [0, 0, 0]);
-  box(lid, oklch(0.62, 0.14, 250), [0.044, 0.028, 0.001], [0, 0.003, 0.002], {
-    glow: true,
-  });
-}
-
-const HEAD = { w: 0.072, h: 0.064, face: 0.031 };
-
-/** Hair: a thick cap with volume on top, parted on his right and swept
-    across the forehead toward his left */
-function hair(head: Object3D, look: Look) {
-  const { w, h } = HEAD;
-  box(head, look.hair, [w + 0.008, 0.034, 0.068], [0, h - 0.022, -0.002], {
-    r: 0.016,
-    corner: 0.02,
-  });
-  box(head, look.hair, [w + 0.006, 0.046, 0.022], [0, 0.014, -0.026], {
-    r: 0.01,
-  });
-  // The volume on top, heavier on the far side of the parting
-  ball(head, look.hair, 0.03, [0.008, h + 0.004, -0.004], {
-    squash: [1.25, 0.55, 1.05],
-  });
-  ball(head, look.hair, 0.022, [-0.022, h - 0.002, 0.002], {
-    squash: [1, 0.5, 1],
-  });
-  // The fringe, swept from the parting across the forehead
-  const fringe: [number, number, number, number][] = [
-    [-0.024, -0.004, 0.5, 0.011],
-    [-0.008, 0.0, 0.62, 0.014],
-    [0.009, -0.003, 0.7, 0.014],
-    [0.025, -0.008, 0.78, 0.012],
-  ];
-  for (const [x, dy, tilt, r] of fringe) {
-    const tuft = ball(head, look.hair, r, [x, h - 0.011 + dy, 0.027], {
-      squash: [1.3, 0.7, 0.6],
-    });
-    tuft.rotation.z = -tilt;
-  }
-  // Short and neat over the ears
-  for (const side of [-1, 1]) {
-    box(
-      head,
-      look.hair,
-      [0.006, 0.03, 0.04],
-      [side * (w / 2 + 0.002), h - 0.04, -0.008],
-      {
-        r: 0.003,
-      }
-    );
-  }
-}
-
-/** Eyes behind thick round black glasses, a bit of blush, and a big open
-    smile */
-function face(head: Object3D, look: Look) {
-  const { w, h, face: front } = HEAD;
-  const eyeY = h * 0.46;
-  for (const side of [-1, 1]) {
-    ball(head, C.black, 0.0042, [side * 0.0145, eyeY, front], {
-      squash: [1, 1.2, 0.45],
-    });
-    ball(
-      head,
-      look.blush,
-      0.0062,
-      [side * 0.024, eyeY - 0.013, front - 0.001],
-      {
-        squash: [1, 0.6, 0.3],
-      }
-    );
-    // Thick round frames
-    shape(head, new TorusGeometry(0.0118, 0.0024, 8, 26), look.frames, [
-      side * 0.0148,
-      eyeY,
-      front + 0.004,
-    ]);
-    box(
-      head,
-      look.frames,
-      [0.003, 0.003, 0.03],
-      [side * (w / 2 + 0.0008), eyeY + 0.001, front - 0.012]
-    );
-  }
+/** A laptop open on the lap, its lid leaning away so the face still shows */
+function laptop(g: Object3D) {
+  const y = 0.0238;
+  box(g, C.grey, [0.044, 0.0036, 0.028], [0, y, 0.021], { r: 0.0012 });
+  const lid = group(g, [0, y + 0.0028, 0.0345]);
+  lid.rotation.x = 0.28;
+  box(lid, C.grey, [0.044, 0.028, 0.0026], [0, 0, 0], { r: 0.0012 });
   box(
-    head,
-    look.frames,
-    [0.007, 0.0028, 0.0028],
-    [0, eyeY + 0.003, front + 0.004]
+    lid,
+    oklch(0.62, 0.14, 250),
+    [0.039, 0.023, 0.0006],
+    [0, 0.0025, -0.0016],
+    {
+      glow: true,
+    }
   );
-  // The open smile: a half disc, flat side up, with the tongue at its foot
-  const mouth = shape(
-    head,
-    new CircleGeometry(0.0085, 16, Math.PI, Math.PI),
-    look === GOLD_LOOK ? GOLD_DEEP : MOUTH,
-    [0, eyeY - 0.018, front + 0.0015]
-  );
-  mouth.scale.y = 0.85;
-  if (look !== GOLD_LOOK) {
-    const tongue = shape(
-      head,
-      new CircleGeometry(0.0045, 12, Math.PI, Math.PI),
-      TONGUE,
-      [0, eyeY - 0.0232, front + 0.0018]
-    );
-    tongue.scale.y = 0.6;
-    tongue.rotation.z = Math.PI;
-  }
+  orb(lid, C.cream, 0.0032, [0, 0.014, 0.0014], [1, 1, 0.25]);
 }
 
-/** The figure, built facing +z with its feet on its origin. About 13 cm. */
+/** The figure, built facing +z with its feet on its origin. About 15 cm. */
 function figure(parent: Object3D, look: Look, pose: Pose, prop: Prop) {
   const g = group(parent, [0, 0, 0], true);
   const sit = pose === "sit";
   legs(g, look, sit);
 
-  // A black tee, with a little clip-on mic on the collar. Sitting drops
-  // everything above the hips.
-  const chest = sit ? 0.006 : 0.036;
-  box(g, look.shirt, [0.046, 0.042, 0.032], [0, chest, 0], {
-    r: 0.011,
-    corner: 0.014,
-  });
-  arms(g, look, chest, prop);
-  if (prop === "laptop") {
-    laptop(g, chest);
-  }
+  // Everything above the hips drops to the seat when sitting
+  const up = group(g, [0, sit ? SIT_HIP - HIP : 0, 0]);
+  // The tee: a soft barrel with a hem and a round collar
+  lathe(
+    up,
+    look.shirt,
+    [
+      [0, 0.0372],
+      [0.0214, 0.0372],
+      [0.0228, 0.0392],
+      [0.0226, 0.047],
+      [0.0216, 0.0555],
+      [0.0198, 0.0628],
+      [0.0162, 0.0676],
+      [0.0104, 0.0712],
+      [0.0062, 0.0724],
+      [0, 0.0724],
+    ],
+    [0, 0, 0],
+    0.84
+  );
+  ring(up, look.shirt, 0.0226, 0.0013, [0, 0.0386, 0], 0.84);
+  ring(up, look.collar, 0.0066, 0.0015, [0, 0.0716, 0], 0.88);
+  tube(up, look.skin, 0.0058, 0.0058, [0, 0.068, 0], [0, 0.078, 0]);
+  arms(up, look, 0.0632, prop);
+  head(up, look, [0, 0.1035, 0.001]);
 
-  // The head: big and square, soft at the corners
-  const head = group(g, [0, chest + 0.042, 0]);
-  box(head, look.skin, [HEAD.w, HEAD.h, 0.062], [0, 0, 0], {
-    r: 0.022,
-    corner: 0.024,
-  });
-  for (const side of [-1, 1]) {
-    ball(
-      head,
-      look.skin,
-      0.0095,
-      [side * (HEAD.w / 2 + 0.002), HEAD.h * 0.44, -0.004],
-      { squash: [0.6, 1, 0.8] }
-    );
+  if (prop === "laptop") {
+    laptop(g);
   }
-  hair(head, look);
-  face(head, look);
   return g;
 }
+
+/* ---------- Hiding them ---------- */
 
 export interface Figure {
   id: string;
@@ -301,8 +1011,6 @@ interface Hide {
   turn: number;
   pose: Pose;
   prop: Prop;
-  /** Lying down, on its back */
-  lie?: boolean;
 }
 
 const HIDES: Hide[] = [
@@ -353,20 +1061,56 @@ const HIDES: Hide[] = [
   },
 ];
 
+interface Paint {
+  body: Material;
+  hair: Material;
+}
+
+/** Glossy vinyl paint, softer on the hair so its shine spreads instead of
+    making a hard white spot, and a shinier one for the gold figure */
+function vinyl(metal: boolean): Paint {
+  return {
+    body: new MeshStandardMaterial({
+      vertexColors: true,
+      roughness: metal ? 0.34 : 0.54,
+      metalness: metal ? 0.35 : 0,
+    }),
+    // A low specular, so the shine on near black hair stays a soft grey sheen
+    // and never burns out to a flat spot of the light's colour
+    hair: new MeshPhysicalMaterial({
+      vertexColors: true,
+      roughness: metal ? 0.4 : 0.5,
+      metalness: metal ? 0.35 : 0,
+      specularIntensity: metal ? 1 : 0.3,
+    }),
+  };
+}
+
+/** Swaps the room's print paint for the vinyl, and marks the meshes so the
+    room still counts them as solid when it checks what can be seen */
+function repaint(node: Object3D, mats: Mats, paint: Paint) {
+  node.traverse((child) => {
+    const mesh = child as Mesh;
+    if (mesh.isMesh && mesh.material === mats.solid) {
+      mesh.material = mesh.parent?.userData.hair ? paint.hair : paint.body;
+      mesh.userData.fig = true;
+    }
+  });
+}
+
 export function buildFigures(
   root: Object3D,
   windowWall: Object3D,
   mats: Mats,
   reveal: boolean
 ) {
+  const paint = vinyl(false);
   const figures: Figure[] = HIDES.map((h) => {
     const holder = group(h.on === "wall" ? windowWall : root, h.at, true);
     holder.rotation.y = h.turn;
-    const node = figure(holder, LOOK, h.pose, h.prop);
-    if (h.lie) {
-      node.rotation.x = -Math.PI / 2;
-    }
+    figure(holder, LOOK, h.pose, h.prop);
     weld(holder, mats);
+    repaint(holder, mats, paint);
     // A press only needs to land near it: a box a good deal bigger than it
     const hit = new ThreeMesh(new BoxGeometry(0.11, 0.17, 0.11));
     hit.position.set(0, 0.07, 0);
@@ -382,7 +1126,7 @@ export function buildFigures(
       node: holder,
       hit,
       sights: [
-        new Vector3(0, h.pose === "sit" ? 0.075 : 0.105, 0.03),
+        new Vector3(0, h.pose === "sit" ? 0.076 : 0.105, 0.03),
         new Vector3(0, h.pose === "sit" ? 0.03 : 0.05, 0.018),
       ],
     };
@@ -392,12 +1136,36 @@ export function buildFigures(
   // MALM, looking into the room. Hidden until all five are found.
   const gold = group(root, [0.37, MALM.h, MALM_Z - 0.28], true);
   gold.rotation.y = 0.9;
-  cyl(gold, GOLD_DEEP, [0.05, 0.056, 0.022], [0, 0, 0]);
-  cyl(gold, GOLD, [0.046, 0.05, 0.006], [0, 0.022, 0]);
+  lathe(
+    gold,
+    GOLD_DEEP,
+    [
+      [0, 0],
+      [0.054, 0],
+      [0.056, 0.003],
+      [0.052, 0.02],
+      [0.049, 0.022],
+      [0, 0.022],
+    ],
+    [0, 0, 0]
+  );
+  lathe(
+    gold,
+    GOLD,
+    [
+      [0, 0.021],
+      [0.049, 0.021],
+      [0.05, 0.025],
+      [0.047, 0.028],
+      [0, 0.028],
+    ],
+    [0, 0, 0]
+  );
   const statue = figure(gold, GOLD_LOOK, "stand", "wave");
   statue.position.y = 0.028;
-  statue.scale.setScalar(1.45);
+  statue.scale.setScalar(1.35);
   weld(gold, mats);
+  repaint(gold, mats, vinyl(true));
   gold.visible = false;
 
   return { figures, gold };
@@ -411,11 +1179,11 @@ function beacon(parent: Object3D) {
     opacity: 0.85,
     depthTest: false,
   });
-  const ring = new ThreeMesh(new TorusGeometry(0.085, 0.006, 6, 32), mat);
-  ring.rotation.x = Math.PI / 2;
-  ring.position.y = 0.004;
-  ring.renderOrder = 10;
-  parent.add(ring);
+  const halo = new ThreeMesh(new TorusGeometry(0.085, 0.006, 6, 32), mat);
+  halo.rotation.x = Math.PI / 2;
+  halo.position.y = 0.004;
+  halo.renderOrder = 10;
+  parent.add(halo);
   const beam = new ThreeMesh(
     new CylinderGeometry(0.006, 0.006, 0.5, 8),
     new MeshBasicMaterial({

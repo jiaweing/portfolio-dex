@@ -200,7 +200,9 @@ export async function createRoom(o: RoomOptions): Promise<RoomHandle> {
     const mesh = node as Mesh;
     if (
       mesh.isMesh &&
-      (mesh.material === mats.solid || mesh.material === mats.glow)
+      (mesh.material === mats.solid ||
+        mesh.material === mats.glow ||
+        mesh.userData.fig)
     ) {
       solids.push(mesh);
     }
@@ -873,6 +875,15 @@ export async function createRoom(o: RoomOptions): Promise<RoomHandle> {
         goal.size = size;
         goal.target.copy(aim).setY(aim.y + 0.06);
         wake();
+      },
+      /** Stands a figure somewhere else, to photograph the model in the open */
+      move(id: string, x: number, y: number, z: number, turn = 0) {
+        const node = figs.figures.find((f) => f.id === id)?.node;
+        if (node) {
+          node.position.set(x, y, z);
+          node.rotation.y = turn;
+          wake();
+        }
       },
     };
   }
