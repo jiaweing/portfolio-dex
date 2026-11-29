@@ -102,8 +102,20 @@ function Climb() {
 
 export function Tokens() {
   const max = Math.max(...PER_MONTH);
-  const peakMonth = MONTHS[PER_MONTH.indexOf(max)];
-  const stats: { label: string; value: string }[] = [
+  const peakMonth = [
+    "January",
+    "February",
+    "March",
+    "April",
+    "May",
+    "June",
+    "July",
+    "August",
+    "September",
+    "October",
+    "November",
+  ][PER_MONTH.indexOf(max)];
+  const stats: { label: string; value: string; word?: boolean }[] = [
     {
       label: `Busiest day, ${formatDay(TOKSCALE.peak.date)}`,
       value: compact(TOKSCALE.peak.tokens),
@@ -117,7 +129,7 @@ export function Tokens() {
       value: nf.format(TOKSCALE.sessionsAllTime),
     },
     { label: "Models tried", value: nf.format(TOKSCALE.models) },
-    { label: "Favourite model", value: TOKSCALE.favoriteModel },
+    { label: "Favourite model", value: TOKSCALE.favoriteModel, word: true },
   ];
 
   return (
@@ -140,13 +152,14 @@ export function Tokens() {
             </p>
             <Climb />
             <p className="u26-hand u26-climb-note">
-              from {PER_MONTH[0]}B in January to {max}B in {peakMonth}
+              from {PER_MONTH[0]}B in January to {max.toFixed(1)}B in{" "}
+              {peakMonth}
             </p>
           </Rise>
           <Rise className="u26-times u26-tokens-rank" delay={120}>
             <span className="u26-times-burst" />
             <p className="u26-num u26-times-big">#{TOKSCALE.rank}</p>
-            <p className="u26-hand u26-times-note">on Tokscale, all-time</p>
+            <p className="u26-hand u26-times-note">on Tokscale</p>
           </Rise>
         </div>
 
@@ -162,7 +175,9 @@ export function Tokens() {
                 <div className="u26-board-row" key={row.label}>
                   <dt>{row.label}</dt>
                   <i aria-hidden="true" />
-                  <dd className="u26-num">{row.value}</dd>
+                  <dd className={row.word ? "u26-board-word" : "u26-num"}>
+                    {row.value}
+                  </dd>
                 </div>
               ))}
             </dl>

@@ -2851,7 +2851,17 @@ a.u26-ach:hover {
 }
 
 .u26-tokens-rank .u26-times-big {
-  font-size: clamp(3rem, 9vw, 6rem);
+  font-size: clamp(2.4rem, 6vw, 4.2rem);
+}
+
+.u26-tokens-grid .u26-board dl {
+  grid-template-columns: 1fr;
+}
+
+.u26-board-word {
+  font-weight: 800;
+  font-size: 1.05rem;
+  overflow-wrap: anywhere;
 }
 
 .u26-tokens-grid {
@@ -3020,5 +3030,27 @@ a.u26-ach:hover {
 @media (prefers-reduced-motion: reduce) {
   .u26-climb i {
     animation: none;
+  }
+}
+
+@media (max-width: 640px) {
+  /* The token count is wider than the contributions: the sticker drops
+     below the climb instead of sitting on the number */
+  .u26-tokens-rank {
+    position: relative;
+    top: auto;
+    right: auto;
+    align-self: flex-end;
+    width: 132px;
+    margin-top: -6px;
+  }
+
+  .u26-tokens-rank .u26-times-big {
+    font-size: 1.6rem;
+  }
+
+  .u26-board-word {
+    font-size: 0.9rem;
+    white-space: nowrap;
   }
 }

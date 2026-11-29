@@ -201,7 +201,7 @@ export function Grind({ days }: { days: Day[] }) {
     },
     { label: "New repos at A Major", value: nf.format(CODE_STATS.amajorRepos) },
     {
-      label: "Repos on my GitHub, private ones too",
+      label: "My repos, private ones too",
       value: nf.format(GITHUB_PROFILE.repos),
       was: [GITHUB_PROFILE.repos, GITHUB_PROFILE.reposLast],
       plus: true,
