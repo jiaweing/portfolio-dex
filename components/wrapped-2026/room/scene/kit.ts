@@ -160,6 +160,15 @@ export function createMats(): Mats {
   const hot = solid.clone();
   hot.emissive = INK.amber.clone();
   hot.emissiveIntensity = 0.16;
+  // The warm lift follows the paint under it: all of it on light things, a
+  // trace on black ones, which a flat glow turns brown
+  hot.onBeforeCompile = (shader) => {
+    shader.fragmentShader = shader.fragmentShader.replace(
+      "#include <emissivemap_fragment>",
+      `#include <emissivemap_fragment>
+      totalEmissiveRadiance *= clamp(dot(diffuseColor.rgb, vec3(0.2126, 0.7152, 0.0722)) * 4.0, 0.08, 1.0);`
+    );
+  };
   return {
     steps,
     solid,
