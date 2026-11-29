@@ -78,39 +78,46 @@ export function RoomGate({
   }, [go]);
 
   useEffect(() => {
-    const sync = (e?: HashChangeEvent) => {
-      const here = window.location.hash === HASH;
+    const arrive = () => {
       const now = phaseRef.current;
-      if (here) {
-        if (e) {
-          walkedIn.current = !e.oldURL.endsWith(HASH);
-        }
-        if (now === "open" || now === "waiting") {
-          return;
-        }
-        window.clearTimeout(timer.current);
-        const via = bridge.arriving;
-        arrivalRef.current = via;
-        setArrival(via);
-        setReady(false);
-        go(via === "mini" && !bridge.landed ? "waiting" : "open");
+      if (now === "open" || now === "waiting") {
         return;
       }
+      window.clearTimeout(timer.current);
+      const via = bridge.arriving;
+      arrivalRef.current = via;
+      setArrival(via);
+      setReady(false);
+      go(via === "mini" && !bridge.landed ? "waiting" : "open");
+    };
+    const depart = () => {
+      const now = phaseRef.current;
       if (now === "closed" || now === "leaving") {
         return;
       }
-      if (now === "open" && arrivalRef.current) {
+      const via = arrivalRef.current;
+      if (now === "open" && via) {
         // Back to the miniature: turn home, fade, then hand over
         go("leaving");
         bridge.emit("leave");
         window.clearTimeout(timer.current);
         timer.current = window.setTimeout(
           shut,
-          (arrivalRef.current === "mini" ? TURN_HOME_MS : 0) + FADE_MS
+          (via === "mini" ? TURN_HOME_MS : 0) + FADE_MS
         );
         return;
       }
       shut();
+    };
+    const sync = (e?: HashChangeEvent) => {
+      if (window.location.hash !== HASH) {
+        depart();
+        return;
+      }
+      if (e) {
+        walkedIn.current = !e.oldURL.endsWith(HASH);
+      }
+      arrive();
     };
     sync();
     window.addEventListener("hashchange", sync);
