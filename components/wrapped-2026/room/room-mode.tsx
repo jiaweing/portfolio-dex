@@ -16,6 +16,7 @@ import type { WrappedData } from "../types";
 import { FIGURE_COUNT, FIGURE_IDS } from "./figure-ids";
 import { type RoomItem, roomItems } from "./items";
 import type { Arrival } from "./mini-bridge";
+import { MusicToggle } from "./music-toggle";
 import type { RoomHandle } from "./scene";
 import { createSound, type Sound } from "./scene/sound";
 import { isFestive } from "./season";
@@ -372,11 +373,13 @@ function Meter({
           <span className="sr-only">little figures found</span>
         </p>
       ) : null}
+      <MusicToggle />
       <button
-        aria-label={sound ? "Turn sound off" : "Turn sound on"}
+        aria-label={sound ? "Turn sound effects off" : "Turn sound effects on"}
         aria-pressed={sound}
         className="u26-room-sound"
         onClick={onSound}
+        title={sound ? "Sound effects on" : "Sound effects off"}
         type="button"
       >
         <svg aria-hidden="true" viewBox="0 0 24 24">
