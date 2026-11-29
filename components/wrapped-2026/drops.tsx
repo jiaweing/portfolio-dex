@@ -381,8 +381,8 @@ export function Drops() {
               ]}
               tier="Epic"
             >
-              New repositories at A Major this year. A studio needs a lot of
-              shelves.
+              New repositories at A Major this year. Laying the foundation for
+              AI agents takes a lot of bricks.
             </Card>
           </div>
         </div>

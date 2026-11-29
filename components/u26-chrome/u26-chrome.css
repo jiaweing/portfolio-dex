@@ -117,8 +117,30 @@ body.u26-chrome [data-site-chrome="eggs"] {
 }
 
 body.u26-chrome [data-site-chrome="eggs"] > span:first-child {
-  width: 18px;
-  height: 18px;
+  width: 20px;
+  height: 20px;
+}
+
+/* The egg on the lime sticker: always an ink outline round a cream egg, so
+   it never turns white on lime (text-foreground is white at night) */
+body.u26-chrome [data-site-chrome="eggs"] > span:first-child,
+body.u26-chrome [data-site-chrome="eggs"] > svg {
+  color: var(--u26c-ink) !important;
+}
+
+body.u26-chrome [data-site-chrome="eggs"] > span:first-child > svg:first-child {
+  fill: var(--u26c-paper-3);
+  stroke-width: 2.25;
+}
+
+body.u26-chrome
+  [data-site-chrome="eggs"]
+  > span:first-child
+  > svg
+  + svg
+  circle {
+  stroke: var(--u26c-ink);
+  stroke-width: 0.5;
 }
 
 body.u26-chrome [data-site-chrome="eggs"][aria-expanded="true"],
@@ -571,11 +593,14 @@ body.u26-chrome [data-site-chrome="footer-wordmark"] {
 body.u26-chrome {
   -webkit-user-select: none;
   user-select: none;
+  -webkit-touch-callout: none;
 }
 
 body.u26-chrome img,
 body.u26-chrome a,
-body.u26-chrome svg {
+body.u26-chrome svg,
+body.u26-chrome canvas,
+body.u26-chrome video {
   -webkit-user-drag: none;
 }
 
@@ -584,4 +609,75 @@ body.u26-chrome textarea,
 body.u26-chrome [contenteditable="true"] {
   -webkit-user-select: text;
   user-select: text;
+}
+
+/* ---------- Toasts: printed stickers ---------- */
+
+/* Sileo draws each toast as a gooey SVG blob. On 2026 Wrapped the blob is
+   cream paper by day and ink at night, with an ink rim and a hard offset
+   shadow made of stacked drop shadows, so the morphing shape keeps its
+   outline. */
+body.u26-chrome [data-sileo-pill],
+body.u26-chrome [data-sileo-body] {
+  fill: var(--u26c-bg);
+}
+
+body.u26-chrome [data-sileo-canvas] {
+  filter: drop-shadow(1.5px 0 0 var(--u26c-line))
+    drop-shadow(-1.5px 0 0 var(--u26c-line))
+    drop-shadow(0 1.5px 0 var(--u26c-line))
+    drop-shadow(0 -1.5px 0 var(--u26c-line))
+    drop-shadow(3px 3px 0 var(--u26c-shade));
+}
+
+body.u26-chrome [data-sileo-title] {
+  color: var(--u26c-fg) !important;
+  font-family: var(--u26c-display);
+  letter-spacing: -0.01em;
+}
+
+body.u26-chrome [data-sileo-description] {
+  color: var(--u26c-fg-dim) !important;
+  font-family: var(--u26c-body);
+}
+
+body.u26-chrome [data-sileo-badge] {
+  color: var(--u26c-ink) !important;
+  background: var(--u26c-lime) !important;
+  border: 2px solid var(--u26c-ink);
+}
+
+body.u26-chrome [data-sileo-button],
+body.u26-chrome [data-os-toast="github"] {
+  color: var(--u26c-ink) !important;
+  font-family: var(--u26c-body);
+  font-weight: 700;
+  background: var(--u26c-lime) !important;
+  border: 2px solid var(--u26c-ink) !important;
+  border-radius: 999px;
+  box-shadow: 2px 2px 0 var(--u26c-ink);
+  transition:
+    translate 140ms ease,
+    box-shadow 140ms ease,
+    background-color 140ms ease;
+}
+
+body.u26-chrome [data-sileo-button]:hover,
+body.u26-chrome [data-os-toast="github"]:hover {
+  background: var(--u26c-cyan) !important;
+  translate: -1px -1px;
+  box-shadow: 3px 3px 0 var(--u26c-ink);
+}
+
+body.u26-chrome [data-os-toast="github"] img {
+  filter: none;
+}
+
+body.u26-chrome [data-os-toast="dismiss"] {
+  color: var(--u26c-fg) !important;
+  font-family: var(--u26c-body);
+  font-weight: 700;
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 3px;
 }

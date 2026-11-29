@@ -53,7 +53,8 @@ export function PatchNotes({
       ink: "var(--lime)",
       notes: [
         <>
-          A Major, full time. My own software studio. Bootstrapped, no outside
+          A Major, full time. My own company, building the foundation for AI
+          agents. A software company for the agent era. Bootstrapped, no outside
           money.
         </>,
         <>
