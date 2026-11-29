@@ -1603,7 +1603,7 @@ function buildHighShelfAndItsTrophies(k: Kit) {
    The MALM starts right where the main desk ends, and the two ALEX units
    follow it toward the door.
    The desk fan stands at the back of the desk, by the wall. */
-const MALM = { w: 0.8, d: 0.48, h: 0.78 };
+export const MALM = { w: 0.8, d: 0.48, h: 0.78 };
 /** A 70 cm body on 6 cm castors */
 const ALEX = { w: 0.48, d: 0.58, h: 0.76, castor: 0.06 };
 /** Flat-pack board: rounded like the rest of the room, but tighter */
@@ -1612,7 +1612,7 @@ const BOARD = { r: 0.02, corner: 0.035 };
 const RUN_START = DESK_FRONT;
 // From the desk toward the door: MALM, then the ALEX storage unit, then the
 // ALEX drawer unit.
-const MALM_Z = RUN_START + MALM.w / 2;
+export const MALM_Z = RUN_START + MALM.w / 2;
 const STORE_Z = MALM_Z + MALM.w / 2 + 0.02 + ALEX.w / 2;
 const ALEX_Z = STORE_Z + ALEX.w + 0.015;
 /** The middle of the top of the two ALEX units, where the tree stands */

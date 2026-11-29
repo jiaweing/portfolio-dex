@@ -10,8 +10,10 @@ import {
   useRef,
   useState,
 } from "react";
+import { findEgg } from "@/lib/easter-eggs";
 import type { Vars } from "../parts";
 import type { WrappedData } from "../types";
+import { FIGURE_COUNT, FIGURE_IDS } from "./figure-ids";
 import { type RoomItem, roomItems } from "./items";
 import type { Arrival } from "./mini-bridge";
 import type { RoomHandle } from "./scene";
@@ -38,6 +40,76 @@ const TOYS: Record<string, string> = {
   curtains: "The curtains",
 };
 const STORE_SOUND = "u26-room-sound";
+const STORE_FIGURES = "u26-room-figures";
+
+function readFigures() {
+  try {
+    const saved = JSON.parse(
+      window.localStorage.getItem(STORE_FIGURES) ?? "[]"
+    );
+    const valid = new Set<string>(FIGURE_IDS);
+    return Array.isArray(saved)
+      ? saved.filter((id): id is string => valid.has(id))
+      : [];
+  } catch {
+    return [];
+  }
+}
+
+/** A tiny head: the fringe and the round glasses */
+function FigureFace() {
+  return (
+    <svg aria-hidden="true" className="u26-room-figface" viewBox="0 0 24 24">
+      <rect fill="var(--skin)" height="15" rx="5" width="17" x="3.5" y="6" />
+      <path
+        d="M3 11 C3 4 7 2.5 12 2.5 S21 4 21 11 L18.5 9 L16 10.5 L13.5 8.5 L11 10.5 L8.5 8.5 L6 10.5Z"
+        fill="currentColor"
+      />
+      <g fill="none" stroke="currentColor" strokeWidth="1.3">
+        <circle cx="8.6" cy="14" r="2.6" />
+        <circle cx="15.4" cy="14" r="2.6" />
+        <path d="M11.2 13.6 H12.8" />
+      </g>
+      <path
+        d="M10 18 Q12 19.6 14 18"
+        fill="none"
+        stroke="currentColor"
+        strokeLinecap="round"
+        strokeWidth="1.2"
+      />
+    </svg>
+  );
+}
+
+interface Toast {
+  key: number;
+  title: string;
+  body?: string;
+  /** The last one: an achievement, not just a count */
+  big?: boolean;
+}
+
+function ToastNote({ toast }: { toast: Toast }) {
+  return (
+    <output
+      className={`u26-room-toast ${toast.big ? "u26-room-toast--big" : ""}`}
+    >
+      {toast.big ? (
+        <span className="u26-tag u26-room-toast-tag">Achievement unlocked</span>
+      ) : (
+        <FigureFace />
+      )}
+      <span className="u26-room-toast-title">{toast.title}</span>
+      {toast.body ? (
+        <span className="u26-room-toast-body">{toast.body}</span>
+      ) : null}
+    </output>
+  );
+}
+
+/** ?figures=all shows where every figure hides, for checking them */
+const revealFigures = () =>
+  new URLSearchParams(window.location.search).get("figures") === "all";
 
 const line = {
   fill: "none",
@@ -261,11 +333,14 @@ function Card({
 function Meter({
   found,
   total,
+  figures,
   sound,
   onSound,
 }: {
   found: number;
   total: number;
+  /** Little figures found; the count stays a secret until the first */
+  figures: number;
   sound: boolean;
   onSound: () => void;
 }) {
@@ -285,6 +360,18 @@ function Meter({
         <span className="u26-kicker">{all ? "all found" : "found"}</span>
         <i aria-hidden="true" />
       </p>
+      {figures > 0 ? (
+        <p
+          className={`u26-room-figs ${figures >= FIGURE_COUNT ? "u26-room-figs--all" : ""}`}
+        >
+          <FigureFace />
+          <span className="u26-num">
+            {figures}
+            <small> / {FIGURE_COUNT}</small>
+          </span>
+          <span className="sr-only">little figures found</span>
+        </p>
+      ) : null}
       <button
         aria-label={sound ? "Turn sound off" : "Turn sound on"}
         aria-pressed={sound}
@@ -540,6 +627,9 @@ export function RoomMode({
   const [touched, setTouched] = useState(false);
   const [done, setDone] = useState(false);
   const [festive, setFestive] = useState(false);
+  const [figures, setFigures] = useState<string[]>([]);
+  const [toast, setToast] = useState<Toast | null>(null);
+  const figuresRef = useRef<string[]>([]);
 
   const stage = useRef<HTMLDivElement>(null);
   const canvas = useRef<HTMLCanvasElement>(null);
@@ -558,6 +648,9 @@ export function RoomMode({
     const saved = readFound(ids);
     foundRef.current = saved;
     setFound(saved);
+    const figs = readFigures();
+    figuresRef.current = figs;
+    setFigures(figs);
     setSound(window.localStorage.getItem(STORE_SOUND) !== "off");
     audio.current = createSound();
     stage.current?.focus({ preventScroll: true });
@@ -600,6 +693,50 @@ export function RoomMode({
     [ids]
   );
 
+  /** A hidden figure picked up: count it, keep it, and on the last one
+      bring out the gold one */
+  const collectFigure = useCallback((id: string) => {
+    const have = figuresRef.current;
+    if (have.includes(id)) {
+      return;
+    }
+    const next = [...have, id];
+    figuresRef.current = next;
+    setFigures(next);
+    setTouched(true);
+    try {
+      window.localStorage.setItem(STORE_FIGURES, JSON.stringify(next));
+    } catch {
+      // Private windows may refuse; the count still works for this visit
+    }
+    handle.current?.setFigures(next, true);
+    if (next.length >= FIGURE_COUNT) {
+      audio.current?.fanfare();
+      handle.current?.celebrate();
+      findEgg("collector");
+      setToast({
+        key: Date.now(),
+        big: true,
+        title: "Collector",
+        body: "All five little figures found. The gold one is waiting on the drawers.",
+      });
+    } else {
+      audio.current?.unlock();
+      setToast({
+        key: Date.now(),
+        title: `Figure ${next.length} of ${FIGURE_COUNT} found`,
+      });
+    }
+  }, []);
+
+  useEffect(() => {
+    if (!toast) {
+      return;
+    }
+    const t = window.setTimeout(() => setToast(null), toast.big ? 5200 : 2600);
+    return () => window.clearTimeout(t);
+  }, [toast]);
+
   // Fetch three.js and the scene, then build the room
   useEffect(() => {
     const el = canvas.current;
@@ -637,6 +774,9 @@ export function RoomMode({
           still,
           festive: dressed,
           found: foundRef.current,
+          figures: figuresRef.current,
+          figuresReveal: revealFigures(),
+          onFigure: collectFigure,
           onHover: setHover,
           onPick: (id, isFind) => {
             if (isFind) {
@@ -668,7 +808,7 @@ export function RoomMode({
       handle.current = null;
       made?.dispose();
     };
-  }, [data, collect]);
+  }, [data, collect, collectFigure]);
 
   // Follow the site's light and dark switch
   useEffect(() => {
@@ -779,6 +919,7 @@ export function RoomMode({
         </button>
         {status === "failed" ? null : (
           <Meter
+            figures={figures.length}
             found={found.length}
             onSound={toggleSound}
             sound={sound}
@@ -788,6 +929,8 @@ export function RoomMode({
       </header>
 
       <Standby items={items} quiet={arrival === "mini"} status={status} />
+
+      {toast ? <ToastNote key={toast.key} toast={toast} /> : null}
 
       {status === "ready" ? (
         <>

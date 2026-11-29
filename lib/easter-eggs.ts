@@ -25,7 +25,8 @@ export type EggId =
   | "countdown"
   | "goldenegg"
   | "smitten"
-  | "huat";
+  | "huat"
+  | "collector";
 
 export interface Egg {
   id: EggId;
@@ -120,6 +121,12 @@ export const EGGS: Egg[] = [
     name: "Copycat",
     hint: "Good artists copy.",
     found: "Copied something off the site. Great artists steal.",
+  },
+  {
+    id: "collector",
+    name: "Collector",
+    hint: "Someone small is hiding in the room on the 2026 Wrapped. Five times over.",
+    found: "Found all five little figures hiding in the room.",
   },
   {
     id: "ghostbuster",
