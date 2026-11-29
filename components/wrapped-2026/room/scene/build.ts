@@ -40,6 +40,7 @@ import {
 import { dozy, elephant, nibble, rabbit, redPanda } from "./plushies";
 import type { Screens } from "./screens";
 import { softBox, softPlane } from "./soft";
+import type { Cue } from "./sound";
 
 /* The room itself. It follows the real one, wall by wall, and the gear on
    the desks follows the gear page. The window wall has both desks in one
@@ -101,6 +102,9 @@ export interface Actor {
   react?: (p: number, t: number) => void;
   /** Called once on each press, for things that switch between states */
   tap?: () => void;
+  /** What the press sounds like, asked after `tap`, so a switch can sound
+      different going on and going off */
+  cue?: () => Cue;
   hover: number;
   clickedAt: number;
 }
@@ -368,6 +372,8 @@ interface Press {
   dur?: number;
   react?: Actor["react"];
   tap?: Actor["tap"];
+  /** A sound that never changes, or one that depends on the state */
+  cue?: Cue | Actor["cue"];
 }
 
 const { w: W, d: D, h: H } = ROOM;
@@ -517,6 +523,27 @@ function fan(parent: Object3D, at: V3, stem: number, r: number) {
     rot: [0, 0, TURN],
   }).position.set(0.004, 0, 0);
   return { g, blades };
+}
+
+/** Turns a fan's blades. A press switches it off, and it slows to a stop; a
+    press again switches it on, and it rushes up to speed and settles. */
+function motor(k: Kit, blades: Object3D, speed: number, rush: number) {
+  let on = true;
+  let spin = speed;
+  let kick = 0;
+  k.idles.push((_time, dt) => {
+    kick = Math.max(0, kick - dt * 0.8);
+    const want = on ? speed + rush * kick : 0;
+    spin += (want - spin) * Math.min(1, dt * (on ? 2 : 0.6));
+    blades.rotation.x += dt * spin;
+  });
+  return {
+    on: () => on,
+    toggle: () => {
+      on = !on;
+      kick = on ? 1 : 0;
+    },
+  };
 }
 
 /* The shell: a floor and four walls. Each wall carries its own cove, light
@@ -724,16 +751,51 @@ function buildWindowWall(k: Kit) {
         // Private windows may refuse; it still works for this visit
       }
     },
+    cue: () => (open ? "curtainsOpen" : "curtainsShut"),
   });
 
-  // The air conditioner
-  box(n, C.white, [0.92, 0.28, 0.2], [1.92, 2.14, 0.1], {
+  // The air conditioner. A press switches it on: its light comes on and the
+  // louvre along the bottom swings open. Another switches it off again.
+  const ac = group(n, [1.92, 2.14, 0.1], true);
+  box(ac, C.white, [0.92, 0.28, 0.2], [0, 0, 0], {
     axis: "x",
     r: 0.035,
     corner: 0.08,
   });
-  box(n, C.grey, [0.8, 0.02, 0.03], [1.92, 2.17, 0.2]);
-  box(n, C.cream, [0.84, 0.05, 0.02], [1.92, 2.3, 0.2]);
+  box(ac, C.grey, [0.8, 0.02, 0.03], [0, 0.03, 0.1]);
+  box(ac, C.cream, [0.84, 0.05, 0.02], [0, 0.16, 0.1]);
+  const louvre = group(ac, [0, 0.006, 0.118], true);
+  box(louvre, C.trim, [0.84, 0.06, 0.01], [0, 0, 0.005], { r: 0.004 });
+  const acLight = group(ac, [0, 0, 0], true);
+  ball(acLight, INK.cyan, 0.007, [0.36, 0.1, 0.104], { glow: true });
+  acLight.visible = false;
+  let cooling = false;
+  let swung = 0;
+  k.idles.push((_time, dt) => {
+    const want = cooling ? 1 : 0;
+    if (swung === want) {
+      return;
+    }
+    swung = dt === 0 ? want : swung + (want - swung) * Math.min(1, dt * 2.6);
+    if (Math.abs(swung - want) < 0.003) {
+      swung = want;
+    }
+    louvre.rotation.x = swung * 1.9;
+  });
+  k.add("aircon", ac, {
+    collect: false,
+    hit: [0.96, 0.32, 0.26],
+    hitAt: [0, 0.14, 0.02],
+    top: 0.4,
+    zoom: 2.4,
+    wall: "n",
+    dur: 0.4,
+    tap: () => {
+      cooling = !cooling;
+      acLight.visible = cooling;
+    },
+    cue: () => (cooling ? "airconOn" : "airconOff"),
+  });
 
   return glass;
 }
@@ -1060,22 +1122,43 @@ function buildScreenGlow(k: Kit) {
    light it gives off washes over the floor, both walls of the corner and the
    end of the desk in the same colour. */
 function buildFloorLight(k: Kit) {
-  const { root, walls, foil, idles } = k;
+  const { root, walls, foil, idles, add } = k;
   const at: V3 = [0.11, 0, 0.2];
   const tall = 1.46;
-  cyl(root, C.black, [0.09, 0.1, 0.022], at);
-  cyl(root, C.black, [0.016, 0.016, 0.05], [at[0], 0.022, at[2]]);
+  const stick = group(root, at, true);
+  cyl(stick, C.black, [0.09, 0.1, 0.022], [0, 0, 0]);
+  cyl(stick, C.black, [0.016, 0.016, 0.05], [0, 0.022, 0]);
   // Made lying along x and stood up, so the rainbow runs up its length
-  foil(
-    root,
+  const bar = foil(
+    stick,
     softBox([tall, 0.045, 0.045], { r: 0.02 }),
-    [at[0], 0.07 + tall / 2, at[2]],
+    [0, 0.07 + tall / 2, 0],
     0,
     0.6,
     [0, 0, TURN]
   );
-  box(root, C.black, [0.05, 0.02, 0.05], [at[0], 0.07 + tall, at[2]], {
+  box(stick, C.black, [0.05, 0.02, 0.05], [0, 0.07 + tall, 0], {
     r: 0.008,
+  });
+  // Switched off, the bar goes dark and its light leaves the walls
+  const unlit = group(stick, [0, 0, 0], true);
+  box(unlit, C.coal, [0.045, tall, 0.045], [0, 0.07, 0], { r: 0.02 });
+  unlit.visible = false;
+  let lampOn = true;
+  let lit = 1;
+  add("lamp", stick, {
+    collect: false,
+    hit: [0.14, 1.56, 0.14],
+    hitAt: [0, 0.8, 0],
+    top: 1.7,
+    zoom: 2.6,
+    dur: 0.3,
+    tap: () => {
+      lampOn = !lampOn;
+      bar.visible = lampOn;
+      unlit.visible = !lampOn;
+    },
+    cue: () => (lampOn ? "lampOn" : "lampOff"),
   });
 
   const washes = [
@@ -1109,8 +1192,10 @@ function buildFloorLight(k: Kit) {
       hue: 0.25,
     },
   ];
-  idles.push((time) => {
-    const glow = 0.78 + 0.22 * breathe(time, 0.9);
+  idles.push((time, dt) => {
+    const want = lampOn ? 1 : 0;
+    lit = dt === 0 ? want : lit + (want - lit) * Math.min(1, dt * 9);
+    const glow = (0.78 + 0.22 * breathe(time, 0.9)) * lit;
     for (const w of washes) {
       // The same slow drift as the foil on the bar, a step behind each other
       w.mat.color.copy(foilAt(time * 0.035 + w.hue));
@@ -1195,6 +1280,7 @@ function buildMainDesk(k: Kit) {
     top: 0.76,
     zoom: 2.5,
     dur: 1.5,
+    cue: "monitors",
     react: (p) => {
       screens.drawMonitors(easeOut(p));
       const s = 1 + 0.07 * arc(part(p, 0, 0.35));
@@ -1265,6 +1351,7 @@ function buildMainDesk(k: Kit) {
     hitAt: [0, 0.14, 0],
     top: 0.34,
     zoom: 1.7,
+    cue: "phone",
     react: (p) => {
       handset.position.y = 0.02 + arc(p) * 0.22;
       handset.rotation.y = -0.2 + easeInOut(p) * Math.PI * 2;
@@ -1328,6 +1415,7 @@ function buildPC(k: Kit) {
     top: 0.62,
     zoom: 2.4,
     dur: 0.9,
+    cue: "pc",
     react: (p, t) => {
       pcSpin = 26;
       pc.rotation.x = Math.sin(t * 46) * 0.03 * (1 - p);
@@ -1435,6 +1523,7 @@ function buildMic(k: Kit) {
     top: 0.3,
     zoom: 2.2,
     dur: 1.1,
+    cue: "mic",
     react: (p, t) => {
       body.rotation.x = Math.sin(t * 16) * 0.12 * (1 - p);
       body.scale.setScalar(1 + 0.12 * arc(part(p, 0, 0.4)));
@@ -1655,7 +1744,7 @@ function alexDrawers(parent: Object3D, z: number) {
 }
 
 function buildDrawersAndTheFan(k: Kit) {
-  const { root, add, idles } = k;
+  const { root, add } = k;
 
   // ALEX storage unit on castors, in the middle: one door, with the scoop on
   // its opening edge a little over half way up
@@ -1759,11 +1848,7 @@ function buildDrawersAndTheFan(k: Kit) {
     0.16,
     0.17
   );
-  let fanSpin = 2.2;
-  idles.push((_time, dt) => {
-    fanSpin += (2.2 - fanSpin) * Math.min(1, dt * 0.6);
-    desk.blades.rotation.x += dt * fanSpin;
-  });
+  const deskMotor = motor(k, desk.blades, 2.2, 24);
   add("fan", desk.g, {
     collect: false,
     hit: [0.3, 0.52, 0.4],
@@ -1772,9 +1857,10 @@ function buildDrawersAndTheFan(k: Kit) {
     zoom: 2.2,
     dur: 0.6,
     react: (p) => {
-      fanSpin = 30;
       desk.g.rotation.y = Math.sin(p * Math.PI * 2) * 0.5;
     },
+    tap: deskMotor.toggle,
+    cue: () => (deskMotor.on() ? "deskFanOn" : "deskFanOff"),
   });
 }
 
@@ -1843,6 +1929,7 @@ function buildSecondDesk(k: Kit) {
     top: 0.62,
     zoom: 2.3,
     dur: 1.5,
+    cue: "screen",
     react: (p) => {
       screens.posts.draw(easeOut(p));
       dellHead.scale.setScalar(1 + 0.07 * arc(part(p, 0, 0.3)));
@@ -1915,8 +2002,27 @@ function buildSecondDesk(k: Kit) {
     ball(root, ink, 0.03, [2.88 + i * 0.073, 0.835, 0.48]);
   });
   flowers(root, [2.64, 0.77, 0.2]);
-  // The small fan
-  fan(turned(root, [4.24, 0.77, 0.68], -1.3), [0, 0, 0], 0.05, 0.08);
+  // The small fan, switched on and off with a press like the others
+  const small = fan(
+    turned(root, [4.24, 0.77, 0.68], -1.3),
+    [0, 0, 0],
+    0.05,
+    0.08
+  );
+  const smallMotor = motor(k, small.blades, 3.2, 30);
+  add("smallFan", small.g, {
+    collect: false,
+    hit: [0.16, 0.26, 0.2],
+    hitAt: [0.02, 0.12, 0],
+    top: 0.3,
+    zoom: 1.8,
+    dur: 0.5,
+    react: (p) => {
+      small.g.rotation.y = Math.sin(p * Math.PI * 2) * 0.4;
+    },
+    tap: smallMotor.toggle,
+    cue: () => (smallMotor.on() ? "smallFanOn" : "smallFanOff"),
+  });
   // The Mac mini, on the left of the desk beside the screen: a small silver
   // square with round corners, its dark foot, and the white power light
   const mini = turned(root, [2.7, 0.77, 0.5], -TURN + 0.15);
@@ -1997,7 +2103,7 @@ function buildWardrobe(k: Kit) {
 /* The far end of the second desk, in the corner: the stack of mail and the
    big fan. The wardrobe comes straight after it. */
 function buildDeskEnd(k: Kit) {
-  const { root, add, rand, idles } = k;
+  const { root, add, rand } = k;
 
   // The mail: a neat stack in a tray
   const mail = turned(root, [W - 0.38, 0.77, 0.5], TURN);
@@ -2055,8 +2161,19 @@ function buildDeskEnd(k: Kit) {
     0.2,
     0.17
   );
-  idles.push((_time, dt) => {
-    tall.blades.rotation.x += dt * 1.6;
+  const tallMotor = motor(k, tall.blades, 1.6, 18);
+  add("bigFan", tall.g, {
+    collect: false,
+    hit: [0.3, 0.6, 0.4],
+    hitAt: [0.02, 0.28, 0],
+    top: 0.66,
+    zoom: 2.2,
+    dur: 0.7,
+    react: (p) => {
+      tall.g.rotation.y = Math.sin(p * Math.PI * 2) * 0.35;
+    },
+    tap: tallMotor.toggle,
+    cue: () => (tallMotor.on() ? "bigFanOn" : "bigFanOff"),
   });
 }
 
@@ -2227,6 +2344,7 @@ function buildOverTheBed(k: Kit, dream: Mesh, bz: number) {
     az: -52,
     wall: "e",
     dur: 0.9,
+    cue: "neon",
     react: (p, t) => {
       bubble.visible = p >= 1 || Math.sin(t * 38) > -0.2;
       dream.visible = bubble.visible;
@@ -2309,9 +2427,21 @@ function buildFootOfTheBed(k: Kit) {
     glow: true,
   });
 
-  // The Nest Mini in Chalk, at the back
-  cyl(root, chalk, [0.049, 0.049, 0.042], [x + 0.13, top, D - 0.12], {
-    r: 0.018,
+  // The Nest Mini in Chalk, at the back. A press makes it thump.
+  const nest = group(root, [x + 0.13, top, D - 0.12], true);
+  cyl(nest, chalk, [0.049, 0.049, 0.042], [0, 0, 0], { r: 0.018 });
+  k.add("speaker", nest, {
+    collect: false,
+    hit: [0.14, 0.1, 0.14],
+    hitAt: [0, 0.03, 0],
+    top: 0.14,
+    zoom: 1.6,
+    dur: 0.45,
+    cue: "speaker",
+    react: (p) => {
+      const q = arc(part(p, 0, 0.6));
+      nest.scale.set(1 + 0.14 * q, 1 - 0.2 * q, 1 + 0.14 * q);
+    },
   });
 }
 
@@ -2327,8 +2457,29 @@ function buildOnTheMalm(k: Kit) {
   /** Along the top, from its desk end */
   const along = (d: number) => MALM_Z - MALM.w / 2 + d;
 
+  // Each of these can be pressed: the Hub and the Switch turn their screens
+  // off and on, the cameras take a picture
+  const gadget = (at: V3, rotY: number) => {
+    const g = group(root, at, true);
+    g.rotation.y = rotY;
+    return g;
+  };
+  /** A screen that a press turns off and on */
+  const lightUp = (parent: Object3D, size: V3, at: V3, ink: Color) => {
+    const lit = group(parent, [0, 0, 0], true);
+    box(lit, ink, size, at, { glow: true });
+    const dark = group(parent, [0, 0, 0], true);
+    box(dark, oklch(0.2, 0.012, 265), size, at);
+    dark.visible = false;
+    return () => {
+      lit.visible = !lit.visible;
+      dark.visible = !lit.visible;
+      return lit.visible;
+    };
+  };
+
   // Nest Hub: the screen floats over a fabric speaker
-  const hub = spun(root, [0.15, top, along(0.36)], TURN);
+  const hub = gadget([0.15, top, along(0.36)], TURN);
   box(hub, chalk, [0.165, 0.065, 0.07], [0, 0, -0.012], {
     r: 0.022,
     corner: 0.03,
@@ -2336,27 +2487,40 @@ function buildOnTheMalm(k: Kit) {
   const screen = group(hub, [0, 0.03, 0.02]);
   screen.rotation.x = -0.26;
   box(screen, C.white, [0.178, 0.12, 0.01], [0, 0, 0], { corner: 0.014 });
-  box(
+  const hubSwitch = lightUp(
     screen,
-    oklch(0.35, 0.05, 250),
     [0.15, 0.095, 0.001],
     [0, 0.012, 0.0055],
-    {
-      glow: true,
-    }
+    oklch(0.35, 0.05, 250)
   );
+  let hubOn = true;
+  k.add("hub", hub, {
+    collect: false,
+    hit: [0.2, 0.17, 0.1],
+    hitAt: [0, 0.08, 0],
+    top: 0.22,
+    zoom: 1.6,
+    dur: 0.3,
+    tap: () => {
+      hubOn = hubSwitch();
+    },
+    cue: () => (hubOn ? "hubOn" : "hubOff"),
+  });
 
   // The Switch OLED standing in its dock, long side to the room, and the two
   // white Joy-Con lying in front of it
-  const dock = spun(root, [0.14, top, along(0.62)], TURN);
+  const dock = gadget([0.14, top, along(0.62)], TURN);
   box(dock, chalk, [0.175, 0.105, 0.054], [0, 0, 0], {
     r: 0.012,
     corner: 0.018,
   });
   box(dock, C.black, [0.242, 0.1, 0.014], [0, 0.035, 0.032], { corner: 0.01 });
-  box(dock, oklch(0.22, 0.02, 270), [0.2, 0.082, 0.001], [0, 0.044, 0.0395], {
-    glow: true,
-  });
+  const consoleSwitch = lightUp(
+    dock,
+    [0.2, 0.082, 0.001],
+    [0, 0.044, 0.0395],
+    oklch(0.22, 0.02, 270)
+  );
   box(dock, C.red, [0.02, 0.012, 0.001], [-0.06, 0.07, 0.0275]);
   for (const dx of [-0.05, 0.05]) {
     box(dock, chalk, [0.036, 0.014, 0.102], [dx, 0, 0.13], {
@@ -2364,9 +2528,23 @@ function buildOnTheMalm(k: Kit) {
       corner: 0.014,
     });
   }
+  let consoleOn = true;
+  k.add("console", dock, {
+    collect: false,
+    hit: [0.26, 0.15, 0.1],
+    hitAt: [0, 0.07, 0.01],
+    top: 0.2,
+    zoom: 1.6,
+    dur: 0.3,
+    tap: () => {
+      consoleOn = consoleSwitch();
+    },
+    cue: () => (consoleOn ? "switchOn" : "switchOff"),
+  });
 
-  // DJI Pocket 3: a dark bar with the gimbal head on top
-  const pocket = spun(root, [0.38, top, along(0.76)], TURN);
+  // DJI Pocket 3: a dark bar with the gimbal head on top. A press swings the
+  // head round and back.
+  const pocket = gadget([0.38, top, along(0.76)], TURN);
   box(pocket, C.coal, [0.042, 0.11, 0.034], [0, 0, 0], {
     r: 0.012,
     corner: 0.014,
@@ -2374,14 +2552,28 @@ function buildOnTheMalm(k: Kit) {
   box(pocket, oklch(0.3, 0.04, 250), [0.03, 0.04, 0.001], [0, 0.05, 0.0175], {
     glow: true,
   });
-  ball(pocket, C.black, 0.022, [0, 0.128, 0.002]);
-  cyl(pocket, C.coal, [0.01, 0.01, 0.006], [0, 0.128, 0.02], {
+  const gimbal = group(pocket, [0, 0.128, 0], true);
+  ball(gimbal, C.black, 0.022, [0, 0, 0.002]);
+  cyl(gimbal, C.coal, [0.01, 0.01, 0.006], [0, 0, 0.02], {
     rot: [TURN, 0, 0],
+  });
+  k.add("pocket", pocket, {
+    collect: false,
+    hit: [0.08, 0.17, 0.08],
+    hitAt: [0, 0.08, 0],
+    top: 0.2,
+    zoom: 1.5,
+    dur: 0.6,
+    cue: "gimbal",
+    react: (p) => {
+      gimbal.rotation.y = Math.sin(easeInOut(p) * Math.PI * 2) * 0.9;
+    },
   });
 
   // Fujifilm X-T50 with the Sigma 18-50mm: silver top plate over black, the
-  // hump in the middle, dials on the top, and the black zoom on the front
-  const cam = spun(root, [0.33, top, along(0.36)], TURN - 0.3);
+  // hump in the middle, dials on the top, and the black zoom on the front.
+  // A press takes a picture: it ducks a little as the shutter goes.
+  const cam = gadget([0.33, top, along(0.36)], TURN - 0.3);
   const silver = oklch(0.86, 0.006, 250);
   box(cam, C.black, [0.124, 0.072, 0.049], [0, 0, 0], {
     r: 0.008,
@@ -2406,6 +2598,18 @@ function buildOnTheMalm(k: Kit) {
   cyl(cam, C.coal, [0.033, 0.033, 0.022], [0, 0, 0], {
     rot: [TURN, 0, 0],
   }).position.set(0.004, 0.038, 0.07);
+  k.add("camera", cam, {
+    collect: false,
+    hit: [0.15, 0.12, 0.15],
+    hitAt: [0, 0.05, 0.03],
+    top: 0.18,
+    zoom: 1.5,
+    dur: 0.3,
+    cue: "shutter",
+    react: (p) => {
+      cam.scale.y = 1 - 0.08 * arc(p);
+    },
+  });
 }
 
 export const DOOR_X = 1.17;
@@ -2465,6 +2669,7 @@ function buildDoorWall(k: Kit) {
     az: -150,
     wall: "s",
     dur: 1.5,
+    cue: "tv",
     react: (p) => {
       screens.tv.draw(easeOut(p));
       tv.scale.setScalar(1 + 0.05 * arc(part(p, 0, 0.3)));
@@ -2633,6 +2838,7 @@ export function buildRoom(
     hit.layers.set(1);
     hit.userData.actor = id;
     node.add(hit);
+    const cue = o.cue;
     actors.push({
       id,
       collect: o.collect ?? true,
@@ -2650,6 +2856,7 @@ export function buildRoom(
       dur: o.dur ?? 1.2,
       react: o.react,
       tap: o.tap,
+      cue: typeof cue === "string" ? () => cue : cue,
       hover: 0,
       clickedAt: -1,
     });
