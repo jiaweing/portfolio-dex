@@ -677,6 +677,9 @@ export async function createRoom(o: RoomOptions): Promise<RoomHandle> {
     }
     moveMarkers(ease);
     moveFigures();
+    if (checker) {
+      Object.assign(window, { u26Figures: checker });
+    }
     moveConfetti();
     if (debug) {
       Object.assign(window, { u26Room: debug });
@@ -837,6 +840,41 @@ export async function createRoom(o: RoomOptions): Promise<RoomHandle> {
     }
     return best && inSight(best) ? best : undefined;
   };
+
+  // With ?figures=all, a handle for checking the spots from the console. The
+  // room that is drawing claims it each frame, so a room React threw away in
+  // development cannot keep it.
+  let checker: object | undefined;
+  if (o.figuresReveal && !o.mini) {
+    const where = (f: Figure) => {
+      const box = canvas.getBoundingClientRect();
+      spot.copy(f.sights[0]);
+      f.node.localToWorld(spot).project(camera);
+      return {
+        id: f.id,
+        x: box.left + (spot.x * 0.5 + 0.5) * box.width,
+        y: box.top + (-spot.y * 0.5 + 0.5) * box.height,
+        seen: inSight(f),
+      };
+    };
+    checker = {
+      spots: () => figs.figures.map(where),
+      look(id: string, azDeg: number, elDeg = 31, size = 1) {
+        const f = figs.figures.find((x) => x.id === id);
+        const node = id === "gold" ? figs.gold : f?.node;
+        if (!node) {
+          return;
+        }
+        node.getWorldPosition(aim);
+        selected = null;
+        goal.az = azDeg * DEG;
+        goal.el = elDeg * DEG;
+        goal.size = size;
+        goal.target.copy(aim).setY(aim.y + 0.06);
+        wake();
+      },
+    };
+  }
 
   const pickFigure = (f: Figure) => {
     figFound.add(f.id);

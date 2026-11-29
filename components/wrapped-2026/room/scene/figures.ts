@@ -294,7 +294,7 @@ const HIDES: Hide[] = [
     spot: "Tucked in the corner behind the floor light, holding a tiny light",
     on: "room",
     at: [0.075, 0, 0.06],
-    turn: 0.7,
+    turn: -0.2,
     pose: "stand",
     prop: "light",
   },
