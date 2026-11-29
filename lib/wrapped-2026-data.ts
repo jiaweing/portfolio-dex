@@ -72,7 +72,7 @@ export const MILESTONES: Milestone[] = [
     title: "Introduced Ryu to the world",
     body: "Managed infrastructure for AI agents. Bring your own agent, Ryu does everything else.",
     href: "https://ryuhq.com",
-    icon: "/logos/ryu.png",
+    icon: "/logos/ryu-ghost.png",
   },
   {
     id: "anthropic",

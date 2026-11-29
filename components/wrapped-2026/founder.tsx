@@ -103,7 +103,7 @@ const PINS: Record<string, { ink: string; art: ReactNode }> = {
         alt=""
         className="u26-pin-img"
         height={40}
-        src="/logos/ryu.png"
+        src="/logos/ryu-ghost.png"
         width={40}
       />
     ),

@@ -161,7 +161,7 @@ export async function createRoom(o: RoomOptions): Promise<RoomHandle> {
   renderer.shadowMap.type = VSMShadowMap;
 
   const [ryu, claude] = await Promise.all([
-    loadLogo("/logos/ryu.png"),
+    loadLogo("/logos/ryu-ghost.png"),
     loadLogo("/logos/claude.svg"),
   ]);
   const logos: Logos = { ryu, claude };

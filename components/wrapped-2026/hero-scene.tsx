@@ -466,7 +466,9 @@ export function HeroScene() {
           preserveAspectRatio="none"
           viewBox="0 0 1440 120"
         >
-          <path d="M0 120 V58 C240 20 420 76 720 50 C1000 26 1220 70 1440 34 V120Z" />
+          {/* The ground runs on past the bottom of its box, so lifting the
+              layer with the pointer never opens a gap under it */}
+          <path d="M0 200 V58 C240 20 420 76 720 50 C1000 26 1220 70 1440 34 V200Z" />
         </svg>
       </div>
     </div>
