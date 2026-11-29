@@ -963,13 +963,25 @@ function laptop(g: Object3D) {
 }
 
 /** The figure, built facing +z with its feet on its origin. About 15 cm. */
-function figure(parent: Object3D, look: Look, pose: Pose, prop: Prop) {
+function figure(
+  parent: Object3D,
+  look: Look,
+  pose: Pose,
+  prop: Prop,
+  lax?: Slouch
+) {
   const g = group(parent, [0, 0, 0], true);
   const sit = pose === "sit";
   legs(g, look, sit);
 
-  // Everything above the hips drops to the seat when sitting
-  const up = group(g, [0, sit ? SIT_HIP - HIP : 0, 0]);
+  // Everything above the hips drops to the seat when sitting, and leans
+  // from the hips when it slouches
+  const hip = group(g, [0, sit ? SIT_HIP : HIP, 0]);
+  if (lax) {
+    hip.rotation.x = lax.body[0];
+    hip.rotation.z = lax.body[1];
+  }
+  const up = group(hip, [0, -HIP, 0]);
   // The tee: a soft barrel with a hem and a round collar
   lathe(
     up,
@@ -993,7 +1005,13 @@ function figure(parent: Object3D, look: Look, pose: Pose, prop: Prop) {
   ring(up, look.collar, 0.0066, 0.0015, [0, 0.0716, 0], 0.88);
   tube(up, look.skin, 0.0058, 0.0058, [0, 0.068, 0], [0, 0.078, 0]);
   arms(up, look, 0.0632, prop);
-  head(up, look, [0, 0.1035, 0.001]);
+  // The head tips from the neck
+  const neck = group(up, [0, 0.074, 0]);
+  if (lax) {
+    neck.rotation.x = lax.nod[0];
+    neck.rotation.z = lax.nod[1];
+  }
+  head(neck, look, [0, 0.1035 - 0.074, 0.001]);
 
   if (prop === "laptop") {
     laptop(g);
@@ -1013,6 +1031,15 @@ export interface Figure {
   sights: Vector3[];
 }
 
+/** One relaxed way a figure can be at its spot */
+interface Way {
+  pose: Pose;
+  /** Rolled onto its side, dozing; -1 or 1 picks the side */
+  lie?: -1 | 1;
+  /** Leaning hard to one side, as if peeking out round something */
+  peek?: -1 | 1;
+}
+
 interface Hide {
   id: string;
   spot: string;
@@ -1020,8 +1047,10 @@ interface Hide {
   on: "room" | "wall";
   at: V3;
   turn: number;
-  pose: Pose;
+  /** How far it may turn either way from `turn` and still fit its spot */
+  swing: number;
   prop: Prop;
+  ways: Way[];
 }
 
 const HIDES: Hide[] = [
@@ -1031,8 +1060,9 @@ const HIDES: Hide[] = [
     on: "room",
     at: [1.38, 0.77, 0.19],
     turn: 0,
-    pose: "sit",
+    swing: 0.35,
     prop: "laptop",
+    ways: [{ pose: "sit" }],
   },
   {
     id: "tower",
@@ -1040,8 +1070,9 @@ const HIDES: Hide[] = [
     on: "room",
     at: [1.98, 0, 0.13],
     turn: -0.4,
-    pose: "stand",
+    swing: 0.5,
     prop: "cup",
+    ways: [{ pose: "stand" }, { pose: "sit" }, { pose: "stand", peek: 1 }],
   },
   {
     id: "rod",
@@ -1049,8 +1080,9 @@ const HIDES: Hide[] = [
     on: "wall",
     at: [3.84, 2.452, 0.13],
     turn: 0.3,
-    pose: "sit",
+    swing: 0.3,
     prop: "wave",
+    ways: [{ pose: "sit" }],
   },
   {
     id: "corner",
@@ -1058,8 +1090,9 @@ const HIDES: Hide[] = [
     on: "room",
     at: [0.075, 0, 0.06],
     turn: -0.2,
-    pose: "stand",
+    swing: 0.35,
     prop: "light",
+    ways: [{ pose: "stand" }, { pose: "sit" }, { pose: "stand", peek: -1 }],
   },
   {
     id: "chair",
@@ -1067,10 +1100,82 @@ const HIDES: Hide[] = [
     on: "room",
     at: [1.64, 0, 1.42],
     turn: -1.2,
-    pose: "stand",
+    swing: 0.9,
     prop: "none",
+    ways: [
+      { pose: "sit" },
+      { pose: "stand", lie: 1 },
+      { pose: "stand", lie: -1 },
+      { pose: "stand", peek: 1 },
+    ],
   },
 ];
+
+/** A small seeded random, so ?figures=<n> shows the same poses every time */
+function seeded(seed: number) {
+  let s = seed >>> 0 || 1;
+  return () => {
+    s = (s + 0x6d_2b_79_f5) >>> 0;
+    let t = s;
+    t = Math.imul(t ^ (t >>> 15), t | 1);
+    t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+    return ((t ^ (t >>> 14)) >>> 0) / 4_294_967_296;
+  };
+}
+
+/** The seed for this visit: ?figures=<n> to pin it, otherwise new each load */
+function visitSeed() {
+  if (typeof window !== "undefined") {
+    const pinned = Number(
+      new URLSearchParams(window.location.search).get("figures")
+    );
+    if (Number.isFinite(pinned) && pinned > 0) {
+      return pinned;
+    }
+  }
+  return Math.floor(Math.random() * 1e9) + 1;
+}
+
+/** A figure's slouch: a whole-body lean from the feet, the upper body
+    settling a little from the hips, and the head tipped to one side */
+interface Slouch {
+  yaw: number;
+  roll: number;
+  pitch: number;
+  lift: number;
+  body: [number, number];
+  nod: [number, number];
+}
+
+function slouch(way: Way, rand: () => number, swing: number): Slouch {
+  const pm = (n: number) => (rand() * 2 - 1) * n;
+  const s: Slouch = {
+    yaw: pm(swing),
+    roll: pm(0.05),
+    pitch: pm(0.04),
+    lift: 0,
+    body: [pm(0.1), pm(0.12)],
+    nod: [pm(0.14), (rand() < 0.5 ? -1 : 1) * (0.1 + rand() * 0.18)],
+  };
+  if (way.pose === "sit") {
+    // Leaning back a little, head up
+    s.body[0] = -0.06 - rand() * 0.12;
+  }
+  if (way.peek) {
+    // Leans out from the feet, so the head and shoulders come round the edge
+    s.roll = way.peek * (0.24 + rand() * 0.08);
+    s.nod[1] = -way.peek * (0.2 + rand() * 0.1);
+  }
+  if (way.lie) {
+    // On its side with the head a little up, as if dozing on its arm
+    s.roll = way.lie * 1.32;
+    s.pitch = 0;
+    s.lift = 0.013;
+    s.body = [0, 0];
+    s.nod = [0.1, way.lie * -0.38];
+  }
+  return s;
+}
 
 interface Paint {
   body: Material;
@@ -1116,18 +1221,27 @@ export function buildFigures(
   reveal: boolean
 ) {
   const paint = vinyl(false);
+  // Each visit they are found in new, relaxed poses
+  const rand = seeded(visitSeed());
   const figures: Figure[] = HIDES.map((h) => {
+    const way = h.ways[Math.floor(rand() * h.ways.length)];
+    const lax = slouch(way, rand, h.swing);
+    const sit = way.pose === "sit";
     const holder = group(h.on === "wall" ? windowWall : root, h.at, true);
-    holder.rotation.y = h.turn;
-    figure(holder, LOOK, h.pose, h.prop);
+    holder.rotation.y = h.turn + lax.yaw;
+    const body = figure(holder, LOOK, way.pose, h.prop, lax);
+    body.rotation.set(lax.pitch, 0, lax.roll);
+    body.position.y = lax.lift;
     weld(holder, mats);
     repaint(holder, mats, paint);
-    // A press only needs to land near it: a box a good deal bigger than it
+    body.updateMatrix();
+    // A press only needs to land near it: a box a good deal bigger than it,
+    // leaning or lying with it
     const hit = new ThreeMesh(new BoxGeometry(0.11, 0.17, 0.11));
     hit.position.set(0, 0.07, 0);
     hit.layers.set(2);
     hit.userData.figure = h.id;
-    holder.add(hit);
+    body.add(hit);
     if (reveal) {
       beacon(holder);
     }
@@ -1136,17 +1250,18 @@ export function buildFigures(
       spot: h.spot,
       node: holder,
       hit,
+      // The face and the tummy, carried through its lean into the holder
       sights: [
-        new Vector3(0, h.pose === "sit" ? 0.076 : 0.105, 0.03),
-        new Vector3(0, h.pose === "sit" ? 0.03 : 0.05, 0.018),
-      ],
+        new Vector3(0, sit ? 0.076 : 0.105, 0.03),
+        new Vector3(0, sit ? 0.03 : 0.05, 0.018),
+      ].map((v) => v.applyMatrix4(body.matrix)),
     };
   });
 
   // The prize: a gold one on a little plinth, on the front corner of the
   // MALM, looking into the room. Hidden until all five are found.
   const gold = group(root, [0.37, MALM.h, MALM_Z - 0.28], true);
-  gold.rotation.y = 0.9;
+  gold.rotation.y = 0.9 + (rand() * 2 - 1) * 0.45;
   lathe(
     gold,
     GOLD_DEEP,
@@ -1172,7 +1287,14 @@ export function buildFigures(
     ],
     [0, 0, 0]
   );
-  const statue = figure(gold, GOLD_LOOK, "stand", "wave");
+  // The prize keeps standing and waving on its plinth, but in its own slouch
+  const statue = figure(
+    gold,
+    GOLD_LOOK,
+    "stand",
+    "wave",
+    slouch({ pose: "stand" }, rand, 0)
+  );
   statue.position.y = 0.028;
   statue.scale.setScalar(1.35);
   weld(gold, mats);
