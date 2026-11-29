@@ -2,6 +2,7 @@ import {
   BoxGeometry,
   BufferGeometry,
   CapsuleGeometry,
+  CatmullRomCurve3,
   CircleGeometry,
   type Color,
   CylinderGeometry,
@@ -23,6 +24,7 @@ import {
   SplineCurve,
   Mesh as ThreeMesh,
   TorusGeometry,
+  TubeGeometry,
   Vector2,
   Vector3,
 } from "three";
@@ -469,29 +471,38 @@ function glasses(head: Object3D, look: Look) {
     ]);
     lens.quaternion.copy(new Quaternion().setFromUnitVectors(z, n));
 
-    // The arm: from the outer edge of the rim, round the side of the head,
-    // to just above the ear
+    // The arm: from the outer edge of the rim it bends straight back onto
+    // the skin, wraps round the side of the head hugging it, rises over the
+    // root of the ear and tucks in under the hair behind it. From three
+    // quarters the far one goes behind the head instead of across the cheek.
     const ey = EYE_Y + 0.003;
-    const edge = onFace(side * (EYE_X + w / 2 - 0.0008), ey);
-    edge.addScaledVector(faceNormal(side * (EYE_X + w / 2), ey), lift - 0.0006);
-    const mid = onHead(side * 1.05, ey);
-    mid.addScaledVector(headNormal(side * 1.05, ey), 0.0016);
-    const ear = onHead(side * 1.62, ey - 0.001);
-    ear.addScaledVector(headNormal(side * 1.62, ey), 0.0012);
-    pill(
+    const edgeX = EYE_X + w / 2 - 0.0008;
+    const from = Math.atan2(edgeX, onFace(edgeX, ey).z / DZ);
+    const to = 1.86;
+    const pts: Vector3[] = [];
+    const steps = 24;
+    const nrm = new Vector3();
+    for (let k = 0; k <= steps; k++) {
+      const t = k / steps;
+      const theta = from + (to - from) * t;
+      // Up over the ear in the last stretch
+      const rise = Math.min(1, Math.max(0, (t - 0.3) / 0.45));
+      const y = ey + (0.0046 - ey) * rise * rise * (3 - 2 * rise);
+      // Off the face at the rim, onto the skin within the first third
+      const s = Math.min(1, t / 0.32);
+      const off = 0.0008 + (lift - 0.0014) * (1 - s * s * (3 - 2 * s));
+      const p = onHead(side * theta, y);
+      p.addScaledVector(headNormal(side * theta, y, nrm), off);
+      pts.push(p);
+    }
+    shape(
       head,
+      new TubeGeometry(new CatmullRomCurve3(pts), 48, 0.001, 10, false),
       look.frames,
-      0.0011,
-      [edge.x, edge.y, edge.z],
-      [mid.x, mid.y, mid.z]
+      [0, 0, 0]
     );
-    pill(
-      head,
-      look.frames,
-      0.0011,
-      [mid.x, mid.y, mid.z],
-      [ear.x, ear.y, ear.z]
-    );
+    // A rounded hinge where the arm meets the rim
+    orb(head, look.frames, 0.0014, [pts[0].x, pts[0].y, pts[0].z]);
   }
   // The bridge, arched over the nose
   const bridge = shape(
@@ -514,7 +525,7 @@ const PART = -0.78;
 function hairline(theta: number) {
   const c = Math.cos(theta);
   const base =
-    c > 0 ? 1.54 + (1.1 - 1.54) * c ** 0.7 : 1.54 + (2.5 - 1.54) * (-c) ** 0.9;
+    c > 0 ? 1.54 + (1.0 - 1.54) * c ** 0.7 : 1.54 + (2.5 - 1.54) * (-c) ** 0.9;
   // Short sideburns in front of each ear
   const burn = Math.exp(-(((Math.abs(theta) - 1.2) / 0.11) ** 2));
   return base + 0.22 * burn;
@@ -535,7 +546,7 @@ function hairRaw(theta: number, phi: number) {
     (phi < 1.1 ? 1 : 0) *
     Math.max(0, 1 - phi) *
     crown;
-  return 0.0034 + 0.0082 * top * far + 0.0022 * back - 0.0028 * groove;
+  return 0.0032 + 0.0074 * top * far + 0.0022 * back - 0.0028 * groove;
 }
 
 /** The way out from the head at a point, from the shape's own slope, so it
@@ -681,15 +692,15 @@ function lock(head: Object3D, look: Look, l: Lock) {
 }
 
 /** The fringe, swept from the parting across the forehead in big, chunky
-    locks that overlap, so no forehead shows between them */
+    locks that overlap, ending at the brows so a little forehead shows */
 const LOCKS: Lock[] = [
   // Over the far temple
   {
     path: [
       [-0.2, 0.3],
       [0.4, 0.62],
-      [0.9, 0.98],
-      [1.16, 1.22],
+      [0.9, 0.94],
+      [1.16, 1.12],
     ],
     width: 0.022,
     thick: 0.007,
@@ -698,8 +709,8 @@ const LOCKS: Lock[] = [
     path: [
       [-0.45, 0.3],
       [0.05, 0.66],
-      [0.45, 1.0],
-      [0.76, 1.22],
+      [0.45, 0.94],
+      [0.76, 1.1],
     ],
     width: 0.024,
     thick: 0.0075,
@@ -709,8 +720,8 @@ const LOCKS: Lock[] = [
     path: [
       [-0.68, 0.36],
       [-0.34, 0.78],
-      [0.0, 1.1],
-      [0.22, 1.26],
+      [0.0, 1.02],
+      [0.22, 1.15],
     ],
     width: 0.025,
     thick: 0.008,
@@ -719,8 +730,8 @@ const LOCKS: Lock[] = [
     path: [
       [-0.9, 0.48],
       [-0.76, 0.88],
-      [-0.54, 1.16],
-      [-0.38, 1.28],
+      [-0.54, 1.06],
+      [-0.38, 1.15],
     ],
     width: 0.021,
     thick: 0.007,
@@ -730,7 +741,7 @@ const LOCKS: Lock[] = [
     path: [
       [-1.12, 0.6],
       [-1.14, 0.98],
-      [-1.02, 1.28],
+      [-1.02, 1.2],
     ],
     width: 0.017,
     thick: 0.0055,
