@@ -19,6 +19,9 @@ export type Cue =
   | "airconOff"
   | "lampOn"
   | "lampOff"
+  | "lavaOn"
+  | "lavaOff"
+  | "arcade"
   | "hubOn"
   | "hubOff"
   | "switchOn"
@@ -403,6 +406,54 @@ export function createSound() {
         q: 0.6,
         rise: 0.05,
         hold: 0.1,
+      });
+    },
+
+    /** The lava lamp warming up: a slow bubble that rises and pops */
+    lavaOn: (a, t) => {
+      tone(a, t, {
+        freq: 170,
+        to: 430,
+        glide: 0.24,
+        len: 0.28,
+        loud: 0.03,
+        rise: 0.03,
+      });
+      tone(a, t, {
+        freq: 640,
+        to: 900,
+        glide: 0.06,
+        at: 0.24,
+        len: 0.08,
+        loud: 0.012,
+        rise: 0.008,
+      });
+    },
+
+    /** And going cold: the bubble sinks back down */
+    lavaOff: (a, t) => {
+      tone(a, t, {
+        freq: 430,
+        to: 140,
+        glide: 0.26,
+        len: 0.3,
+        loud: 0.03,
+        rise: 0.02,
+      });
+    },
+
+    /** A coin in the little arcade machine: four square notes going up */
+    arcade: (a, t) => {
+      [523, 659, 784, 1047].forEach((freq, i) => {
+        tone(a, t, {
+          freq,
+          at: i * 0.06,
+          len: 0.075,
+          wave: "square",
+          loud: 0.016,
+          rise: 0.003,
+          lowpass: 2600,
+        });
       });
     },
 

@@ -28,6 +28,7 @@ import {
   easeBack,
   easeInOut,
   easeOut,
+  FOIL_SPEED,
   foilAt,
   foilSlice,
   INK,
@@ -546,6 +547,9 @@ function motor(k: Kit, blades: Object3D, speed: number, rush: number) {
   };
 }
 
+/** Whole turns of the gradient in one lap of the ceiling strip */
+const STRIP_TURNS = 4;
+
 /* The shell: a floor and four walls. Each wall carries its own cove, light
    strip and skirting, so it can drop out of the camera's way in one piece. */
 function buildShell(k: Kit) {
@@ -590,7 +594,18 @@ function buildShell(k: Kit) {
   // The window wall and the door wall run the full width and own the corners
   // A wall is a soft slab: its top is rolled over, and the two long ones
   // turn the outside corners of the room
-  const long = (id: WallId, z: number, inward: number, from: number) => {
+  // The light strip under the cove is one run right round the room: each
+  // wall shows its own stretch of the gradient, and where two walls meet
+  // they show the same colour, so the colours travel round the corners
+  // without a jump. `from` is the colour at the wall's low end (x or z of
+  // 0) and `to` at its far end.
+  const long = (
+    id: WallId,
+    z: number,
+    inward: number,
+    from: number,
+    to: number
+  ) => {
     const g = walls[id].node;
     box(g, C.wall, [W + T * 2, H, T], [W / 2, 0, z - (inward * T) / 2], {
       axis: "y",
@@ -607,11 +622,17 @@ function buildShell(k: Kit) {
       softBox([W - 0.08, 0.035, 0.03]),
       [W / 2, H - 0.15, z + inward * 0.05],
       from,
-      from + 1.2
+      to
     );
     box(g, C.trim, [W, 0.09, 0.03], [W / 2, 0, z + inward * 0.015]);
   };
-  const short = (id: WallId, x: number, inward: number, from: number) => {
+  const short = (
+    id: WallId,
+    x: number,
+    inward: number,
+    from: number,
+    to: number
+  ) => {
     const g = walls[id].node;
     box(g, C.wall, [T, H, D], [x - (inward * T) / 2, 0, D / 2], {
       axis: "y",
@@ -624,14 +645,17 @@ function buildShell(k: Kit) {
       softBox([0.03, 0.035, D - 0.08]),
       [x + inward * 0.05, H - 0.15, D / 2],
       from,
-      from + 1
+      to
     );
     box(g, C.trim, [0.03, 0.09, D], [x + inward * 0.015, 0, D / 2]);
   };
-  long("n", 0, 1, 0);
-  short("e", W, -1, 1.2);
-  long("s", D, -1, 2.2);
-  short("w", 0, 1, 3.4);
+  // Four whole turns of the gradient in one lap, so the end meets the start
+  const lap = STRIP_TURNS / (2 * W + 2 * D);
+  const corner = [0, W, W + D, 2 * W + D, 2 * W + 2 * D].map((m) => m * lap);
+  long("n", 0, 1, corner[0], corner[1]);
+  short("e", W, -1, corner[1], corner[2]);
+  long("s", D, -1, corner[3], corner[2]);
+  short("w", 0, 1, corner[4], corner[3]);
 }
 
 /** One fabric curtain from x0 to x1 on the window wall: a single sheet in
@@ -914,41 +938,84 @@ function keyboard(
   return g;
 }
 
-/** Logitech G502 LIGHTSPEED, nose toward -z: black and angular, a wide
-    thumb shelf, a metal wheel and the lit G on the palm */
-function g502(parent: Object3D, at: V3, rotY: number) {
+/** A mouse, nose toward -z, standing on `at`: a flat sole, a rounded palm
+    that is highest toward the back, two keys that slope down to the nose
+    with the split showing between them, and the wheel standing up in the
+    split. `wide` and `tall` are the whole mouse. */
+function mouse(
+  parent: Object3D,
+  at: V3,
+  rotY: number,
+  o: { wide: number; tall: number; body: Color; keys: Color; wheel: Color }
+) {
   const g = spun(parent, at, rotY);
-  ball(g, C.black, 0.04, [0, 0.016, 0.004], { squash: [0.85, 0.5, 1.55] });
-  box(g, C.coal, [0.03, 0.01, 0.07], [-0.034, 0, 0.012], {
-    r: 0.004,
-    rot: [0, 0.12, 0],
+  const { wide, tall } = o;
+  const palm = 0.036;
+  box(g, o.body, [wide, 0.012, 0.126], [0, 0, 0.002], {
+    r: 0.005,
+    corner: wide * 0.42,
   });
-  box(g, C.coal, [0.018, 0.02, 0.05], [0.032, 0.004, -0.01], { r: 0.006 });
-  cyl(g, C.grey, [0.008, 0.008, 0.012], [0, 0.028, -0.032], {
+  ball(g, o.body, palm, [0, 0.012, 0.026], {
+    squash: [(wide / 2 - 0.001) / palm, (tall - 0.012) / palm, 1.14],
+  });
+  const low = tall * 0.2;
+  for (const side of [-1, 1]) {
+    box(
+      g,
+      o.keys,
+      [wide / 2 - 0.0035, 0.02, 0.066],
+      [side * (wide / 4 + 0.0002), low, -0.031],
+      { r: 0.008, corner: 0.012, rot: [-0.17, 0, 0] }
+    );
+  }
+  cyl(g, o.wheel, [0.0095, 0.0095, 0.007], [0, 0, 0], {
     rot: [0, 0, TURN],
+  }).position.set(0, low + 0.019, -0.036);
+  return g;
+}
+
+/** Logitech G502 LIGHTSPEED, nose toward -z: black and angular, a wide
+    thumb shelf with its side button, a metal wheel and the lit G on the
+    palm */
+function g502(parent: Object3D, at: V3, rotY: number) {
+  const keys = oklch(0.43, 0.012, 280);
+  const g = mouse(parent, at, rotY, {
+    wide: 0.068,
+    tall: 0.042,
+    body: C.black,
+    keys,
+    wheel: C.grey,
   });
-  ball(g, INK.cyan, 0.007, [0, 0.036, 0.03], {
+  box(g, C.black, [0.024, 0.012, 0.07], [-0.04, 0, 0.012], {
+    r: 0.005,
+    corner: 0.01,
+    rot: [0, 0.14, 0],
+  });
+  box(g, keys, [0.004, 0.008, 0.032], [-0.034, 0.019, 0]);
+  ball(g, INK.cyan, 0.007, [0, 0.0405, 0.034], {
     glow: true,
-    squash: [1, 0.4, 1],
+    squash: [1, 0.3, 1],
   });
   return g;
 }
 
-/** Logitech MX Master 3 in Graphite, nose toward -z: a big sculpted body,
+/** Logitech MX Master 3 in Graphite, nose toward -z: a tall sculpted body,
     a thumb rest on the left with its side wheel, and the steel wheel */
 function mxMaster(parent: Object3D, at: V3, rotY: number) {
-  const g = spun(parent, at, rotY);
-  const graphite = oklch(0.42, 0.008, 260);
-  ball(g, graphite, 0.042, [0.004, 0.02, 0.006], { squash: [0.95, 0.6, 1.45] });
-  ball(g, oklch(0.34, 0.008, 260), 0.026, [-0.034, 0.012, 0.016], {
-    squash: [0.9, 0.55, 1.6],
+  const steel = oklch(0.82, 0.006, 250);
+  const g = mouse(parent, at, rotY, {
+    wide: 0.074,
+    tall: 0.05,
+    body: oklch(0.4, 0.008, 260),
+    keys: oklch(0.52, 0.008, 260),
+    wheel: steel,
   });
-  cyl(g, C.grey, [0.008, 0.008, 0.012], [0.004, 0.04, -0.034], {
-    rot: [0, 0, TURN],
+  ball(g, oklch(0.33, 0.008, 260), 0.03, [-0.041, 0.011, 0.022], {
+    squash: [0.85, 0.42, 1.55],
   });
-  cyl(g, C.grey, [0.006, 0.006, 0.018], [-0.044, 0.018, 0.004], {
+  cyl(g, steel, [0.007, 0.007, 0.016], [0, 0, 0], {
     rot: [TURN, 0, 0],
-  });
+  }).position.set(-0.038, 0.03, 0.004);
   return g;
 }
 
@@ -1197,8 +1264,8 @@ function buildFloorLight(k: Kit) {
     lit = dt === 0 ? want : lit + (want - lit) * Math.min(1, dt * 9);
     const glow = (0.78 + 0.22 * breathe(time, 0.9)) * lit;
     for (const w of washes) {
-      // The same slow drift as the foil on the bar, a step behind each other
-      w.mat.color.copy(foilAt(time * 0.035 + w.hue));
+      // The same travel as the foil on the bar, a step behind each other
+      w.mat.color.copy(foilAt(time * FOIL_SPEED + w.hue));
       w.mat.opacity = w.power * glow;
     }
   });
@@ -1293,25 +1360,71 @@ function buildMainDesk(k: Kit) {
   monitors.attach(monB.g);
   armedMonitor(k, [2.29, 0.77, 0.36], 0.36, 0.62, screens.code.tex, -0.5, 0.16);
 
-  // The iPad Air on its arm in front of it, stood on end, with the hills on
-  box(root, C.black, [0.025, 0.2, 0.025], [2.3, 0.77, 0.76]);
-  const ipad = spun(root, [2.27, 0.92, 0.76], -0.5);
-  const slate = group(ipad, [0, 0, 0]);
-  slate.rotation.x = -0.28;
-  box(slate, oklch(0.5, 0.006, 260), [0.179, 0.248, 0.007], [0, 0, 0], {
+  // The 13-inch iPad Air, stood on end with the hills on, held up over the
+  // right corner of the desk by a boom arm. The arm clamps over the right
+  // edge of the desk, stands up a short post, and reaches the back of the
+  // iPad in two jointed sections with an elbow between them. Nothing but
+  // the clamp touches the desk.
+  const pad = spun(root, [2.2, 0.885, 0.75], -0.5);
+  const slate = group(pad, [0, 0, 0]);
+  slate.rotation.x = -0.2;
+  const PAD = { w: 0.215, h: 0.281, t: 0.008 };
+  box(slate, oklch(0.5, 0.006, 260), [PAD.w, PAD.h, PAD.t], [0, 0, 0], {
     r: 0.003,
-    corner: 0.018,
+    corner: 0.02,
   });
   picture(
     slate,
     screens.hills.tex,
-    0.165,
-    0.234,
-    [0, 0.124, 0.0045],
+    PAD.w - 0.017,
+    PAD.h - 0.017,
+    [0, PAD.h / 2, PAD.t / 2 + 0.001],
     0,
     false,
-    0.012
+    0.013
   );
+  // The holder on its back: a spine with a claw over the top and bottom
+  // edges, and the round head the arm turns on
+  box(slate, C.black, [0.04, PAD.h + 0.014, 0.008], [0, -0.007, -0.008], {
+    r: 0.003,
+  });
+  for (const y of [-0.009, PAD.h - 0.003]) {
+    box(slate, C.black, [0.07, 0.012, 0.022], [0, y, -0.002], { r: 0.004 });
+  }
+  cyl(slate, C.coal, [0.024, 0.024, 0.018], [0, 0, 0], {
+    rot: [TURN, 0, 0],
+  }).position.set(0, PAD.h / 2, -0.02);
+  slate.updateWorldMatrix(true, false);
+  const head = slate
+    .localToWorld(new Vector3(0, PAD.h / 2, -0.04))
+    .toArray() as V3;
+  const clampX = 2.405;
+  const clampZ = 0.6;
+  // The clamp: a plate on the desk, a jaw under it and the spine that joins
+  // them past the edge
+  box(root, C.black, [0.08, 0.022, 0.085], [clampX + 0.005, 0.77, clampZ], {
+    r: 0.008,
+  });
+  box(root, C.black, [0.07, 0.05, 0.075], [clampX, 0.66, clampZ], { r: 0.01 });
+  box(root, C.black, [0.022, 0.15, 0.075], [2.449, 0.648, clampZ], {
+    r: 0.006,
+  });
+  cyl(root, C.black, [0.017, 0.019, 0.105], [clampX, 0.79, clampZ]);
+  const shoulder: V3 = [clampX, 0.905, clampZ];
+  const elbow: V3 = [clampX + 0.012, 1.15, clampZ - 0.07];
+  rod(root, C.black, shoulder, elbow, 0.014);
+  rod(root, C.black, elbow, head, 0.012);
+  // Each joint is a fat knuckle with its pin through it
+  for (const [at, r] of [
+    [shoulder, 0.026],
+    [elbow, 0.026],
+    [head, 0.021],
+  ] as [V3, number][]) {
+    ball(root, C.coal, r, at);
+    cyl(root, C.grey, [r * 0.42, r * 0.42, r * 2.3], [0, 0, 0], {
+      rot: [0, 0, TURN],
+    }).position.set(...at);
+  }
 
   // The iPhone 14 Pro Max on its stand: the Dynamic Island on the screen
   // and the square bump with three cameras on the back
@@ -1395,10 +1508,10 @@ function buildPC(k: Kit) {
     const b = breathe(time, 0.8, 1.1);
     strips.forEach((mat, i) => {
       mat.color
-        .copy(foilAt(time * 0.06 + i * 0.18))
+        .copy(foilAt(time * FOIL_SPEED * 1.5 + i * 0.18))
         .multiplyScalar(0.7 + 0.3 * b);
     });
-    floorGlow.color.copy(foilAt(time * 0.06 + 0.09));
+    floorGlow.color.copy(foilAt(time * FOIL_SPEED * 1.5 + 0.09));
     floorGlow.opacity = 0.16 + 0.14 * b;
   });
   let pcSpin = 1.4;
@@ -1441,6 +1554,18 @@ function bar(parent: Object3D, color: Color, a: V3, b: V3, w: number) {
   mesh.quaternion.setFromRotationMatrix(
     new Matrix4().makeBasis(side, dir, up.negate())
   );
+  return mesh;
+}
+
+/** A round rod from a to b, for arms that reach up and over */
+function rod(parent: Object3D, color: Color, a: V3, b: V3, r: number) {
+  const from = new Vector3(...a);
+  const run = new Vector3(...b).sub(from);
+  const mesh = cyl(parent, color, [r, r, run.length()], [0, 0, 0], {
+    r: r * 0.4,
+  });
+  mesh.position.copy(from).addScaledVector(run, 0.5);
+  mesh.quaternion.setFromUnitVectors(new Vector3(0, 1, 0), run.normalize());
   return mesh;
 }
 
@@ -1531,6 +1656,212 @@ function buildMic(k: Kit) {
   });
 }
 
+/* The stretch of the high shelf that runs along the left wall. From the
+   corner: a little arcade machine of our own that lights up and can be
+   played with a press, a row of books with the last one leaning, a lava lamp
+   that takes its colour from the light strips and switches off and on, and
+   a trailing plant that hangs over the edge and off the end of the shelf. */
+function buildShelfCorner(k: Kit) {
+  const { walls, add, foil, idles } = k;
+  const w = walls.w.node;
+  const top = 2.24;
+
+  // The arcade machine, facing into the room
+  const arcade = group(turned(w, [0.145, top, 0.45], TURN), [0, 0, 0], true);
+  const navy = oklch(0.4, 0.09, 272);
+  box(arcade, navy, [0.12, 0.11, 0.1], [0, 0, 0], { r: 0.008 });
+  box(arcade, C.black, [0.124, 0.022, 0.058], [0, 0.098, 0.034], {
+    r: 0.006,
+    rot: [0.2, 0, 0],
+  });
+  box(arcade, navy, [0.12, 0.118, 0.075], [0, 0.11, -0.0125], { r: 0.008 });
+  box(arcade, C.black, [0.104, 0.084, 0.004], [0, 0.128, 0.0242], {
+    r: 0.0015,
+  });
+  foil(arcade, new PlaneGeometry(0.092, 0.072), [0, 0.17, 0.0288], 0.3, 0.62);
+  // A pixel heart on the screen
+  const px = 0.008;
+  [" x x ", "xxxxx", " xxx ", "  x  "].forEach((row, r) => {
+    [...row].forEach((dot, c) => {
+      if (dot === "x") {
+        box(
+          arcade,
+          C.white,
+          [px, px, 0.001],
+          [(c - 2) * px, 0.178 - r * px, 0.0292],
+          { glow: true }
+        );
+      }
+    });
+  });
+  box(arcade, C.black, [0.124, 0.032, 0.092], [0, 0.226, -0.004], {
+    r: 0.006,
+  });
+  box(arcade, INK.amber, [0.1, 0.016, 0.001], [0, 0.234, 0.0422], {
+    glow: true,
+  });
+  for (const side of [-1, 1]) {
+    box(arcade, INK.pink, [0.002, 0.2, 0.05], [side * 0.061, 0.02, -0.005], {
+      glow: true,
+    });
+  }
+  const stick = group(arcade, [-0.03, 0.118, 0.036], true);
+  cyl(stick, C.grey, [0.003, 0.003, 0.022], [0, 0, 0]);
+  ball(stick, C.red, 0.0085, [0, 0.026, 0]);
+  cyl(arcade, INK.lime, [0.007, 0.007, 0.006], [0.012, 0.116, 0.04]);
+  cyl(arcade, INK.cyan, [0.007, 0.007, 0.006], [0.036, 0.119, 0.034]);
+  add("arcade", arcade, {
+    collect: false,
+    hit: [0.16, 0.28, 0.16],
+    hitAt: [0, 0.13, 0],
+    top: 0.32,
+    zoom: 1.8,
+    wall: "w",
+    dur: 0.9,
+    cue: "arcade",
+    react: (p, t) => {
+      arcade.position.y += arc(part(p, 0, 0.4)) * 0.05;
+      stick.rotation.z = Math.sin(t * 22) * 0.5 * (1 - p);
+      stick.rotation.x = Math.cos(t * 17) * 0.4 * (1 - p);
+    },
+  });
+
+  // The books: spines to the room, a paper label on each, the last one
+  // leaning on the rest
+  const books: [Color, number, number, number][] = [
+    // cover, thick, tall, deep
+    [INK.indigo, 0.03, 0.2, 0.15],
+    [C.cream, 0.022, 0.17, 0.13],
+    [INK.pink, 0.034, 0.21, 0.15],
+    [C.teal, 0.024, 0.18, 0.14],
+    [INK.amber, 0.028, 0.19, 0.15],
+    [C.black, 0.02, 0.16, 0.13],
+  ];
+  const front = 0.21;
+  let z = 0.6;
+  for (const [cover, thick, tall, deep] of books) {
+    box(w, cover, [deep, tall, thick], [front - deep / 2, top, z + thick / 2], {
+      r: 0.003,
+    });
+    box(
+      w,
+      cover === C.cream ? C.woodDark : C.cream,
+      [0.002, 0.034, thick * 0.66],
+      [front + 0.0006, top + tall * 0.6, z + thick / 2]
+    );
+    z += thick + 0.002;
+  }
+  box(w, INK.green, [0.14, 0.19, 0.026], [front - 0.07, top + 0.002, z + 0.04], {
+    r: 0.003,
+    rot: [-0.28, 0, 0],
+  });
+
+  // The lava lamp: a black foot and cap, and the glass between them in one
+  // colour of the gradient, which washes up the wall behind. A press
+  // switches it off and on.
+  const lava = group(w, [0.15, top, 0.99], true);
+  cyl(lava, C.black, [0.028, 0.044, 0.07], [0, 0, 0], { r: 0.006 });
+  cyl(lava, C.black, [0.012, 0.02, 0.036], [0, 0.216, 0], { r: 0.004 });
+  const glass = foil(
+    lava,
+    new CylinderGeometry(0.019, 0.034, 0.15, 18),
+    [0, 0.145, 0],
+    0,
+    0.1
+  );
+  const cold = group(lava, [0, 0, 0], true);
+  cyl(cold, C.coal, [0.019, 0.034, 0.15], [0, 0.07, 0]);
+  cold.visible = false;
+  const halo = wash(w, 0.7, 0.7, [0.004, top + 0.17, 0.99], [0, TURN, 0]);
+  let lavaOn = true;
+  let lit = 1;
+  idles.push((time, dt) => {
+    const want = lavaOn ? 1 : 0;
+    lit = dt === 0 ? want : lit + (want - lit) * Math.min(1, dt * 6);
+    halo.color.copy(foilAt(time * FOIL_SPEED + 0.05));
+    halo.opacity = 0.4 * lit * (0.82 + 0.18 * breathe(time, 0.7, 0.9));
+  });
+  add("lava", lava, {
+    collect: false,
+    hit: [0.13, 0.28, 0.13],
+    hitAt: [0, 0.13, 0],
+    top: 0.32,
+    zoom: 1.8,
+    wall: "w",
+    dur: 0.3,
+    tap: () => {
+      lavaOn = !lavaOn;
+      glass.visible = lavaOn;
+      cold.visible = !lavaOn;
+    },
+    cue: () => (lavaOn ? "lavaOn" : "lavaOff"),
+  });
+
+  // The trailing plant: a cream pot, a mound of leaves, one vine over the
+  // front edge of the shelf and one off its end
+  const pot: V3 = [0.15, top, 1.17];
+  cyl(w, C.cream, [0.058, 0.044, 0.08], pot, { r: 0.008 });
+  cyl(w, C.woodDark, [0.05, 0.05, 0.008], [pot[0], top + 0.074, pot[2]]);
+  const greens = [C.leaf, oklch(0.6, 0.14, 152), oklch(0.78, 0.15, 132)];
+  for (let i = 0; i < 11; i++) {
+    const a = i * 2.4;
+    const out = 0.012 + 0.045 * (i / 10);
+    const leaf = ball(
+      w,
+      greens[i % 3],
+      0.027,
+      [
+        pot[0] + Math.cos(a) * out,
+        top + 0.125 - (i / 10) * 0.035,
+        pot[2] + Math.sin(a) * out,
+      ],
+      { squash: [1, 0.5, 0.8] }
+    );
+    leaf.rotation.set(Math.sin(a) * 0.5, a, Math.cos(a) * 0.5);
+  }
+  const vines: V3[][] = [
+    [
+      [0.19, top + 0.1, 1.19],
+      [0.265, top + 0.07, 1.205],
+      [0.305, top - 0.03, 1.215],
+      [0.3, top - 0.15, 1.2],
+      [0.308, top - 0.27, 1.22],
+      [0.3, top - 0.4, 1.205],
+    ],
+    [
+      [0.16, top + 0.1, 1.21],
+      [0.17, top + 0.07, 1.275],
+      [0.165, top - 0.03, 1.312],
+      [0.175, top - 0.14, 1.305],
+      [0.165, top - 0.25, 1.318],
+    ],
+  ];
+  vines.forEach((points, v) => {
+    const path = new CatmullRomCurve3(points.map((q) => new Vector3(...q)));
+    shape(w, new TubeGeometry(path, 28, 0.0045, 6, false), STEM, [0, 0, 0]);
+    const n = points.length * 2 - 1;
+    for (let i = 1; i < n; i++) {
+      const at = path.getPoint(i / (n - 1));
+      const side = i % 2 ? 1 : -1;
+      const leaf = ball(
+        w,
+        greens[(i + v) % 3],
+        0.026,
+        // Out to one side of the stem and the other, in turn
+        v === 0
+          ? [at.x + 0.008, at.y - 0.012, at.z + side * 0.022]
+          : [at.x + side * 0.022, at.y - 0.012, at.z + 0.008],
+        { squash: v === 0 ? [0.3, 1, 0.8] : [0.8, 1, 0.3] }
+      );
+      leaf.rotation.set(
+        v === 0 ? side * 0.5 : 0,
+        0,
+        v === 0 ? 0 : -side * 0.5
+      );
+    }
+  });
+}
+
 /* The high shelf in the corner over the main desk, and its trophies */
 function buildHighShelfAndItsTrophies(k: Kit) {
   const { screens, logos, add, walls } = k;
@@ -1544,12 +1875,7 @@ function buildHighShelfAndItsTrophies(k: Kit) {
   // It turns the corner and runs on a little way
   box(w, C.trim, [0.28, 0.04, 1.0], [0.14, 2.2, 0.78]);
   box(w, C.trim, [0.2, 0.12, 0.03], [0.1, 2.08, 1.2]);
-  [C.sky, C.red, C.teal, INK.magenta].forEach((fur, i) => {
-    ball(w, fur, 0.045, [0.14, 2.285, 0.5 + i * 0.2], {
-      squash: [1, 1.15, 1],
-    });
-    ball(w, fur, 0.03, [0.14, 2.35, 0.5 + i * 0.2]);
-  });
+  buildShelfCorner(k);
 
   const yellow = redPanda(n, [0.17, 2.24, 0.16], 0.085, 0.3);
   add("yellow", yellow, {
@@ -1923,6 +2249,25 @@ function buildSecondDesk(k: Kit) {
     false,
     0.008
   );
+  // Its light bar, like the ones on the main desk: a black rod clipped over
+  // the top edge with its counterweight down the back, lit underneath, and
+  // the warm light it throws on the desk below
+  cyl(dellHead, C.black, [0.012, 0.012, 0.44], [0, 0, 0], {
+    rot: [0, 0, Math.PI / 2],
+    r: 0.004,
+  }).position.set(0, 0.375, 0.014);
+  box(dellHead, C.black, [0.07, 0.012, 0.05], [0, 0.361, -0.02], {
+    r: 0.004,
+  });
+  box(dellHead, C.black, [0.05, 0.05, 0.016], [0, 0.31, -0.05], { r: 0.006 });
+  box(dellHead, oklch(0.97, 0.03, 85), [0.4, 0.003, 0.008], [0, 0.3615, 0.022], {
+    glow: true,
+  });
+  const warm = wash(root, 0.74, 0.5, [3.09, 0.7728, 0.5], [-TURN, 0, 0]);
+  warm.color.copy(oklch(0.9, 0.09, 80));
+  k.idles.push((time) => {
+    warm.opacity = 0.3 + 0.03 * breathe(time, 0.5, 2.3);
+  });
   add("posts", dell, {
     hit: [0.66, 0.56, 0.2],
     hitAt: [0, 0.3, 0],
@@ -1963,9 +2308,10 @@ function buildSecondDesk(k: Kit) {
   // It shows the hills from its bottom edge up
   acerHead.children.at(-1)?.position.setY(0.0125 + 0.275);
 
-  // The M2 MacBook Air in Midnight, open on the right of the screen
+  // The M2 MacBook Air in Midnight, open on the right of the screens, with
+  // the desk clear all round it: the mail tray stands past its right edge
   const midnight = oklch(0.3, 0.025, 265);
-  const mac = spun(root, [4.0, 0.77, 0.44], -0.45);
+  const mac = spun(root, [3.93, 0.77, 0.55], -0.38);
   box(mac, midnight, [0.304, 0.011, 0.215], [0, 0, 0], {
     r: 0.004,
     corner: 0.015,
@@ -2002,9 +2348,10 @@ function buildSecondDesk(k: Kit) {
     ball(root, ink, 0.03, [2.88 + i * 0.073, 0.835, 0.48]);
   });
   flowers(root, [2.64, 0.77, 0.2]);
-  // The small fan, switched on and off with a press like the others
+  // The small fan, switched on and off with a press like the others. It
+  // stands at the front left corner, blowing along the desk at the chair.
   const small = fan(
-    turned(root, [4.24, 0.77, 0.68], -1.3),
+    turned(root, [2.6, 0.77, 0.72], -0.93),
     [0, 0, 0],
     0.05,
     0.08
@@ -2105,8 +2452,9 @@ function buildWardrobe(k: Kit) {
 function buildDeskEnd(k: Kit) {
   const { root, add, rand } = k;
 
-  // The mail: a neat stack in a tray
-  const mail = turned(root, [W - 0.38, 0.77, 0.5], TURN);
+  // The mail: a neat stack in a tray, at the front right corner of the
+  // second desk, clear of the MacBook beside it
+  const mail = turned(root, [W - 0.155, 0.77, 0.585], TURN);
   box(mail, C.grey, [0.34, 0.03, 0.25], [0, 0, 0]);
   let top = 0.03;
   for (let i = 0; i < 13; i++) {
@@ -2216,12 +2564,14 @@ function buildBed(k: Kit, dream: Mesh) {
   box(kindle, oklch(0.9, 0.006, 90), [0.1, 0.001, 0.135], [0, 0.008, -0.01], {
     glow: true,
   });
-  const duvet = group(bed, [-0.34, 0, -0.13], true);
-  box(duvet, C.duvet, [1.42, 0.13, 1.3], [0, -0.01, 0], {
+  // The duvet is pulled to the room side, and leaves a strip of bare
+  // mattress along the wall for the plush toys to sit on
+  const duvet = group(bed, [-0.34, 0, -0.25], true);
+  box(duvet, C.duvet, [1.42, 0.13, 1.06], [0, -0.01, 0], {
     r: 0.06,
     corner: 0.16,
   });
-  box(duvet, C.duvet2, [0.28, 0.07, 1.3], [0.57, 0.105, 0], {
+  box(duvet, C.duvet2, [0.28, 0.07, 1.06], [0.57, 0.105, 0], {
     r: 0.034,
     corner: 0.13,
   });
@@ -2258,29 +2608,31 @@ function buildBed(k: Kit, dream: Mesh) {
     },
   });
 
-  // The plush toys along the wall side of the bed, dropped there any old
-  // way: uneven gaps, some forward, some back, each looking somewhere else
-  // and a few leaning
-  const pile = group(root, [bx, 0.46, D - 0.3], true);
+  // The plush toys along the wall side of the bed, each sat on the bare
+  // mattress between the duvet and the wall with room to itself: uneven
+  // gaps, some forward, some back, each looking somewhere else and a few
+  // leaning. None of them touches another, the duvet, the pillow, the
+  // headboard or the wall.
+  const pile = group(root, [bx, 0.46, D - 0.24], true);
   const look = -1.9;
-  // Dozy, the big sleepy one, at the head end, then a rabbit, the elephant,
+  // Dozy, the big sleepy one, at the foot end, then a rabbit, the elephant,
   // Nibble with its biscuit, the red panda and a little flop eared rabbit
   const toys = [
-    dozy(pile, [-0.78, 0, -0.04], 0.19, look + 0.4),
-    rabbit(pile, [-0.44, 0, -0.14], 0.11, look - 0.7),
-    elephant(pile, [-0.16, 0, 0.04], 0.12, look + 0.85),
-    nibble(pile, [0.12, 0, -0.1], 0.1, look - 0.4),
-    redPanda(pile, [0.44, 0, 0.02], 0.11, look + 1.2),
-    rabbit(pile, [0.8, 0, -0.06], 0.085, look - 0.2, true),
+    dozy(pile, [-0.72, 0, -0.01], 0.18, look + 0.4),
+    rabbit(pile, [-0.33, 0, 0.08], 0.11, look - 0.5),
+    elephant(pile, [-0.02, 0, -0.05], 0.12, look + 0.7),
+    nibble(pile, [0.28, 0, 0.08], 0.1, look - 0.4),
+    redPanda(pile, [0.57, 0, -0.04], 0.11, look + 0.9),
+    rabbit(pile, [0.78, 0, 0.1], 0.085, look - 0.2, true),
   ];
   // Leans, as [forward, sideways]
   const leans: [number, number][] = [
-    [0.04, -0.08],
-    [0, 0.2],
-    [-0.1, 0],
-    [0.1, 0.12],
-    [0, -0.24],
-    [-0.06, -0.16],
+    [0.04, -0.06],
+    [0, 0.12],
+    [-0.08, 0],
+    [0.08, 0.1],
+    [0, -0.14],
+    [-0.05, -0.1],
   ];
   toys.forEach((toy, i) => {
     toy.rotation.x = leans[i][0];
@@ -2445,10 +2797,11 @@ function buildFootOfTheBed(k: Kit) {
   });
 }
 
-/* On the MALM, in two rows after the flowers. At the back, by the wall: the
-   Nest Hub in Chalk and the Switch OLED in its white dock. In front: the
-   Fujifilm X-T50 with its Sigma zoom, the Joy-Con, and the DJI Pocket 3 at
-   the far end. Everything faces into the room and sits well inside the top,
+/* On the cabinet tops by the main desk, spread out so no top is crowded. The
+   MALM keeps the flowers, the Nest Hub in Chalk and the Switch OLED in its
+   white dock with the Joy-Con in front. The ALEX storage unit beside it
+   takes the two cameras: the Fujifilm X-T50 with its Sigma zoom and the DJI
+   Pocket 3. Everything faces into the room and sits well inside its top,
    clear of the wall, the edges and each other. */
 function buildOnTheMalm(k: Kit) {
   const { root } = k;
@@ -2542,26 +2895,75 @@ function buildOnTheMalm(k: Kit) {
     cue: () => (consoleOn ? "switchOn" : "switchOff"),
   });
 
-  // DJI Pocket 3: a dark bar with the gimbal head on top. A press swings the
+  // The two cameras stand on the ALEX storage unit next door, so the MALM
+  // is left to the flowers, the Nest Hub and the Switch. In December the
+  // tree and its presents take the far end of that top, so they keep to the
+  // MALM end of it.
+  const festive = k.festive;
+
+  // DJI Osmo Pocket 3, a little bigger than life so it reads from across the
+  // room: a slim black handle, the small screen turned on its side across
+  // the front the way it sits when it is on, the stick and the red record
+  // button under it, and on top the gimbal: a round motor, an arm up one
+  // side, and the square camera head with its big lens. A press swings the
   // head round and back.
-  const pocket = gadget([0.38, top, along(0.76)], TURN);
-  box(pocket, C.coal, [0.042, 0.11, 0.034], [0, 0, 0], {
+  const pocket = gadget(
+    festive ? [0.15, ALEX.h, STORE_Z - 0.17] : [0.17, ALEX.h, STORE_Z - 0.12],
+    TURN
+  );
+  pocket.scale.setScalar(1.2);
+  box(pocket, C.black, [0.042, 0.1, 0.032], [0, 0, 0], {
     r: 0.012,
     corner: 0.014,
   });
-  box(pocket, oklch(0.3, 0.04, 250), [0.03, 0.04, 0.001], [0, 0.05, 0.0175], {
+  box(pocket, C.coal, [0.034, 0.03, 0.002], [0, 0.008, 0.0155], { r: 0.001 });
+  cyl(pocket, C.coal, [0.0055, 0.0055, 0.004], [0, 0, 0], {
+    rot: [TURN, 0, 0],
+  }).position.set(-0.009, 0.049, 0.017);
+  cyl(pocket, C.red, [0.0055, 0.0055, 0.004], [0, 0, 0], {
+    rot: [TURN, 0, 0],
+  }).position.set(0.009, 0.049, 0.017);
+  box(pocket, C.black, [0.06, 0.036, 0.006], [0, 0.059, 0.0175], {
+    r: 0.002,
+    corner: 0.006,
+  });
+  box(
+    pocket,
+    oklch(0.66, 0.11, 225),
+    [0.052, 0.029, 0.001],
+    [0, 0.0625, 0.0206],
+    { glow: true }
+  );
+  box(pocket, C.red, [0.005, 0.005, 0.0012], [-0.02, 0.083, 0.0206], {
     glow: true,
   });
-  const gimbal = group(pocket, [0, 0.128, 0], true);
-  ball(gimbal, C.black, 0.022, [0, 0, 0.002]);
-  cyl(gimbal, C.coal, [0.01, 0.01, 0.006], [0, 0, 0.02], {
-    rot: [TURN, 0, 0],
+  const gimbal = group(pocket, [0, 0.1, 0], true);
+  cyl(gimbal, C.coal, [0.013, 0.014, 0.014], [0, 0, 0]);
+  box(gimbal, C.black, [0.032, 0.008, 0.015], [-0.012, 0.013, 0], {
+    r: 0.003,
   });
+  box(gimbal, C.black, [0.009, 0.044, 0.016], [-0.0265, 0.013, 0], {
+    r: 0.003,
+  });
+  cyl(gimbal, C.coal, [0.01, 0.01, 0.008], [0, 0, 0], {
+    rot: [0, 0, TURN],
+  }).position.set(-0.019, 0.043, 0);
+  box(gimbal, C.black, [0.034, 0.036, 0.026], [0.002, 0.025, 0], {
+    r: 0.008,
+    corner: 0.01,
+  });
+  cyl(gimbal, C.coal, [0.0125, 0.0125, 0.008], [0, 0, 0], {
+    rot: [TURN, 0, 0],
+  }).position.set(0.002, 0.043, 0.015);
+  cyl(gimbal, oklch(0.3, 0.07, 255), [0.008, 0.008, 0.004], [0, 0, 0], {
+    rot: [TURN, 0, 0],
+  }).position.set(0.002, 0.043, 0.0185);
+  ball(gimbal, C.white, 0.0022, [0.005, 0.046, 0.0205]);
   k.add("pocket", pocket, {
     collect: false,
-    hit: [0.08, 0.17, 0.08],
-    hitAt: [0, 0.08, 0],
-    top: 0.2,
+    hit: [0.09, 0.18, 0.08],
+    hitAt: [0, 0.085, 0],
+    top: 0.24,
     zoom: 1.5,
     dur: 0.6,
     cue: "gimbal",
@@ -2573,7 +2975,10 @@ function buildOnTheMalm(k: Kit) {
   // Fujifilm X-T50 with the Sigma 18-50mm: silver top plate over black, the
   // hump in the middle, dials on the top, and the black zoom on the front.
   // A press takes a picture: it ducks a little as the shutter goes.
-  const cam = gadget([0.33, top, along(0.36)], TURN - 0.3);
+  const cam = gadget(
+    festive ? [0.4, ALEX.h, STORE_Z - 0.1] : [0.37, ALEX.h, STORE_Z + 0.05],
+    TURN - 0.3
+  );
   const silver = oklch(0.86, 0.006, 250);
   box(cam, C.black, [0.124, 0.072, 0.049], [0, 0, 0], {
     r: 0.008,
