@@ -16,6 +16,16 @@
   box-shadow: 9px 9px 0 var(--shade);
 }
 
+/* The wave warps a picture of each view. That picture leaves out zero border
+   widths but keeps the reset's solid border style, so every plain box in a
+   stage gained a 3px border in it, and its words sat low and then jumped into
+   place when the wave handed back, a second warp. Nothing in a stage relies on
+   the reset's style: every real border here names its own, and wins over this
+   rule, which has no specificity. */
+:where(.u26-stage) :where(*, *::before, *::after) {
+  border-style: none;
+}
+
 .u26-lobby {
   display: grid;
   grid-template-rows: auto 1fr;
