@@ -6,6 +6,7 @@
     "dev": "next dev",
     "build": "next build",
     "build:og": "bun run build && bun --preload ./scripts/fumadocs-preload.ts scripts/generate-og.ts",
+    "og:2026": "bun scripts/generate-2026-share-cards.ts",
     "start": "next start",
     "lint": "next lint",
     "prepare": "husky",

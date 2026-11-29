@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 import { CODE_STATS, HOOK, LAST_YEAR, LINKEDIN } from "@/lib/wrapped-2026-data";
 import { Rise, type Vars } from "./parts";
+import { ShareButton } from "./share/share-button";
 
 /* The recap: the whole year again as plain lines, sorted into what was
    removed, added and changed. Printed on a sheet of paper that stays paper
@@ -135,7 +136,10 @@ export function PatchNotes({
         <Rise className="u26-sheet">
           <div aria-hidden="true" className="u26-sheet-holes" />
           <header className="u26-sheet-head">
-            <p className="u26-kicker">Jia Wei Ng, 2026</p>
+            <div className="u26-chapter-tags">
+              <p className="u26-kicker">Jia Wei Ng, 2026</p>
+              <ShareButton slug="recap" />
+            </div>
             <h2 className="u26-display u26-sheet-title" id="patch-title">
               The recap
             </h2>

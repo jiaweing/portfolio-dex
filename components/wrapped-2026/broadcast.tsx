@@ -280,7 +280,12 @@ export function Broadcast({
       id="broadcast"
     >
       <div className="u26-wrap">
-        <ChapterHead day="Chapter 5" id="broadcast-title" title="Now live">
+        <ChapterHead
+          day="Chapter 5"
+          id="broadcast-title"
+          share="broadcast"
+          title="Now live"
+        >
           On May 4 I went live with zero followers, and started streaming and
           posting every single day.
         </ChapterHead>

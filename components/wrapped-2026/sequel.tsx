@@ -273,7 +273,12 @@ export function Sequel({
       id="sequel"
     >
       <div className="u26-wrap">
-        <ChapterHead day="Chapter 6" id="sequel-title" title="The sequel">
+        <ChapterHead
+          day="Chapter 6"
+          id="sequel-title"
+          share="sequel"
+          title="The sequel"
+        >
           2025 Wrapped was the first one. This year is held up against it: what
           grew, what it promised, and what happened for the first time.
         </ChapterHead>

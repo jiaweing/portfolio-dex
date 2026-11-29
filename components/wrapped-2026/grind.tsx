@@ -248,7 +248,12 @@ export function Grind({ days }: { days: Day[] }) {
       id="grind"
     >
       <div className="u26-wrap">
-        <ChapterHead day="Chapter 3" id="grind-title" title="The grind">
+        <ChapterHead
+          day="Chapter 3"
+          id="grind-title"
+          share="grind"
+          title="The grind"
+        >
           Most of this year was written on GitHub, one contribution at a time.
           Hover or tap the map to walk the year.
         </ChapterHead>

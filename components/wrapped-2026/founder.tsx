@@ -233,6 +233,7 @@ export function Founder() {
         <ChapterHead
           day="Chapter 2"
           id="founder-title"
+          share="founder"
           title={
             <>
               New class:

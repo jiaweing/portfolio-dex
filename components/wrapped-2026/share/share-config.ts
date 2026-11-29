@@ -1,0 +1,436 @@
+import contributionsSnapshot from "@/data/contributions-2026.json";
+import { socialGrowthData } from "@/data/social-growth";
+import {
+  BACKSTAGE,
+  CODE_STATS,
+  GITHUB_PROFILE,
+  HOOK,
+  LAST_YEAR,
+  LINKEDIN,
+  MILESTONES,
+  THREADS,
+  TOKSCALE,
+  X_STATS,
+} from "@/lib/wrapped-2026-data";
+
+/* Everything the share features need to know about /2026: the headline
+   numbers, one share card per chapter, and the links for each network.
+   Every number comes from lib/wrapped-2026-data.ts, the saved contributions
+   calendar or the social growth data, which is what the page itself prints.
+   scripts/generate-2026-share-cards.ts draws the PNGs in public/2026/og from
+   these same cards, so a preview and the page never disagree. */
+
+export const SITE_URL = "https://jiaweing.com";
+export const WRAPPED_PATH = "/2026";
+export const WRAPPED_URL = `${SITE_URL}${WRAPPED_PATH}`;
+export const UTM_CAMPAIGN = "wrapped-2026";
+/** Where the finished cards live in /public */
+export const CARD_DIR = `${WRAPPED_PATH}/og`;
+
+const nf = new Intl.NumberFormat("en-US");
+
+/** 261.7B, 1.38M, 83.4K */
+function short(n: number) {
+  if (n >= 1e9) {
+    return `${(n / 1e9).toFixed(1)}B`;
+  }
+  if (n >= 1e6) {
+    return `${(n / 1e6).toFixed(2)}M`;
+  }
+  if (n >= 1e3) {
+    return `${(n / 1e3).toFixed(1)}K`;
+  }
+  return nf.format(n);
+}
+
+/** The calendar saved on 27 Nov 2026: the same figure the hero prints */
+const CONTRIBUTIONS = contributionsSnapshot.reduce((s, d) => s + d.count, 0);
+
+/** Followers across the channels the page charts (Twitch is left out there
+    too), on the last day of the social data */
+const LAST_SOCIAL = socialGrowthData.at(-1);
+const FOLLOWERS = LAST_SOCIAL
+  ? LAST_SOCIAL.youtube +
+    LAST_SOCIAL.threads +
+    LAST_SOCIAL.x +
+    LAST_SOCIAL.instagram +
+    LAST_SOCIAL.tiktok
+  : 0;
+
+/** The headline numbers, formatted the way the page prints them */
+export const HEADLINE = {
+  applied: nf.format(HOOK.applied),
+  interviews: String(HOOK.interviews),
+  companies: String(HOOK.companies),
+  tokens: short(TOKSCALE.tokens2026),
+  tokscaleRank: `#${TOKSCALE.rank}`,
+  contributions: nf.format(CONTRIBUTIONS),
+  contributionsTimes: (CONTRIBUTIONS / CODE_STATS.contributions2025).toFixed(1),
+  ryuApps: String(CODE_STATS.ryuApps),
+  achievements: String(MILESTONES.length),
+  threadsViews: short(THREADS.views),
+} as const;
+
+/** One line with the real numbers, for descriptions and alt text */
+export const HEADLINE_LINE = `${HEADLINE.applied} job applications, ${HEADLINE.interviews} interviews, ${HEADLINE.companies} company started. ${HEADLINE.tokens} AI tokens, ${HEADLINE.contributions} GitHub contributions and Ryu with ${HEADLINE.ryuApps} apps inside.`;
+
+export type Ink =
+  | "lime"
+  | "pink"
+  | "cyan"
+  | "amber"
+  | "magenta"
+  | "indigo"
+  | "green";
+
+export interface ShareCard {
+  /** In the share URL, /2026/<slug>, and the card's file name */
+  slug: string;
+  /** The id of the section on the page */
+  anchor: string;
+  /** The label stuck on top, as the page prints it */
+  chapter: string;
+  title: string;
+  /** The title as the card sets it, one entry per line */
+  lines: string[];
+  /** The line under the title on the card */
+  lede: string;
+  big: string;
+  bigLabel: string;
+  /** Under the big number, after a dashed rule */
+  bigFoot: string;
+  /** A round sticker on the corner of the stat card */
+  sticker?: { value: string; label: string };
+  /** Up to four smaller stats */
+  chips: { value: string; label: string }[];
+  /** The recap's card is a page of patch notes instead of a number */
+  notes?: { head: string; ink: Ink; text: string }[];
+  ink: Ink;
+  /** A hand-written note in the margin */
+  note: string;
+  /** The text a share starts with */
+  text: string;
+  /** For the meta description of the section's share page */
+  description: string;
+  /** Describes the card image, for alt text */
+  alt: string;
+}
+
+export const MAIN_CARD: ShareCard = {
+  slug: "wrapped",
+  anchor: "",
+  chapter: "Jia Wei Ng",
+  title: "2026 Wrapped",
+  lines: ["2026", "Wrapped"],
+  lede: `I applied to ${HEADLINE.applied} jobs and got ${HEADLINE.interviews} interviews. So I started my own company.`,
+  big: HEADLINE.applied,
+  bigLabel: "Applications sent",
+  bigFoot: `Interviews: ${HEADLINE.interviews}`,
+  chips: [
+    { value: HEADLINE.contributions, label: "contributions" },
+    { value: HEADLINE.tokens, label: "tokens" },
+    { value: `Ryu, ${HEADLINE.ryuApps}`, label: "apps inside" },
+  ],
+  ink: "pink",
+  note: "The year I stopped waiting for permission.",
+  text: `${HEADLINE.applied} job applications. ${HEADLINE.interviews} interviews. So Jia Wei started his own company. His 2026 Wrapped:`,
+  description: `I applied to ${HEADLINE.applied} jobs, got ${HEADLINE.interviews} interviews and started my own company. My 2026 in numbers: ${HEADLINE.tokens} AI tokens, ${HEADLINE.contributions} GitHub contributions and Ryu with ${HEADLINE.ryuApps} apps.`,
+  alt: `Jia Wei Ng's 2026 Wrapped: ${HEADLINE.applied} applications sent, ${HEADLINE.interviews} interviews, ${HEADLINE.contributions} contributions, ${HEADLINE.tokens} tokens and Ryu with ${HEADLINE.ryuApps} apps inside.`,
+};
+
+export const SHARE_CARDS: ShareCard[] = [
+  {
+    slug: "queue",
+    anchor: "queue",
+    chapter: "Chapter 1",
+    title: "Matchmaking failed",
+    lines: ["Matchmaking", "failed"],
+    lede: "The year starts in a queue that never popped.",
+    big: HEADLINE.applied,
+    bigLabel: "Applications sent",
+    bigFoot: "Quick play: find a job",
+    sticker: { value: HEADLINE.interviews, label: "interviews" },
+    chips: [
+      { value: HEADLINE.companies, label: "company started" },
+      { value: HOOK.likes, label: "likes on the post" },
+    ],
+    ink: "pink",
+    note: "nobody is letting me in. fine.",
+    text: `${HEADLINE.applied} job applications, ${HEADLINE.interviews} interviews. So Jia Wei hosted his own: he started a company.`,
+    description: `Chapter 1 of Jia Wei Ng's 2026 Wrapped: ${HEADLINE.applied} job applications, ${HEADLINE.interviews} interviews, so he started his own company, A Major.`,
+    alt: `Chapter 1, Matchmaking failed: ${HEADLINE.applied} applications sent and ${HEADLINE.interviews} interviews.`,
+  },
+  {
+    slug: "founder",
+    anchor: "founder",
+    chapter: "Chapter 2",
+    title: "New class: Founder",
+    lines: ["New class:", "Founder"],
+    lede: "Nobody hands you this class. You pick it.",
+    big: `${HEADLINE.achievements}/${HEADLINE.achievements}`,
+    bigLabel: "Achievements unlocked",
+    bigFoot: "Bootstrapped, no outside money",
+    sticker: { value: "CEO", label: "of A Major" },
+    chips: [
+      { value: "Ryu", label: "launched Oct 29" },
+      { value: "Backstage", label: "shipped" },
+      { value: "Anthropic", label: "partner" },
+      { value: "15 hour", label: "days, 7 a week" },
+    ],
+    ink: "amber",
+    note: `${HEADLINE.achievements} of ${HEADLINE.achievements} unlocked`,
+    text: `New class unlocked: Founder. ${HEADLINE.achievements} of ${HEADLINE.achievements} achievements in Jia Wei's 2026 Wrapped.`,
+    description: `Chapter 2 of Jia Wei Ng's 2026 Wrapped: full-time CEO of A Major, Ryu launched on Oct 29, and ${HEADLINE.achievements} of ${HEADLINE.achievements} achievements unlocked.`,
+    alt: `Chapter 2, New class: Founder. ${HEADLINE.achievements} of ${HEADLINE.achievements} achievements unlocked.`,
+  },
+  {
+    slug: "grind",
+    anchor: "grind",
+    chapter: "Chapter 3",
+    title: "The grind",
+    lines: ["The", "grind"],
+    lede: "Most of this year was written on GitHub, one contribution at a time.",
+    big: HEADLINE.contributions,
+    bigLabel: "Contributions in 2026",
+    bigFoot: `2025: ${nf.format(CODE_STATS.contributions2025)}`,
+    sticker: { value: `${HEADLINE.contributionsTimes}x`, label: "last year" },
+    chips: [
+      { value: nf.format(CODE_STATS.commits), label: "public commits" },
+      { value: nf.format(CODE_STATS.pullRequests), label: "public PRs" },
+      { value: nf.format(CODE_STATS.issues), label: "issues" },
+      {
+        value: nf.format(CODE_STATS.amajorRepos),
+        label: "new repos at A Major",
+      },
+    ],
+    ink: "lime",
+    note: "one green square at a time",
+    text: `${HEADLINE.contributions} GitHub contributions in 2026, ${HEADLINE.contributionsTimes}x the year before. The grind, from Jia Wei's 2026 Wrapped:`,
+    description: `Chapter 3 of Jia Wei Ng's 2026 Wrapped: ${HEADLINE.contributions} GitHub contributions, ${nf.format(CODE_STATS.pullRequests)} public pull requests, ${nf.format(CODE_STATS.commits)} public commits and ${nf.format(CODE_STATS.issues)} issues.`,
+    alt: `Chapter 3, The grind: ${HEADLINE.contributions} GitHub contributions in 2026, ${HEADLINE.contributionsTimes} times last year.`,
+  },
+  {
+    slug: "tokens",
+    anchor: "tokens",
+    chapter: "Side quest",
+    title: "Tokens burned",
+    lines: ["Tokens", "burned"],
+    lede: "The other half of the grind ran through AI coding tools.",
+    big: HEADLINE.tokens,
+    bigLabel: "Tokens in 2026",
+    bigFoot: `$${(TOKSCALE.cost2026 / 1000).toFixed(1)}K of usage, tracked by Tokscale`,
+    sticker: { value: HEADLINE.tokscaleRank, label: "on Tokscale" },
+    chips: [
+      {
+        value: String(TOKSCALE.activeDays2026),
+        label: "days with AI in the loop",
+      },
+      { value: String(TOKSCALE.models), label: "models tried" },
+      { value: `${TOKSCALE.mix[0]?.share ?? 0}%`, label: "cache reads" },
+    ],
+    ink: "cyan",
+    note: `favourite: ${TOKSCALE.favoriteModel}`,
+    text: `${HEADLINE.tokens} AI tokens burned in 2026, ${HEADLINE.tokscaleRank} on Tokscale. From Jia Wei's 2026 Wrapped:`,
+    description: `Side quest in Jia Wei Ng's 2026 Wrapped: ${HEADLINE.tokens} AI tokens through the coding tools, ${HEADLINE.tokscaleRank} on Tokscale, across ${TOKSCALE.activeDays2026} active days.`,
+    alt: `Side quest, Tokens burned: ${HEADLINE.tokens} AI tokens in 2026, ${HEADLINE.tokscaleRank} on Tokscale.`,
+  },
+  {
+    slug: "drops",
+    anchor: "drops",
+    chapter: "Chapter 4",
+    title: "Item drops",
+    lines: ["Item", "drops"],
+    lede: "Everything that shipped this year came out of one crate.",
+    big: HEADLINE.ryuApps,
+    bigLabel: "Apps inside Ryu",
+    bigFoot: "Managed infrastructure for AI agents",
+    sticker: { value: "Oct 29", label: "Ryu dropped" },
+    chips: [
+      { value: `${CODE_STATS.models}+`, label: "models" },
+      { value: `${CODE_STATS.mcpTools}+`, label: "MCP tools" },
+      { value: "Backstage", label: `with ${BACKSTAGE.releases} releases` },
+    ],
+    ink: "amber",
+    note: "handle with care",
+    text: `Ryu dropped with ${HEADLINE.ryuApps} apps, ${CODE_STATS.models}+ models and ${CODE_STATS.mcpTools}+ MCP tools. Everything Jia Wei shipped in 2026:`,
+    description: `Chapter 4 of Jia Wei Ng's 2026 Wrapped: Ryu with ${HEADLINE.ryuApps} apps, ${CODE_STATS.models}+ models and ${CODE_STATS.mcpTools}+ MCP tools, Backstage with ${BACKSTAGE.releases} releases, and ${CODE_STATS.amajorRepos} new repos at A Major.`,
+    alt: `Chapter 4, Item drops: Ryu with ${HEADLINE.ryuApps} apps inside, ${CODE_STATS.models}+ models and ${CODE_STATS.mcpTools}+ MCP tools.`,
+  },
+  {
+    slug: "broadcast",
+    anchor: "broadcast",
+    chapter: "Chapter 5",
+    title: "Now live",
+    lines: ["Now live"],
+    lede: "On May 4 I went live with zero followers.",
+    big: HEADLINE.threadsViews,
+    bigLabel: "Views on Threads",
+    bigFoot: "Last 12 months",
+    sticker: { value: "May 4", label: "went live" },
+    chips: [
+      { value: short(X_STATS.impressions), label: "impressions on X" },
+      { value: nf.format(LINKEDIN.impressions), label: "on LinkedIn" },
+      { value: nf.format(THREADS.likes), label: "likes on Threads" },
+    ],
+    ink: "magenta",
+    note: "every single day",
+    text: `From 0 followers on May 4 to ${HEADLINE.threadsViews} views on Threads. Jia Wei went live every day in 2026:`,
+    description: `Chapter 5 of Jia Wei Ng's 2026 Wrapped: live from zero followers on May 4, ${HEADLINE.threadsViews} views on Threads, ${nf.format(LINKEDIN.impressions)} LinkedIn impressions and ${nf.format(X_STATS.impressions)} on X.`,
+    alt: `Chapter 5, Now live: ${HEADLINE.threadsViews} views on Threads in the last 12 months, from zero followers on May 4.`,
+  },
+  {
+    slug: "sequel",
+    anchor: "sequel",
+    chapter: "Chapter 6",
+    title: "The sequel",
+    lines: ["The", "sequel"],
+    lede: "2025 said: launching my 18th startup. 2026: Ryu.",
+    big: nf.format(CODE_STATS.pullRequests),
+    bigLabel: "Public pull requests",
+    bigFoot: `Up from ${LAST_YEAR.pullRequests} in 2025`,
+    sticker: { value: "Kept", label: "the promise" },
+    chips: [
+      {
+        value: `${nf.format(CODE_STATS.commits)} commits,`,
+        label: `was ${nf.format(LAST_YEAR.commits)}`,
+      },
+      {
+        value: `${nf.format(FOLLOWERS)} followers,`,
+        label: `was ${LAST_YEAR.followers}`,
+      },
+      { value: nf.format(GITHUB_PROFILE.starsGiven), label: "repos starred" },
+    ],
+    ink: "indigo",
+    note: "said it in 2025. did it.",
+    text: `In 2025 Jia Wei said he would launch his 18th startup. In 2026 he shipped Ryu, with ${nf.format(CODE_STATS.pullRequests)} public pull requests, up from ${LAST_YEAR.pullRequests}. The sequel:`,
+    description: `Chapter 6 of Jia Wei Ng's 2026 Wrapped: the promises from 2025, checked. Ryu launched, ${nf.format(CODE_STATS.pullRequests)} public pull requests (up from ${LAST_YEAR.pullRequests}) and ${nf.format(CODE_STATS.commits)} public commits (up from ${nf.format(LAST_YEAR.commits)}).`,
+    alt: `Chapter 6, The sequel: ${nf.format(CODE_STATS.pullRequests)} public pull requests, up from ${LAST_YEAR.pullRequests} in 2025. Promise kept.`,
+  },
+  {
+    slug: "recap",
+    anchor: "recap",
+    chapter: "Patch notes",
+    title: "The recap",
+    lines: ["The", "recap"],
+    lede: "The whole year, line by line.",
+    big: "",
+    bigLabel: "",
+    bigFoot: "",
+    chips: [],
+    notes: [
+      {
+        head: "Removed",
+        ink: "pink",
+        text: `Job hunting. ${HEADLINE.applied} applications, ${HEADLINE.interviews} interviews.`,
+      },
+      {
+        head: "Added",
+        ink: "lime",
+        text: "A Major, full time. Ryu. Streaming every day.",
+      },
+      {
+        head: "Changed",
+        ink: "cyan",
+        text: `Contributions from ${nf.format(CODE_STATS.contributions2025)} to ${HEADLINE.contributions}.`,
+      },
+      {
+        head: "Known issues",
+        ink: "amber",
+        text: "Two dev machines crashed more times than I can count.",
+      },
+    ],
+    ink: "green",
+    note: "thanks for reading it.",
+    text: "Removed: job hunting. Added: A Major, Ryu, streaming every day. Jia Wei's 2026, as patch notes:",
+    description: `The recap of Jia Wei Ng's 2026 Wrapped, as patch notes. Removed: job hunting (${HEADLINE.applied} applications, ${HEADLINE.interviews} interviews). Added: A Major, Ryu and a daily stream. Changed: contributions from ${nf.format(CODE_STATS.contributions2025)} to ${HEADLINE.contributions}.`,
+    alt: "The recap, as patch notes: job hunting removed; A Major, Ryu and daily streams added; contributions up; two crashed dev machines as known issues.",
+  },
+];
+
+export const ALL_CARDS: ShareCard[] = [MAIN_CARD, ...SHARE_CARDS];
+
+export function findCard(slug: string): ShareCard | undefined {
+  return ALL_CARDS.find((c) => c.slug === slug);
+}
+
+/* ---------- Links ---------- */
+
+/** The networks in the desktop menu, beside Copy link */
+export const NETWORKS = [
+  "x",
+  "threads",
+  "whatsapp",
+  "telegram",
+  "linkedin",
+] as const;
+
+export type Network = (typeof NETWORKS)[number];
+
+export const NETWORK_LABEL: Record<Network | "copy" | "native", string> = {
+  x: "X",
+  threads: "Threads",
+  whatsapp: "WhatsApp",
+  telegram: "Telegram",
+  linkedin: "LinkedIn",
+  copy: "Copy link",
+  native: "Share",
+};
+
+/** The page a card belongs to: /2026, or /2026/<slug> for a chapter */
+export function sharePath(card: ShareCard) {
+  return card.slug === MAIN_CARD.slug
+    ? WRAPPED_PATH
+    : `${WRAPPED_PATH}/${card.slug}`;
+}
+
+/**
+ * The link a share points at. A chapter gets its own page, so it unfurls
+ * with its own card, and the hash takes the reader straight to it.
+ */
+export function shareUrl(card: ShareCard, source: string, origin = SITE_URL) {
+  const url = new URL(sharePath(card), origin);
+  url.searchParams.set("utm_source", source);
+  url.searchParams.set("utm_medium", "social");
+  url.searchParams.set("utm_campaign", UTM_CAMPAIGN);
+  if (card.slug !== MAIN_CARD.slug) {
+    url.searchParams.set("utm_content", card.slug);
+    url.hash = card.anchor;
+  }
+  return url.toString();
+}
+
+/** Where each network's share button goes */
+export function networkHref(
+  network: Network,
+  card: ShareCard,
+  origin?: string
+) {
+  const url = shareUrl(card, network, origin);
+  const text = card.text;
+  const e = encodeURIComponent;
+  switch (network) {
+    case "x":
+      return `https://x.com/intent/post?text=${e(text)}&url=${e(url)}`;
+    case "threads":
+      return `https://www.threads.com/intent/post?text=${e(`${text} ${url}`)}`;
+    case "whatsapp":
+      return `https://wa.me/?text=${e(`${text} ${url}`)}`;
+    case "telegram":
+      return `https://t.me/share/url?url=${e(url)}&text=${e(text)}`;
+    case "linkedin":
+      return `https://www.linkedin.com/sharing/share-offsite/?url=${e(url)}`;
+    default:
+      return url;
+  }
+}
+
+/** The PNG of a card in /public: wide (1200 x 630) for link previews and
+    posts, tall (1080 x 1920) for stories */
+export function cardImagePath(card: ShareCard, format: "wide" | "story") {
+  return `${CARD_DIR}/${card.slug}${format === "story" ? "-story" : ""}.png`;
+}
+
+/** The same PNG as an absolute URL, for Open Graph and X */
+export function cardImageUrl(card: ShareCard, format: "wide" | "story") {
+  return `${SITE_URL}${cardImagePath(card, format)}`;
+}

@@ -7,6 +7,7 @@ import {
   useRef,
   useState,
 } from "react";
+import { ShareButton } from "./share/share-button";
 
 type Vars = CSSProperties & Record<`--${string}`, string | number>;
 
@@ -244,18 +245,28 @@ export function ChapterHead({
   children,
   center = false,
   id,
+  share,
 }: {
   day: string;
   title: ReactNode;
   children?: ReactNode;
   center?: boolean;
   id: string;
+  /** The chapter's share card (share-config), for a Share chip by the tag */
+  share?: string;
 }) {
   return (
     <Rise
       className={`u26-chapter-head ${center ? "u26-chapter-head--center" : ""}`}
     >
-      <span className="u26-tag">{day}</span>
+      {share ? (
+        <div className="u26-chapter-tags">
+          <span className="u26-tag">{day}</span>
+          <ShareButton slug={share} />
+        </div>
+      ) : (
+        <span className="u26-tag">{day}</span>
+      )}
       <h2 className="u26-display u26-chapter-title" id={id}>
         {title}
       </h2>

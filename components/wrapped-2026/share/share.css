@@ -1,0 +1,386 @@
+/* The share button and its sheet, in the 2026 print. The sheet is a native
+   <dialog> inside .u26, so it inherits the page's inks and fonts even in the
+   top layer. Day print: cream paper, ink lines, ink shadows. Night print:
+   ink paper, cream lines, shadows in the card's own ink. */
+
+.u26-share-sheet {
+  --share-ink: var(--pink);
+
+  width: min(100% - 32px, 580px);
+  max-width: none;
+  max-height: min(100dvh - 32px, 920px);
+  margin: auto;
+  padding: 0;
+  overflow: auto;
+  overscroll-behavior: contain;
+  color: var(--fg);
+  font-family: var(--font-u26-body), ui-sans-serif, system-ui, sans-serif;
+  font-size: 16px;
+  line-height: 1.5;
+  background: var(--card);
+  border: 3px solid var(--line);
+  border-radius: 20px;
+  box-shadow: 10px 10px 0 var(--ink);
+  scrollbar-width: thin;
+}
+
+.u26-share-sheet[data-ink="lime"] {
+  --share-ink: var(--lime);
+}
+.u26-share-sheet[data-ink="cyan"] {
+  --share-ink: var(--cyan);
+}
+.u26-share-sheet[data-ink="amber"] {
+  --share-ink: var(--amber);
+}
+.u26-share-sheet[data-ink="magenta"] {
+  --share-ink: var(--magenta);
+}
+.u26-share-sheet[data-ink="indigo"] {
+  --share-ink: var(--indigo);
+}
+.u26-share-sheet[data-ink="green"] {
+  --share-ink: var(--green);
+}
+
+.dark .u26 .u26-share-sheet {
+  background: var(--ink);
+  box-shadow: 10px 10px 0 var(--share-ink);
+}
+
+.u26-share-sheet::backdrop {
+  background: oklch(0.2 0.02 62 / 0.62);
+}
+
+.u26-share-sheet[open] {
+  animation: u26-share-in 220ms cubic-bezier(0.2, 0.9, 0.3, 1.2);
+}
+
+@keyframes u26-share-in {
+  from {
+    opacity: 0;
+    translate: 0 18px;
+  }
+}
+
+html:has(.u26-share-sheet[open]) {
+  overflow: hidden;
+}
+
+.u26-share-body {
+  display: grid;
+  gap: 16px;
+  padding: 22px 22px 24px;
+}
+
+.u26-share-top {
+  display: flex;
+  gap: 16px;
+  align-items: flex-start;
+  justify-content: space-between;
+}
+
+.u26-share-tag {
+  --accent: var(--share-ink);
+  margin: 0 0 8px;
+}
+
+.u26-share-title {
+  margin: 0;
+  font-size: clamp(1.7rem, 5vw, 2.3rem);
+  text-shadow: 3px 3px 0 var(--share-ink);
+}
+
+.u26-share-close {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 46px;
+  height: 46px;
+  color: var(--ink);
+  cursor: pointer;
+  background: var(--paper-3);
+  border: 2.5px solid var(--ink);
+  border-radius: 12px;
+  box-shadow: 4px 4px 0 var(--ink);
+}
+
+.dark .u26 .u26-share-close {
+  box-shadow: 4px 4px 0 var(--share-ink);
+}
+
+.u26-share-close svg {
+  width: 22px;
+  height: 22px;
+}
+
+.u26-share-preview {
+  margin: 0;
+  overflow: hidden;
+  background: var(--paper);
+  border: 2.5px solid var(--line);
+  border-radius: 14px;
+  box-shadow: 6px 6px 0 var(--ink);
+}
+
+.dark .u26 .u26-share-preview {
+  box-shadow: 6px 6px 0 var(--share-ink);
+}
+
+.u26-share-preview img {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 1200 / 630;
+}
+
+.u26-share-says {
+  margin: 0;
+  color: var(--fg-dim);
+  font-size: 0.98rem;
+}
+
+.u26-share-says .u26-hand {
+  margin-right: 0.3em;
+  color: var(--fg);
+  font-size: 1.15rem;
+}
+
+/* Every button in the sheet shares one press: a hard shadow that sinks */
+.u26-share-native,
+.u26-share-net,
+.u26-share-file {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  width: 100%;
+  min-height: 48px;
+  padding: 8px 12px;
+  color: var(--ink);
+  font: inherit;
+  font-weight: 800;
+  font-stretch: 90%;
+  line-height: 1.1;
+  text-decoration: none;
+  cursor: pointer;
+  background: var(--paper-3);
+  border: 2.5px solid var(--ink);
+  border-radius: 12px;
+  box-shadow: 4px 4px 0 var(--btn-shade, var(--ink));
+  transition:
+    translate 140ms ease,
+    box-shadow 140ms ease;
+}
+
+.dark .u26 .u26-share-native,
+.dark .u26 .u26-share-net,
+.dark .u26 .u26-share-file {
+  --btn-shade: var(--share-ink);
+}
+
+.u26-share-native:hover,
+.u26-share-net:hover,
+.u26-share-file:hover {
+  translate: -2px -2px;
+  box-shadow: 6px 6px 0 var(--btn-shade, var(--ink));
+}
+
+.u26-share-native:active,
+.u26-share-net:active,
+.u26-share-file:active {
+  translate: 3px 3px;
+  box-shadow: 1px 1px 0 var(--btn-shade, var(--ink));
+}
+
+.u26-share-native {
+  justify-content: center;
+  background: var(--foil);
+  background-size:
+    100% 100%,
+    400% 100%;
+  animation: u26-foil-drift 18s linear infinite;
+}
+
+.u26-share-native svg,
+.u26-share-file svg {
+  width: 20px;
+  height: 20px;
+  flex: none;
+}
+
+.u26-share-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.u26-share-icon {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  color: var(--ink);
+  background: var(--net, var(--paper-3));
+  border: 2px solid var(--ink);
+  border-radius: 8px;
+}
+
+.u26-share-icon svg {
+  width: 16px;
+  height: 16px;
+}
+
+.u26-share-net[data-net="x"] {
+  --net: var(--amber);
+}
+.u26-share-net[data-net="threads"] {
+  --net: var(--pink);
+}
+.u26-share-net[data-net="linkedin"],
+.u26-share-net[data-net="telegram"] {
+  --net: var(--cyan);
+}
+.u26-share-net[data-net="whatsapp"] {
+  --net: var(--green);
+}
+.u26-share-net[data-net="copy"] {
+  --net: var(--lime);
+}
+
+.u26-share-files {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  padding-top: 18px;
+  border-top: 2.5px dashed var(--line);
+}
+
+.u26-share-file {
+  justify-content: center;
+  background: var(--lime);
+}
+
+.u26-share-file--quiet {
+  background: var(--paper-3);
+}
+
+.u26-share-note {
+  margin: -4px 0 0;
+  color: var(--fg-dim);
+  font-size: 0.82rem;
+}
+
+/* ---------- The buttons that open it ---------- */
+
+.u26-share-trigger svg {
+  width: 1.05em;
+  height: 1.05em;
+}
+
+/* Beside a chapter's tag: a small printed chip */
+.u26-share-chip {
+  display: inline-flex;
+  gap: 0.45em;
+  align-items: center;
+  padding: 0.34em 0.7em;
+  color: var(--ink);
+  font: inherit;
+  font-size: 0.76rem;
+  font-weight: 800;
+  font-stretch: 90%;
+  line-height: 1.1;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  cursor: pointer;
+  background: var(--lime);
+  border: 2px solid var(--ink);
+  border-radius: 6px;
+  box-shadow: 3px 3px 0 var(--ink);
+  rotate: 1.5deg;
+  transition:
+    translate 140ms ease,
+    box-shadow 140ms ease;
+}
+
+.dark .u26 .u26-share-chip {
+  box-shadow: 3px 3px 0 var(--paper);
+}
+
+.u26-share-chip:hover {
+  translate: -1px -1px;
+  box-shadow: 4px 4px 0 var(--ink);
+}
+
+.u26-share-chip:active {
+  translate: 2px 2px;
+  box-shadow: 1px 1px 0 var(--ink);
+}
+
+.u26-share-chip svg {
+  width: 1.1em;
+  height: 1.1em;
+}
+
+/* A tag and a share chip side by side at the top of a chapter */
+.u26-chapter-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  align-items: center;
+}
+
+.u26-chapter-head--center .u26-chapter-tags {
+  justify-content: center;
+}
+
+/* ---------- Phones: a sheet that rises from the bottom ---------- */
+
+@media (max-width: 640px) {
+  .u26-share-sheet {
+    width: 100%;
+    max-height: calc(100dvh - 48px);
+    margin: auto 0 0;
+    border-bottom: 0;
+    border-radius: 22px 22px 0 0;
+    box-shadow: 0 -6px 0 var(--share-ink);
+  }
+
+  .dark .u26 .u26-share-sheet {
+    box-shadow: 0 -6px 0 var(--share-ink);
+  }
+
+  .u26-share-sheet[open] {
+    animation-name: u26-share-up;
+  }
+
+  .u26-share-body {
+    padding: 20px 16px calc(24px + env(safe-area-inset-bottom));
+  }
+
+  .u26-share-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@keyframes u26-share-up {
+  from {
+    translate: 0 100%;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .u26-share-sheet[open],
+  .u26-share-native {
+    animation: none;
+  }
+}
+
+/* The recap's sheet stays paper in both themes, so its chip keeps an ink
+   shadow at night too */
+.dark .u26 .u26-sheet .u26-share-chip {
+  box-shadow: 3px 3px 0 var(--ink);
+}
