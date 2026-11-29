@@ -11,7 +11,7 @@ const STUBS = [
     href: "#queue",
     day: "01",
     title: "The queue",
-    what: "3,800 tries to get in",
+    what: "4,100 tries to get in",
     ink: "var(--pink)",
   },
   {
@@ -72,7 +72,7 @@ export function Hero() {
                   The year I stopped waiting for permission.
                 </p>
                 <p className="u26-hook">
-                  I applied to 3,800 jobs and got 0 interviews. So I started my
+                  I applied to 4,100 jobs and got 0 interviews. So I started my
                   own company.
                 </p>
               </div>

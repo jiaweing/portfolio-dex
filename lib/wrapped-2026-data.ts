@@ -3,7 +3,7 @@
 // Static numbers below were checked on 27 Nov 2026.
 
 export const HOOK = {
-  applied: 3800,
+  applied: 4100,
   interviews: 0,
   companies: 1,
   likes: "2.6K",
