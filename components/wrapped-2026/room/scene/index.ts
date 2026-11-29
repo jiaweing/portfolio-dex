@@ -554,6 +554,9 @@ export async function createRoom(o: RoomOptions): Promise<RoomHandle> {
     }
     moveMarkers(ease);
     moveConfetti();
+    if (debug) {
+      Object.assign(window, { u26Room: debug });
+    }
     moveLabel();
 
     renderer.render(scene, camera);
@@ -604,6 +607,32 @@ export async function createRoom(o: RoomOptions): Promise<RoomHandle> {
   snap();
   // Start with the near walls already out of the way
   moveWalls(() => 1);
+
+  /* ---------- Checking ---------- */
+
+  // With ?room-debug in the address, a handle for pointing the camera at any
+  // spot from the console, for checking the model and taking stills. The
+  // room that is drawing claims it each frame, so a room React threw away in
+  // development cannot keep it.
+  const debug = new URLSearchParams(window.location.search).has("room-debug")
+    ? {
+        look(
+          x: number,
+          y: number,
+          z: number,
+          azDeg: number,
+          elDeg = 31,
+          size = 1.5
+        ) {
+          selected = null;
+          goal.az = azDeg * DEG;
+          goal.el = elDeg * DEG;
+          goal.size = size;
+          goal.target.set(x, y, z);
+          wake();
+        },
+      }
+    : undefined;
 
   /* ---------- Pointer ---------- */
 
@@ -729,6 +758,7 @@ export async function createRoom(o: RoomOptions): Promise<RoomHandle> {
     if (!actor) {
       return;
     }
+    actor.tap?.();
     if (actor.collect) {
       select(actor.id);
     } else {
