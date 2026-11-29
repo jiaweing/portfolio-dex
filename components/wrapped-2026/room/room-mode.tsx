@@ -35,6 +35,7 @@ const TOYS: Record<string, string> = {
   plush: "The plush pile",
   neon: "The neon",
   tree: "The tree",
+  curtains: "The curtains",
 };
 const STORE_SOUND = "u26-room-sound";
 
