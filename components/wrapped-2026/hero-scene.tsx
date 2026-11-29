@@ -1,7 +1,7 @@
 import type { Vars } from "./parts";
 
 /* The key art, printed in four depth layers: the sunburst and its sun, the
-   sea of cloud, the mountain of 3,800 applications that rises out of it with
+   sea of cloud, the mountain of 4,100 applications that rises out of it with
    a desk built on top, and the ground. HeroParallax moves each layer by its
    depth (--d). All of it is decoration, hidden from assistive technology. */
 
@@ -455,7 +455,7 @@ export function HeroScene() {
           w={300}
         />
         <p className="u26-sign u26-hand">
-          <b>3,800</b>
+          <b>4,100</b>
           applications
         </p>
       </div>

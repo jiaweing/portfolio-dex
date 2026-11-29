@@ -10,7 +10,7 @@ import { SOCIAL_LINKS } from "@/lib/wrapped-2026-data";
 export const metadata = generateMetadata({
   title: "2026 Wrapped",
   description:
-    "I applied to 3,800 jobs and got 0 interviews, so I started my own company. My 2026.",
+    "I applied to 4,100 jobs and got 0 interviews, so I started my own company. My 2026.",
   url: "/2026",
 });
 

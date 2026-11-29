@@ -6,7 +6,7 @@ import { useEffect, useRef, useState } from "react";
 import { HOOK } from "@/lib/wrapped-2026-data";
 import { ChapterHead, useSeen } from "./parts";
 
-/* Chapter 1, the plot twist. A grey matchmaking lobby counts up 3,800
+/* Chapter 1, the plot twist. A grey matchmaking lobby counts up 4,100
    applications and finds 0 interviews. Pressing "Host my own" sends a
    Distortion Wave up from the button and leaves the company behind. */
 
@@ -167,7 +167,7 @@ export function Queue() {
           id="queue-title"
           title="Matchmaking failed"
         >
-          The year starts in a queue that never popped: 3,800 job applications,
+          The year starts in a queue that never popped: 4,100 job applications,
           and not one interview.
         </ChapterHead>
         <div ref={ref}>
