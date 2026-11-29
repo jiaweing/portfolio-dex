@@ -382,3 +382,206 @@ body.u26-chrome [data-site-chrome="command-footer"] {
   padding-block: 10px;
   border-top: 2.5px solid var(--u26c-line);
 }
+
+/* ---------- The footer: the back page of the print ---------- */
+
+body.u26-chrome [data-site-chrome="footer"] {
+  --muted-foreground: var(--u26c-fg-dim);
+  --foreground: var(--u26c-fg);
+
+  color: var(--u26c-fg);
+  font-family: var(--u26c-body);
+  background-color: var(--u26c-paper);
+  background-image: radial-gradient(
+    color-mix(in oklch, var(--u26c-ink) 14%, transparent) 1.3px,
+    transparent 1.6px
+  );
+  background-size: 14px 14px;
+}
+
+.dark body.u26-chrome [data-site-chrome="footer"] {
+  background-color: var(--u26c-ink);
+  background-image: radial-gradient(
+    color-mix(in oklch, var(--u26c-paper) 12%, transparent) 1.3px,
+    transparent 1.6px
+  );
+}
+
+body.u26-chrome [data-site-chrome="footer-name"] {
+  font-family: var(--u26c-display);
+  font-size: 22px;
+  line-height: 1;
+  letter-spacing: -0.01em;
+  text-transform: uppercase;
+}
+
+body.u26-chrome [data-site-chrome="footer-tagline"] {
+  color: var(--u26c-fg);
+  font-family: var(--u26c-hand);
+  font-size: 17px;
+}
+
+body.u26-chrome [data-site-chrome="footer-contact-row"] {
+  gap: 12px;
+  margin-top: 16px;
+}
+
+body.u26-chrome [data-site-chrome="footer-contact"] {
+  height: 36px;
+  padding: 0 16px;
+  color: var(--u26c-ink);
+  font-size: 14px;
+  font-weight: 800;
+  font-stretch: 90%;
+  background: var(--u26c-lime);
+  border: 2.5px solid var(--u26c-ink);
+  border-radius: 12px;
+  box-shadow: 4px 4px 0 var(--u26c-shade);
+  transition:
+    translate 140ms ease,
+    box-shadow 140ms ease;
+}
+
+.dark body.u26-chrome [data-site-chrome="footer-contact"] {
+  box-shadow: 4px 4px 0 var(--u26c-paper);
+}
+
+body.u26-chrome [data-site-chrome="footer-contact"]:hover {
+  background: var(--u26c-lime);
+  translate: -1px -1px;
+  box-shadow: 5px 5px 0 var(--u26c-shade);
+}
+
+body.u26-chrome
+  [data-site-chrome="footer-contact-row"]
+  > a:not([data-site-chrome]),
+body.u26-chrome [data-site-chrome="footer-social"] > a {
+  display: inline-grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  color: var(--u26c-ink);
+  background: var(--u26c-paper-3);
+  border: 2px solid var(--u26c-ink);
+  border-radius: 10px;
+  box-shadow: 3px 3px 0 var(--u26c-shade);
+  opacity: 1;
+  transition:
+    translate 140ms ease,
+    box-shadow 140ms ease,
+    background-color 140ms ease;
+}
+
+.dark
+  body.u26-chrome
+  [data-site-chrome="footer-contact-row"]
+  > a:not([data-site-chrome]),
+.dark body.u26-chrome [data-site-chrome="footer-social"] > a {
+  box-shadow: 3px 3px 0 var(--u26c-paper);
+}
+
+body.u26-chrome
+  [data-site-chrome="footer-contact-row"]
+  > a:not([data-site-chrome]):hover,
+body.u26-chrome [data-site-chrome="footer-social"] > a:hover {
+  background: var(--u26c-cyan);
+  translate: -1px -1px;
+}
+
+/* The icons sit on paper in both prints, so they stay ink. The one-colour
+   social marks turn solid ink; the Telegram badge keeps its white plane on a
+   dark disc */
+body.u26-chrome [data-site-chrome="footer-social"] img {
+  opacity: 1;
+  filter: brightness(0);
+}
+
+body.u26-chrome [data-site-chrome="footer-contact-row"] img {
+  opacity: 1;
+  filter: grayscale(1) contrast(2.2);
+}
+
+body.u26-chrome [data-site-chrome="footer-contact-row"] svg {
+  color: var(--u26c-ink);
+  stroke-width: 2.4;
+}
+
+body.u26-chrome [data-site-chrome="footer-meta"] {
+  padding-top: 14px;
+  border-top: 2.5px dashed
+    color-mix(in oklch, var(--u26c-line) 40%, transparent);
+}
+
+body.u26-chrome [data-site-chrome="footer-meta"] p {
+  color: var(--u26c-fg-dim);
+  font-weight: 600;
+}
+
+/* The contribution calendar in the spot inks: quiet paper for empty days,
+   cyan to lime as the days get busier */
+body.u26-chrome [data-site-chrome="footer-graph"] [data-level] {
+  stroke: color-mix(in oklch, var(--u26c-line) 30%, transparent);
+  stroke-width: 0.6px;
+}
+
+body.u26-chrome [data-site-chrome="footer-graph"] [data-level="0"] {
+  fill: color-mix(in oklch, var(--u26c-line) 7%, transparent);
+}
+
+body.u26-chrome [data-site-chrome="footer-graph"] [data-level="1"] {
+  fill: var(--u26c-cyan);
+}
+
+body.u26-chrome [data-site-chrome="footer-graph"] [data-level="2"] {
+  fill: oklch(0.896 0.184 152.9);
+}
+
+body.u26-chrome [data-site-chrome="footer-graph"] [data-level="3"] {
+  fill: var(--u26c-lime);
+}
+
+body.u26-chrome [data-site-chrome="footer-graph"] [data-level="4"] {
+  fill: var(--u26c-pink);
+}
+
+/* The big name: the hero's display face, cream with an ink outline and a
+   pink offset print, like "2026" at the top of the page */
+body.u26-chrome [data-site-chrome="footer-wordmark"] {
+  color: var(--u26c-paper-3);
+  font-family: var(--u26c-display);
+  font-weight: 400;
+  letter-spacing: -0.02em;
+  text-transform: uppercase;
+  background: none;
+  -webkit-text-stroke: 0.06em var(--u26c-ink);
+  paint-order: stroke fill;
+  text-shadow: 0.06em 0.06em 0 var(--u26c-pink);
+}
+
+.dark body.u26-chrome [data-site-chrome="footer-wordmark"] {
+  color: var(--u26c-ink-2);
+  -webkit-text-stroke-color: var(--u26c-paper);
+}
+
+/* ---------- No dragging on the 2026 page ---------- */
+
+/* Text, pictures and links on the page cannot be picked up and dragged.
+   Fields stay selectable so search still works; the room's look-around uses
+   pointer events, which this does not touch. */
+body.u26-chrome {
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+body.u26-chrome img,
+body.u26-chrome a,
+body.u26-chrome svg {
+  -webkit-user-drag: none;
+}
+
+body.u26-chrome input,
+body.u26-chrome textarea,
+body.u26-chrome [contenteditable="true"] {
+  -webkit-user-select: text;
+  user-select: text;
+}

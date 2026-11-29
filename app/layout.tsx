@@ -13,6 +13,7 @@ import { ThemeProvider } from "@/components/ThemeProvider";
 import { ThemeToggle } from "@/components/ThemeToggle";
 import { TailwindIndicator } from "@/components/tailwind-indicator";
 import { ProgressiveBlur } from "@/components/ui/skiper-ui/progressive-blur";
+import { WrappedBanner } from "@/components/wrapped/wrapped-banner";
 import JsonLd from "./jsonld";
 import "./globals.css";
 
@@ -180,12 +181,14 @@ export default function RootLayout({
               <div className="relative flex min-h-screen flex-col">
                 <div>
                   <section className="relative z-10 min-h-screen bg-background lg:mb-[560px]">
+                    {/* The Wrapped announcement bar sits in the flow and pushes the page down */}
+                    <WrappedBanner placement="bar" />
                     <LayoutWidthWrapper>
                       <div className="relative z-[100] mx-auto max-w-2xl space-y-4 leading-relaxed">
                         <SiteHeader />
                       </div>
                       <ProgressiveBlur
-                        className="site-edge-blur"
+                        className="site-edge-blur site-edge-blur-top"
                         height="100px"
                         position="top"
                         useThemeBackground

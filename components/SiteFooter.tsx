@@ -47,17 +47,29 @@ export function SiteFooter({
   contributions: Promise<Activity[]>;
 }) {
   return (
-    <footer className="fixed right-0 bottom-0 left-0 z-0 hidden h-[560px] w-full flex-col justify-between overflow-hidden bg-muted/10 lg:flex">
+    <footer
+      className="fixed right-0 bottom-0 left-0 z-0 hidden h-[560px] w-full flex-col justify-between overflow-hidden bg-muted/10 lg:flex"
+      data-site-chrome="footer"
+    >
       <div className="relative z-10 mx-auto flex w-full max-w-2xl flex-col px-4 pt-8">
         <div className="flex items-start justify-between">
           <div className="space-y-2">
-            <p className="font-medium text-sm">{siteConfig.name}</p>
-            <p className="text-muted-foreground text-xs">
+            <p className="font-medium text-sm" data-site-chrome="footer-name">
+              {siteConfig.name}
+            </p>
+            <p
+              className="text-muted-foreground text-xs"
+              data-site-chrome="footer-tagline"
+            >
               founder, designer & engineer in Singapore
             </p>
-            <div className="mt-3 flex items-center gap-2">
+            <div
+              className="mt-3 flex items-center gap-2"
+              data-site-chrome="footer-contact-row"
+            >
               <Button
                 className="normal-case"
+                data-site-chrome="footer-contact"
                 nativeButton={false}
                 render={
                   <a
@@ -95,7 +107,10 @@ export function SiteFooter({
             </div>
           </div>
           <TooltipProvider delay={0}>
-            <div className="flex items-center gap-3">
+            <div
+              className="flex items-center gap-3"
+              data-site-chrome="footer-social"
+            >
               {socialLinks.map((s) => (
                 <Tooltip key={s.name}>
                   <TooltipTrigger asChild>
@@ -125,7 +140,10 @@ export function SiteFooter({
           </TooltipProvider>
         </div>
 
-        <div className="mt-6 flex items-center justify-between pt-3">
+        <div
+          className="mt-6 flex items-center justify-between pt-3"
+          data-site-chrome="footer-meta"
+        >
           <p className="text-muted-foreground text-xs">
             © {new Date().getFullYear()} Jia Wei Ng. All rights reserved.
           </p>
@@ -148,7 +166,10 @@ export function SiteFooter({
         </div>
       </div>
 
-      <div className="relative z-10 mx-auto w-full max-w-2xl px-2">
+      <div
+        className="relative z-10 mx-auto w-full max-w-2xl px-2"
+        data-site-chrome="footer-graph"
+      >
         <TooltipProvider delay={0}>
           <Suspense fallback={<GitHubContributionsFallback />}>
             <GitHubContributions
@@ -165,6 +186,7 @@ export function SiteFooter({
       <div className="relative z-10 w-full overflow-hidden px-3 pb-4">
         <p
           className="select-none bg-gradient-to-r from-foreground/[0.12] via-foreground/[0.06] to-foreground/[0.02] bg-clip-text text-center font-bold text-transparent leading-none tracking-tight dark:from-foreground/[0.10] dark:via-foreground/[0.05] dark:to-transparent"
+          data-site-chrome="footer-wordmark"
           style={{ fontSize: "11vw" }}
         >
           jiawei
