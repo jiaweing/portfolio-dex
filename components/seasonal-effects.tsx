@@ -1,5 +1,6 @@
 "use client";
 
+import { useReducedMotion } from "framer-motion";
 import dynamic from "next/dynamic";
 import { useEffect, useState } from "react";
 import { SeasonalParticles } from "@/components/seasonal-particles";
@@ -12,6 +13,7 @@ const Snowfall = dynamic(() => import("react-snowfall"), { ssr: false });
 
 export function SeasonalEffects() {
   const effect = useSeasonalEffect();
+  const still = useReducedMotion();
   const [windowSize, setWindowSize] = useState({ width: 0, height: 0 });
 
   useEffect(() => {
@@ -31,7 +33,8 @@ export function SeasonalEffects() {
     return <SeasonalParticles effect={effect} />;
   }
 
-  if (effect === "snow") {
+  // Falling snow is all motion: with reduced motion asked for, it stays off
+  if (effect === "snow" && !still) {
     return (
       <Snowfall
         snowflakeCount={50}

@@ -8,7 +8,8 @@ import { ShareButton } from "./share/share-button";
 
 /* The end of the Wrapped. Once it scrolls into view, a Distortion Wave rings
    out of 2026 and leaves next year behind: 2027, on the same sunburst
-   the page opened with. */
+   the page opened with. The card is a toggle: pressing it again runs the
+   wave back to 2026, and so on, by pointer or by Enter and Space. */
 
 const WAVE_PALETTE = {
   colors: [
@@ -29,14 +30,22 @@ export function Finale() {
   const year = useRef<HTMLParagraphElement>(null);
   const wave = useRef<DistortionWaveHandle>(null);
   const [next, setNext] = useState(false);
+  // Once the visitor has turned the card, it no longer turns by itself
+  const [touched, setTouched] = useState(false);
 
   useEffect(() => {
-    if (!seen) {
+    if (!seen || touched) {
       return;
     }
     const id = window.setTimeout(() => setNext(true), 1100);
     return () => window.clearTimeout(id);
-  }, [seen]);
+  }, [seen, touched]);
+
+  // The wave runs forwards to 2027 and back, eased, to 2026
+  const turn = () => {
+    setTouched(true);
+    setNext((shown) => !shown);
+  };
 
   const replay = () => {
     const calm = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -54,6 +63,15 @@ export function Finale() {
         <div ref={ref}>
           <DistortionWave
             className="u26-stage u26-stage--year"
+            overlay={
+              <button
+                aria-label="Show 2027"
+                aria-pressed={next}
+                className="u26-year-toggle"
+                onClick={turn}
+                type="button"
+              />
+            }
             palette={WAVE_PALETTE}
             ref={wave}
             revealed={next}

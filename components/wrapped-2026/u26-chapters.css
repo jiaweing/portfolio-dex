@@ -1715,6 +1715,22 @@ a.u26-ach:hover {
     var(--ink);
 }
 
+/* The wave draws its warp from a picture of this card. The picture leaves out
+   zero border widths but keeps the reset's solid border style, so every plain
+   box in it gained a 3px border: stray outlines, and words about 10px lower
+   than on the card, which jumped into place as a second warp when the wave
+   handed back. No border style, no border in the picture. */
+.u26-stage--year [data-dw-layer],
+.u26-year,
+.u26-year::before,
+.u26-year::after,
+.u26-founded-rays,
+.u26-year-inner,
+.u26-year-big,
+.u26-year:not(.u26-year--next) .u26-year-note {
+  border-style: none;
+}
+
 .u26-year--next {
   color: var(--ink);
   background: var(--paper-3);
@@ -1758,6 +1774,25 @@ a.u26-ach:hover {
   border: 2.5px solid var(--ink);
   border-radius: 10px;
   rotate: -2deg;
+}
+
+/* The card turns between 2026 and 2027: the whole card is one button over
+   the wave. Its ring sits inside the card, which clips anything outside its
+   rounded edge. */
+.u26 .u26-year-toggle {
+  position: absolute;
+  inset: 0;
+  padding: 0;
+  cursor: pointer;
+  background: none;
+  border: 0;
+  border-radius: 21px;
+}
+
+.u26 .u26-year-toggle:focus-visible {
+  outline: 3px solid var(--cyan);
+  outline-offset: -9px;
+  box-shadow: inset 0 0 0 3px var(--ink);
 }
 
 .u26-finale-ctas {
