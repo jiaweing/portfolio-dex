@@ -82,7 +82,14 @@ export function OpenSourceToast() {
           </span>
         ),
         duration: null,
-        icon: <Image alt="GitHub" height={20} src={githubIconSrc} width={20} />,
+        icon: (
+          <Image
+            alt="GitHub"
+            height={20}
+            src={u26 ? "/logos/github_light.svg" : githubIconSrc}
+            width={20}
+          />
+        ),
       });
     }, 1000);
 
