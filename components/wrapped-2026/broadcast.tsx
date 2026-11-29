@@ -1,6 +1,7 @@
 import Image from "next/image";
 import Link from "next/link";
-import { LINKEDIN, THREADS } from "@/lib/wrapped-2026-data";
+import type { ReactNode } from "react";
+import { LINKEDIN, THREADS, X_STATS } from "@/lib/wrapped-2026-data";
 import { ChapterHead, CountUp, Delta, Rise, type Vars } from "./parts";
 import type { PostTitle, SocialSeries } from "./types";
 
@@ -26,6 +27,63 @@ const MONTH_NAMES = [
 ];
 
 const nf = new Intl.NumberFormat("en-US");
+const short = new Intl.NumberFormat("en-US", {
+  notation: "compact",
+  maximumFractionDigits: 1,
+});
+
+/* How far the posts went on each platform. YouTube, Instagram and TikTok go
+   in here, one entry each, once their numbers are in. */
+interface Reach {
+  key: string;
+  href: string;
+  icon: string;
+  /** A black logo that has to turn white in the dark */
+  invert?: boolean;
+  line: ReactNode;
+}
+
+const REACH: Reach[] = [
+  {
+    key: "threads",
+    href: THREADS.href,
+    icon: "/logos/threads.svg",
+    invert: true,
+    line: (
+      <>
+        <b className="u26-num">{nf.format(THREADS.views)}</b> views on Threads,
+        and <b className="u26-num">{nf.format(THREADS.likes)}</b> likes
+      </>
+    ),
+  },
+  {
+    key: "x",
+    href: X_STATS.href,
+    icon: "/logos/x.svg",
+    invert: true,
+    line: (
+      <>
+        <b className="u26-num">{short.format(X_STATS.impressions)}</b>{" "}
+        impressions on X,{" "}
+        <b className="u26-num">{nf.format(X_STATS.engagements)}</b> engagements
+        and <b className="u26-num">{nf.format(X_STATS.likes)}</b> likes, over
+        the last 12 months
+      </>
+    ),
+  },
+  {
+    key: "linkedin",
+    href: LINKEDIN.href,
+    icon: "/logos/linkedin.svg",
+    line: (
+      <>
+        <b className="u26-num">{nf.format(LINKEDIN.impressions)}</b> impressions
+        on LinkedIn, and{" "}
+        <b className="u26-num">{nf.format(LINKEDIN.reached)}</b> people reached
+      </>
+    ),
+  },
+];
 
 function TvSet({
   perMonth,
@@ -234,42 +292,26 @@ export function Broadcast({
           />
           <div className="u26-broadcast-side">
             <Leaderboard series={social} since={socialSince} />
-            <Rise className="u26-linkedin" delay={160}>
-              <a href={THREADS.href} rel="noopener noreferrer" target="_blank">
-                <span className="u26-lead-icon">
-                  <Image
-                    alt=""
-                    className="u26-invert"
-                    height={22}
-                    src="/logos/threads.svg"
-                    width={22}
-                  />
-                </span>
-                <span>
-                  <b className="u26-num">{nf.format(THREADS.views)}</b> views on
-                  Threads, and{" "}
-                  <b className="u26-num">{nf.format(THREADS.likes)}</b> likes
-                </span>
-              </a>
-            </Rise>
-            <Rise className="u26-linkedin" delay={200}>
-              <a href={LINKEDIN.href} rel="noopener noreferrer" target="_blank">
-                <span className="u26-lead-icon">
-                  <Image
-                    alt=""
-                    height={22}
-                    src="/logos/linkedin.svg"
-                    width={22}
-                  />
-                </span>
-                <span>
-                  <b className="u26-num">{nf.format(LINKEDIN.impressions)}</b>{" "}
-                  impressions on LinkedIn, and{" "}
-                  <b className="u26-num">{nf.format(LINKEDIN.reached)}</b>{" "}
-                  people reached
-                </span>
-              </a>
-            </Rise>
+            {REACH.map((reach, i) => (
+              <Rise
+                className="u26-linkedin"
+                delay={160 + i * 40}
+                key={reach.key}
+              >
+                <a href={reach.href} rel="noopener noreferrer" target="_blank">
+                  <span className="u26-lead-icon">
+                    <Image
+                      alt=""
+                      className={reach.invert ? "u26-invert" : undefined}
+                      height={22}
+                      src={reach.icon}
+                      width={22}
+                    />
+                  </span>
+                  <span>{reach.line}</span>
+                </a>
+              </Rise>
+            ))}
           </div>
         </div>
       </div>

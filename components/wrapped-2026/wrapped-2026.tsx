@@ -14,6 +14,7 @@ import { Queue } from "./queue";
 import { RoomGate } from "./room/room-gate";
 import { RoomMini } from "./room/room-mini";
 import { Sequel } from "./sequel";
+import { Tokens } from "./tokens";
 import { Trail } from "./trail";
 import type { WrappedData } from "./types";
 
@@ -84,6 +85,7 @@ export function Wrapped2026({
         <div className="u26-tape" />
         <Founder />
         <Grind days={days} />
+        <Tokens />
         <Ticker
           duration={44}
           tape="var(--cyan)"

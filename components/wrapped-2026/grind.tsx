@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useRef, useState } from "react";
-import { CODE_STATS, LAST_YEAR } from "@/lib/wrapped-2026-data";
+import { CODE_STATS, GITHUB_PROFILE, LAST_YEAR } from "@/lib/wrapped-2026-data";
 import { ChapterHead, CountUp, Delta, Rise, useSeen, type Vars } from "./parts";
 import type { Day } from "./types";
 
@@ -53,7 +53,32 @@ function summarise(days: Day[]) {
   return { best, longest, active, total };
 }
 
-function TileMap({ days, best }: { days: Day[]; best?: Day }) {
+/** What the map counts, and how a day's count reads */
+export interface MapUnit {
+  /** How a day's count is written, and the word after it */
+  amount: (count: number) => string;
+  noun: (count: number) => string;
+  /** The words for each end of the key */
+  quiet: string;
+  loud: string;
+}
+
+const CONTRIBUTIONS: MapUnit = {
+  amount: (n) => nf.format(n),
+  noun: (n) => (n === 1 ? "contribution" : "contributions"),
+  quiet: "quiet",
+  loud: "on fire",
+};
+
+export function TileMap({
+  days,
+  best,
+  unit = CONTRIBUTIONS,
+}: {
+  days: Day[];
+  best?: Day;
+  unit?: MapUnit;
+}) {
   const [ref, seen] = useSeen<HTMLDivElement>(0.3);
   const [hover, setHover] = useState<Day | null>(null);
   const scroller = useRef<HTMLDivElement>(null);
@@ -120,23 +145,22 @@ function TileMap({ days, best }: { days: Day[]; best?: Day }) {
         <p aria-live="polite" className="u26-map-read">
           {shown ? (
             <>
-              <b className="u26-num">{nf.format(shown.count)}</b>
+              <b className="u26-num">{unit.amount(shown.count)}</b>
               <span>
-                contribution{shown.count === 1 ? "" : "s"} on{" "}
-                {formatDay(shown.date)}
+                {unit.noun(shown.count)} on {formatDay(shown.date)}
                 {shown.date === best?.date ? ", the best day of the year" : ""}
               </span>
             </>
           ) : null}
         </p>
         <p aria-hidden="true" className="u26-map-key">
-          <span>quiet</span>
+          <span>{unit.quiet}</span>
           <i data-l="0" />
           <i data-l="1" />
           <i data-l="2" />
           <i data-l="3" />
           <i data-l="4" />
-          <span>on fire</span>
+          <span>{unit.loud}</span>
         </p>
       </div>
     </div>
@@ -153,7 +177,13 @@ export function Grind({ days }: { days: Day[] }) {
   const times = (contributions / last).toFixed(1);
   const lastBar: Vars = { "--w": `${(last / contributions) * 100}%` };
 
-  const board: { label: string; value: string; was?: [number, number] }[] = [
+  const board: {
+    label: string;
+    value: string;
+    was?: [number, number];
+    /** Small counts read better as "+16" than as "1.1x" */
+    plus?: boolean;
+  }[] = [
     {
       label: "Public pull requests",
       value: nf.format(CODE_STATS.pullRequests),
@@ -170,6 +200,31 @@ export function Grind({ days }: { days: Day[] }) {
       was: [CODE_STATS.commits, LAST_YEAR.commits],
     },
     { label: "New repos at A Major", value: nf.format(CODE_STATS.amajorRepos) },
+    {
+      label: "My repos, private ones too",
+      value: nf.format(GITHUB_PROFILE.repos),
+      was: [GITHUB_PROFILE.repos, GITHUB_PROFILE.reposLast],
+      plus: true,
+    },
+    {
+      label: "New repos of my own this year",
+      value: nf.format(GITHUB_PROFILE.reposCreated2026),
+    },
+    {
+      label: "Repos I starred",
+      value: nf.format(GITHUB_PROFILE.starsGiven),
+      was: [GITHUB_PROFILE.starsGiven, GITHUB_PROFILE.starsGivenLast],
+    },
+    {
+      label: "Stars on everything I've shipped",
+      value: nf.format(GITHUB_PROFILE.starsReceived),
+    },
+    {
+      label: "GitHub followers",
+      value: nf.format(GITHUB_PROFILE.followers),
+      was: [GITHUB_PROFILE.followers, GITHUB_PROFILE.followersLast],
+      plus: true,
+    },
     ...(best
       ? [
           {
@@ -240,7 +295,11 @@ export function Grind({ days }: { days: Day[] }) {
                 <dt>
                   {row.label}
                   {row.was ? (
-                    <Delta now={row.was[0]} then={row.was[1]} />
+                    <Delta
+                      mode={row.plus ? "plus" : "times"}
+                      now={row.was[0]}
+                      then={row.was[1]}
+                    />
                   ) : null}
                 </dt>
                 <i aria-hidden="true" />
