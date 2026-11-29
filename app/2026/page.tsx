@@ -52,15 +52,33 @@ const PLATFORMS: Omit<SocialSeries, "values" | "href">[] = [
 ];
 
 export default async function Wrapped2026Page() {
-  const [contributions, allPosts] = await Promise.all([
+  const [contributions, hqContributions, allPosts] = await Promise.all([
     getCachedContributions("jiaweing", YEAR),
+    // amajorhq is Jia Wei's second GitHub account (created Jul 2026, used by
+    // no one else), so its contributions count toward the same year.
+    getCachedContributions("amajorhq", YEAR),
     getBlogPosts(),
   ]);
 
   // The contributions API rate limits during builds. Fall back to the
   // calendar saved on 27 Nov 2026 so the heatmap is never empty.
   const live = contributions.filter((d) => d.date.startsWith(YEAR));
-  const days = live.length > 0 ? live : contributionsSnapshot;
+  const base = live.length > 0 ? live : contributionsSnapshot;
+  const hq = new Map(
+    hqContributions
+      .filter((d) => d.date.startsWith(YEAR))
+      .map((d) => [d.date, d] as const)
+  );
+  const days = base.map((d) => {
+    const extra = hq.get(d.date);
+    return extra
+      ? {
+          ...d,
+          count: d.count + extra.count,
+          level: Math.max(d.level, extra.level),
+        }
+      : d;
+  });
 
   const yearPosts = allPosts.filter((p) => p.date?.startsWith(YEAR));
   const lastYearPosts = allPosts.filter((p) => p.date?.startsWith("2025"));
