@@ -1,0 +1,40 @@
+/* The music note beside the speaker. It borrows the speaker's look
+   (.u26-room-sound) and only adds a little bob while music plays. */
+
+.u26-room-music[aria-pressed="true"] .u26-room-music-note {
+  transform-origin: 50% 80%;
+  animation: u26-room-music-bob 2.4s ease-in-out infinite;
+}
+
+@keyframes u26-room-music-bob {
+  0%,
+  100% {
+    transform: rotate(-4deg);
+  }
+  50% {
+    transform: rotate(5deg) translateY(-0.6px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .u26-room-music[aria-pressed="true"] .u26-room-music-note {
+    animation: none;
+  }
+}
+
+/* Two round buttons now share the bar on phones, so both shrink a little */
+@media (max-width: 899px) {
+  .u26-room-bar-right {
+    gap: 8px;
+  }
+
+  .u26-room-bar-right .u26-room-sound {
+    width: 38px;
+    height: 38px;
+  }
+
+  .u26-room-bar-right .u26-room-sound svg {
+    width: 20px;
+    height: 20px;
+  }
+}
