@@ -1,0 +1,308 @@
+import { readFile } from "node:fs/promises";
+import path from "node:path";
+import { ArrowLeft, ArrowRight } from "lucide-react";
+import Link from "next/link";
+import { notFound } from "next/navigation";
+import { CodeBlock } from "@/components/component-docs/code-block";
+import { CommandBlock } from "@/components/component-docs/command-block";
+import { ComponentPreview } from "@/components/component-docs/component-preview";
+import { InstallTabs } from "@/components/component-docs/install-tabs";
+import {
+  addCommand,
+  COMPONENT_DOCS,
+  type ComponentDoc,
+  getComponentDoc,
+  installDepsCommand,
+  installedPath,
+  PACKAGE_MANAGERS,
+  type PackageManager,
+  REGISTRY_NAMESPACE,
+  REGISTRY_URL,
+  toInstalledSource,
+} from "@/lib/component-docs";
+import { componentDocsMetadata } from "@/lib/component-docs-meta";
+import { highlight } from "@/lib/highlight";
+
+export const dynamicParams = false;
+
+export function generateStaticParams() {
+  return COMPONENT_DOCS.map((doc) => ({ name: doc.name }));
+}
+
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ name: string }>;
+}) {
+  const { name } = await params;
+  const doc = getComponentDoc(name);
+  if (!doc) {
+    return {};
+  }
+  return componentDocsMetadata({
+    title: `${doc.title} component`,
+    description: doc.description,
+    url: `/components/${doc.name}`,
+  });
+}
+
+function readSource(file: string) {
+  return readFile(path.join(process.cwd(), file), "utf-8").then((text) =>
+    toInstalledSource(text.replace(/\r\n/g, "\n")).trimEnd()
+  );
+}
+
+function commands(make: (pm: PackageManager) => string) {
+  return Object.fromEntries(
+    PACKAGE_MANAGERS.map((pm) => [pm, make(pm)])
+  ) as Record<PackageManager, string>;
+}
+
+function Step({
+  n,
+  title,
+  children,
+}: {
+  n: number;
+  title: string;
+  children?: React.ReactNode;
+}) {
+  return (
+    <li className="relative space-y-3 border-l pb-2 pl-6">
+      <span className="absolute top-0 -left-3 flex size-6 items-center justify-center rounded-full border bg-background font-medium text-xs tabular-nums">
+        {n}
+      </span>
+      <p className="font-medium text-sm leading-6">{title}</p>
+      {children}
+    </li>
+  );
+}
+
+async function ManualSteps({ doc }: { doc: ComponentDoc }) {
+  const files = await Promise.all(
+    doc.files.map(async (file) => {
+      const code = await readSource(file.path);
+      return {
+        target: installedPath(file),
+        code,
+        html: await highlight(code, file.path.endsWith(".tsx") ? "tsx" : "ts"),
+      };
+    })
+  );
+  const steps: { title: string; body?: React.ReactNode }[] = [];
+  if (doc.dependencies.length > 0) {
+    steps.push({
+      title: "Install the dependencies",
+      body: (
+        <CommandBlock
+          commands={commands((pm) => installDepsCommand(pm, doc.dependencies))}
+        />
+      ),
+    });
+  }
+  if (doc.registryDependencies.length > 0) {
+    steps.push({
+      title: "Add the shadcn components it builds on",
+      body: (
+        <CommandBlock
+          commands={commands((pm) =>
+            addCommand(pm, doc.registryDependencies.join(" "))
+          )}
+        />
+      ),
+    });
+  }
+  steps.push({
+    title: "Copy the source into your project",
+    body: files.map((file) => (
+      <CodeBlock
+        code={file.code}
+        html={file.html}
+        key={file.target}
+        maxHeight={420}
+        title={file.target}
+      />
+    )),
+  });
+  steps.push({ title: "Update the import paths to match your project" });
+
+  return (
+    <ol className="ml-3 space-y-4">
+      {steps.map((step, i) => (
+        <Step key={step.title} n={i + 1} title={step.title}>
+          {step.body}
+        </Step>
+      ))}
+    </ol>
+  );
+}
+
+function PropsTables({ doc }: { doc: ComponentDoc }) {
+  return (
+    <div className="space-y-6">
+      {doc.props.map((table) => (
+        <div className="space-y-2" key={table.of}>
+          <p className="font-medium font-mono text-sm">{table.of}</p>
+          <div className="overflow-x-auto rounded-2xl border">
+            <table className="w-full min-w-[560px] text-left text-sm">
+              <thead className="bg-muted/40 text-muted-foreground text-xs">
+                <tr>
+                  <th className="px-4 py-2 font-medium">Prop</th>
+                  <th className="px-4 py-2 font-medium">Type</th>
+                  <th className="px-4 py-2 font-medium">Default</th>
+                  <th className="px-4 py-2 font-medium">Description</th>
+                </tr>
+              </thead>
+              <tbody>
+                {table.rows.map((row) => (
+                  <tr className="border-t align-top" key={row.name}>
+                    <td className="whitespace-nowrap px-4 py-2.5 font-mono text-xs">
+                      {row.name}
+                    </td>
+                    <td className="px-4 py-2.5 font-mono text-muted-foreground text-xs">
+                      {row.type}
+                    </td>
+                    <td className="whitespace-nowrap px-4 py-2.5 font-mono text-muted-foreground text-xs">
+                      {row.default ?? "-"}
+                    </td>
+                    <td className="px-4 py-2.5 text-muted-foreground">
+                      {row.description}
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      ))}
+    </div>
+  );
+}
+
+export default async function ComponentDocPage({
+  params,
+}: {
+  params: Promise<{ name: string }>;
+}) {
+  const { name } = await params;
+  const doc = getComponentDoc(name);
+  if (!doc) {
+    notFound();
+  }
+
+  const index = COMPONENT_DOCS.findIndex((d) => d.name === doc.name);
+  const prev = COMPONENT_DOCS[index - 1];
+  const next = COMPONENT_DOCS[index + 1];
+
+  const demoCode = await readSource(
+    `components/component-docs/demos/${doc.name}-demo.tsx`
+  );
+  const [demoHtml, importsHtml, usageHtml] = await Promise.all([
+    highlight(demoCode, "tsx"),
+    highlight(doc.usage.imports, "tsx"),
+    highlight(doc.usage.code, "tsx"),
+  ]);
+
+  const url = `${REGISTRY_URL}/${doc.name}.json`;
+
+  return (
+    <article className="space-y-10 pb-10">
+      <header className="space-y-3">
+        <p className="text-muted-foreground text-sm">
+          <Link className="hover:text-foreground" href="/components">
+            Components
+          </Link>{" "}
+          / {doc.group}
+        </p>
+        <h1 className="font-semibold text-3xl tracking-tight">{doc.title}</h1>
+        <p className="max-w-prose text-muted-foreground">{doc.description}</p>
+      </header>
+
+      <ComponentPreview
+        code={
+          <CodeBlock
+            code={demoCode}
+            html={demoHtml}
+            maxHeight={520}
+            title={`${doc.name}-demo.tsx`}
+          />
+        }
+        name={doc.name}
+      />
+
+      <section className="space-y-4">
+        <h2 className="font-semibold text-xl tracking-tight">Installation</h2>
+        <InstallTabs
+          cli={
+            <div className="space-y-3">
+              <CommandBlock commands={commands((pm) => addCommand(pm, url))} />
+              <p className="text-muted-foreground text-sm">
+                With the{" "}
+                <Link
+                  className="text-foreground underline underline-offset-4"
+                  href="/components"
+                >
+                  {REGISTRY_NAMESPACE} namespace
+                </Link>{" "}
+                set up, use{" "}
+                <code className="rounded bg-muted px-1 py-0.5 font-mono text-xs">
+                  {REGISTRY_NAMESPACE}/{doc.name}
+                </code>{" "}
+                in place of the URL.
+              </p>
+            </div>
+          }
+          manual={<ManualSteps doc={doc} />}
+        />
+      </section>
+
+      <section className="space-y-4">
+        <h2 className="font-semibold text-xl tracking-tight">Usage</h2>
+        <CodeBlock code={doc.usage.imports} html={importsHtml} title="tsx" />
+        <CodeBlock code={doc.usage.code} html={usageHtml} title="tsx" />
+        {doc.notes?.length ? (
+          <ul className="list-disc space-y-1.5 pl-5 text-muted-foreground text-sm">
+            {doc.notes.map((note) => (
+              <li key={note}>{note}</li>
+            ))}
+          </ul>
+        ) : null}
+      </section>
+
+      <section className="space-y-4">
+        <h2 className="font-semibold text-xl tracking-tight">Props</h2>
+        <PropsTables doc={doc} />
+      </section>
+
+      <p className="text-muted-foreground text-sm">
+        MIT licensed. Copy it, change it, ship it.
+      </p>
+
+      <nav
+        aria-label="More components"
+        className="flex items-center justify-between gap-3 border-t pt-6"
+      >
+        {prev ? (
+          <Link
+            className="inline-flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-sm transition-colors hover:bg-muted"
+            href={`/components/${prev.name}`}
+          >
+            <ArrowLeft className="size-3.5" />
+            {prev.title}
+          </Link>
+        ) : (
+          <span />
+        )}
+        {next ? (
+          <Link
+            className="inline-flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-sm transition-colors hover:bg-muted"
+            href={`/components/${next.name}`}
+          >
+            {next.title}
+            <ArrowRight className="size-3.5" />
+          </Link>
+        ) : null}
+      </nav>
+    </article>
+  );
+}

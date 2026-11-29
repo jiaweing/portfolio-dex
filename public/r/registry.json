@@ -1,0 +1,155 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry.json",
+  "name": "jiaweing",
+  "homepage": "https://jiaweing.com/components",
+  "items": [
+    {
+      "name": "print-button",
+      "type": "registry:ui",
+      "title": "Print Button",
+      "description": "A screen-printed button with an ink outline, a hard offset shadow and a spot ink fill. Lifts on hover and presses flat on click.",
+      "author": "jiaweing <https://jiaweing.com>",
+      "dependencies": ["class-variance-authority"],
+      "files": [
+        {
+          "path": "registry/jiaweing/print-button/print-button.tsx",
+          "type": "registry:ui"
+        },
+        {
+          "path": "registry/jiaweing/lib/print-tokens.ts",
+          "type": "registry:lib"
+        }
+      ],
+      "categories": ["button", "print"]
+    },
+    {
+      "name": "print-card",
+      "type": "registry:ui",
+      "title": "Print Card",
+      "description": "A screen-printed card on cream paper with an ink outline and a hard shadow, plus a tilted sticker tag.",
+      "author": "jiaweing <https://jiaweing.com>",
+      "files": [
+        {
+          "path": "registry/jiaweing/print-card/print-card.tsx",
+          "type": "registry:ui"
+        },
+        {
+          "path": "registry/jiaweing/lib/print-tokens.ts",
+          "type": "registry:lib"
+        }
+      ],
+      "categories": ["card", "print"]
+    },
+    {
+      "name": "print-toast",
+      "type": "registry:ui",
+      "title": "Print Toast",
+      "description": "Screen-printed toasts on top of sonner, with a spot ink badge and an optional action.",
+      "author": "jiaweing <https://jiaweing.com>",
+      "dependencies": ["sonner"],
+      "files": [
+        {
+          "path": "registry/jiaweing/print-toast/print-toast.tsx",
+          "type": "registry:ui"
+        },
+        {
+          "path": "registry/jiaweing/lib/print-tokens.ts",
+          "type": "registry:lib"
+        }
+      ],
+      "docs": "Render <PrintToaster /> once in your root layout (or keep the sonner Toaster you already have), then call printToast({ title }).",
+      "categories": ["toast", "print"]
+    },
+    {
+      "name": "tilt-card",
+      "type": "registry:component",
+      "title": "Tilt Card",
+      "description": "A card that leans toward the pointer, with an optional holographic sheen that follows it.",
+      "author": "jiaweing <https://jiaweing.com>",
+      "files": [
+        {
+          "path": "registry/jiaweing/tilt-card/tilt-card.tsx",
+          "type": "registry:component"
+        }
+      ],
+      "categories": ["card", "motion"]
+    },
+    {
+      "name": "count-up",
+      "type": "registry:component",
+      "title": "Count Up",
+      "description": "A number that counts up the first time it scrolls into view, with locale formatting and reduced motion support.",
+      "author": "jiaweing <https://jiaweing.com>",
+      "files": [
+        {
+          "path": "registry/jiaweing/count-up/count-up.tsx",
+          "type": "registry:component"
+        }
+      ],
+      "categories": ["number", "motion"]
+    },
+    {
+      "name": "stats-bento",
+      "type": "registry:component",
+      "title": "Stats Bento",
+      "description": "A bento grid of numbers that spring up from zero when it scrolls into view. Tiles can span columns, rows or both.",
+      "author": "jiaweing <https://jiaweing.com>",
+      "dependencies": ["motion"],
+      "files": [
+        {
+          "path": "registry/jiaweing/stats-bento/stats-bento.tsx",
+          "type": "registry:component"
+        }
+      ],
+      "categories": ["stats", "bento", "motion"]
+    },
+    {
+      "name": "image-lightbox",
+      "type": "registry:component",
+      "title": "Image Lightbox",
+      "description": "A thumbnail that opens the full image with zoom buttons, wheel zoom and drag to pan.",
+      "author": "jiaweing <https://jiaweing.com>",
+      "dependencies": ["lucide-react"],
+      "registryDependencies": ["dialog"],
+      "files": [
+        {
+          "path": "registry/jiaweing/image-lightbox/image-lightbox.tsx",
+          "type": "registry:component"
+        }
+      ],
+      "categories": ["image", "dialog"]
+    },
+    {
+      "name": "theme-toggle",
+      "type": "registry:component",
+      "title": "Theme Toggle",
+      "description": "One button that cycles system, light and dark, fading the page between themes where the browser supports view transitions.",
+      "author": "jiaweing <https://jiaweing.com>",
+      "dependencies": ["next-themes", "lucide-react"],
+      "files": [
+        {
+          "path": "registry/jiaweing/theme-toggle/theme-toggle.tsx",
+          "type": "registry:component"
+        }
+      ],
+      "docs": "Needs next-themes: wrap your app in <ThemeProvider attribute=\"class\" defaultTheme=\"system\" enableSystem>.",
+      "categories": ["theme", "dark-mode"]
+    },
+    {
+      "name": "achievement-tracker",
+      "type": "registry:component",
+      "title": "Achievement Tracker",
+      "description": "A counter that opens a list of hidden achievements with hints, a progress bar and a reward slot. Comes with a localStorage hook.",
+      "author": "jiaweing <https://jiaweing.com>",
+      "dependencies": ["lucide-react"],
+      "registryDependencies": ["popover"],
+      "files": [
+        {
+          "path": "registry/jiaweing/achievement-tracker/achievement-tracker.tsx",
+          "type": "registry:component"
+        }
+      ],
+      "categories": ["gamification", "popover"]
+    }
+  ]
+}

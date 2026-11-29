@@ -148,6 +148,12 @@ export function SiteFooter({
             © {new Date().getFullYear()} Jia Wei Ng. All rights reserved.
           </p>
           <div className="flex items-center gap-3">
+            <Link
+              className="text-muted-foreground text-xs transition-colors hover:text-foreground"
+              href="/components"
+            >
+              Components
+            </Link>
             <EffectPicker />
             <p className="text-muted-foreground text-xs">
               Designed &amp; built with{" "}

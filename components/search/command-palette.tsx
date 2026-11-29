@@ -16,6 +16,7 @@ import {
   Monitor,
   Moon,
   PenLine,
+  Puzzle,
   Sun,
 } from "lucide-react";
 import { useRouter } from "next/navigation";
@@ -71,6 +72,12 @@ const PAGES = [
     href: "/setup",
     icon: Laptop,
     description: "My gear & tools",
+  },
+  {
+    name: "Components",
+    href: "/components",
+    icon: Puzzle,
+    description: "Install them with shadcn",
   },
   {
     name: "Guestbook",
