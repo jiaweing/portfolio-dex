@@ -1,0 +1,128 @@
+/* The Christmas print of 2026 Wrapped. U26Chrome sets body.u26-xmas while
+   the site's snow mode is on in December, or with ?xmas=1. It only swaps
+   the spot inks for red, green and gold and adds a little holly and a
+   ribbon: the ink outlines, offset shadows and cream paper stay as they
+   are, and so does the room. Nothing here moves, so reduced motion needs
+   nothing more. */
+
+/* ---------- The spot inks, on the page ---------- */
+
+body.u26-xmas .u26 {
+  --amber: oklch(0.84 0.15 84);
+  --pink: oklch(0.68 0.2 27);
+  --magenta: oklch(0.58 0.2 18);
+  --indigo: oklch(0.56 0.12 158);
+  --cyan: oklch(0.85 0.12 160);
+  --green: oklch(0.79 0.17 146);
+  --lime: oklch(0.9 0.15 98);
+}
+
+/* ---------- The same inks on the chrome: header, dialogs, footer and
+   toasts all read the u26c palette ---------- */
+
+body.u26-chrome.u26-xmas {
+  --u26c-pink: oklch(0.68 0.2 27);
+  --u26c-lime: oklch(0.9 0.15 98);
+  --u26c-cyan: oklch(0.85 0.12 160);
+  --u26c-amber: oklch(0.84 0.15 84);
+  --u26c-foil: linear-gradient(
+    90deg in oklch,
+    oklch(0.84 0.15 84) 0%,
+    oklch(0.68 0.2 27) 25%,
+    oklch(0.58 0.2 18) 42%,
+    oklch(0.56 0.12 158) 62%,
+    oklch(0.79 0.17 146) 80%,
+    oklch(0.9 0.15 98) 100%
+  );
+}
+
+/* ---------- Snow ---------- */
+
+/* The site's own snowfall layer. White flakes vanish on cream paper, so in
+   the day print each flake gets a faint ink edge. */
+html:not(.dark) body.u26-xmas canvas[data-testid="SnowfallCanvas"] {
+  filter: drop-shadow(0 0 1px oklch(0.2 0.02 62 / 0.45));
+}
+
+/* ---------- Holly over each chapter heading ---------- */
+
+body.u26-xmas .u26 {
+  --u26x-holly: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 40'%3E%3Cg stroke='%23271d14' stroke-width='2.5' stroke-linejoin='round'%3E%3Cpath fill='%233f9d58' d='M31 24C25 12 14 7 3 10c4 2 4 6 8 7-2 4 2 6 5 6-1 4 3 5 6 4 3 2 7-1 9-3z'/%3E%3Cpath fill='%2357b06c' d='M33 24c6-12 17-17 28-14-4 2-4 6-8 7 2 4-2 6-5 6 1 4-3 5-6 4-3 2-7-1-9-3z'/%3E%3Ccircle cx='27' cy='26' r='5.5' fill='%23d8343a'/%3E%3Ccircle cx='37' cy='26' r='5.5' fill='%23d8343a'/%3E%3Ccircle cx='32' cy='32.5' r='5.5' fill='%23e04a46'/%3E%3C/g%3E%3C/svg%3E");
+  --u26x-bow: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 80 56'%3E%3Cg stroke='%23271d14' stroke-width='3' stroke-linejoin='round'%3E%3Cpath fill='%23d8343a' d='M34 30 22 52l8-2 4 6 6-24zM46 30l12 22-8-2-4 6-6-24z'/%3E%3Cpath fill='%23e04a46' d='M38 26C28 8 6 4 6 18s22 14 32 8zM42 26C52 8 74 4 74 18S52 32 42 26z'/%3E%3Crect x='33' y='19' width='14' height='14' rx='4' fill='%23b8262e'/%3E%3C/g%3E%3C/svg%3E");
+}
+
+body.u26-xmas .u26-chapter-head {
+  position: relative;
+}
+
+body.u26-xmas .u26-chapter-head::before {
+  position: absolute;
+  top: -44px;
+  left: -4px;
+  width: 54px;
+  height: 34px;
+  content: "";
+  background: var(--u26x-holly) center / contain no-repeat;
+  pointer-events: none;
+  rotate: -8deg;
+}
+
+body.u26-xmas .u26-chapter-head--center::before {
+  left: 50%;
+  translate: -50% 0;
+  rotate: 0deg;
+}
+
+/* ---------- The finale: 2026 wrapped up like a present ---------- */
+
+body.u26-xmas .u26-finale-kicker::after {
+  display: inline-block;
+  width: 1.5em;
+  height: 0.95em;
+  margin-left: 0.3em;
+  vertical-align: -0.05em;
+  content: "";
+  background: var(--u26x-holly) center / contain no-repeat;
+}
+
+/* A ribbon round the corner of the 2026 card, kept clear of the year and
+   behind the words, with a bow where it crosses */
+body.u26-xmas .u26-year:not(.u26-year--next)::before,
+body.u26-xmas .u26-year:not(.u26-year--next)::after {
+  --rib-x: clamp(24px, 8%, 110px);
+  --rib-y: clamp(26px, 11%, 60px);
+  --rib-w: clamp(7px, 1.1vw, 12px);
+  position: absolute;
+  content: "";
+  pointer-events: none;
+}
+
+body.u26-xmas .u26-year:not(.u26-year--next)::before {
+  inset: 0;
+  background:
+    linear-gradient(
+      90deg,
+      transparent calc(var(--rib-x) - var(--rib-w) - 2.5px),
+      var(--ink) 0 calc(var(--rib-x) - var(--rib-w)),
+      var(--pink) 0 calc(var(--rib-x) + var(--rib-w)),
+      var(--ink) 0 calc(var(--rib-x) + var(--rib-w) + 2.5px),
+      transparent 0
+    ),
+    linear-gradient(
+      180deg,
+      transparent calc(var(--rib-y) - var(--rib-w) - 2.5px),
+      var(--ink) 0 calc(var(--rib-y) - var(--rib-w)),
+      var(--pink) 0 calc(var(--rib-y) + var(--rib-w)),
+      var(--ink) 0 calc(var(--rib-y) + var(--rib-w) + 2.5px),
+      transparent 0
+    );
+}
+
+body.u26-xmas .u26-year:not(.u26-year--next)::after {
+  top: var(--rib-y);
+  left: var(--rib-x);
+  width: clamp(52px, 6.5vw, 84px);
+  aspect-ratio: 80 / 56;
+  background: var(--u26x-bow) center / contain no-repeat;
+  translate: -50% -42%;
+}
