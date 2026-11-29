@@ -261,7 +261,8 @@ function buildHatsAndSnowman(k: Kit) {
   const { root, refs } = k;
 
   if (refs.bigPlush) {
-    hat(refs.bigPlush, [0, 0.49, -0.01], 0.118, [-0.12, 0.4, 0.14]);
+    const top = refs.bigPlush.userData.hatAt as V3 | undefined;
+    hat(refs.bigPlush, top ?? [0, 0.49, -0.01], 0.118, [-0.12, 0.4, 0.14]);
   }
   if (refs.monitor) {
     hat(refs.monitor, [-0.29, 0.42, 0], 0.085, [0, 0.3, 0.42]);

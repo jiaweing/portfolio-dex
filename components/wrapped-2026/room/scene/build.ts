@@ -37,6 +37,7 @@ import {
   shape,
   weld,
 } from "./kit";
+import { dozy, elephant, nibble, rabbit, redPanda } from "./plushies";
 import type { Screens } from "./screens";
 import { softBox, softPlane } from "./soft";
 
@@ -315,39 +316,6 @@ function chair(
     });
   }
   return { g, top };
-}
-
-/** A round plush toy: no one in particular. A big head on a fat body, with
-    stubby arms and feet. */
-function plush(
-  parent: Object3D,
-  at: V3,
-  r: number,
-  fur: Color,
-  belly: Color,
-  rotY = 0,
-  pointy = false
-) {
-  const g = group(parent, at, true);
-  g.rotation.y = rotY;
-  ball(g, fur, r, [0, r * 0.85, 0], { squash: [1.14, 0.92, 1.04] });
-  ball(g, belly, r * 0.62, [0, r * 0.78, r * 0.66], { squash: [1, 1, 0.5] });
-  ball(g, fur, r * 0.8, [0, r * 1.95, 0]);
-  for (const side of [-1, 1]) {
-    if (pointy) {
-      cyl(g, fur, [0, r * 0.24, r * 0.55], [side * r * 0.44, r * 2.48, 0]);
-    } else {
-      ball(g, fur, r * 0.28, [side * r * 0.54, r * 2.6, 0]);
-    }
-    ball(g, C.black, r * 0.08, [side * r * 0.27, r * 2.06, r * 0.74]);
-    ball(g, fur, r * 0.3, [side * r * 1.02, r * 1.02, r * 0.3], {
-      squash: [0.9, 1.2, 0.9],
-    });
-    ball(g, fur, r * 0.32, [side * r * 0.52, r * 0.22, r * 0.72], {
-      squash: [1, 0.7, 1.25],
-    });
-  }
-  return g;
 }
 
 /** One letter in its envelope, lying flat on `at` */
@@ -1494,15 +1462,7 @@ function buildHighShelfAndItsTrophies(k: Kit) {
     ball(w, fur, 0.03, [0.14, 2.35, 0.5 + i * 0.2]);
   });
 
-  const yellow = plush(
-    n,
-    [0.17, 2.24, 0.16],
-    0.085,
-    C.yellow,
-    C.cream,
-    0.3,
-    true
-  );
+  const yellow = redPanda(n, [0.17, 2.24, 0.16], 0.085, 0.3);
   add("yellow", yellow, {
     collect: false,
     hit: [0.26, 0.3, 0.26],
@@ -2029,15 +1989,8 @@ function buildWardrobe(k: Kit) {
     -TURN,
     true
   );
-  plush(
-    root,
-    [W - 0.2, 2.1, z0 + 0.12],
-    0.085,
-    C.woodDark,
-    C.cream,
-    -TURN + 0.5
-  );
-  plush(root, [W - 0.2, 2.1, z0 + 0.9], 0.08, C.red, C.cream, -0.6);
+  elephant(root, [W - 0.2, 2.1, z0 + 0.12], 0.085, -TURN + 0.5);
+  nibble(root, [W - 0.2, 2.1, z0 + 0.9], 0.08, -0.6);
   return dream;
 }
 
@@ -2193,23 +2146,23 @@ function buildBed(k: Kit, dream: Mesh) {
   // and a few leaning
   const pile = group(root, [bx, 0.46, D - 0.3], true);
   const look = -1.9;
+  // Dozy, the big sleepy one, at the head end, then a rabbit, the elephant,
+  // Nibble with its biscuit, the red panda and a little flop eared rabbit
   const toys = [
-    plush(pile, [-0.8, 0, -0.04], 0.2, C.teal, C.cream, look + 0.45),
-    plush(pile, [-0.47, 0, -0.16], 0.12, C.trim, INK.pink, look - 0.75),
-    plush(pile, [-0.24, 0, 0.05], 0.1, C.black, C.grey, look + 0.9, true),
-    plush(pile, [0.02, 0, -0.1], 0.13, C.sky, C.trim, look - 0.35),
-    plush(pile, [0.37, 0, 0.04], 0.1, C.red, C.cream, look + 1.4),
-    plush(pile, [0.5, 0, -0.2], 0.11, INK.amber, C.trim, look - 1.1, true),
-    plush(pile, [0.84, 0, -0.02], 0.12, INK.pink, C.cream, look + 0.25),
+    dozy(pile, [-0.78, 0, -0.04], 0.19, look + 0.4),
+    rabbit(pile, [-0.44, 0, -0.14], 0.11, look - 0.7),
+    elephant(pile, [-0.16, 0, 0.04], 0.12, look + 0.85),
+    nibble(pile, [0.12, 0, -0.1], 0.1, look - 0.4),
+    redPanda(pile, [0.44, 0, 0.02], 0.11, look + 1.2),
+    rabbit(pile, [0.8, 0, -0.06], 0.085, look - 0.2, true),
   ];
   // Leans, as [forward, sideways]
   const leans: [number, number][] = [
-    [0.08, -0.1],
-    [0, 0.22],
-    [-0.12, 0],
-    [0.1, 0.14],
-    [0, -0.3],
-    [0.16, 0.06],
+    [0.04, -0.08],
+    [0, 0.2],
+    [-0.1, 0],
+    [0.1, 0.12],
+    [0, -0.24],
     [-0.06, -0.16],
   ];
   toys.forEach((toy, i) => {
