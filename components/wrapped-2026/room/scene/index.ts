@@ -1006,7 +1006,9 @@ export async function createRoom(o: RoomOptions): Promise<RoomHandle> {
       overFigure = over;
       canvas.style.cursor = over || hovered ? "pointer" : "grab";
     }
-    setHover(under(x, y));
+    // A figure comes first, as it does for a press: the thing it hides
+    // behind stays as it is, and does not light up once the figure is gone
+    setHover(over ? null : under(x, y));
   };
 
   let finger = false;
