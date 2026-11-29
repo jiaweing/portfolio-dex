@@ -9,6 +9,7 @@
     "og:2026": "bun scripts/generate-2026-share-cards.ts",
     "start": "next start",
     "lint": "next lint",
+    "registry:build": "shadcn build",
     "prepare": "husky",
     "postinstall": "fumadocs-mdx"
   },

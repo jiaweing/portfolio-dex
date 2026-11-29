@@ -14,6 +14,10 @@ export function LayoutWidthWrapper({
   const isWidePage = pathname?.startsWith("/projects") || pathname === "/2025";
   const isFullWidthPage =
     pathname?.startsWith("/setup") || pathname === "/analytics";
+  // The component docs need room for a sidebar. On large screens the left
+  // padding is just enough for the content to clear the fixed wheel nav
+  // (220px wide), less the margin the centred column already has.
+  const isDocsPage = pathname?.startsWith("/components");
 
   // The 2026 Wrapped is a full-bleed update page with its own backdrop
   const isBleedPage = pathname === "/2026";
@@ -25,9 +29,11 @@ export function LayoutWidthWrapper({
         isBleedPage ? "pt-6" : "py-6 pb-20",
         isFullWidthPage || isBleedPage
           ? "max-w-none"
-          : isWidePage
-            ? "max-w-7xl px-6"
-            : "max-w-2xl px-6",
+          : isDocsPage
+            ? "max-w-[1100px] px-6 lg:pl-[max(1.5rem,calc(236px_-_max(0px,calc((100vw_-_1100px)_/_2))))]"
+            : isWidePage
+              ? "max-w-7xl px-6"
+              : "max-w-2xl px-6",
         className
       )}
     >

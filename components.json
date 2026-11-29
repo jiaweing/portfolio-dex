@@ -26,6 +26,7 @@
     "@svgl": "https://svgl.app/r/{name}.json",
     "@coss": "https://coss.com/ui/r/{name}.json",
     "@react-bits": "https://reactbits.dev/r/{name}.json",
-    "@uiarc": "https://uiarc.dev/r/{name}.json"
+    "@uiarc": "https://uiarc.dev/r/{name}.json",
+    "@jiaweing": "https://jiaweing.com/r/{name}.json"
   }
 }

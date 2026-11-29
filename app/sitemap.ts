@@ -1,4 +1,5 @@
 import type { MetadataRoute } from "next";
+import { COMPONENT_DOCS } from "@/lib/component-docs";
 import { getBlogPosts, getPages, getProjects } from "@/lib/content";
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
@@ -48,6 +49,14 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       url: `${baseUrl}/setup`,
       lastModified: new Date("2025-01-01"),
     },
+    {
+      url: `${baseUrl}/components`,
+      lastModified: new Date("2026-11-29"),
+    },
+    ...COMPONENT_DOCS.map((doc) => ({
+      url: `${baseUrl}/components/${doc.name}`,
+      lastModified: new Date("2026-11-29"),
+    })),
     {
       url: `${baseUrl}/guestbook`,
       lastModified: new Date("2026-10-14"),

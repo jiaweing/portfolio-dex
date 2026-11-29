@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="800" viewBox="0 0 1200 800">
+  <defs>
+    <linearGradient id="foil" x1="0" x2="1" y1="0" y2="0">
+      <stop offset="0" stop-color="#f2b54a"/>
+      <stop offset="0.17" stop-color="#f0479c"/>
+      <stop offset="0.33" stop-color="#c63fe0"/>
+      <stop offset="0.5" stop-color="#7d6cf2"/>
+      <stop offset="0.67" stop-color="#5fdcef"/>
+      <stop offset="0.83" stop-color="#6cf0a4"/>
+      <stop offset="1" stop-color="#d7f24a"/>
+    </linearGradient>
+    <pattern id="dots" width="22" height="22" patternUnits="userSpaceOnUse">
+      <circle cx="4" cy="4" r="2.2" fill="#2b2118" opacity="0.14"/>
+    </pattern>
+  </defs>
+  <rect width="1200" height="800" fill="#fbf6ea"/>
+  <rect width="1200" height="800" fill="url(#dots)"/>
+  <g transform="translate(600 470)">
+    <g fill="url(#foil)" opacity="0.9">
+      <path d="M0 0 L-60 -520 L60 -520 Z"/>
+      <path d="M0 0 L-60 -520 L60 -520 Z" transform="rotate(30)"/>
+      <path d="M0 0 L-60 -520 L60 -520 Z" transform="rotate(60)"/>
+      <path d="M0 0 L-60 -520 L60 -520 Z" transform="rotate(-30)"/>
+      <path d="M0 0 L-60 -520 L60 -520 Z" transform="rotate(-60)"/>
+    </g>
+    <circle r="150" fill="#f2b54a" stroke="#2b2118" stroke-width="8"/>
+    <circle r="110" fill="none" stroke="#2b2118" stroke-width="5" stroke-dasharray="14 12"/>
+  </g>
+  <path d="M0 640 L240 470 L390 570 L600 380 L820 580 L960 500 L1200 650 L1200 800 L0 800 Z" fill="#2b2118"/>
+  <path d="M0 700 Q 300 640 600 700 T 1200 700 L1200 800 L0 800 Z" fill="#fbf6ea" stroke="#2b2118" stroke-width="8"/>
+  <rect x="60" y="60" width="300" height="70" rx="12" fill="#d7f24a" stroke="#2b2118" stroke-width="6" transform="rotate(-3 210 95)"/>
+  <text x="210" y="108" font-family="Arial Black, Arial, sans-serif" font-size="34" font-weight="900" text-anchor="middle" fill="#2b2118" transform="rotate(-3 210 95)">PRINT KIT</text>
+</svg>

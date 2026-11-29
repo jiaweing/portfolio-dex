@@ -5,6 +5,7 @@ import {
   FolderLibraryIcon,
   Globe02Icon,
   Home01Icon as HomeIcon,
+  PuzzleIcon,
   UserSquareIcon,
 } from "hugeicons-react";
 import { WrappedGiftIcon } from "@/components/wrapped/wrapped-gift-icon";
@@ -18,5 +19,6 @@ export const NAV_ITEMS = [
 
   { href: "/books", icon: FolderLibraryIcon, label: "Books" },
   { href: "/setup", icon: Computer, label: "Setup" },
+  { href: "/components", icon: PuzzleIcon, label: "Components" },
   { href: "/guestbook", icon: BookEditIcon, label: "Guestbook" },
 ];
