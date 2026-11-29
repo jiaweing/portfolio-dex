@@ -846,6 +846,10 @@ body:has(.u26) .site-edge-blur {
   left: 0;
   width: 100%;
   height: 120px;
+  /* Its path carries on 80px below the box: the nearest layer lifts up to
+     27px when the pointer is at the bottom of the screen, and the hero clips
+     whatever hangs below */
+  overflow: visible;
   fill: var(--bg);
 }
 

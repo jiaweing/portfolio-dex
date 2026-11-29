@@ -326,7 +326,12 @@ export function Drops() {
               art={
                 <>
                   <span className="u26-item-ring" />
-                  <Image alt="" height={84} src="/logos/ryu.png" width={84} />
+                  <Image
+                    alt=""
+                    height={84}
+                    src="/logos/ryu-ghost.png"
+                    width={84}
+                  />
                 </>
               }
               foil
