@@ -1,13 +1,10 @@
 "use client";
 
 import "./share.css";
-import { Check, Download, Link2, Mail, Share2, X } from "lucide-react";
+import { Check, Download, Link2, Share2, X } from "lucide-react";
 import { type ReactNode, useEffect, useRef, useState } from "react";
 import {
-  FaBluesky,
-  FaFacebookF,
   FaLinkedinIn,
-  FaRedditAlien,
   FaTelegram,
   FaThreads,
   FaWhatsapp,
@@ -26,21 +23,36 @@ import {
 } from "./share-config";
 
 /* The share button and the sheet it opens, in the 2026 print: cream paper and
-   ink by day, ink by night, a hard offset shadow in the card's own ink. One
-   sheet per button; the sheet is a native <dialog>, so it sits above the
-   page, traps focus, and closes on Escape. */
+   ink by day, ink by night, a hard offset shadow in the card's own ink. On a
+   phone the button hands straight over to the system share sheet (the Web
+   Share API); everywhere else, and on a phone that can't, it opens the menu:
+   copy link, X, Threads, WhatsApp, Telegram and LinkedIn. One sheet per
+   button; the sheet is a native <dialog>, so it sits above the page, traps
+   focus, and closes on Escape. */
 
 const ICONS: Record<Network, ReactNode> = {
   x: <FaXTwitter />,
   threads: <FaThreads />,
-  linkedin: <FaLinkedinIn />,
   whatsapp: <FaWhatsapp />,
   telegram: <FaTelegram />,
-  reddit: <FaRedditAlien />,
-  bluesky: <FaBluesky />,
-  facebook: <FaFacebookF />,
-  email: <Mail strokeWidth={2.4} />,
+  linkedin: <FaLinkedinIn />,
 };
+
+/** A phone or tablet with a system share sheet */
+function canShareNatively() {
+  return (
+    typeof navigator.share === "function" &&
+    window.matchMedia("(pointer: coarse)").matches
+  );
+}
+
+function nativeData(card: ShareCard): ShareData {
+  return {
+    title: `${card.title} · Jia Wei's 2026 Wrapped`,
+    text: card.text,
+    url: shareUrl(card, "native"),
+  };
+}
 
 export function ShareButton({
   slug = MAIN_CARD.slug,
@@ -57,9 +69,25 @@ export function ShareButton({
   const dialog = useRef<HTMLDialogElement>(null);
   const [open, setOpen] = useState(false);
 
-  const show = () => {
+  const openMenu = () => {
     setOpen(true);
     dialog.current?.showModal();
+  };
+
+  const show = async () => {
+    if (!canShareNatively()) {
+      openMenu();
+      return;
+    }
+    try {
+      await navigator.share(nativeData(card));
+    } catch (error) {
+      // Closing the system sheet is an AbortError: leave it there. Anything
+      // else means the system sheet couldn't open, so offer the menu.
+      if (!(error instanceof DOMException && error.name === "AbortError")) {
+        openMenu();
+      }
+    }
   };
 
   const text = label ?? (variant === "chip" ? "Share" : "Share this Wrapped");
@@ -105,7 +133,7 @@ function ShareSheet({ card, close }: { card: ShareCard; close: () => void }) {
   const [copied, setCopied] = useState(false);
 
   useEffect(() => {
-    setCanNative(typeof navigator.share === "function");
+    setCanNative(canShareNatively());
   }, []);
 
   useEffect(() => {
@@ -134,11 +162,7 @@ function ShareSheet({ card, close }: { card: ShareCard; close: () => void }) {
 
   const native = async () => {
     try {
-      await navigator.share({
-        title: `${card.title} · Jia Wei's 2026 Wrapped`,
-        text: card.text,
-        url: shareUrl(card, "native"),
-      });
+      await navigator.share(nativeData(card));
     } catch {
       // The person closed the system sheet; nothing to do
     }
@@ -196,6 +220,21 @@ function ShareSheet({ card, close }: { card: ShareCard; close: () => void }) {
       ) : null}
 
       <ul className="u26-share-grid">
+        <li>
+          <button
+            className="u26-share-net"
+            data-net="copy"
+            onClick={copy}
+            type="button"
+          >
+            <span aria-hidden="true" className="u26-share-icon">
+              {copied ? <Check strokeWidth={3} /> : <Link2 strokeWidth={2.6} />}
+            </span>
+            <span aria-live="polite">
+              {copied ? "Link copied" : NETWORK_LABEL.copy}
+            </span>
+          </button>
+        </li>
         {NETWORKS.map((network) => (
           <li key={network}>
             <a
@@ -212,21 +251,6 @@ function ShareSheet({ card, close }: { card: ShareCard; close: () => void }) {
             </a>
           </li>
         ))}
-        <li>
-          <button
-            className="u26-share-net"
-            data-net="copy"
-            onClick={copy}
-            type="button"
-          >
-            <span aria-hidden="true" className="u26-share-icon">
-              {copied ? <Check strokeWidth={3} /> : <Link2 strokeWidth={2.6} />}
-            </span>
-            <span aria-live="polite">
-              {copied ? "Link copied" : NETWORK_LABEL.copy}
-            </span>
-          </button>
-        </li>
       </ul>
 
       <div className="u26-share-files">

@@ -49,8 +49,7 @@
 }
 
 .u26-share-sheet::backdrop {
-  background: oklch(0.2 0.02 62 / 0.55);
-  backdrop-filter: blur(3px);
+  background: oklch(0.2 0.02 62 / 0.62);
 }
 
 .u26-share-sheet[open] {
@@ -235,22 +234,18 @@ html:has(.u26-share-sheet[open]) {
   height: 16px;
 }
 
-.u26-share-net[data-net="linkedin"],
-.u26-share-net[data-net="telegram"],
-.u26-share-net[data-net="bluesky"] {
-  --net: var(--cyan);
-}
-.u26-share-net[data-net="facebook"] {
-  --net: var(--indigo);
-}
-.u26-share-net[data-net="reddit"] {
+.u26-share-net[data-net="x"] {
   --net: var(--amber);
+}
+.u26-share-net[data-net="threads"] {
+  --net: var(--pink);
+}
+.u26-share-net[data-net="linkedin"],
+.u26-share-net[data-net="telegram"] {
+  --net: var(--cyan);
 }
 .u26-share-net[data-net="whatsapp"] {
   --net: var(--green);
-}
-.u26-share-net[data-net="email"] {
-  --net: var(--pink);
 }
 .u26-share-net[data-net="copy"] {
   --net: var(--lime);
@@ -382,4 +377,10 @@ html:has(.u26-share-sheet[open]) {
   .u26-share-native {
     animation: none;
   }
+}
+
+/* The recap's sheet stays paper in both themes, so its chip keeps an ink
+   shadow at night too */
+.dark .u26 .u26-sheet .u26-share-chip {
+  box-shadow: 3px 3px 0 var(--ink);
 }

@@ -139,7 +139,12 @@ export function Tokens() {
       id="tokens"
     >
       <div className="u26-wrap">
-        <ChapterHead day="Side quest" id="tokens-title" title="Tokens burned">
+        <ChapterHead
+          day="Side quest"
+          id="tokens-title"
+          share="tokens"
+          title="Tokens burned"
+        >
           The other half of the grind ran through AI coding tools, and Tokscale
           kept count.
         </ChapterHead>

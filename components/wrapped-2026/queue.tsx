@@ -166,6 +166,7 @@ export function Queue() {
         <ChapterHead
           day="Chapter 1"
           id="queue-title"
+          share="queue"
           title="Matchmaking failed"
         >
           The year starts in a queue that never popped: 4,100 job applications,

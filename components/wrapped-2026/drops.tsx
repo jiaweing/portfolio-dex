@@ -281,7 +281,13 @@ export function Drops() {
       id="drops"
     >
       <div className="u26-wrap">
-        <ChapterHead center day="Chapter 4" id="drops-title" title="Item drops">
+        <ChapterHead
+          center
+          day="Chapter 4"
+          id="drops-title"
+          share="drops"
+          title="Item drops"
+        >
           Everything that shipped this year came out of one crate. Open it.
         </ChapterHead>
 

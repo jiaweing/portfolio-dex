@@ -4,6 +4,7 @@ import { DistortionWave, type DistortionWaveHandle } from "distortion-waves";
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { useSeen } from "./parts";
+import { ShareButton } from "./share/share-button";
 
 /* The end of the Wrapped. Once it scrolls into view, a Distortion Wave rings
    out of 2026 and leaves next year behind: 2027, on the same sunburst
@@ -28,7 +29,6 @@ export function Finale() {
   const year = useRef<HTMLParagraphElement>(null);
   const wave = useRef<DistortionWaveHandle>(null);
   const [next, setNext] = useState(false);
-  const [copied, setCopied] = useState(false);
 
   useEffect(() => {
     if (!seen) {
@@ -41,21 +41,6 @@ export function Finale() {
   const replay = () => {
     const calm = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     window.scrollTo({ top: 0, behavior: calm ? "auto" : "smooth" });
-  };
-
-  const share = async () => {
-    const url = `${window.location.origin}/2026`;
-    try {
-      if (navigator.share && window.matchMedia("(pointer: coarse)").matches) {
-        await navigator.share({ title: "Jia Wei's 2026 Wrapped", url });
-        return;
-      }
-      await navigator.clipboard.writeText(url);
-      setCopied(true);
-      window.setTimeout(() => setCopied(false), 2200);
-    } catch {
-      // Sharing was dismissed; nothing to do
-    }
   };
 
   return (
@@ -113,9 +98,7 @@ export function Finale() {
             <span aria-hidden="true" className="u26-btn-gem" />
             Enter my room
           </a>
-          <button className="u26-btn" onClick={share} type="button">
-            {copied ? "Link copied" : "Share this Wrapped"}
-          </button>
+          <ShareButton variant="button" />
           <button className="u26-btn" onClick={replay} type="button">
             Play it again
           </button>
