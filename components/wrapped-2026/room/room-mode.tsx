@@ -15,6 +15,22 @@ import type { Vars } from "../parts";
 import type { WrappedData } from "../types";
 import { FIGURE_COUNT, FIGURE_IDS } from "./figure-ids";
 import { type RoomItem, roomItems } from "./items";
+import {
+  LIVE_CHANCE,
+  LIVE_COPY,
+  LIVE_LATEST_MS,
+  LIVE_QUIET_MS,
+  type LiveName,
+  type LiveStep,
+  liveForced,
+  liveMarkPlayed,
+  liveMarkSeen,
+  liveNextRoll,
+  livePick,
+  liveRested,
+  liveSeen,
+  liveVisit,
+} from "./live";
 import type { Arrival } from "./mini-bridge";
 import type { RoomHandle } from "./scene";
 import { createSound, type Sound } from "./scene/sound";
@@ -87,6 +103,16 @@ interface Toast {
   body?: string;
   /** The last one: an achievement, not just a count */
   big?: boolean;
+  /** News of a live event, so no little face beside it */
+  live?: boolean;
+  /** How long it stays up, when not the usual */
+  hold?: number;
+}
+
+/** A live event in progress, and how far along it is */
+interface LiveNow {
+  name: LiveName;
+  step: "warn" | "body" | "outro";
 }
 
 function ToastNote({ toast }: { toast: Toast }) {
@@ -96,14 +122,46 @@ function ToastNote({ toast }: { toast: Toast }) {
     >
       {toast.big ? (
         <span className="u26-tag u26-room-toast-tag">Achievement unlocked</span>
-      ) : (
-        <FigureFace />
-      )}
+      ) : null}
+      {toast.live && !toast.big ? (
+        <i aria-hidden="true" className="u26-room-live-dot" />
+      ) : null}
+      {toast.big || toast.live ? null : <FigureFace />}
       <span className="u26-room-toast-title">{toast.title}</span>
       {toast.body ? (
         <span className="u26-room-toast-body">{toast.body}</span>
       ) : null}
     </output>
+  );
+}
+
+/** Over the room while a live event has it: one big button that skips
+    it, its name, and how to skip */
+function LiveCover({ live, onSkip }: { live: LiveNow; onSkip: () => void }) {
+  return (
+    <>
+      <button
+        aria-label="Skip the live event"
+        className="u26-room-live-veil"
+        onClick={onSkip}
+        type="button"
+      />
+      {live.step === "body" ? (
+        <>
+          <p className="u26-room-live-cap">
+            <i aria-hidden="true" className="u26-room-live-dot" />
+            <span>Live</span>
+            <b>{LIVE_COPY[live.name].title}</b>
+          </p>
+          <p className="u26-hand u26-room-live-skip">
+            <span className="u26-room-hint-mouse">
+              click anywhere or press Esc to skip
+            </span>
+            <span className="u26-room-hint-touch">tap anywhere to skip</span>
+          </p>
+        </>
+      ) : null}
+    </>
   );
 }
 
@@ -629,7 +687,11 @@ export function RoomMode({
   const [festive, setFestive] = useState(false);
   const [figures, setFigures] = useState<string[]>([]);
   const [toast, setToast] = useState<Toast | null>(null);
+  const [live, setLive] = useState<LiveNow | null>(null);
   const figuresRef = useRef<string[]>([]);
+  const liveRef = useRef<LiveNow | null>(null);
+  /** A card is open, so this is no moment to take the camera away */
+  const busyRef = useRef(false);
 
   const stage = useRef<HTMLDivElement>(null);
   const canvas = useRef<HTMLCanvasElement>(null);
@@ -733,9 +795,157 @@ export function RoomMode({
     if (!toast) {
       return;
     }
-    const t = window.setTimeout(() => setToast(null), toast.big ? 5200 : 2600);
+    const t = window.setTimeout(
+      () => setToast(null),
+      toast.hold ?? (toast.big ? 5200 : 2600)
+    );
     return () => window.clearTimeout(t);
   }, [toast]);
+
+  /* ---------- Live events ---------- */
+
+  const showLive = useCallback((next: LiveNow | null) => {
+    liveRef.current = next;
+    setLive(next);
+  }, []);
+
+  /** It happened and they were there: the card, the egg and a souvenir */
+  const awardLive = useCallback((name: LiveName) => {
+    handle.current?.setSouvenirs(liveMarkSeen(name));
+    findEgg("witness");
+    audio.current?.fanfare();
+    setToast({
+      key: Date.now(),
+      big: true,
+      hold: 7000,
+      title: "You were there",
+      body: LIVE_COPY[name].seen,
+    });
+  }, []);
+
+  /** What the scene reports as an event goes along */
+  const onLive = useCallback(
+    (step: LiveStep, name: LiveName) => {
+      if (step === "end") {
+        // Skipped before it began: nothing was seen, so nothing is won
+        const began = liveRef.current?.step !== "warn";
+        showLive(null);
+        if (began) {
+          awardLive(name);
+        }
+        return;
+      }
+      showLive({ name, step });
+      if (step === "body") {
+        audio.current?.swell();
+      }
+    },
+    [awardLive, showLive]
+  );
+
+  const calm = useRef(0);
+  useEffect(() => () => window.clearTimeout(calm.current), []);
+
+  const playLive = useCallback(
+    (name: LiveName) => {
+      const room = handle.current;
+      if (!room || liveRef.current) {
+        return;
+      }
+      liveVisit.played = true;
+      audio.current?.omen();
+      if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+        // With motion turned off: no camera and no dipping lights, just word of it
+        setToast({
+          key: Date.now(),
+          live: true,
+          hold: 3800,
+          title: "Something just happened",
+          body: LIVE_COPY[name].calm,
+        });
+        calm.current = window.setTimeout(() => awardLive(name), 4000);
+        return;
+      }
+      showLive({ name, step: "warn" });
+      setHover(null);
+      setToast({
+        key: Date.now(),
+        live: true,
+        hold: 3000,
+        title: "Something's happening...",
+      });
+      room.playLive(name);
+    },
+    [awardLive, showLive]
+  );
+
+  /** Any press or Escape ends it, once it has properly begun */
+  const skipLive = useCallback(() => {
+    if (liveRef.current?.step === "body") {
+      handle.current?.stopLive();
+    }
+  }, []);
+
+  // When one happens. Only time spent looking at the room counts: the tab in
+  // front and the room on screen. Nothing for three minutes, then the dice
+  // every 30 to 60 seconds, so it lands somewhere between three and eight
+  // minutes in. Once a visit, and not again for a day.
+  useEffect(() => {
+    const root = stage.current;
+    if (!(root && status === "ready") || leaving) {
+      return;
+    }
+    const forced = liveForced();
+    if (forced) {
+      if (liveVisit.played) {
+        return;
+      }
+      const t = window.setTimeout(
+        () => playLive(forced === "any" ? livePick() : forced),
+        1500
+      );
+      return () => window.clearTimeout(t);
+    }
+    if (liveVisit.played || !liveRested()) {
+      return;
+    }
+    let onScreen = true;
+    const watch = new IntersectionObserver(([entry]) => {
+      onScreen = entry?.isIntersecting ?? true;
+    });
+    watch.observe(root);
+    let next =
+      liveVisit.ms < LIVE_QUIET_MS
+        ? LIVE_QUIET_MS
+        : liveVisit.ms + liveNextRoll();
+    const tick = window.setInterval(() => {
+      if (
+        liveVisit.played ||
+        document.visibilityState !== "visible" ||
+        !onScreen
+      ) {
+        return;
+      }
+      liveVisit.ms += 1000;
+      if (liveVisit.ms < next) {
+        return;
+      }
+      if (busyRef.current) {
+        next = liveVisit.ms + 4000;
+        return;
+      }
+      if (Math.random() < LIVE_CHANCE || liveVisit.ms >= LIVE_LATEST_MS) {
+        liveMarkPlayed();
+        playLive(livePick());
+      } else {
+        next = liveVisit.ms + liveNextRoll();
+      }
+    }, 1000);
+    return () => {
+      window.clearInterval(tick);
+      watch.disconnect();
+    };
+  }, [status, leaving, playLive]);
 
   // Fetch three.js and the scene, then build the room
   useEffect(() => {
@@ -777,6 +987,8 @@ export function RoomMode({
           figures: figuresRef.current,
           figuresReveal: revealFigures(),
           onFigure: collectFigure,
+          souvenirs: liveSeen(),
+          onLive,
           onHover: setHover,
           onPick: (id, isFind) => {
             if (isFind) {
@@ -808,7 +1020,7 @@ export function RoomMode({
       handle.current = null;
       made?.dispose();
     };
-  }, [data, collect, collectFigure]);
+  }, [data, collect, collectFigure, onLive]);
 
   // Follow the site's light and dark switch
   useEffect(() => {
@@ -846,7 +1058,11 @@ export function RoomMode({
     handle.current?.select(null);
   }, []);
 
-  useEscape(selected ? putBack : onClose);
+  const stepBack = selected ? putBack : onClose;
+  useEscape(live ? skipLive : stepBack);
+  useEffect(() => {
+    busyRef.current = Boolean(selected) || done;
+  }, [selected, done]);
 
   const startOver = () => {
     foundRef.current = [];
@@ -888,11 +1104,14 @@ export function RoomMode({
     <div
       className="u26-room"
       data-festive={festive}
+      data-live={live?.name}
+      data-live-step={live?.step}
       data-status={status}
       ref={stage}
       tabIndex={-1}
     >
       <div aria-hidden="true" className="u26-room-sky" />
+      <div aria-hidden="true" className="u26-room-space" />
       <canvas
         aria-label="A small model of my room. Drag to look around, and press things to pick them up."
         className="u26-room-canvas"
@@ -931,6 +1150,8 @@ export function RoomMode({
       <Standby items={items} quiet={arrival === "mini"} status={status} />
 
       {toast ? <ToastNote key={toast.key} toast={toast} /> : null}
+
+      {live ? <LiveCover live={live} onSkip={skipLive} /> : null}
 
       {status === "ready" ? (
         <>

@@ -19,6 +19,9 @@ export interface Fonts {
   hand: string;
 }
 
+/** Paints over the window's view, in the sky's own 300 by 326 space */
+export type SkyGuest = (ctx: CanvasRenderingContext2D, phase: SkyPhase) => void;
+
 export interface Screen {
   tex: CanvasTexture;
   draw: (p: number) => void;
@@ -177,6 +180,37 @@ export function createScreens(
     right.needsUpdate = true;
   };
   drawMonitors(1);
+
+  /** The live events: tears the monitors' picture into sliding bands. With
+      0 the picture is put back as it was. `seed` picks which bands. */
+  const glitch = (amount: number, seed: number) => {
+    lctx.drawImage(master, 0, 0);
+    rctx.drawImage(master, -MW / 2, 0);
+    if (amount > 0) {
+      const dice = (n: number) => {
+        const v = Math.sin((seed + n) * 127.1 + 311.7) * 43_758.5453;
+        return v - Math.floor(v);
+      };
+      [lctx, rctx].forEach((ctx, side) => {
+        const bands = 3 + Math.round(amount * 5);
+        for (let i = 0; i < bands; i++) {
+          const k = side * 40 + i * 3;
+          const y = Math.floor(dice(k) * MH);
+          const h = 8 + Math.floor(dice(k + 1) * 46);
+          const dx = Math.round((dice(k + 2) - 0.5) * amount * 220);
+          ctx.drawImage(ctx.canvas, 0, y, MW / 2, h, dx, y, MW / 2, h);
+          if (i % 2 === 0) {
+            ctx.globalAlpha = 0.55;
+            ctx.fillStyle = INKS[(i + side + Math.floor(seed)) % INKS.length];
+            ctx.fillRect(0, y + h - 5, MW / 2, 5);
+            ctx.globalAlpha = 1;
+          }
+        }
+      });
+    }
+    left.needsUpdate = true;
+    right.needsUpdate = true;
+  };
 
   /* The TV: the channels, biggest first */
   const rows = data.social
@@ -452,11 +486,14 @@ export function createScreens(
 
   /* What is outside the window, by day and by night. Drawn at a little
      more than one pixel per unit, the shape of the glass. */
+  /** Something passing the window during a live event, drawn over the view */
+  let passing: SkyGuest | null = null;
   const sky = (phase: SkyPhase) =>
     // Here the second number is the time, so the clouds drift and snow falls
     screen(SKY_W * SKY_PX, SKY_H * SKY_PX, (ctx, time) => {
       ctx.setTransform(SKY_PX, 0, 0, SKY_PX, 0, 0);
       paintSky(ctx, phase, snowy, time);
+      passing?.(ctx, phase);
       ctx.setTransform(1, 0, 0, 1, 0, 0);
     });
 
@@ -464,6 +501,7 @@ export function createScreens(
     left,
     right,
     drawMonitors,
+    glitch,
     tv,
     posts,
     code,
@@ -499,13 +537,22 @@ export function createScreens(
       just the drifting clouds and the windows, a few times a second */
   let skyAt = -1;
   const snow = (time: number, phase: SkyPhase) => {
-    if (snowy || time - skyAt > 0.25) {
+    if (snowy || passing || time - skyAt > 0.25) {
       skyAt = time;
       all.skies[phase].draw(time);
     }
   };
+  /** Puts a guest in the window's view, or with null takes it out again */
+  const setPassing = (
+    guest: SkyGuest | null,
+    time: number,
+    phase: SkyPhase
+  ) => {
+    passing = guest;
+    all.skies[phase].draw(time);
+  };
 
-  return { ...all, snow, dispose };
+  return { ...all, snow, setPassing, dispose };
 }
 
 export type Screens = ReturnType<typeof createScreens>;

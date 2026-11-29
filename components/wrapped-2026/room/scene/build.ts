@@ -719,6 +719,8 @@ function buildWindowWall(k: Kit) {
   const tightL = (glassL - 2.38) / (3.25 - 2.38);
   const tightR = (3.92 - glassR) / (3.92 - 3.31);
   let open = savedCurtains() ?? k.festive;
+  /** A live event may hold them open or shut for a while, whatever was chosen */
+  let held: boolean | null = null;
   let drawn = open ? 1 : 0;
   const hang = () => {
     left.scale.x = 1 + (tightL - 1) * drawn;
@@ -729,7 +731,7 @@ function buildWindowWall(k: Kit) {
   };
   hang();
   k.idles.push((_time, dt) => {
-    const want = open ? 1 : 0;
+    const want = (held ?? open) ? 1 : 0;
     if (drawn === want) {
       return;
     }
@@ -767,7 +769,12 @@ function buildWindowWall(k: Kit) {
   box(n, C.grey, [0.8, 0.02, 0.03], [1.92, 2.17, 0.2]);
   box(n, C.cream, [0.84, 0.05, 0.02], [1.92, 2.3, 0.2]);
 
-  return glass;
+  return {
+    glass,
+    holdCurtains: (value: boolean | null) => {
+      held = value;
+    },
+  };
 }
 
 /** A static group turned about y. Unlike `turned`, it welds with the room. */
@@ -2716,7 +2723,7 @@ export function buildRoom(
     add,
   };
   buildShell(k);
-  const glass = buildWindowWall(k);
+  const { glass, holdCurtains } = buildWindowWall(k);
   buildMainDesk(k);
   buildFloorLight(k);
   buildScreenGlow(k);
@@ -2758,6 +2765,7 @@ export function buildRoom(
     actors,
     walls: Object.values(walls),
     glass,
+    holdCurtains,
     /** Things that move without being asked */
     idle: (time: number, dt: number) => {
       for (const fn of idles) {

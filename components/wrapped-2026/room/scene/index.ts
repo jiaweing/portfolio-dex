@@ -25,6 +25,7 @@ import {
 } from "three";
 import type { WrappedData } from "../../types";
 import { FIGURE_COUNT } from "../figure-ids";
+import type { LiveName, LiveStep } from "../live";
 import { skyPhase } from "../season";
 import { type Actor, buildRoom, HOME_AZ, type Logos, ROOM } from "./build";
 import { buildFigures, type Figure } from "./figures";
@@ -37,6 +38,7 @@ import {
   INK_LIST,
   oklch,
 } from "./kit";
+import type { Live } from "./live-event";
 import { createScreens, type Fonts } from "./screens";
 
 /* Runs the room: the camera you can drag all the way round, pinch and
@@ -68,6 +70,10 @@ export interface RoomOptions {
   figuresReveal?: boolean;
   /** A hidden figure was picked up */
   onFigure?: (id: string) => void;
+  /** The live events this visitor has seen: each leaves a souvenir */
+  souvenirs?: LiveName[];
+  /** A live event got going, began to wind up, or is over */
+  onLive?: (step: LiveStep, name: LiveName) => void;
 }
 
 /** Where the miniature sits on the canvas, in CSS pixels */
@@ -98,6 +104,11 @@ export interface RoomHandle {
   setAwake: (awake: boolean) => void;
   /** Which figures are found; with all of them, the gold one comes out */
   setFigures: (ids: string[], fresh?: boolean) => void;
+  /** Starts a live event: a warning, then it takes the camera for a while */
+  playLive: (name: LiveName) => void;
+  /** Ends the live event early and hands the room back */
+  stopLive: () => void;
+  setSouvenirs: (names: LiveName[]) => void;
   /** Look at one thing and set it off, or pass null to step back */
   select: (id: string | null) => void;
   setDark: (dark: boolean) => void;
@@ -490,6 +501,9 @@ export async function createRoom(o: RoomOptions): Promise<RoomHandle> {
   let asleep = false;
   let hovered: string | null = null;
   let snowAt = 0;
+  /** The live events, fetched only when one plays or left a souvenir */
+  let live: Live | null = null;
+  let liveOn = false;
   const projected = new Vector3();
   const matrix = new Matrix4();
   const quat = new Quaternion();
@@ -526,7 +540,7 @@ export async function createRoom(o: RoomOptions): Promise<RoomHandle> {
     // Gems keep their size on screen however far the camera is
     const gemSize = (clamp(width / 90, 7, 11) * view.size) / height;
     markers.forEach((m, i) => {
-      const want = found.has(m.actor.id) || !shown(m.actor) ? 0 : 1;
+      const want = liveOn || found.has(m.actor.id) || !shown(m.actor) ? 0 : 1;
       m.size += (want - m.size) * ease(8);
       const big = m.actor.id === hovered ? 1.5 : 1;
       const bob = still ? 0 : Math.sin(time * 2.2 + i) * gemSize * 0.35;
@@ -654,11 +668,18 @@ export async function createRoom(o: RoomOptions): Promise<RoomHandle> {
     time += dt;
     const ease: Ease = (rate) => (still ? 1 : 1 - Math.exp(-dt * rate));
 
-    night += ((dark ? 1 : 0) - night) * ease(3);
+    // A live event may take the light and the camera for a while
+    const fx = live?.update(time) ?? null;
+    liveOn = fx !== null;
+    night += ((fx?.night ?? (dark ? 1 : 0)) - night) * ease(3);
     applyLight(time);
+    hemi.intensity *= fx?.light ?? 1;
+    sun.intensity *= fx?.light ?? 1;
+    strip.intensity += fx?.glow ?? 0;
+    desk.intensity += (fx?.glow ?? 0) * 0.7;
 
     // The miniature goes exactly where it is put
-    const k = mini ? 1 : ease(5.5);
+    const k = mini ? 1 : ease(fx ? fx.pace : 5.5);
     view.az += (goal.az - view.az) * k;
     view.el += (goal.el - view.el) * k;
     view.size += (goal.size - view.size) * k;
@@ -674,6 +695,8 @@ export async function createRoom(o: RoomOptions): Promise<RoomHandle> {
     for (const actor of room.actors) {
       moveActor(actor, ease);
     }
+    live?.late();
+    live?.idle(time);
     room.idle(time, still ? 0 : dt);
     if (time - snowAt > 0.045) {
       snowAt = time;
@@ -756,6 +779,10 @@ export async function createRoom(o: RoomOptions): Promise<RoomHandle> {
           goal.size = size;
           goal.target.set(x, y, z);
           wake();
+        },
+        /** Jump to a moment of the live event that is playing, in seconds */
+        liveSeek(seconds: number) {
+          live?.seek(seconds, time);
         },
       }
     : undefined;
@@ -910,6 +937,47 @@ export async function createRoom(o: RoomOptions): Promise<RoomHandle> {
     }
   };
 
+  /* ---------- Live events ---------- */
+
+  const loadLive = async () => {
+    if (!live) {
+      const made = (await import("./live-event")).createLive({
+        scene,
+        root: room.root,
+        north: windowWall?.node ?? room.root,
+        mats,
+        actors: room.actors,
+        screens,
+        holdCurtains: room.holdCurtains,
+        goal,
+        centre,
+        fit: () => fit,
+        aspect: () => width / height,
+        sky: () => sky,
+        confetti: () => {
+          partyAt = time;
+        },
+        onStep: (step, name) => o.onLive?.(step, name),
+      });
+      live ??= made;
+    }
+    return live;
+  };
+  const showSouvenirs = (names: LiveName[]) => {
+    if (mini || names.length === 0) {
+      return;
+    }
+    loadLive()
+      .then((l) => {
+        if (!dead) {
+          l.setSouvenirs(names);
+          wake();
+        }
+      })
+      .catch(() => undefined);
+  };
+  showSouvenirs(o.souvenirs ?? []);
+
   /* ---------- Pointer ---------- */
 
   const ray = new Raycaster();
@@ -981,6 +1049,9 @@ export async function createRoom(o: RoomOptions): Promise<RoomHandle> {
 
   /** The mouse resting over something: a find, a toy, or a figure */
   const hoverAt = (x: number, y: number) => {
+    if (liveOn) {
+      return;
+    }
     const over = Boolean(figureAt(x, y, 10));
     if (over !== overFigure) {
       overFigure = over;
@@ -991,6 +1062,10 @@ export async function createRoom(o: RoomOptions): Promise<RoomHandle> {
 
   let finger = false;
   const onDown = (e: PointerEvent) => {
+    // The room is not the visitor's to turn while an event has the camera
+    if (liveOn) {
+      return;
+    }
     finger = e.pointerType !== "mouse";
     canvas.setPointerCapture(e.pointerId);
     pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
@@ -1042,6 +1117,9 @@ export async function createRoom(o: RoomOptions): Promise<RoomHandle> {
 
   /** A press that did not turn into a drag */
   const tap = (x: number, y: number) => {
+    if (liveOn) {
+      return;
+    }
     // The figures first: they are small, and often stand in front of things
     const fig = figureAt(x, y, finger ? 34 : 16);
     if (fig) {
@@ -1166,6 +1244,28 @@ export async function createRoom(o: RoomOptions): Promise<RoomHandle> {
       }
       wake();
     },
+    playLive(name) {
+      if (mini || still) {
+        return;
+      }
+      loadLive()
+        .then((l) => {
+          if (dead || l.active()) {
+            return;
+          }
+          selected = null;
+          setHover(null);
+          pointers.clear();
+          l.start(name, time);
+          wake();
+        })
+        .catch(() => o.onLive?.("end", name));
+    },
+    stopLive() {
+      live?.stop(time);
+      wake();
+    },
+    setSouvenirs: showSouvenirs,
     setInsets(left, bottom) {
       if (insets.left === left && insets.bottom === bottom) {
         return;
