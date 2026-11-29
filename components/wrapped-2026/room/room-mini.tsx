@@ -413,20 +413,20 @@ export function RoomMini({ data }: { data: WrappedData }) {
               alt=""
               className="u26-mini-pic u26-mini-pic--light"
               decoding="async"
-              height={720}
+              height={800}
               loading="lazy"
               src="/wrapped-2026/room-mini-light.webp"
-              width={1080}
+              width={1280}
             />
             {/* biome-ignore lint/performance/noImgElement: a fixed picture, swapped by theme in CSS */}
             <img
               alt=""
               className="u26-mini-pic u26-mini-pic--dark"
               decoding="async"
-              height={720}
+              height={800}
               loading="lazy"
               src="/wrapped-2026/room-mini-dark.webp"
-              width={1080}
+              width={1280}
             />
           </span>
           <span className="u26-mini-foot">

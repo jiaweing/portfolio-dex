@@ -339,7 +339,7 @@ export async function createRoom(o: RoomOptions): Promise<RoomHandle> {
     goal.el = EL;
     axes(goal.az, goal.el);
     const perPx =
-      Math.max((ext.h * 2) / box.h, (ext.w * 2 * 1.06) / box.w) * 1.04;
+      Math.max((ext.h * 2) / box.h, (ext.w * 2 * 1.06) / box.w) * 0.94;
     const dx = box.x + box.w / 2 - width / 2;
     const dy = box.y + box.h / 2 - height / 2;
     const small = perPx * height;

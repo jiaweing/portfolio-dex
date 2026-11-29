@@ -2597,7 +2597,7 @@ a.u26-ach:hover {
 
 .u26-mini {
   display: grid;
-  width: min(100%, 980px);
+  width: min(100%, 880px);
   padding: 0;
   font: inherit;
   text-align: inherit;
@@ -2626,7 +2626,7 @@ a.u26-ach:hover {
 .u26-mini-stage {
   position: relative;
   display: block;
-  aspect-ratio: 3 / 2;
+  aspect-ratio: 16 / 10;
   overflow: hidden;
   isolation: isolate;
   background-color: var(--bg);

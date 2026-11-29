@@ -20,7 +20,7 @@ export function homePerPx(vw: number, vh: number) {
 
 /** Scene units per CSS pixel when the room is fitted into a w by h box */
 export const miniPerPx = (w: number, h: number) =>
-  Math.max((EXT.h * 2) / h, (EXT.w * 2 * 1.06) / w) * 1.04;
+  Math.max((EXT.h * 2) / h, (EXT.w * 2 * 1.06) / w) * 0.94;
 
 /**
  * - `landed`: the miniature fills the screen in the home view; open the room
