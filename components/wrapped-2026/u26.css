@@ -317,6 +317,29 @@ body:has(.u26) .site-edge-blur {
   font-size: 16px;
 }
 
+/* Walking in from the miniature: the room waits, unseen, until it is built,
+   then fades in over the miniature, which is already showing the same view.
+   On the way out it turns home first, then fades. A fade is calm enough to
+   keep for people who turn motion off. */
+.u26.u26-room-root[data-arrival] {
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 300ms ease;
+}
+
+.u26.u26-room-root[data-arrival][data-shown] {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.u26.u26-room-root[data-arrival="mini"][data-leaving] {
+  transition-delay: 420ms;
+}
+
+.u26.u26-room-root[data-arrival] .u26-room {
+  animation: none;
+}
+
 .u26-room-veil {
   position: absolute;
   inset: 0;

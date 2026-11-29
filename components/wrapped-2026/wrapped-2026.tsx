@@ -12,6 +12,7 @@ import { Ticker } from "./parts";
 import { PatchNotes } from "./patch-notes";
 import { Queue } from "./queue";
 import { RoomGate } from "./room/room-gate";
+import { RoomMini } from "./room/room-mini";
 import { Sequel } from "./sequel";
 import { Trail } from "./trail";
 import type { WrappedData } from "./types";
@@ -53,6 +54,15 @@ export function Wrapped2026({
   );
   const peak = Math.max(0, ...perMonth);
   const peakMonth = perMonth.indexOf(peak);
+  const room = {
+    days,
+    posts,
+    postTotal,
+    postTotalLast,
+    perMonth,
+    social,
+    socialSince,
+  };
 
   return (
     <div
@@ -119,18 +129,11 @@ export function Wrapped2026({
           postTotal={postTotal}
           postTotalLast={postTotalLast}
         />
+        <RoomMini data={room} />
         <Finale />
       </main>
       <RoomGate
-        data={{
-          days,
-          posts,
-          postTotal,
-          postTotalLast,
-          perMonth,
-          social,
-          socialSince,
-        }}
+        data={room}
         fonts={`${display.variable} ${body.variable} ${hand.variable}`}
       />
     </div>

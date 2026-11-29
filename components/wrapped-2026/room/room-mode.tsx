@@ -13,6 +13,7 @@ import {
 import type { Vars } from "../parts";
 import type { WrappedData } from "../types";
 import { type RoomItem, roomItems } from "./items";
+import type { Arrival } from "./mini-bridge";
 import type { RoomHandle } from "./scene";
 import { createSound, type Sound } from "./scene/sound";
 import { isFestive } from "./season";
@@ -488,8 +489,20 @@ function tagFor(items: RoomItem[], id: string | null) {
 }
 
 /** What shows in place of the room while it loads, or if it cannot load */
-function Standby({ status, items }: { status: Status; items: RoomItem[] }) {
+function Standby({
+  status,
+  items,
+  quiet,
+}: {
+  status: Status;
+  items: RoomItem[];
+  /** Flown in from the miniature: it is still on screen, so no veil */
+  quiet: boolean;
+}) {
   if (status === "loading") {
+    if (quiet) {
+      return null;
+    }
     return (
       <output className="u26-room-veil">
         <span className="u26-hand">tidying up the room...</span>
@@ -502,9 +515,17 @@ function Standby({ status, items }: { status: Status; items: RoomItem[] }) {
 export function RoomMode({
   data,
   onClose,
+  arrival = null,
+  leaving = false,
+  onReady,
 }: {
   data: WrappedData;
   onClose: () => void;
+  /** How the visitor came in, when it was from the miniature on the page */
+  arrival?: Arrival | null;
+  /** On the way back out to the miniature */
+  leaving?: boolean;
+  onReady?: () => void;
 }) {
   const items = useMemo(() => roomItems(data), [data]);
   const ids = useMemo(() => new Set(items.map((i) => i.id)), [items]);
@@ -526,6 +547,10 @@ export function RoomMode({
   const handle = useRef<RoomHandle | null>(null);
   const audio = useRef<Sound | null>(null);
   const foundRef = useRef<string[]>([]);
+  const readyRef = useRef(onReady);
+  useEffect(() => {
+    readyRef.current = onReady;
+  }, [onReady]);
 
   // What was found on an earlier visit
   useEffect(() => {
@@ -630,6 +655,7 @@ export function RoomMode({
         made = room;
         handle.current = room;
         setStatus("ready");
+        readyRef.current?.();
       })
       .catch(() => {
         if (live) {
@@ -653,6 +679,17 @@ export function RoomMode({
   }, []);
 
   useCardInsets(handle, card, selected, status === "ready");
+
+  // Leaving for the miniature: put the card away and turn back home, so the
+  // room fades out on the very view the miniature is waiting in
+  useEffect(() => {
+    if (!leaving) {
+      return;
+    }
+    setSelected(null);
+    setFresh(null);
+    handle.current?.home();
+  }, [leaving]);
 
   const pick = useCallback(
     (id: string) => {
@@ -749,7 +786,7 @@ export function RoomMode({
         )}
       </header>
 
-      <Standby items={items} status={status} />
+      <Standby items={items} quiet={arrival === "mini"} status={status} />
 
       {status === "ready" ? (
         <>
