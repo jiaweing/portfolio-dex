@@ -1,5 +1,6 @@
 import {
   BoxGeometry,
+  CircleGeometry,
   type Color,
   CylinderGeometry,
   type Group,
@@ -15,8 +16,10 @@ import { ball, box, cyl, INK, type Mats, oklch, shape, weld } from "./kit";
 
 /* Five little vinyl figures of Jia Wei, hidden round the room, and a gold
    one for whoever finds all five. A collectible's proportions: a big square
-   head, a small body. The look is his own, from his photos on the site: the
-   messy black fringe, thin round wire glasses, a black tee, and a smile.
+   head, a small body. The look is his own character, the one on his stream
+   background: short black hair parted to one side with volume on top, thick
+   round black glasses, a big open smile, a plain black tee, khaki cargo
+   trousers with side pockets, and white trainers.
 
    Each figure is welded on its own, so it can pop and vanish when found. */
 
@@ -38,11 +41,15 @@ const LOOK: Look = {
   skin: oklch(0.86, 0.05, 65),
   hair: oklch(0.2, 0.012, 280),
   shirt: oklch(0.24, 0.012, 285),
-  legs: oklch(0.34, 0.014, 270),
-  shoes: oklch(0.96, 0.008, 90),
-  frames: oklch(0.72, 0.07, 80),
+  legs: oklch(0.8, 0.045, 82),
+  shoes: oklch(0.97, 0.006, 90),
+  frames: oklch(0.17, 0.01, 280),
   blush: oklch(0.8, 0.09, 20),
 };
+
+/** The inside of the open smile, and the tongue */
+const MOUTH = oklch(0.36, 0.09, 20);
+const TONGUE = oklch(0.7, 0.14, 15);
 
 const GOLD = oklch(0.84, 0.15, 86);
 const GOLD_DEEP = oklch(0.7, 0.14, 76);
@@ -56,20 +63,35 @@ const GOLD_LOOK: Look = {
   blush: GOLD,
 };
 
-/** Legs and shoes: standing, or sat with the legs out in front */
+/** Khaki cargo trousers, a pocket on the side of each leg, and white
+    trainers: standing, or sat with the legs out in front */
 function legs(g: Object3D, look: Look, sit: boolean) {
   for (const side of [-1, 1]) {
-    const x = side * 0.012;
+    const x = side * 0.0125;
     if (sit) {
-      const leg = cyl(g, look.legs, [0.0105, 0.0105, 0.034], [x, 0, 0], {
+      const leg = cyl(g, look.legs, [0.011, 0.011, 0.036], [x, 0, 0], {
         rot: [Math.PI / 2, 0, 0],
       });
       leg.position.set(x, 0.011, 0.02);
-      ball(g, look.shoes, 0.011, [x, 0.011, 0.04], { squash: [1, 1.1, 0.9] });
+      box(
+        g,
+        look.legs,
+        [0.004, 0.012, 0.014],
+        [x + side * 0.011, 0.007, 0.02],
+        {
+          r: 0.002,
+        }
+      );
+      ball(g, look.shoes, 0.0115, [x, 0.011, 0.042], {
+        squash: [1, 1.1, 0.95],
+      });
     } else {
-      cyl(g, look.legs, [0.0105, 0.011, 0.03], [x, 0.008, 0]);
-      ball(g, look.shoes, 0.011, [x, 0.007, 0.004], {
-        squash: [1, 0.62, 1.4],
+      cyl(g, look.legs, [0.011, 0.0115, 0.032], [x, 0.008, 0]);
+      box(g, look.legs, [0.004, 0.012, 0.014], [x + side * 0.011, 0.016, 0], {
+        r: 0.002,
+      });
+      ball(g, look.shoes, 0.0115, [x, 0.007, 0.005], {
+        squash: [1, 0.65, 1.45],
       });
     }
   }
@@ -120,83 +142,106 @@ function laptop(g: Object3D, chest: number) {
 
 const HEAD = { w: 0.072, h: 0.064, face: 0.031 };
 
-/** Hair: a thick cap, longer at the back, and a messy fringe */
+/** Hair: a thick cap with volume on top, parted on his right and swept
+    across the forehead toward his left */
 function hair(head: Object3D, look: Look) {
   const { w, h } = HEAD;
-  box(head, look.hair, [w + 0.008, 0.032, 0.068], [0, h - 0.02, -0.002], {
+  box(head, look.hair, [w + 0.008, 0.034, 0.068], [0, h - 0.022, -0.002], {
     r: 0.016,
     corner: 0.02,
   });
-  box(head, look.hair, [w + 0.006, 0.044, 0.022], [0, 0.016, -0.026], {
+  box(head, look.hair, [w + 0.006, 0.046, 0.022], [0, 0.014, -0.026], {
     r: 0.01,
   });
-  const fringe: [number, number, number][] = [
-    [-0.027, 0.36, 0],
-    [-0.013, -0.2, 0.004],
-    [0.002, 0.25, -0.002],
-    [0.016, -0.3, 0.003],
-    [0.028, 0.2, 0],
+  // The volume on top, heavier on the far side of the parting
+  ball(head, look.hair, 0.03, [0.008, h + 0.004, -0.004], {
+    squash: [1.25, 0.55, 1.05],
+  });
+  ball(head, look.hair, 0.022, [-0.022, h - 0.002, 0.002], {
+    squash: [1, 0.5, 1],
+  });
+  // The fringe, swept from the parting across the forehead
+  const fringe: [number, number, number, number][] = [
+    [-0.024, -0.004, 0.5, 0.011],
+    [-0.008, 0.0, 0.62, 0.014],
+    [0.009, -0.003, 0.7, 0.014],
+    [0.025, -0.008, 0.78, 0.012],
   ];
-  for (const [x, tilt, dy] of fringe) {
-    const tuft = ball(head, look.hair, 0.012, [x, h - 0.018 + dy, 0.027], {
-      squash: [0.95, 0.75, 0.6],
+  for (const [x, dy, tilt, r] of fringe) {
+    const tuft = ball(head, look.hair, r, [x, h - 0.011 + dy, 0.027], {
+      squash: [1.3, 0.7, 0.6],
     });
-    tuft.rotation.z = tilt;
+    tuft.rotation.z = -tilt;
   }
-  const tufts: [number, number, number][] = [
-    [-0.018, -0.01, 0.5],
-    [0.006, 0.006, -0.3],
-    [0.022, -0.016, 0.7],
-  ];
-  for (const [x, z, tilt] of tufts) {
-    cyl(head, look.hair, [0, 0.007, 0.016], [x, h + 0.006, z], {
-      rot: [0.3, 0, tilt],
-    });
+  // Short and neat over the ears
+  for (const side of [-1, 1]) {
+    box(
+      head,
+      look.hair,
+      [0.006, 0.03, 0.04],
+      [side * (w / 2 + 0.002), h - 0.04, -0.008],
+      {
+        r: 0.003,
+      }
+    );
   }
 }
 
-/** Eyes behind thin round glasses, a bit of blush, and a smile */
+/** Eyes behind thick round black glasses, a bit of blush, and a big open
+    smile */
 function face(head: Object3D, look: Look) {
   const { w, h, face: front } = HEAD;
-  const eyeY = h * 0.44;
+  const eyeY = h * 0.46;
   for (const side of [-1, 1]) {
-    ball(head, C.black, 0.0046, [side * 0.0145, eyeY, front], {
-      squash: [1, 1.15, 0.45],
+    ball(head, C.black, 0.0042, [side * 0.0145, eyeY, front], {
+      squash: [1, 1.2, 0.45],
     });
     ball(
       head,
       look.blush,
       0.0062,
-      [side * 0.023, eyeY - 0.011, front - 0.001],
+      [side * 0.024, eyeY - 0.013, front - 0.001],
       {
         squash: [1, 0.6, 0.3],
       }
     );
-    shape(head, new TorusGeometry(0.0108, 0.0012, 6, 22), look.frames, [
-      side * 0.0145,
+    // Thick round frames
+    shape(head, new TorusGeometry(0.0118, 0.0024, 8, 26), look.frames, [
+      side * 0.0148,
       eyeY,
-      front + 0.003,
+      front + 0.004,
     ]);
     box(
       head,
       look.frames,
-      [0.0016, 0.0016, 0.03],
-      [side * (w / 2 + 0.0005), eyeY + 0.001, front - 0.013]
+      [0.003, 0.003, 0.03],
+      [side * (w / 2 + 0.0008), eyeY + 0.001, front - 0.012]
     );
   }
   box(
     head,
     look.frames,
-    [0.008, 0.0016, 0.0016],
-    [0, eyeY + 0.002, front + 0.003]
+    [0.007, 0.0028, 0.0028],
+    [0, eyeY + 0.003, front + 0.004]
   );
-  const smile = shape(
+  // The open smile: a half disc, flat side up, with the tongue at its foot
+  const mouth = shape(
     head,
-    new TorusGeometry(0.0075, 0.0014, 5, 14, Math.PI),
-    C.black,
-    [0, eyeY - 0.014, front + 0.001]
+    new CircleGeometry(0.0085, 16, Math.PI, Math.PI),
+    look === GOLD_LOOK ? GOLD_DEEP : MOUTH,
+    [0, eyeY - 0.018, front + 0.0015]
   );
-  smile.rotation.z = Math.PI;
+  mouth.scale.y = 0.85;
+  if (look !== GOLD_LOOK) {
+    const tongue = shape(
+      head,
+      new CircleGeometry(0.0045, 12, Math.PI, Math.PI),
+      TONGUE,
+      [0, eyeY - 0.0232, front + 0.0018]
+    );
+    tongue.scale.y = 0.6;
+    tongue.rotation.z = Math.PI;
+  }
 }
 
 /** The figure, built facing +z with its feet on its origin. About 13 cm. */
@@ -212,7 +257,6 @@ function figure(parent: Object3D, look: Look, pose: Pose, prop: Prop) {
     r: 0.011,
     corner: 0.014,
   });
-  ball(g, look === GOLD_LOOK ? GOLD : C.grey, 0.0042, [0, chest + 0.03, 0.017]);
   arms(g, look, chest, prop);
   if (prop === "laptop") {
     laptop(g, chest);
@@ -264,10 +308,10 @@ interface Hide {
 const HIDES: Hide[] = [
   {
     id: "monitor",
-    spot: "On the main desk, sitting behind the PRISM+ with a laptop",
+    spot: "On the main desk, sat behind the gap between the two monitors with a laptop",
     on: "room",
-    at: [1.66, 0.77, 0.17],
-    turn: 0.5,
+    at: [1.38, 0.77, 0.19],
+    turn: 0,
     pose: "sit",
     prop: "laptop",
   },
@@ -346,7 +390,7 @@ export function buildFigures(
 
   // The prize: a gold one on a little plinth, on the front corner of the
   // MALM, looking into the room. Hidden until all five are found.
-  const gold = group(root, [0.27, MALM.h, MALM_Z - 0.31], true);
+  const gold = group(root, [0.37, MALM.h, MALM_Z - 0.28], true);
   gold.rotation.y = 0.9;
   cyl(gold, GOLD_DEEP, [0.05, 0.056, 0.022], [0, 0, 0]);
   cyl(gold, GOLD, [0.046, 0.05, 0.006], [0, 0.022, 0]);

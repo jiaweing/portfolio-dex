@@ -182,6 +182,8 @@ export async function createRoom(o: RoomOptions): Promise<RoomHandle> {
     Boolean(o.figuresReveal) && !o.mini
   );
   let figFound = new Set(o.figures ?? []);
+  /** The gold one is out: all five were found before, or just now */
+  let goldOut = figFound.size >= FIGURE_COUNT;
   /** Figures caught mid pop, and when they were picked up */
   const popping = new Map<string, number>();
   let goldAt = -1;
@@ -189,7 +191,7 @@ export async function createRoom(o: RoomOptions): Promise<RoomHandle> {
     for (const f of figs.figures) {
       f.node.visible = !o.mini && (!figFound.has(f.id) || popping.has(f.id));
     }
-    figs.gold.visible = !o.mini && figFound.size >= FIGURE_COUNT;
+    figs.gold.visible = !o.mini && goldOut;
   };
   showFigures();
   /** Everything solid, for telling whether a figure can be seen */
@@ -677,13 +679,8 @@ export async function createRoom(o: RoomOptions): Promise<RoomHandle> {
     }
     moveMarkers(ease);
     moveFigures();
-    if (checker) {
-      Object.assign(window, { u26Figures: checker });
-    }
     moveConfetti();
-    if (debug) {
-      Object.assign(window, { u26Room: debug });
-    }
+    claimHandles();
     moveLabel();
 
     renderer.render(scene, camera);
@@ -845,7 +842,11 @@ export async function createRoom(o: RoomOptions): Promise<RoomHandle> {
   // room that is drawing claims it each frame, so a room React threw away in
   // development cannot keep it.
   let checker: object | undefined;
-  if (o.figuresReveal && !o.mini) {
+  if (
+    (o.figuresReveal ||
+      new URLSearchParams(window.location.search).has("room-debug")) &&
+    !o.mini
+  ) {
     const where = (f: Figure) => {
       const box = canvas.getBoundingClientRect();
       spot.copy(f.sights[0]);
@@ -886,6 +887,16 @@ export async function createRoom(o: RoomOptions): Promise<RoomHandle> {
     showFigures();
     o.onFigure?.(f.id);
     wake();
+  };
+
+  /** The room that is drawing owns the checking handles */
+  const claimHandles = () => {
+    if (checker || debug) {
+      Object.assign(window, {
+        ...(checker ? { u26Figures: checker } : {}),
+        ...(debug ? { u26Room: debug } : {}),
+      });
+    }
   };
 
   /* ---------- Pointer ---------- */
@@ -1124,9 +1135,10 @@ export async function createRoom(o: RoomOptions): Promise<RoomHandle> {
       wake();
     },
     setFigures(ids, fresh = false) {
-      const had = figFound.size >= FIGURE_COUNT;
+      const had = goldOut;
       figFound = new Set(ids);
       const all = figFound.size >= FIGURE_COUNT;
+      goldOut = all;
       showFigures();
       if (all && !had && fresh) {
         // Out comes the gold one, and the camera goes to have a look
