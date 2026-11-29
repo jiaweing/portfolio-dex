@@ -4,13 +4,22 @@ import dynamic from "next/dynamic";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import type { WrappedData } from "../types";
+import { type Arrival, bridge } from "./mini-bridge";
 
 /* The door to the room. This is the only part of the immersive mode the page
    loads up front: it watches for #room in the address, and only then fetches
    the room's interface, three.js and the scene. Any link to #room opens it,
-   and the browser's back button closes it. */
+   and the browser's back button closes it.
+
+   Walking in from the miniature on the page is gentler: the miniature flies
+   up to fill the screen first, the room fades in over it once it is built,
+   and on the way out the room steps back to the same view and fades away, so
+   the miniature can fly home. */
 
 const HASH = "#room";
+/** How long the room takes to turn home before it fades, and to fade */
+const TURN_HOME_MS = 420;
+const FADE_MS = 300;
 
 function Veil() {
   return (
@@ -25,6 +34,14 @@ const RoomMode = dynamic(() => import("./room-mode").then((m) => m.RoomMode), {
   loading: Veil,
 });
 
+/**
+ * - `closed`: just the page
+ * - `waiting`: on the way in from the miniature, which is still flying
+ * - `open`: the room is up
+ * - `leaving`: fading out, back to the miniature
+ */
+type Phase = "closed" | "waiting" | "open" | "leaving";
+
 export function RoomGate({
   data,
   fonts,
@@ -33,22 +50,90 @@ export function RoomGate({
   /** The page's font classes, so the room can use the same faces */
   fonts: string;
 }) {
-  const [open, setOpen] = useState(false);
+  const [phase, setPhase] = useState<Phase>("closed");
+  const [arrival, setArrival] = useState<Arrival | null>(null);
+  const [ready, setReady] = useState(false);
   // True when the visitor walked in from the page, so "back" is the way out
   const walkedIn = useRef(false);
+  const phaseRef = useRef<Phase>("closed");
+  const arrivalRef = useRef<Arrival | null>(null);
+  const timer = useRef(0);
+
+  const go = useCallback((next: Phase) => {
+    phaseRef.current = next;
+    setPhase(next);
+  }, []);
+
+  const shut = useCallback(() => {
+    const via = arrivalRef.current;
+    arrivalRef.current = null;
+    setArrival(null);
+    setReady(false);
+    go("closed");
+    if (via) {
+      bridge.arriving = null;
+      bridge.landed = false;
+      bridge.emit("gone");
+    }
+  }, [go]);
 
   useEffect(() => {
     const sync = (e?: HashChangeEvent) => {
       const here = window.location.hash === HASH;
-      if (here && e) {
-        walkedIn.current = !e.oldURL.endsWith(HASH);
+      const now = phaseRef.current;
+      if (here) {
+        if (e) {
+          walkedIn.current = !e.oldURL.endsWith(HASH);
+        }
+        if (now === "open" || now === "waiting") {
+          return;
+        }
+        window.clearTimeout(timer.current);
+        const via = bridge.arriving;
+        arrivalRef.current = via;
+        setArrival(via);
+        setReady(false);
+        go(via === "mini" && !bridge.landed ? "waiting" : "open");
+        return;
       }
-      setOpen(here);
+      if (now === "closed" || now === "leaving") {
+        return;
+      }
+      if (now === "open" && arrivalRef.current) {
+        // Back to the miniature: turn home, fade, then hand over
+        go("leaving");
+        bridge.emit("leave");
+        window.clearTimeout(timer.current);
+        timer.current = window.setTimeout(
+          shut,
+          (arrivalRef.current === "mini" ? TURN_HOME_MS : 0) + FADE_MS
+        );
+        return;
+      }
+      shut();
     };
     sync();
     window.addEventListener("hashchange", sync);
-    return () => window.removeEventListener("hashchange", sync);
-  }, []);
+    const offLanded = bridge.on("landed", () => {
+      if (phaseRef.current === "waiting") {
+        go("open");
+      }
+    });
+    return () => {
+      window.removeEventListener("hashchange", sync);
+      offLanded();
+      window.clearTimeout(timer.current);
+    };
+  }, [go, shut]);
+
+  // Once the room is up and has faded in over the miniature, it can rest
+  useEffect(() => {
+    if (!(ready && phase === "open" && arrival)) {
+      return;
+    }
+    const t = window.setTimeout(() => bridge.emit("shown"), FADE_MS + 40);
+    return () => window.clearTimeout(t);
+  }, [ready, phase, arrival]);
 
   const close = useCallback(() => {
     if (walkedIn.current) {
@@ -61,12 +146,14 @@ export function RoomGate({
       "",
       window.location.pathname + window.location.search
     );
-    setOpen(false);
+    window.dispatchEvent(new HashChangeEvent("hashchange"));
   }, []);
+
+  const up = phase !== "closed";
 
   // While the room is open the page behind it stays put and out of reach
   useEffect(() => {
-    if (!open) {
+    if (!up) {
       return;
     }
     const html = document.documentElement;
@@ -89,20 +176,35 @@ export function RoomGate({
         el.inert = false;
       }
     };
-  }, [open]);
+  }, [up]);
 
-  return open
-    ? createPortal(
-        <div
-          aria-label="My room"
-          aria-modal="true"
-          className={`u26 u26-room-root ${fonts}`}
-          data-lenis-prevent=""
-          role="dialog"
-        >
-          <RoomMode data={data} onClose={close} />
-        </div>,
-        document.body
-      )
-    : null;
+  if (!up) {
+    return null;
+  }
+  // From the miniature the room only shows once it is built, and fades
+  const shown =
+    phase === "open" && (arrival === "mini" ? ready : arrival !== null);
+  return createPortal(
+    <div
+      aria-label="My room"
+      aria-modal="true"
+      className={`u26 u26-room-root ${fonts}`}
+      data-arrival={arrival ?? undefined}
+      data-leaving={phase === "leaving" || undefined}
+      data-lenis-prevent=""
+      data-shown={shown || undefined}
+      role="dialog"
+    >
+      {phase === "waiting" ? null : (
+        <RoomMode
+          arrival={arrival}
+          data={data}
+          leaving={phase === "leaving"}
+          onClose={close}
+          onReady={() => setReady(true)}
+        />
+      )}
+    </div>,
+    document.body
+  );
 }

@@ -39,7 +39,7 @@ import { createScreens, type Fonts } from "./screens";
 export interface RoomOptions {
   canvas: HTMLCanvasElement;
   /** A tag that follows the thing under the pointer */
-  label: HTMLElement;
+  label?: HTMLElement;
   data: WrappedData;
   fonts: Fonts;
   dark: boolean;
@@ -47,11 +47,39 @@ export interface RoomOptions {
   /** December: the room is dressed up and it snows outside */
   festive: boolean;
   found: string[];
-  onHover: (id: string | null) => void;
-  onPick: (id: string, collect: boolean) => void;
+  /** The miniature on the page: nothing to touch, no gems, and the camera
+      is placed by `setPose` instead of by the visitor */
+  mini?: boolean;
+  onHover?: (id: string | null) => void;
+  onPick?: (id: string, collect: boolean) => void;
+}
+
+/** Where the miniature sits on the canvas, in CSS pixels */
+export interface Box {
+  x: number;
+  y: number;
+  w: number;
+  h: number;
+}
+
+export interface Pose {
+  /** 0 is the miniature, framed inside `box`; 1 is the room's own home view */
+  t: number;
+  /** How far the miniature is turned from home, in radians */
+  spin: number;
+  /** Where the miniature is drawn; the whole canvas when left out */
+  box?: Box;
 }
 
 export interface RoomHandle {
+  /** Step back to the home view, wherever the visitor had turned to */
+  home: () => void;
+  /** The miniature only: place the camera between the card and the room */
+  setPose: (pose: Pose) => void;
+  /** Measure the canvas again now and draw at once, after it has moved */
+  refit: () => void;
+  /** Stop drawing while nobody can see it */
+  setAwake: (awake: boolean) => void;
   /** Look at one thing and set it off, or pass null to step back */
   select: (id: string | null) => void;
   setDark: (dark: boolean) => void;
@@ -98,6 +126,7 @@ function loadLogo(src: string) {
 
 export async function createRoom(o: RoomOptions): Promise<RoomHandle> {
   const { canvas, label, still } = o;
+  const mini = Boolean(o.mini);
 
   const renderer = new WebGLRenderer({
     canvas,
@@ -252,6 +281,9 @@ export async function createRoom(o: RoomOptions): Promise<RoomHandle> {
   const view = { az: AZ, el: EL, size: 8, target: centre.clone() };
   const goal = { az: AZ, el: EL, size: 8, target: centre.clone() };
   let fit = 8;
+  /** Half the room's widest reach across and up the screen, any way round */
+  const ext = { w: 4, h: 4 };
+  let pose: Pose = { t: 0, spin: 0 };
   let width = 1;
   let height = 1;
   let selected: string | null = null;
@@ -289,13 +321,41 @@ export async function createRoom(o: RoomOptions): Promise<RoomHandle> {
         }
       }
     }
+    ext.w = w;
+    ext.h = h;
     const aspect = width / height;
     // Leave room for the bar at the top and the tray at the bottom
     const clear = Math.max(0.3, 1 - 150 / height);
     fit = Math.max((h * 2) / clear, (w * 2 * 1.06) / aspect);
   };
 
+  /* The miniature: the whole room fitted inside a box on the canvas, with a
+     little air round it, and turned `spin` away from home. Part way through
+     the flight it is a blend of that and the room's own home view. */
+  const posed = (p: Pose) => {
+    const box = p.box ?? { x: 0, y: 0, w: width, h: height };
+    const e = clamp(p.t, 0, 1);
+    goal.az = AZ + p.spin * (1 - e);
+    goal.el = EL;
+    axes(goal.az, goal.el);
+    const perPx =
+      Math.max((ext.h * 2) / box.h, (ext.w * 2 * 1.06) / box.w) * 1.04;
+    const dx = box.x + box.w / 2 - width / 2;
+    const dy = box.y + box.h / 2 - height / 2;
+    const small = perPx * height;
+    const lift = (width < 900 ? 150 : 96) / 2 - 34;
+    goal.size = small + (fit - small) * e;
+    goal.target
+      .copy(centre)
+      .addScaledVector(right, -dx * perPx * (1 - e))
+      .addScaledVector(up, dy * perPx * (1 - e) + ((-lift * fit) / height) * e);
+  };
+
   const frame = () => {
+    if (mini) {
+      posed(pose);
+      return;
+    }
     const actor = selected ? byId.get(selected) : undefined;
     if (!actor) {
       // Sit the room between the bar at the top and the tray at the bottom
@@ -352,6 +412,7 @@ export async function createRoom(o: RoomOptions): Promise<RoomHandle> {
   let time = 0;
   let dirty = true;
   let dead = false;
+  let asleep = false;
   let hovered: string | null = null;
   let snowAt = 0;
   const projected = new Vector3();
@@ -381,6 +442,12 @@ export async function createRoom(o: RoomOptions): Promise<RoomHandle> {
   };
 
   const moveMarkers = (ease: Ease) => {
+    if (mini) {
+      for (const m of markers) {
+        m.gem.visible = false;
+      }
+      return;
+    }
     // Gems keep their size on screen however far the camera is
     const gemSize = (clamp(width / 90, 7, 11) * view.size) / height;
     markers.forEach((m, i) => {
@@ -447,7 +514,7 @@ export async function createRoom(o: RoomOptions): Promise<RoomHandle> {
 
   const moveLabel = () => {
     const actor = hovered ? byId.get(hovered) : undefined;
-    if (!actor) {
+    if (!(actor && label)) {
       return;
     }
     projected.copy(actor.anchor).project(camera);
@@ -463,7 +530,8 @@ export async function createRoom(o: RoomOptions): Promise<RoomHandle> {
     night += ((dark ? 1 : 0) - night) * ease(3);
     applyLight(time);
 
-    const k = ease(5.5);
+    // The miniature goes exactly where it is put
+    const k = mini ? 1 : ease(5.5);
     view.az += (goal.az - view.az) * k;
     view.el += (goal.el - view.el) * k;
     view.size += (goal.size - view.size) * k;
@@ -493,7 +561,7 @@ export async function createRoom(o: RoomOptions): Promise<RoomHandle> {
 
   const loop = (now: number) => {
     raf = 0;
-    if (dead) {
+    if (dead || asleep) {
       return;
     }
     const dt = Math.min(0.05, last ? (now - last) / 1000 : 0.016);
@@ -560,7 +628,7 @@ export async function createRoom(o: RoomOptions): Promise<RoomHandle> {
     }
     hovered = id;
     canvas.style.cursor = id ? "pointer" : "grab";
-    o.onHover(id);
+    o.onHover?.(id);
     wake();
   };
 
@@ -667,7 +735,7 @@ export async function createRoom(o: RoomOptions): Promise<RoomHandle> {
       actor.clickedAt = time;
       wake();
     }
-    o.onPick(actor.id, actor.collect);
+    o.onPick?.(actor.id, actor.collect);
   };
 
   const onUp = (e: PointerEvent) => {
@@ -696,15 +764,18 @@ export async function createRoom(o: RoomOptions): Promise<RoomHandle> {
   const onMenu = (e: Event) => e.preventDefault();
   const onShow = () => wake();
 
-  canvas.style.cursor = "grab";
-  canvas.style.touchAction = "none";
-  canvas.addEventListener("pointerdown", onDown);
-  canvas.addEventListener("pointermove", onMove);
-  canvas.addEventListener("pointerup", onUp);
-  canvas.addEventListener("pointercancel", onUp);
-  canvas.addEventListener("pointerleave", onLeave);
-  canvas.addEventListener("wheel", onWheel, { passive: false });
-  canvas.addEventListener("contextmenu", onMenu);
+  // The miniature is one big button on the page: the page handles the press
+  if (!mini) {
+    canvas.style.cursor = "grab";
+    canvas.style.touchAction = "none";
+    canvas.addEventListener("pointerdown", onDown);
+    canvas.addEventListener("pointermove", onMove);
+    canvas.addEventListener("pointerup", onUp);
+    canvas.addEventListener("pointercancel", onUp);
+    canvas.addEventListener("pointerleave", onLeave);
+    canvas.addEventListener("wheel", onWheel, { passive: false });
+    canvas.addEventListener("contextmenu", onMenu);
+  }
   document.addEventListener("visibilitychange", onShow);
 
   // Let the first frame settle before the room is shown
@@ -715,6 +786,29 @@ export async function createRoom(o: RoomOptions): Promise<RoomHandle> {
 
   return {
     select,
+    home() {
+      selected = null;
+      backAz = AZ;
+      goal.az = nearest(AZ, view.az);
+      goal.el = EL;
+      frame();
+      wake();
+    },
+    setPose(next) {
+      pose = next;
+      frame();
+      wake();
+    },
+    refit() {
+      resize();
+      step(0);
+    },
+    setAwake(awake) {
+      asleep = !awake;
+      if (awake) {
+        wake();
+      }
+    },
     setDark(value) {
       dark = value;
       if (still) {
