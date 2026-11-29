@@ -24,9 +24,19 @@ import {
   WebGLRenderer,
 } from "three";
 import type { WrappedData } from "../../types";
+import { FIGURE_COUNT } from "../figure-ids";
 import { skyPhase } from "../season";
 import { type Actor, buildRoom, HOME_AZ, type Logos, ROOM } from "./build";
-import { createMats, foilAt, foilSlice, INK_LIST, oklch } from "./kit";
+import { buildFigures, type Figure } from "./figures";
+import {
+  createMats,
+  easeBack,
+  easeOut,
+  foilAt,
+  foilSlice,
+  INK_LIST,
+  oklch,
+} from "./kit";
 import { createScreens, type Fonts } from "./screens";
 
 /* Runs the room: the camera you can drag all the way round, pinch and
@@ -52,6 +62,12 @@ export interface RoomOptions {
   mini?: boolean;
   onHover?: (id: string | null) => void;
   onPick?: (id: string, collect: boolean) => void;
+  /** The little figures already found on an earlier visit */
+  figures?: string[];
+  /** Show every figure's hiding place, for checking them */
+  figuresReveal?: boolean;
+  /** A hidden figure was picked up */
+  onFigure?: (id: string) => void;
 }
 
 /** Where the miniature sits on the canvas, in CSS pixels */
@@ -80,6 +96,8 @@ export interface RoomHandle {
   refit: () => void;
   /** Stop drawing while nobody can see it */
   setAwake: (awake: boolean) => void;
+  /** Which figures are found; with all of them, the gold one comes out */
+  setFigures: (ids: string[], fresh?: boolean) => void;
   /** Look at one thing and set it off, or pass null to step back */
   select: (id: string | null) => void;
   setDark: (dark: boolean) => void;
@@ -153,6 +171,59 @@ export async function createRoom(o: RoomOptions): Promise<RoomHandle> {
   const room = buildRoom(mats, screens, logos, decorate);
   const scene = new Scene();
   scene.add(room.root);
+
+  /* ---------- Figures: five small Jia Weis hidden round the room ---------- */
+
+  const windowWall = room.walls.find((w) => w.id === "n");
+  const figs = buildFigures(
+    room.root,
+    windowWall?.node ?? room.root,
+    mats,
+    Boolean(o.figuresReveal) && !o.mini
+  );
+  let figFound = new Set(o.figures ?? []);
+  /** Figures caught mid pop, and when they were picked up */
+  const popping = new Map<string, number>();
+  let goldAt = -1;
+  const showFigures = () => {
+    for (const f of figs.figures) {
+      f.node.visible = !o.mini && (!figFound.has(f.id) || popping.has(f.id));
+    }
+    figs.gold.visible = !o.mini && figFound.size >= FIGURE_COUNT;
+  };
+  showFigures();
+  /** Everything solid, for telling whether a figure can be seen */
+  const solids: Mesh[] = [];
+  room.root.traverse((node) => {
+    const mesh = node as Mesh;
+    if (
+      mesh.isMesh &&
+      (mesh.material === mats.solid || mesh.material === mats.glow)
+    ) {
+      solids.push(mesh);
+    }
+  });
+
+  // A burst of foil sparks where a figure was picked up
+  const SPARKS = 16;
+  const sparks = new InstancedMesh(
+    foilSlice(new OctahedronGeometry(1, 0), 0.1, 0.9),
+    mats.foil,
+    SPARKS
+  );
+  sparks.visible = false;
+  sparks.frustumCulled = false;
+  scene.add(sparks);
+  const sparkFrom = new Vector3();
+  const sparkWays = Array.from({ length: SPARKS }, (_, i) => {
+    const a = (i / SPARKS) * Math.PI * 2;
+    return new Vector3(
+      Math.cos(a),
+      0.5 + (i % 3) * 0.35,
+      Math.sin(a)
+    ).normalize();
+  });
+  let sparkAt = -1;
 
   const byId = new Map<string, Actor>(room.actors.map((a) => [a.id, a]));
   const paint = new Map<string, Mesh[]>();
@@ -488,6 +559,58 @@ export async function createRoom(o: RoomOptions): Promise<RoomHandle> {
     confetti.instanceMatrix.needsUpdate = true;
   };
 
+  /** A found figure swells a little, then is gone */
+  const movePops = () => {
+    for (const [id, at] of popping) {
+      const f = figs.figures.find((x) => x.id === id);
+      const p = clamp((time - at) / 0.42, 0, 1);
+      if (f && p < 1) {
+        const s = p < 0.3 ? 1 + 0.45 * (p / 0.3) : 1.45 * (1 - (p - 0.3) / 0.7);
+        f.node.scale.setScalar(Math.max(0.001, s));
+        continue;
+      }
+      popping.delete(id);
+      if (f) {
+        f.node.visible = false;
+        f.node.scale.setScalar(1);
+      }
+    }
+  };
+
+  const moveSparks = () => {
+    if (sparkAt < 0) {
+      return;
+    }
+    const p = clamp((time - sparkAt) / 0.75, 0, 1);
+    sparks.visible = p < 1;
+    if (p >= 1) {
+      sparkAt = -1;
+    }
+    const reach = 0.2 * easeOut(p);
+    sparkWays.forEach((way, i) => {
+      pos.copy(sparkFrom).addScaledVector(way, reach);
+      pos.y -= 0.12 * p * p;
+      tilt.rotation.set(time * 6 + i, time * 4, 0);
+      quat.copy(tilt.quaternion);
+      scl.setScalar(Math.max(0.0005, 0.014 * (1 - p)));
+      sparks.setMatrixAt(i, matrix.compose(pos, quat, scl));
+    });
+    sparks.instanceMatrix.needsUpdate = true;
+    scl.setScalar(1);
+  };
+
+  const moveFigures = () => {
+    movePops();
+    moveSparks();
+    if (goldAt >= 0) {
+      const p = clamp((time - goldAt) / 0.7, 0, 1);
+      figs.gold.scale.setScalar(Math.max(0.001, easeBack(p)));
+      if (p >= 1) {
+        goldAt = -1;
+      }
+    }
+  };
+
   /** A wall drops once the camera comes round behind it, and the sun follows
       the camera, so the room is always lit from the open side */
   const moveWalls = (ease: Ease) => {
@@ -553,6 +676,7 @@ export async function createRoom(o: RoomOptions): Promise<RoomHandle> {
       screens.snow(time, sky);
     }
     moveMarkers(ease);
+    moveFigures();
     moveConfetti();
     if (debug) {
       Object.assign(window, { u26Room: debug });
@@ -634,6 +758,98 @@ export async function createRoom(o: RoomOptions): Promise<RoomHandle> {
       }
     : undefined;
 
+  /* ---------- Finding figures ---------- */
+
+  const look = new Raycaster();
+  const figRay = new Raycaster();
+  figRay.layers.set(2);
+  const at2 = new Vector2();
+  const spot = new Vector3();
+  const aim = new Vector3();
+
+  /** True when one of a figure's points is in plain sight from the camera */
+  const inSight = (f: Figure) => {
+    for (const sight of f.sights) {
+      aim.copy(sight);
+      f.node.localToWorld(aim);
+      spot.copy(aim).project(camera);
+      at2.set(spot.x, spot.y);
+      look.setFromCamera(at2, camera);
+      const hit = look.intersectObjects(solids, false)[0];
+      if (!hit) {
+        continue;
+      }
+      let node: Object3D | null = hit.object;
+      while (node) {
+        if (node === f.node) {
+          return true;
+        }
+        node = node.parent;
+      }
+      if (hit.distance >= look.ray.origin.distanceTo(aim) - 0.02) {
+        return true;
+      }
+    }
+    return false;
+  };
+
+  /** A wall a figure is on must be standing for it to count */
+  const standing = (f: Figure) => {
+    const wall = room.walls.find((w) => w.node === f.node.parent);
+    return !wall || wall.up > 0.6;
+  };
+
+  const openFigures = () =>
+    figs.figures.filter(
+      (f) => !figFound.has(f.id) && f.node.visible && standing(f)
+    );
+
+  /** The hidden figure at a point on screen, if it can be seen. `reach` is
+      how near, in pixels, a press has to land: more for a finger. */
+  const figureAt = (x: number, y: number, reach: number) => {
+    const box = canvas.getBoundingClientRect();
+    const tall = (0.13 * box.height) / view.size;
+    const open = openFigures();
+    let best: Figure | undefined;
+    let bestD = Math.max(reach, tall * 0.55);
+    for (const f of open) {
+      spot.copy(f.sights[0]);
+      f.node.localToWorld(spot).project(camera);
+      const sx = box.left + (spot.x * 0.5 + 0.5) * box.width;
+      const sy = box.top + (-spot.y * 0.5 + 0.5) * box.height;
+      const d = Math.hypot(sx - x, sy - y);
+      if (d < bestD) {
+        best = f;
+        bestD = d;
+      }
+    }
+    if (!best) {
+      at2.set(
+        ((x - box.left) / box.width) * 2 - 1,
+        -((y - box.top) / box.height) * 2 + 1
+      );
+      figRay.setFromCamera(at2, camera);
+      const hit = figRay.intersectObjects(
+        open.map((f) => f.hit),
+        false
+      )[0];
+      best = open.find((f) => f.hit === hit?.object);
+    }
+    return best && inSight(best) ? best : undefined;
+  };
+
+  const pickFigure = (f: Figure) => {
+    figFound.add(f.id);
+    if (!still) {
+      popping.set(f.id, time);
+      f.node.localToWorld(sparkFrom.copy(f.sights[0]));
+      sparkAt = time;
+    }
+    showFigures();
+    o.onFigure?.(f.id);
+    wake();
+  };
+
   /* ---------- Pointer ---------- */
 
   const ray = new Raycaster();
@@ -651,12 +867,13 @@ export async function createRoom(o: RoomOptions): Promise<RoomHandle> {
     return (hit?.object.userData.actor as string | undefined) ?? null;
   };
 
+  let overFigure = false;
   const setHover = (id: string | null) => {
     if (id === hovered) {
       return;
     }
     hovered = id;
-    canvas.style.cursor = id ? "pointer" : "grab";
+    canvas.style.cursor = id || overFigure ? "pointer" : "grab";
     o.onHover?.(id);
     wake();
   };
@@ -702,7 +919,19 @@ export async function createRoom(o: RoomOptions): Promise<RoomHandle> {
       .addScaledVector(up, dy * perPx);
   };
 
+  /** The mouse resting over something: a find, a toy, or a figure */
+  const hoverAt = (x: number, y: number) => {
+    const over = Boolean(figureAt(x, y, 10));
+    if (over !== overFigure) {
+      overFigure = over;
+      canvas.style.cursor = over || hovered ? "pointer" : "grab";
+    }
+    setHover(under(x, y));
+  };
+
+  let finger = false;
   const onDown = (e: PointerEvent) => {
+    finger = e.pointerType !== "mouse";
     canvas.setPointerCapture(e.pointerId);
     pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
     if (pointers.size === 1) {
@@ -730,7 +959,7 @@ export async function createRoom(o: RoomOptions): Promise<RoomHandle> {
     const prev = pointers.get(e.pointerId);
     if (!prev) {
       if (e.pointerType === "mouse") {
-        setHover(under(e.clientX, e.clientY));
+        hoverAt(e.clientX, e.clientY);
       }
       return;
     }
@@ -753,6 +982,12 @@ export async function createRoom(o: RoomOptions): Promise<RoomHandle> {
 
   /** A press that did not turn into a drag */
   const tap = (x: number, y: number) => {
+    // The figures first: they are small, and often stand in front of things
+    const fig = figureAt(x, y, finger ? 34 : 16);
+    if (fig) {
+      pickFigure(fig);
+      return;
+    }
     const id = under(x, y);
     const actor = id ? byId.get(id) : undefined;
     if (!actor) {
@@ -773,7 +1008,7 @@ export async function createRoom(o: RoomOptions): Promise<RoomHandle> {
     if (canvas.hasPointerCapture(e.pointerId)) {
       canvas.releasePointerCapture(e.pointerId);
     }
-    canvas.style.cursor = hovered ? "pointer" : "grab";
+    canvas.style.cursor = hovered || overFigure ? "pointer" : "grab";
     if (!had || pointers.size > 0) {
       return;
     }
@@ -848,6 +1083,26 @@ export async function createRoom(o: RoomOptions): Promise<RoomHandle> {
     },
     setFound(ids) {
       found = new Set(ids);
+      wake();
+    },
+    setFigures(ids, fresh = false) {
+      const had = figFound.size >= FIGURE_COUNT;
+      figFound = new Set(ids);
+      const all = figFound.size >= FIGURE_COUNT;
+      showFigures();
+      if (all && !had && fresh) {
+        // Out comes the gold one, and the camera goes to have a look
+        goldAt = still ? -1 : time;
+        if (!still) {
+          figs.gold.scale.setScalar(0.001);
+        }
+        figs.gold.getWorldPosition(aim);
+        selected = null;
+        goal.az = nearest(AZ + 0.5, view.az);
+        goal.el = EL;
+        goal.size = Math.min(fit, 1.6);
+        goal.target.copy(aim).setY(aim.y + 0.12);
+      }
       wake();
     },
     setInsets(left, bottom) {
