@@ -38,6 +38,7 @@ import {
   oklch,
 } from "./kit";
 import { createScreens, type Fonts } from "./screens";
+import type { Cue } from "./sound";
 
 /* Runs the room: the camera you can drag all the way round, pinch and
    scroll, the walls that drop out of its way, the pointer that finds things,
@@ -61,7 +62,8 @@ export interface RoomOptions {
       is placed by `setPose` instead of by the visitor */
   mini?: boolean;
   onHover?: (id: string | null) => void;
-  onPick?: (id: string, collect: boolean) => void;
+  /** `cue` is the gadget's own sound, if it has one */
+  onPick?: (id: string, collect: boolean, cue?: Cue) => void;
   /** The little figures already found on an earlier visit */
   figures?: string[];
   /** Show every figure's hiding place, for checking them */
@@ -1078,7 +1080,7 @@ export async function createRoom(o: RoomOptions): Promise<RoomHandle> {
       actor.clickedAt = time;
       wake();
     }
-    o.onPick?.(actor.id, actor.collect);
+    o.onPick?.(actor.id, actor.collect, actor.cue?.());
   };
 
   const onUp = (e: PointerEvent) => {

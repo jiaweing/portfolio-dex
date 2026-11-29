@@ -32,8 +32,17 @@ const STORE = "u26-room-found";
 // The things that only play, and what their tags say
 const TOYS: Record<string, string> = {
   pc: "The PC",
-  fan: "The fan",
-  yellow: "The shelf plush",
+  fan: "The desk fan",
+  bigFan: "The big fan",
+  smallFan: "The little fan",
+  aircon: "The aircon",
+  lamp: "The light stick",
+  hub: "The Nest Hub",
+  console: "The Switch",
+  speaker: "The Nest Mini",
+  camera: "The camera",
+  pocket: "The Pocket 3",
+  yellow: "The red panda plush",
   guest: "The other chair",
   plush: "The plush pile",
   neon: "The neon",
@@ -781,12 +790,18 @@ export function RoomMode({
           figuresReveal: revealFigures(),
           onFigure: collectFigure,
           onHover: setHover,
-          onPick: (id, isFind) => {
+          onPick: (id, isFind, cue) => {
+            // A gadget makes its own sound; a find's chime plays over it
+            if (cue) {
+              audio.current?.play(cue);
+            }
             if (isFind) {
               collect(id);
             } else {
               setTouched(true);
-              audio.current?.poke();
+              if (!cue) {
+                audio.current?.poke();
+              }
             }
           },
         })
