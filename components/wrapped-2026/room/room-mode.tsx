@@ -42,7 +42,7 @@ const TOYS: Record<string, string> = {
   speaker: "The Nest Mini",
   camera: "The camera",
   pocket: "The Pocket 3",
-  yellow: "The shelf plush",
+  yellow: "The red panda plush",
   guest: "The other chair",
   plush: "The plush pile",
   neon: "The neon",
