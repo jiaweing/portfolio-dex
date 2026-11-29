@@ -104,6 +104,10 @@ export function foilAt(t: number) {
   );
 }
 
+/** How fast the gradient travels along every light strip: turns a second.
+    Quick enough that the colours can be seen running along the ceiling. */
+export const FOIL_SPEED = 0.1;
+
 /** The gradient as a strip texture that can slide for ever without a seam */
 export function foilTexture(size = 256) {
   const data = new Uint8Array(size * 4);

@@ -32,6 +32,7 @@ import {
   createMats,
   easeBack,
   easeOut,
+  FOIL_SPEED,
   foilAt,
   foilSlice,
   INK_LIST,
@@ -312,8 +313,8 @@ export async function createRoom(o: RoomOptions): Promise<RoomHandle> {
     sun.intensity = DAY.sunPower + (NIGHT.sunPower - DAY.sunPower) * night;
     strip.intensity = NIGHT.strip * night;
     desk.intensity = NIGHT.desk * night;
-    strip.color.copy(foilAt(time * 0.03 + 0.55));
-    desk.color.copy(foilAt(time * 0.03 + 0.1));
+    strip.color.copy(foilAt(time * FOIL_SPEED * 0.5 + 0.55));
+    desk.color.copy(foilAt(time * FOIL_SPEED * 0.5 + 0.1));
     // The window follows the visitor's own clock, not the site's theme
     if (time - skyAt > 60) {
       skyAt = time;
@@ -670,7 +671,7 @@ export async function createRoom(o: RoomOptions): Promise<RoomHandle> {
 
     const map = mats.foil.map;
     if (map && !still) {
-      map.offset.x = time * 0.035;
+      map.offset.x = time * FOIL_SPEED;
     }
 
     for (const actor of room.actors) {
