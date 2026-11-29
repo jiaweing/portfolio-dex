@@ -100,12 +100,13 @@ export const MILESTONES: Milestone[] = [
 
 // GitHub, from the GraphQL API on 27 Nov 2026 (pull requests and issues
 // recounted on 28 Nov). Pull requests and commits are public only: most
-// contributions are private.
+// contributions are private. From 29 Nov the numbers add Jia Wei's second
+// account, amajorhq (94 contributions, 77 commits, 16 PRs in 2026).
 export const CODE_STATS = {
   contributions2025: 2045,
-  contributionsFallback: 6019,
-  pullRequests: 190,
-  commits: 1610,
+  contributionsFallback: 6279,
+  pullRequests: 216,
+  commits: 1707,
   issues: 272,
   amajorRepos: 99,
   ryuApps: 72,
