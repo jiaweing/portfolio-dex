@@ -1,6 +1,7 @@
 import {
   BoxGeometry,
   type BufferGeometry,
+  CanvasTexture,
   CatmullRomCurve3,
   CircleGeometry,
   type Color,
@@ -14,6 +15,7 @@ import {
   type Object3D,
   OctahedronGeometry,
   PlaneGeometry,
+  SRGBColorSpace,
   type Texture,
   TubeGeometry,
   Vector3,
@@ -26,6 +28,7 @@ import {
   easeBack,
   easeInOut,
   easeOut,
+  foilAt,
   foilSlice,
   INK,
   INK_LIST,
@@ -860,30 +863,179 @@ function xm5(parent: Object3D, at: V3, rotY: number) {
 
 /** The front edge of the main desk, where the cabinets on the left wall start */
 const DESK_FRONT = 0.47 + 0.4;
+/** The left end of the main desk, clear of the floor light in the corner */
+const DESK_LEFT = 0.22;
+
+/* Light that falls on things: a soft round wash laid flat on a surface. One
+   shared falloff texture, and each wash its own material, so its colour and
+   strength can move without any real-time light or shadow. */
+let washTex: CanvasTexture | undefined;
+function washTexture() {
+  if (washTex) {
+    return washTex;
+  }
+  const size = 128;
+  const c = document.createElement("canvas");
+  c.width = size;
+  c.height = size;
+  const g = c.getContext("2d");
+  if (g) {
+    const r = g.createRadialGradient(
+      size / 2,
+      size / 2,
+      0,
+      size / 2,
+      size / 2,
+      size / 2
+    );
+    r.addColorStop(0, "rgba(255,255,255,1)");
+    r.addColorStop(0.35, "rgba(255,255,255,0.55)");
+    r.addColorStop(0.7, "rgba(255,255,255,0.14)");
+    r.addColorStop(1, "rgba(255,255,255,0)");
+    g.fillStyle = r;
+    g.fillRect(0, 0, size, size);
+  }
+  washTex = new CanvasTexture(c);
+  washTex.colorSpace = SRGBColorSpace;
+  return washTex;
+}
+
+/** A wash of light, w by h, facing +z until it is turned */
+function wash(parent: Object3D, w: number, h: number, at: V3, rot?: V3) {
+  const mat = new MeshBasicMaterial({
+    map: washTexture(),
+    transparent: true,
+    depthWrite: false,
+    polygonOffset: true,
+    polygonOffsetFactor: -2,
+    polygonOffsetUnits: -2,
+    opacity: 0,
+  });
+  const mesh = plain(parent, new PlaneGeometry(w, h), mat, at, rot);
+  mesh.renderOrder = 2;
+  return mat;
+}
+
+/** Slow and never still for long: two sines that drift against each other */
+const breathe = (time: number, rate: number, phase = 0) =>
+  0.5 +
+  0.3 * Math.sin(time * rate + phase) +
+  0.2 * Math.sin(time * rate * 0.37 + phase * 2.1);
+
+/* The screens throw a soft cool light onto what is in front of them: the
+   desk under the PRISM+ and the Acer, and the floor under the TV. It dips and
+   lifts a little, slowly, the way a screen does as what is on it changes. */
+function buildScreenGlow(k: Kit) {
+  const { root, idles } = k;
+  const cool = oklch(0.86, 0.07, 235);
+  const spots = [
+    {
+      mat: wash(root, 1.15, 0.5, [1.38, 0.7726, 0.56], [-TURN, 0, 0]),
+      power: 0.24,
+    },
+    {
+      mat: wash(root, 0.66, 0.4, [3.07, 0.7726, 0.5], [-TURN, 0, 0]),
+      power: 0.2,
+    },
+    {
+      mat: wash(
+        root,
+        1.3,
+        1.0,
+        [TV_X - 0.14, 0.004, ROOM.d - 0.85],
+        [-TURN, 0, 0]
+      ),
+      power: 0.16,
+    },
+  ];
+  for (const spot of spots) {
+    spot.mat.color.copy(cool);
+  }
+  idles.push((time) => {
+    spots.forEach((spot, i) => {
+      const flicker = 0.82 + 0.18 * breathe(time, 1.6 + i * 0.4, i * 1.7);
+      spot.mat.opacity = spot.power * flicker;
+    });
+  });
+}
+
+/* The rainbow light stick: a tall bar on its own little foot, standing on the
+   floor in the corner left of the main desk. Its colour turns slowly, and the
+   light it gives off washes over the floor, both walls of the corner and the
+   end of the desk in the same colour. */
+function buildFloorLight(k: Kit) {
+  const { root, walls, foil, idles } = k;
+  const at: V3 = [0.11, 0, 0.2];
+  const tall = 1.46;
+  cyl(root, C.black, [0.09, 0.1, 0.022], at);
+  cyl(root, C.black, [0.016, 0.016, 0.05], [at[0], 0.022, at[2]]);
+  // Made lying along x and stood up, so the rainbow runs up its length
+  foil(
+    root,
+    softBox([tall, 0.045, 0.045], { r: 0.02 }),
+    [at[0], 0.07 + tall / 2, at[2]],
+    0,
+    0.6,
+    [0, 0, TURN]
+  );
+  box(root, C.black, [0.05, 0.02, 0.05], [at[0], 0.07 + tall, at[2]], {
+    r: 0.008,
+  });
+
+  const washes = [
+    // On the floor round its foot
+    {
+      mat: wash(root, 1.3, 1.3, [0.36, 0.004, 0.42], [-TURN, 0, 0]),
+      power: 0.62,
+      hue: 0.12,
+    },
+    // Up the left wall and the window wall, either side of the corner
+    {
+      mat: wash(walls.w.node, 1.2, 1.9, [0.004, 0.86, 0.36], [0, TURN, 0]),
+      power: 0.5,
+      hue: 0.3,
+    },
+    {
+      mat: wash(walls.n.node, 1.2, 1.9, [0.4, 0.86, 0.004]),
+      power: 0.5,
+      hue: 0.45,
+    },
+    // Over the left end of the desk
+    {
+      mat: wash(
+        root,
+        0.7,
+        0.7,
+        [DESK_LEFT + 0.16, 0.7725, 0.32],
+        [-TURN, 0, 0]
+      ),
+      power: 0.38,
+      hue: 0.25,
+    },
+  ];
+  idles.push((time) => {
+    const glow = 0.78 + 0.22 * breathe(time, 0.9);
+    for (const w of washes) {
+      // The same slow drift as the foil on the bar, a step behind each other
+      w.mat.color.copy(foilAt(time * 0.035 + w.hue));
+      w.mat.opacity = w.power * glow;
+    }
+  });
+}
 
 /* The main desk (window wall, left) */
 function buildMainDesk(k: Kit) {
   const { root, screens, add, foil } = k;
 
-  // It runs left almost to the wall
-  worktop(k, [2.38, 0.05, 0.8], [1.25, 0.72, DESK_FRONT - 0.4], 9);
-  for (const x of [0.16, 2.28]) {
+  // It runs left to a hand's width from the wall: the floor light stands in
+  // that corner
+  worktop(k, [2.22, 0.05, 0.8], [DESK_LEFT + 1.11, 0.72, DESK_FRONT - 0.4], 9);
+  for (const x of [DESK_LEFT + 0.1, 2.28]) {
     box(root, C.black, [0.1, 0.72, 0.08], [x, 0, 0.44]);
     box(root, C.black, [0.1, 0.03, 0.7], [x, 0, 0.46]);
   }
   // The glow behind the monitors
   foil(root, softBox([1.36, 0.06, 0.05]), [1.42, 0.8, 0.11], 0.1, 0.5);
-  // One rainbow light stick, left of the monitors. It is made lying along x
-  // and stood up, so the rainbow runs up its length.
-  box(root, C.black, [0.07, 0.02, 0.07], [0.6, 0.77, 0.13]);
-  foil(
-    root,
-    softBox([0.9, 0.04, 0.04], { r: 0.019 }),
-    [0.6, 1.24, 0.13],
-    0,
-    0.6,
-    [0, 0, TURN]
-  );
   // The Yunzii AL75: a silver aluminium case, Aifei Stealth caps in one dark
   // charcoal, and the thin light bar beside the arrows
   const yunzii = keyboard(k, root, [1.32, 0.77, 0.68], 0, {
@@ -894,8 +1046,20 @@ function buildMainDesk(k: Kit) {
     cap: oklch(0.33, 0.008, 270),
     rows: ROWS_75,
   });
-  box(yunzii, INK.cyan, [0.03, 0.004, 0.004], [0.06, 0.03, 0.066], {
-    glow: true,
+  // Its light bar breathes, and the glow under the board breathes with it
+  const backlight = new MeshBasicMaterial({ color: INK.cyan.clone() });
+  plain(
+    yunzii,
+    new BoxGeometry(0.03, 0.004, 0.004),
+    backlight,
+    [0.06, 0.032, 0.066]
+  );
+  const under = wash(root, 0.46, 0.26, [1.32, 0.7724, 0.68], [-TURN, 0, 0]);
+  under.color.copy(INK.cyan);
+  k.idles.push((time) => {
+    const b = breathe(time, 1.3, 0.4);
+    backlight.color.copy(INK.cyan).multiplyScalar(0.55 + 0.45 * b);
+    under.opacity = 0.12 + 0.16 * b;
   });
   // The desk mat, the G502 and a cup
   box(root, C.coal, [0.3, 0.006, 0.27], [1.86, 0.77, 0.68]);
@@ -903,7 +1067,7 @@ function buildMainDesk(k: Kit) {
   cyl(root, C.cream, [0.04, 0.032, 0.11], [2.1, 0.77, 0.56]);
   // The Scarlett 2i2 for the SM7B, and the XM5s put down beside it
   scarlett(root, [0.5, 0.77, 0.66], 0.35);
-  xm5(root, [0.2, 0.77, 0.68], 0.5);
+  xm5(root, [0.33, 0.77, 0.7], 0.5);
 
   // The PRISM+ Q43-QE: a 43 inch screen on two splayed feet with next to no
   // bezel. It is big enough to show two windows side by side.
@@ -1063,6 +1227,28 @@ function buildPC(k: Kit) {
       )
     );
   }
+  // Two light strips down the front edges, in a slow rainbow wave, and the
+  // colour they throw on the floor in front
+  const strips = [-1, 1].map((side) => {
+    const mat = new MeshBasicMaterial();
+    plain(pc, new BoxGeometry(0.008, 0.44, 0.006), mat, [
+      side * 0.104,
+      0.26,
+      0.252,
+    ]);
+    return mat;
+  });
+  const floorGlow = wash(root, 0.62, 0.42, [2.04, 0.004, 0.86], [-TURN, 0, 0]);
+  idles.push((time) => {
+    const b = breathe(time, 0.8, 1.1);
+    strips.forEach((mat, i) => {
+      mat.color
+        .copy(foilAt(time * 0.06 + i * 0.18))
+        .multiplyScalar(0.7 + 0.3 * b);
+    });
+    floorGlow.color.copy(foilAt(time * 0.06 + 0.09));
+    floorGlow.opacity = 0.16 + 0.14 * b;
+  });
   let pcSpin = 1.4;
   idles.push((_time, dt) => {
     pcSpin += (1.4 - pcSpin) * Math.min(1, dt * 0.8);
@@ -1114,9 +1300,9 @@ function bar(parent: Object3D, color: Color, a: V3, b: V3, w: number) {
    find that used to sit on the stream light: going live. */
 function buildMic(k: Kit) {
   const { root, add } = k;
-  const clamp: V3 = [0.1, 0.77, 0.48];
+  const clamp: V3 = [DESK_LEFT + 0.04, 0.77, 0.48];
   const post: V3 = [clamp[0], 0.86, clamp[2]];
-  const elbow: V3 = [0.44, 0.87, 0.5];
+  const elbow: V3 = [0.5, 0.87, 0.5];
   const tip: V3 = [0.86, 0.88, 0.6];
 
   // The clamp over the left edge, and the short post
@@ -1511,7 +1697,7 @@ function buildDrawersAndTheFan(k: Kit) {
 
   // The desk fan, at the back of the desk by the wall
   const desk = fan(
-    turned(root, [0.22, 0.77, 0.26], -0.6),
+    turned(root, [0.36, 0.77, 0.24], -0.6),
     [0, 0, 0],
     0.16,
     0.17
@@ -2379,6 +2565,8 @@ export function buildRoom(
   buildShell(k);
   const glass = buildWindowWall(k);
   buildMainDesk(k);
+  buildFloorLight(k);
+  buildScreenGlow(k);
   buildPC(k);
   buildMic(k);
   buildHighShelfAndItsTrophies(k);
