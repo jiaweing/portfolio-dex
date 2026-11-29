@@ -15,6 +15,8 @@ export function OpenSourceToast() {
     if (localStorage.getItem(STORAGE_KEY)) return;
 
     const isDark = resolvedTheme === "dark";
+    // On 2026 Wrapped the toast is printed: cream by day, ink at night, so
+    // it sits light exactly when the site's own toast sits dark
 
     const timer = setTimeout(() => {
       let id: string;
@@ -25,10 +27,12 @@ export function OpenSourceToast() {
         localStorage.setItem(STORAGE_KEY, "true");
       };
 
-      const githubIconSrc = isDark
+      const u26 = document.body.classList.contains("u26-chrome");
+      const lightToast = u26 ? !isDark : isDark;
+      const githubIconSrc = lightToast
         ? "/logos/github_light.svg"
         : "/logos/github_white.svg";
-      const githubBtnClass = isDark
+      const githubBtnClass = lightToast
         ? "flex cursor-pointer items-center gap-1.5 rounded-full border-0 bg-black/10 px-3 py-1.5 text-xs font-medium text-black transition-colors hover:bg-black/20"
         : "flex cursor-pointer items-center gap-1.5 rounded-full border-0 bg-white/15 px-3 py-1.5 text-xs font-medium text-white transition-colors hover:bg-white/25";
       const dismissBtnClass =
@@ -45,6 +49,7 @@ export function OpenSourceToast() {
             <span className="flex items-center justify-center gap-2">
               <a
                 className={githubBtnClass}
+                data-os-toast="github"
                 href={GITHUB_URL}
                 onClick={(e) => {
                   e.stopPropagation();
@@ -57,13 +62,14 @@ export function OpenSourceToast() {
                 <Image
                   alt="GitHub"
                   height={14}
-                  src={githubIconSrc}
+                  src={u26 ? "/logos/github_light.svg" : githubIconSrc}
                   width={14}
                 />
                 GitHub
               </a>
               <span
                 className={dismissBtnClass}
+                data-os-toast="dismiss"
                 onClick={dismiss}
                 onKeyDown={(e) => e.key === "Enter" && dismiss(e)}
                 onPointerDown={(e) => e.stopPropagation()}
@@ -76,7 +82,14 @@ export function OpenSourceToast() {
           </span>
         ),
         duration: null,
-        icon: <Image alt="GitHub" height={20} src={githubIconSrc} width={20} />,
+        icon: (
+          <Image
+            alt="GitHub"
+            height={20}
+            src={u26 ? "/logos/github_light.svg" : githubIconSrc}
+            width={20}
+          />
+        ),
       });
     }, 1000);
 

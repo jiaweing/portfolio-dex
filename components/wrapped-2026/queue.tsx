@@ -95,7 +95,8 @@ function Founded() {
           </span>
           <span>
             <b>A Major</b>
-            My own software studio. Bootstrapped, no outside money.
+            Building the foundation for AI agents. A software company for the
+            agent era. Bootstrapped, no outside money.
           </span>
         </div>
       </div>

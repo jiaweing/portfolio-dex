@@ -1,0 +1,211 @@
+/* The 2026 Wrapped announcement bar, printed like the page it links to:
+   dotted cream paper, a thick ink rule, the page's display face for the name,
+   its marker hand for the aside and a chunky button with a hard offset
+   shadow. Night print in dark mode. The seasonal greetings keep their look. */
+
+.u26-bar {
+  --u26b-ink: oklch(0.2 0.02 62);
+  --u26b-ink-2: oklch(0.255 0.022 62);
+  --u26b-paper: oklch(0.955 0.032 88);
+  --u26b-paper-3: oklch(0.985 0.016 90);
+  --u26b-pink: oklch(0.699 0.226 351.9);
+  --u26b-lime: oklch(0.938 0.2 122.8);
+  --u26b-cyan: oklch(0.878 0.138 202.9);
+
+  /* Day print */
+  --u26b-bg: var(--u26b-paper);
+  --u26b-dots: color-mix(in oklch, var(--u26b-ink) 14%, transparent);
+  --u26b-fg: var(--u26b-ink);
+  --u26b-line: var(--u26b-ink);
+  --u26b-shade: var(--u26b-ink);
+
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 58px;
+  padding: 10px 60px;
+  color: var(--u26b-fg);
+  font-family: var(--font-u26-body), ui-sans-serif, system-ui, sans-serif;
+  font-size: 15px;
+  font-weight: 700;
+  font-stretch: 90%;
+  line-height: 1.1;
+  background-color: var(--u26b-bg);
+  background-image: radial-gradient(var(--u26b-dots) 1.3px, transparent 1.6px);
+  background-size: 14px 14px;
+  border-bottom: 3px solid var(--u26b-line);
+  user-select: none;
+}
+
+.dark .u26-bar {
+  /* Night print */
+  --u26b-bg: var(--u26b-ink);
+  --u26b-dots: color-mix(in oklch, var(--u26b-paper) 12%, transparent);
+  --u26b-fg: var(--u26b-paper);
+  --u26b-line: var(--u26b-paper);
+  --u26b-shade: var(--u26b-pink);
+}
+
+.u26-bar-link {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+  color: inherit;
+  text-decoration: none;
+  white-space: nowrap;
+  outline: none;
+}
+
+/* The name sits on a lime marker stripe, set in the page's display face */
+.u26-bar-name {
+  padding: 4px 9px 3px;
+  color: var(--u26b-ink);
+  font-family: var(--font-u26-display), "Arial Black", sans-serif;
+  font-size: 15px;
+  font-weight: 400;
+  letter-spacing: 0.01em;
+  text-transform: uppercase;
+  background: var(--u26b-lime);
+  border: 2.5px solid var(--u26b-ink);
+  border-radius: 8px;
+  box-shadow: 3px 3px 0 var(--u26b-shade);
+  rotate: -2deg;
+}
+
+.dark .u26-bar-name {
+  border-color: var(--u26b-paper);
+}
+
+.u26-bar-aside {
+  font-family: var(--font-u26-hand), "Comic Sans MS", cursive;
+  font-size: 19px;
+  font-weight: 400;
+}
+
+.u26-bar-cta {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-left: 8px;
+  padding: 6px 13px;
+  color: var(--u26b-ink);
+  font-size: 14px;
+  font-weight: 800;
+  background: var(--u26b-pink);
+  border: 2.5px solid var(--u26b-ink);
+  border-radius: 11px;
+  box-shadow: 3px 3px 0 var(--u26b-ink);
+  transition:
+    translate 140ms ease,
+    box-shadow 140ms ease;
+}
+
+.dark .u26-bar-cta {
+  box-shadow: 3px 3px 0 var(--u26b-paper);
+}
+
+.u26-bar-link:hover .u26-bar-cta,
+.u26-bar-link:focus-visible .u26-bar-cta {
+  translate: -2px -2px;
+  box-shadow: 5px 5px 0 var(--u26b-ink);
+}
+
+.dark .u26-bar-link:hover .u26-bar-cta,
+.dark .u26-bar-link:focus-visible .u26-bar-cta {
+  box-shadow: 5px 5px 0 var(--u26b-paper);
+}
+
+.u26-bar-link:active .u26-bar-cta {
+  translate: 1px 1px;
+  box-shadow: 1px 1px 0 var(--u26b-ink);
+}
+
+.u26-bar-link:focus-visible .u26-bar-name {
+  outline: 3px solid var(--u26b-cyan);
+  outline-offset: 3px;
+}
+
+.u26-bar-spark {
+  flex: none;
+  width: 22px;
+  height: 22px;
+  stroke: var(--u26b-ink);
+}
+
+.dark .u26-bar-spark {
+  stroke: var(--u26b-paper);
+}
+
+.u26-bar-spark-pink {
+  fill: var(--u26b-pink);
+  rotate: -12deg;
+}
+
+.u26-bar-spark-cyan {
+  fill: var(--u26b-cyan);
+  rotate: 14deg;
+}
+
+.u26-bar-close {
+  position: absolute;
+  top: 50%;
+  right: 18px;
+  display: grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  color: var(--u26b-ink);
+  background: var(--u26b-paper-3);
+  border: 2px solid var(--u26b-ink);
+  border-radius: 999px;
+  translate: 0 -50%;
+  transition: background-color 140ms ease;
+}
+
+.u26-bar-close:hover {
+  background: var(--u26b-cyan);
+}
+
+@media (max-width: 639px) {
+  .u26-bar {
+    justify-content: flex-start;
+    min-height: 52px;
+    padding: 8px 52px 8px 16px;
+    font-size: 14px;
+  }
+
+  .u26-bar-link {
+    gap: 8px;
+  }
+
+  .u26-bar-name {
+    font-size: 13px;
+  }
+
+  .u26-bar-aside {
+    font-size: 17px;
+  }
+
+  .u26-bar-cta,
+  .u26-bar-spark {
+    display: none;
+  }
+
+  .u26-bar-close {
+    right: 14px;
+  }
+}
+
+/* The fixed blur at the top of the page starts under the bar */
+.site-edge-blur-top {
+  translate: 0 var(--site-bar, 0px);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .u26-bar-cta,
+  .u26-bar-close {
+    transition: none;
+  }
+}

@@ -3,7 +3,9 @@
 import { AnimatePresence, motion } from "framer-motion";
 import { XIcon } from "lucide-react";
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
+import { WrappedBar2026 } from "@/components/wrapped/wrapped-bar-2026";
 import {
   SEASONAL_EVENT,
   type SeasonalEffect,
@@ -150,10 +152,16 @@ function pickAnnouncement(
 }
 
 export function WrappedBanner({
-  onHoverChange,
+  placement = "float",
 }: {
-  onHoverChange?: (isHovered: boolean) => void;
+  /**
+   * "bar" is the full width bar at the top of the page flow, which only shows
+   * the Wrapped announcement. "float" is the pill in the header, which shows
+   * the seasonal greetings.
+   */
+  placement?: "bar" | "float";
 }) {
+  const pathname = usePathname();
   const [announcement, setAnnouncement] = useState<Announcement | null>(null);
 
   useEffect(() => {
@@ -193,11 +201,32 @@ export function WrappedBanner({
     setAnnouncement(null);
   };
 
-  if (!announcement) return null;
+  if (!announcement) {
+    return null;
+  }
+  // The 2026 page is the destination, so it shows no announcement at all
+  if (pathname === "/2026") {
+    return null;
+  }
+  if (announcement.isWrapped !== (placement === "bar")) {
+    return null;
+  }
 
-  // Only the Wrapped announcement drives the rainbow page border on hover
-  const hover = announcement.isWrapped ? onHoverChange : undefined;
   const href = announcement.href;
+
+  // The Wrapped announcement is a bar printed like the 2026 page it opens
+  if (announcement.isWrapped && href) {
+    return (
+      <WrappedBar2026
+        after={announcement.after}
+        before={announcement.before}
+        highlight={announcement.highlight}
+        href={href}
+        onDismiss={handleDismiss}
+      />
+    );
+  }
+
   const wrap = (children: React.ReactNode) =>
     href ? (
       <Link className="group relative block w-fit rounded-xl" href={href}>
@@ -219,11 +248,7 @@ export function WrappedBanner({
           <>
             {/* Border Container */}
             <div className="relative overflow-hidden rounded-xl">
-              <div
-                className="relative flex w-fit items-center gap-2 rounded-xl px-4 py-3 pr-10 font-medium text-sm transition-colors"
-                onMouseEnter={() => hover?.(true)}
-                onMouseLeave={() => hover?.(false)}
-              >
+              <div className="relative flex w-fit items-center gap-2 rounded-xl px-4 py-3 pr-10 font-medium text-sm transition-colors">
                 {/* Icon Shimmer Gradient Definition */}
                 <svg className="absolute h-0 w-0">
                   <defs>
