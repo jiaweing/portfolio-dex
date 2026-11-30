@@ -1,9 +1,10 @@
 import { easeInOutCubic } from "@/lib/math";
-import { box, cyl, INK } from "../kit";
+import { box, cyl, INK, type V3 } from "../kit";
 import { arc, squash } from "../motion";
 import { redPanda } from "../plushies";
 import { C, type Kit, TURN } from "./base";
 import { buildShelfCorner } from "./shelf-corner";
+import { top } from "./toys";
 import { group, part, picture, turnedPart } from "./util";
 
 /* The high shelf in the corner over the main desk, and its trophies */
@@ -12,12 +13,24 @@ export function buildHighShelfAndItsTrophies(k: Kit) {
   const n = walls.n.node;
   const w = walls.w.node;
 
-  box(n, C.trim, [1.42, 0.04, 0.28], [0.71, 2.2, 0.14]);
+  const board: V3 = [1.42, 0.04, 0.28];
+  box(
+    top(k, "shelf", n, board, [0.71, 2.2, 0.14], "n"),
+    C.trim,
+    board,
+    [0, 0, 0]
+  );
   for (const x of [0.34, 0.84, 1.34]) {
     box(n, C.trim, [0.03, 0.12, 0.2], [x, 2.08, 0.1]);
   }
   // It turns the corner and runs on a little way
-  box(w, C.trim, [0.28, 0.04, 1.0], [0.14, 2.2, 0.78]);
+  const side: V3 = [0.28, 0.04, 1.0];
+  box(
+    top(k, "shelfSide", w, side, [0.14, 2.2, 0.78], "w"),
+    C.trim,
+    side,
+    [0, 0, 0]
+  );
   box(w, C.trim, [0.2, 0.12, 0.03], [0.1, 2.08, 1.2]);
   buildShelfCorner(k);
 

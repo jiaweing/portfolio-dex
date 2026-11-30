@@ -18,6 +18,7 @@ export function buildMainDesk(k: Kit) {
   // that corner
   standingDesk(
     k,
+    "desk",
     [2.22, 0.05, 0.8],
     [DESK_LEFT + 1.11, 0.72, DESK_FRONT - 0.4],
     [DESK_LEFT + 0.1, 2.28]

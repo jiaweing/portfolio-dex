@@ -64,7 +64,7 @@ export function createLoop(
   const moveActor = (actor: Actor, ease: Ease) => {
     const want = actor.id === st.hovered || actor.id === st.selected ? 1 : 0;
     actor.hover += (want - actor.hover) * ease(12);
-    actor.root.position.y = actor.baseY + actor.hover * 0.05;
+    actor.root.position.y = actor.baseY + actor.hover * actor.lift + actor.bump;
     const hot = actor.id === st.hovered ? mats.hot : mats.solid;
     for (const mesh of paint.get(actor.id) ?? []) {
       mesh.material = hot;

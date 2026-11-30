@@ -188,15 +188,16 @@ export function buildShelfCorner(k: Kit) {
 
   // The trailing plant: a cream pot, a mound of leaves, one vine over the
   // front edge of the shelf and one off its end
+  const green = group(w, [0, 0, 0]);
   const pot: V3 = [0.15, top, 1.17];
-  cyl(w, C.cream, [0.058, 0.044, 0.08], pot, { r: 0.008 });
-  cyl(w, C.woodDark, [0.05, 0.05, 0.008], [pot[0], top + 0.074, pot[2]]);
+  cyl(green, C.cream, [0.058, 0.044, 0.08], pot, { r: 0.008 });
+  cyl(green, C.woodDark, [0.05, 0.05, 0.008], [pot[0], top + 0.074, pot[2]]);
   const greens = [C.leaf, oklch(0.6, 0.14, 152), oklch(0.78, 0.15, 132)];
   for (let i = 0; i < 11; i++) {
     const a = i * 2.4;
     const out = 0.012 + 0.045 * (i / 10);
     const leaf = ball(
-      w,
+      green,
       greens[i % 3],
       0.027,
       [
@@ -234,7 +235,7 @@ export function buildShelfCorner(k: Kit) {
     color: Color
   ) => {
     const leaf = ball(
-      w,
+      green,
       color,
       0.026,
       overFront
@@ -250,7 +251,7 @@ export function buildShelfCorner(k: Kit) {
   };
   vines.forEach((points, v) => {
     const path = new CatmullRomCurve3(points.map((q) => new Vector3(...q)));
-    shape(w, new TubeGeometry(path, 28, 0.0045, 6, false), STEM, [0, 0, 0]);
+    shape(green, new TubeGeometry(path, 28, 0.0045, 6, false), STEM, [0, 0, 0]);
     const n = points.length * 2 - 1;
     for (let i = 1; i < n; i++) {
       // Out to one side of the stem and the other, in turn
@@ -261,5 +262,13 @@ export function buildShelfCorner(k: Kit) {
         greens[(i + v) % 3]
       );
     }
+  });
+  toy(k, "plant", green, {
+    hit: [0.22, 0.62, 0.24],
+    hitAt: [0.2, top - 0.1, 1.22],
+    move: "jump",
+    cue: "rustle",
+    wall: "w",
+    zoom: 1.8,
   });
 }

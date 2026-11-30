@@ -11,7 +11,7 @@ import { group, part, spun, turned } from "./util";
 export function buildFootOfTheBed(k: Kit) {
   const { root } = k;
   const x = 2.06;
-  alexDrawers(turned(root, [x, 0, D], TURN), 0);
+  alexDrawers(k, "alexBed", turned(root, [x, 0, D], TURN), 0);
   const top = ALEX.h;
   const chalk = oklch(0.95, 0.006, 90);
 
