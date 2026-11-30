@@ -63,6 +63,34 @@ export function createChecking(c: Core): Pick<Core, "claimHandles"> {
             actor?.react?.(p, p * (actor?.dur ?? 0));
             wake();
           },
+          /** Press a thing by name, as a click on it would */
+          tap(id: string) {
+            const actor = c.byId.get(id);
+            if (!actor) {
+              return;
+            }
+            actor.tap?.();
+            c.room.secrets.press(id);
+            actor.clickedAt = st.time;
+            o.onPick?.(id, false, actor.cue?.());
+            wake();
+          },
+          /** Shake the room, as a hard drag from side to side would */
+          shake() {
+            c.room.secrets.shake();
+            wake();
+          },
+          /** Jump the room's clock on by some seconds, to get to a moment
+              of a reaction or a secret without waiting for it */
+          warp(seconds: number) {
+            st.time += seconds;
+            c.room.secrets.ahead += seconds;
+            wake();
+          },
+          /** Every thing that can be pressed, by name */
+          things() {
+            return [...c.byId.keys()];
+          },
           /** Where a thing's name tag sits, to point the camera at it */
           where(id: string) {
             return c.byId.get(id)?.anchor.toArray();

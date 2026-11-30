@@ -100,7 +100,26 @@ export function createPanels(data: WrappedData, type: Type) {
 
   /* The third screen on the main desk, stood on its end: work in progress,
      drawn as bars */
-  const code = screen(340, 600, (ctx) => {
+  const code = screen(340, 600, (ctx, p) => {
+    if (p < 0) {
+      // It has crashed (the coffee, in secrets/coffee): a sad face on blue
+      ctx.fillStyle = P.indigo;
+      ctx.fillRect(0, 0, 340, 600);
+      ctx.fillStyle = P.paper3;
+      fillDisc(ctx, 96, 150, 13);
+      fillDisc(ctx, 96, 232, 13);
+      ctx.strokeStyle = P.paper3;
+      ctx.lineWidth = 15;
+      ctx.lineCap = "round";
+      ctx.beginPath();
+      ctx.arc(268, 191, 82, Math.PI * 0.72, Math.PI * 1.28);
+      ctx.stroke();
+      [210, 150, 180, 110].forEach((wide, i) => {
+        round(ctx, 60, 350 + i * 44, wide, 15, 7.5);
+        ctx.fill();
+      });
+      return;
+    }
     ctx.fillStyle = P.ink2;
     ctx.fillRect(0, 0, 340, 600);
     ctx.fillStyle = P.ink3;

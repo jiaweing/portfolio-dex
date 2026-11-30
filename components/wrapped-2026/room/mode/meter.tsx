@@ -3,12 +3,15 @@
 import type { Vars } from "../../parts";
 import { FIGURE_COUNT } from "../figure-ids";
 import { MusicToggle } from "../music-toggle";
+import type { SecretId } from "../secrets";
 import { FigureFace, GLYPH_STROKE } from "./glyphs";
+import { SecretsPill } from "./secrets-pill";
 
 export function Meter({
   found,
   total,
   figures,
+  secrets,
   sound,
   onSound,
 }: {
@@ -16,6 +19,8 @@ export function Meter({
   total: number;
   /** Little figures found; the count stays a secret until the first */
   figures: number;
+  /** The secrets that are out; their count stays a secret the same way */
+  secrets: SecretId[];
   sound: boolean;
   onSound: () => void;
 }) {
@@ -47,6 +52,7 @@ export function Meter({
           <span className="sr-only">little figures found</span>
         </p>
       ) : null}
+      {secrets.length > 0 ? <SecretsPill found={secrets} /> : null}
       <MusicToggle />
       <button
         aria-label={sound ? "Turn sound effects off" : "Turn sound effects on"}

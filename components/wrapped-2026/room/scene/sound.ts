@@ -11,6 +11,7 @@ import type { LiveSfx } from "../live";
 import { deviceCues } from "./sound/cues-devices";
 import { gadgetCues } from "./sound/cues-gadgets";
 import { liveCues } from "./sound/cues-live";
+import { secretCues } from "./sound/cues-secrets";
 import { thingCues } from "./sound/cues-things";
 import { createFans } from "./sound/fans";
 import type { Cue, CuePlay, Wave } from "./sound/types";
@@ -59,6 +60,7 @@ export function createSound() {
     ...gadgetCues(voice, fans),
     ...deviceCues(voice, fans),
     ...thingCues(voice),
+    ...secretCues(voice),
   };
 
   const live = liveCues(voice);
@@ -104,6 +106,14 @@ export function createSound() {
       note(659.25, 0.09, 0.16);
       note(783.99, 0.18, 0.18);
       note(1046.5, 0.27, 0.34, "triangle", 0.08);
+    },
+    /** One of the room's secrets came out: the same climb, in a minor key */
+    secret() {
+      note(659.25, 0, 0.14);
+      note(783.99, 0.1, 0.14);
+      note(987.77, 0.2, 0.14);
+      note(1318.5, 0.3, 0.5, "triangle", 0.08);
+      note(1975.5, 0.38, 0.5, "sine", 0.03);
     },
     /** The last find */
     fanfare() {

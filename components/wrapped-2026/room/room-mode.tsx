@@ -9,6 +9,7 @@ import "./styles/fallback.css";
 import "./styles/phones.css";
 import "./styles/figures.css";
 import "./styles/live.css";
+import "./styles/secrets.css";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { findEgg } from "@/lib/easter-eggs";
 import type { WrappedData } from "../types";
@@ -35,6 +36,7 @@ import { useCardInsets } from "./mode/use-card-insets";
 import { useEscape } from "./mode/use-escape";
 import { useLiveEvents } from "./mode/use-live-events";
 import { useRoomScene } from "./mode/use-room-scene";
+import { useSecrets } from "./mode/use-secrets";
 import type { RoomHandle } from "./scene/core/types";
 import { createSound, type Sound } from "./scene/sound";
 
@@ -178,6 +180,12 @@ export function RoomMode({
     return () => window.clearTimeout(t);
   }, [toast]);
 
+  const { secrets, secretsRef, collectSecret } = useSecrets({
+    handle,
+    audio,
+    setToast,
+  });
+
   const { onLive, onBeat, call, playLive, skipLive } = useLiveEvents({
     handle,
     audio,
@@ -199,9 +207,11 @@ export function RoomMode({
     handle,
     audio,
     figuresRef,
+    secretsRef,
     readyRef,
     collect,
     collectFigure,
+    collectSecret,
     onLive,
     onBeat,
     setHover,
@@ -321,6 +331,7 @@ export function RoomMode({
             figures={figures.length}
             found={found.length}
             onSound={toggleSound}
+            secrets={secrets}
             sound={sound}
             total={items.length}
           />

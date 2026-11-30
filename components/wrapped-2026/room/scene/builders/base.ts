@@ -9,6 +9,7 @@ import type {
 import { DEG } from "@/lib/math";
 import { type Mats, oklch, type V3 } from "../kit";
 import type { Screens } from "../screens";
+import type { Hub } from "../secrets/hub";
 import type { Cue } from "../sound/types";
 
 /* The room's shared shapes: its size, its walls, its colours, the kit every
@@ -99,7 +100,9 @@ export interface Kit {
   /** True in December, when the room is dressed up */
   festive: boolean;
   /** Things a later builder may want to dress up */
-  refs: { bigPlush?: Group; monitor?: Group; door?: Group };
+  refs: { bigPlush?: Group; monitor?: Group; door?: Group; plant?: Group };
+  /** Where the room's secrets listen, and say they are out */
+  secrets: Hub;
   mats: Mats;
   screens: Screens;
   logos: Logos;

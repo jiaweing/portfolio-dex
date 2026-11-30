@@ -1,7 +1,8 @@
 import { easeInOutCubic } from "@/lib/math";
-import { box, INK, type V3 } from "../kit";
+import { box, type V3 } from "../kit";
 import { arc } from "../motion";
 import { elephant, nibble } from "../plushies";
+import { buildWoods } from "../secrets/woods";
 import { C, CHEST, type Kit, TURN, W } from "./base";
 import { envelope, fan, switchedFan } from "./props";
 import { swinger, toy } from "./toys";
@@ -20,22 +21,9 @@ export function buildWardrobe(k: Kit) {
   // back one, each with a long recessed pull
   box(root, C.trim, [0.035, 0.03, 0.96], [face - 0.012, 2.02, z0 + 0.5]);
   box(root, C.trim, [0.035, 0.03, 0.96], [face - 0.012, 0.06, z0 + 0.5]);
-  // What hangs inside, behind the near door: the dark of the cupboard and
-  // a rail of shirts
-  box(root, C.coal, [0.004, 1.86, 0.47], [face + 0.008, 0.12, z0 + 0.27]);
-  const shirts = [C.black, INK.indigo, C.cream, C.teal, C.black, INK.pink];
-  shirts.forEach((ink, i) => {
-    box(
-      root,
-      ink,
-      [0.003, 0.62, 0.058],
-      [face + 0.005, 1.2, z0 + 0.09 + i * 0.072],
-      {
-        r: 0.001,
-      }
-    );
-  });
-  box(root, C.grey, [0.003, 0.014, 0.44], [face + 0.005, 1.84, z0 + 0.27]);
+  // What hangs inside, behind the near door: a rail of shirts, and what is
+  // behind those
+  const reach = buildWoods(k, face, z0);
   // The doors are one thing to press. The near one slides along over the
   // far one and back.
   const robe = group(root, [0, 0, 0], true);
@@ -57,6 +45,7 @@ export function buildWardrobe(k: Kit) {
     ...swinger(
       (open) => {
         near.position.z = z0 + 0.27 + 0.44 * open;
+        reach(open);
       },
       "slide",
       "slide"
@@ -75,7 +64,7 @@ export function buildWardrobe(k: Kit) {
   toy(
     k,
     "elephant",
-    elephant(root, [W - 0.2, 2.1, z0 + 0.12], 0.085, -TURN + 0.5),
+    elephant(root, [W - 0.22, 2.1, z0 + 0.22], 0.085, -TURN + 0.5),
     {
       hit: [0.22, 0.24, 0.22],
       hitAt: [0, 0.1, 0],

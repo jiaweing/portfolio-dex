@@ -7,15 +7,18 @@ import type { LiveCall, LiveNow, Toast } from "./types";
 export function ToastNote({ toast }: { toast: Toast }) {
   return (
     <output
-      className={`u26-room-toast ${toast.big ? "u26-room-toast--big" : ""}`}
+      className={`u26-room-toast ${toast.big ? "u26-room-toast--big" : ""} ${toast.secret ? "u26-room-toast--secret" : ""}`}
     >
       {toast.big ? (
         <span className="u26-tag u26-room-toast-tag">Achievement unlocked</span>
       ) : null}
+      {toast.secret ? (
+        <span className="u26-tag u26-room-toast-tag">{toast.secret}</span>
+      ) : null}
       {toast.live && !toast.big ? (
         <i aria-hidden="true" className="u26-room-live-dot" />
       ) : null}
-      {toast.big || toast.live ? null : <FigureFace />}
+      {toast.big || toast.live || toast.secret ? null : <FigureFace />}
       <span className="u26-room-toast-title">{toast.title}</span>
       {toast.body ? (
         <span className="u26-room-toast-body">{toast.body}</span>

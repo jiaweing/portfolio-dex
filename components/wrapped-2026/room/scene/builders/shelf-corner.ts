@@ -189,6 +189,7 @@ export function buildShelfCorner(k: Kit) {
   // The trailing plant: a cream pot, a mound of leaves, one vine over the
   // front edge of the shelf and one off its end
   const green = group(w, [0, 0, 0]);
+  k.refs.plant = green;
   const pot: V3 = [0.15, top, 1.17];
   cyl(green, C.cream, [0.058, 0.044, 0.08], pot, { r: 0.008 });
   cyl(green, C.woodDark, [0.05, 0.05, 0.008], [pot[0], top + 0.074, pot[2]]);
