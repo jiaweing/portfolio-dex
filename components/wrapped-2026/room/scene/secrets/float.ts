@@ -47,6 +47,8 @@ export function buildFloat(k: Kit) {
       hub.mood.glow = 0;
       hub.show = null;
       at = -1;
+      // If the clock was jumped past the landing, it is told here
+      hub.found("float");
       return;
     }
     movers.forEach((actor, i) => {

@@ -90,7 +90,8 @@ export function createHub(had: readonly string[] = []): Hub {
 }
 
 /** Calls `then` when one of `ids` has been pressed `count` times inside
-    `within` seconds */
+    `within` seconds. By the clock on the wall: the room's own stands still
+    when motion is turned off, and then no press would ever be too late. */
 export function streak(
   hub: Hub,
   ids: string[],
@@ -103,7 +104,8 @@ export function streak(
     if (!ids.includes(id)) {
       return;
     }
-    times = [...times.filter((t) => hub.time - t < within), hub.time];
+    const now = hub.wall();
+    times = [...times.filter((t) => now - t < within), now];
     if (times.length >= count) {
       times = [];
       then();
@@ -122,8 +124,8 @@ export function pair(
   let at = Number.NEGATIVE_INFINITY;
   hub.presses.push((id) => {
     if (id === first) {
-      at = hub.time;
-    } else if (id === second && hub.time - at < within) {
+      at = hub.wall();
+    } else if (id === second && hub.wall() - at < within) {
       at = Number.NEGATIVE_INFINITY;
       then();
     }

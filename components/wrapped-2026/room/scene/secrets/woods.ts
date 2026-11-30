@@ -12,6 +12,11 @@ import { box, cyl, INK, oklch } from "../kit";
    flat, in layers a hair apart, inside the thickness of the door.
    `face` is the front of the wardrobe and `z0` where it starts along the
    wall. Hands back what the door calls as it slides, 0 shut to 1 open. */
+/** The layer the pointer looks on (as `add` sets it), and one that nothing
+    looks on: 0 is drawn, and 2 is where the little figures are looked for */
+const PRESSED = 1;
+const UNSEEN = 3;
+
 export function buildWoods(k: Kit, face: number, z0: number) {
   const hub = k.secrets;
   const { root } = k;
@@ -146,12 +151,11 @@ export function buildWoods(k: Kit, face: number, z0: number) {
     }
   });
 
-  // The shirts can only be reached while the door is out of their way
+  // The shirts can only be pressed while the door is out of their way: with
+  // it shut, the part that takes the press is off the pointer's layer
   const press = k.actors.find((a) => a.id === "shirts")?.hit;
   const reach = (open: number) => {
-    if (press) {
-      press.position.x = open > 0.85 ? face - 0.08 : face + 0.3;
-    }
+    press?.layers.set(open > 0.85 ? PRESSED : UNSEEN);
   };
   reach(0);
   return reach;

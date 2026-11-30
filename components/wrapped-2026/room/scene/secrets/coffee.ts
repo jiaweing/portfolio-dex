@@ -113,7 +113,11 @@ function grown(k: Kit) {
   let placed = false;
   let at = -1;
   pair(hub, "mug", "plant", HELD, () => {
-    if (hub.had.has("grow") && at < 0) {
+    if (at >= 0) {
+      // Growing as it is
+      return;
+    }
+    if (hub.had.has("grow")) {
       // Already grown: it only gets told again
       hub.found("grow");
       return;
