@@ -1,12 +1,12 @@
 /* The sounds of the room's secrets. Louder than a press on a gadget: each
    of these is the room doing something on its own. */
 
+import { DANCE } from "../../secrets";
 import type { CuePlay } from "./types";
 import type { Voice } from "./voice";
 
-/** The beat of the dance: scene/secrets/dance keeps the same time */
-const BEAT = 0.48;
-const BARS = 4;
+const BEAT = DANCE.beat;
+const BARS = DANCE.beats / 4;
 
 // A minor, an octave apart for the bass and the tune
 const A = 220;

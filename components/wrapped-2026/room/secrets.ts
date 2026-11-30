@@ -47,6 +47,10 @@ export const SECRETS = [
   },
 ] as const;
 
+/** The dance: seconds a beat, and how many beats. The room hops to it and
+    the sound is written to it, so both read it from here. */
+export const DANCE = { beat: 0.48, beats: 16 };
+
 export type SecretId = (typeof SECRETS)[number]["id"];
 export const SECRET_IDS = SECRETS.map((s) => s.id);
 export const SECRET_COUNT = SECRETS.length;

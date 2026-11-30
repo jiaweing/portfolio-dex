@@ -1,4 +1,5 @@
 import { easeOutCubic, hash } from "@/lib/math";
+import { DANCE } from "../../secrets";
 import type { Actor, Kit } from "../builders/base";
 import { part } from "../builders/util";
 import { arc } from "../motion";
@@ -9,9 +10,11 @@ import { loose, streak } from "./hub";
    everything loose in the room hops in time, half of it on one beat and
    half on the next. Sixteen beats, then the room is as it was. */
 
-/** Seconds a beat, and how many: the sound (cues-secrets) keeps the same */
-export const BEAT = 0.48;
-export const BEATS = 16;
+const { beat: BEAT, beats: BEATS } = DANCE;
+/** How much of the room's own light goes, and the seconds it takes to come
+    back at the end */
+const DIM = 0.55;
+const UP = 0.6;
 
 export function buildDance(k: Kit) {
   const hub = k.secrets;
@@ -41,21 +44,25 @@ export function buildDance(k: Kit) {
     const beat = Math.floor(t / BEAT);
     const into = t / BEAT - beat;
     if (beat >= BEATS) {
+      // The last hit of the music: everything lands and the lights come up
+      const up = part(t, BEATS * BEAT, BEATS * BEAT + UP);
       for (const actor of movers) {
         actor.bump = 0;
       }
       hub.mood.night = null;
-      hub.mood.light = 1;
-      hub.mood.glow = 0;
-      hub.show = null;
-      at = -1;
-      // Told once it is over, so the note does not cover the dancing
-      hub.found("bass");
+      hub.mood.light = 1 - DIM * (1 - up);
+      hub.mood.glow = 2.6 * (1 - up) ** 2;
+      if (up >= 1) {
+        hub.show = null;
+        at = -1;
+        // Told once it is over, so the note does not cover the dancing
+        hub.found("bass");
+      }
       return;
     }
     hub.mood.night = 1;
     // Most of the room's own light goes, so the strips do the lighting
-    hub.mood.light = 1 - 0.55 * part(t, 0, 0.5);
+    hub.mood.light = 1 - DIM * part(t, 0, 0.5);
     hub.mood.glow = 2.6 * (1 - into) ** 2;
     // A new colour on every beat, snapped to rather than drifted to
     hub.mood.rush = (beat + easeOutCubic(part(into, 0, 0.25))) * 0.21;
