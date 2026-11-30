@@ -224,48 +224,93 @@ export function buildMainDesk(k: Kit) {
     }).position.set(...at);
   }
 
-  // The iPhone 14 Pro Max on its stand: the Dynamic Island on the screen
-  // and the square bump with three cameras on the back
+  // The iPhone 14 Pro Max, a little bigger than life so it reads from across
+  // the room, on a MagSafe stand: a round foot, a stem and the puck it clings
+  // to. Black glass in a steel band with round corners, the Dynamic Island
+  // and a lock screen on the front, and on the back the square camera bump
+  // with its three lenses.
   const phone = group(root, [1.63, 0.77, 0.52], true);
-  box(phone, C.coal, [0.09, 0.02, 0.09], [0, 0, 0]);
-  const handset = group(phone, [0, 0.02, 0], true);
-  handset.rotation.set(0, -0.2, 0);
+  phone.rotation.y = -0.2;
+  const steel = oklch(0.56, 0.008, 270);
+  const silver = oklch(0.86, 0.006, 250);
+  cyl(phone, silver, [0.042, 0.046, 0.009], [0, 0, 0], { r: 0.003 });
+  rod(phone, silver, [0, 0.009, -0.014], [0, 0.124, -0.038], 0.006);
+  cyl(phone, silver, [0.029, 0.029, 0.007], [0, 0, 0], {
+    rot: [TURN - 0.22, 0, 0],
+    r: 0.002,
+  }).position.set(0, 0.126, -0.031);
+  const LIFT = 0.03;
+  const handset = group(phone, [0, LIFT, 0], true);
   const slab = group(handset, [0, 0, 0], true);
   slab.rotation.x = -0.22;
-  box(slab, C.black, [0.08, 0.165, 0.009], [0, 0, 0], { corner: 0.012 });
+  const IP = { w: 0.094, h: 0.196, t: 0.0105 };
+  box(slab, steel, [IP.w, IP.h, IP.t], [0, 0, 0], { r: 0.004, corner: 0.02 });
+  for (const side of [1, -1]) {
+    // Glass on both faces, a hair inside the band
+    box(
+      slab,
+      C.black,
+      [IP.w - 0.004, IP.h - 0.004, 0.001],
+      [0, 0.002, (side * IP.t) / 2],
+      { corner: 0.018 }
+    );
+  }
   picture(
     slab,
     screens.phone.tex,
-    0.072,
-    0.156,
-    [0, 0.0825, 0.0048],
+    IP.w - 0.009,
+    IP.h - 0.009,
+    [0, IP.h / 2, IP.t / 2 + 0.0012],
     0,
     false,
-    0.01
+    0.0155
   );
-  box(slab, C.black, [0.02, 0.006, 0.002], [0, 0.149, 0.0055], { r: 0.0009 });
-  box(slab, C.coal, [0.036, 0.036, 0.004], [-0.016, 0.12, -0.0062], {
-    r: 0.002,
-    corner: 0.008,
-  });
-  for (const [x, y] of [
-    [-0.025, 0.146],
-    [-0.025, 0.128],
-    [-0.008, 0.137],
+  // The side keys: power on the right, and the switch and two volume keys
+  // on the left
+  box(slab, steel, [0.002, 0.03, 0.004], [IP.w / 2, IP.h * 0.6, 0]);
+  for (const [y, tall] of [
+    [0.78, 0.01],
+    [0.68, 0.018],
+    [0.57, 0.018],
   ]) {
-    cyl(slab, C.black, [0.0068, 0.0068, 0.004], [x, y, -0.008], {
-      rot: [TURN, 0, 0],
-    });
+    box(slab, steel, [0.002, tall, 0.004], [-IP.w / 2, IP.h * y, 0]);
   }
+  // The camera bump, top left as you look at the back
+  const camX = IP.w / 2 - 0.029;
+  const camY = IP.h - 0.058;
+  box(slab, C.coal, [0.046, 0.046, 0.004], [camX, camY, -IP.t / 2 - 0.002], {
+    r: 0.002,
+    corner: 0.012,
+  });
+  for (const [dx, dy] of [
+    [0.0105, 0.035],
+    [0.0105, 0.012],
+    [-0.0105, 0.0235],
+  ]) {
+    const at: V3 = [camX + dx, camY + dy, -IP.t / 2 - 0.0055];
+    cyl(slab, steel, [0.0105, 0.0105, 0.003], [0, 0, 0], {
+      rot: [TURN, 0, 0],
+    }).position.set(...at);
+    cyl(slab, C.black, [0.0078, 0.0078, 0.004], [0, 0, 0], {
+      rot: [TURN, 0, 0],
+    }).position.set(at[0], at[1], at[2] - 0.001);
+  }
+  ball(slab, INK.paper3, 0.0032, [
+    camX - 0.0105,
+    camY + 0.04,
+    -IP.t / 2 - 0.004,
+  ]);
   add("phone", phone, {
-    hit: [0.24, 0.34, 0.24],
-    hitAt: [0, 0.14, 0],
-    top: 0.34,
+    hit: [0.26, 0.36, 0.26],
+    hitAt: [0, 0.15, 0],
+    top: 0.36,
     zoom: 1.7,
     cue: "phone",
     react: (p) => {
-      handset.position.y = 0.02 + arc(p) * 0.22;
-      handset.rotation.y = -0.2 + easeInOutCubic(p) * Math.PI * 2;
+      // Picked up, turned once round, and unlocked on the way
+      handset.position.y = LIFT + arc(p) * 0.22;
+      handset.rotation.y = p < 1 ? easeInOutCubic(p) * Math.PI * 2 : 0;
+      screens.phone.draw(p);
     },
   });
 }
