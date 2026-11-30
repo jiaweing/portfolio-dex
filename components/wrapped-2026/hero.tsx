@@ -25,7 +25,8 @@ const STUBS = [
     href: "#grind",
     day: "03",
     title: "The grind",
-    what: "6,019 contributions",
+    // Replaced below with the live count
+    what: "contributions",
     ink: "var(--lime)",
   },
   {
@@ -39,7 +40,9 @@ const STUBS = [
 
 const delay = (ms: number): Vars => ({ "--delay": `${ms}ms` });
 
-export function Hero() {
+const nf = new Intl.NumberFormat("en-US");
+
+export function Hero({ contributions }: { contributions: number }) {
   return (
     <header className="u26-hero" data-u26-hero="">
       <HeroParallax />
@@ -104,7 +107,11 @@ export function Hero() {
                     {stub.day}
                   </span>
                   <b>{stub.title}</b>
-                  <span>{stub.what}</span>
+                  <span>
+                    {stub.href === "#grind"
+                      ? `${nf.format(contributions)} contributions`
+                      : stub.what}
+                  </span>
                 </a>
               </li>
             );

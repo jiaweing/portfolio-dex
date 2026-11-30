@@ -1,5 +1,5 @@
-import contributionsSnapshot from "@/data/contributions-2026.json";
 import { socialGrowthData } from "@/data/social-growth";
+import { SNAPSHOT_CONTRIBUTIONS } from "@/lib/wrapped-2026-contributions";
 import {
   BACKSTAGE,
   CODE_STATS,
@@ -43,8 +43,9 @@ function short(n: number) {
   return nf.format(n);
 }
 
-/** The calendar saved on 27 Nov 2026: the same figure the hero prints */
-const CONTRIBUTIONS = contributionsSnapshot.reduce((s, d) => s + d.count, 0);
+/** The calendars of both accounts as saved on 30 Nov 2026. The cards are
+    drawn ahead of time, so they print this figure; the page counts live. */
+const CONTRIBUTIONS = SNAPSHOT_CONTRIBUTIONS;
 
 /** Followers across the channels the page charts (Twitch is left out there
     too), on the last day of the social data */
