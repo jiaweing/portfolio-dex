@@ -79,6 +79,18 @@ export type Block =
     })
   | (BlockBase & { type: "column_list" | "column" });
 
+/** The heading block types and the level each one is */
+export const HEADING_LEVELS = {
+  heading_1: 1,
+  heading_2: 2,
+  heading_3: 3,
+} as const;
+
+export const isHeading = (
+  block: Block
+): block is Extract<Block, { type: keyof typeof HEADING_LEVELS }> =>
+  block.type in HEADING_LEVELS;
+
 // Helper: Block to Plain Text
 export function blockToPlainText(block: any): string {
   if (!block) return "";

@@ -1,3 +1,5 @@
+import { AUTHOR_JSON_LD, PERSON_REF } from "@/lib/json-ld";
+
 /** A schema.org JSON-LD script tag */
 export function JsonLdScript({ data }: { data: object }) {
   return (
@@ -16,9 +18,7 @@ export default function JsonLd() {
     url: "https://jiaweing.com",
     name: "Jia Wei Ng — Portfolio",
     mainEntity: {
-      "@type": "Person",
-      "@id": "https://jiaweing.com/#person",
-      name: "Jia Wei Ng",
+      ...PERSON_REF,
       alternateName: "Jay",
       url: "https://jiaweing.com",
       image: {
@@ -94,19 +94,10 @@ export default function JsonLd() {
     "@type": "WebSite",
     name: "Jia Wei Ng - Portfolio",
     url: "https://jiaweing.com",
-    author: {
-      "@type": "Person",
-      "@id": "https://jiaweing.com/#person",
-      name: "Jia Wei Ng",
-      url: "https://jiaweing.com",
-    },
+    author: AUTHOR_JSON_LD,
     description:
       "Founder & CEO at amajor.ai, building AI agent products. Co-founder of ryu. Based in Singapore.",
-    publisher: {
-      "@type": "Person",
-      "@id": "https://jiaweing.com/#person",
-      name: "Jia Wei Ng",
-    },
+    publisher: PERSON_REF,
     inLanguage: "en-US",
   };
 
@@ -116,11 +107,7 @@ export default function JsonLd() {
     "@id": "https://amajor.ai/#organization",
     name: "amajor.ai",
     url: "https://amajor.ai",
-    founder: {
-      "@type": "Person",
-      "@id": "https://jiaweing.com/#person",
-      name: "Jia Wei Ng",
-    },
+    founder: PERSON_REF,
     description: "AI agent products company.",
   };
 
@@ -129,11 +116,7 @@ export default function JsonLd() {
     "@type": "PodcastSeries",
     name: "Update Night",
     url: "https://updatenight.com",
-    author: {
-      "@type": "Person",
-      "@id": "https://jiaweing.com/#person",
-      name: "Jia Wei Ng",
-    },
+    author: PERSON_REF,
     description: "Weekly tech podcast hosted by Jia Wei Ng.",
     inLanguage: "en-US",
   };

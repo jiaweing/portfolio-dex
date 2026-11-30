@@ -1,6 +1,6 @@
 import type { BundledLanguage } from "shiki";
 import { codeToHtml } from "shiki";
-import type { Block } from "@/lib/blocks";
+import { type Block, blockToPlainText } from "@/lib/blocks";
 
 // Map code block language names to Shiki lang IDs
 const LANGUAGE_MAP: Partial<Record<string, BundledLanguage>> = {
@@ -99,7 +99,7 @@ function toHtml(code: string, lang: BundledLanguage) {
 }
 
 /** Highlighted HTML for a content code block, or null for an unknown language */
-export async function highlightCode(
+async function highlightCode(
   code: string,
   language: string
 ): Promise<string | null> {
@@ -139,8 +139,7 @@ export async function highlightCodeBlocks(
       .filter((b) => b.type === "code")
       .map(async (block) => {
         const b = block as Extract<typeof block, { type: "code" }>;
-        const code = b.code.rich_text.map((t) => t.plain_text).join("");
-        const html = await highlightCode(code, b.code.language);
+        const html = await highlightCode(blockToPlainText(b), b.code.language);
         if (html) highlighted[block.id] = html;
       })
   );

@@ -1,9 +1,8 @@
 "use client";
 
 import Link from "next/link";
-import { type ComponentProps, useEffect, useRef } from "react";
+import { useEffect, useRef } from "react";
 import { Book } from "@/components/ui/book";
-import type { Favicon } from "@/components/ui/Favicon";
 import profileData from "@/data/profile.json";
 
 type BookItem = {
@@ -13,8 +12,6 @@ type BookItem = {
   highlights?: number;
   status: string;
   url: string;
-  invertFavicon?: ComponentProps<typeof Favicon>["invert"];
-  hideFavicon?: boolean;
   color?: string;
   coverImage?: string;
 };

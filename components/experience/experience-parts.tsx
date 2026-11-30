@@ -1,6 +1,6 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
-import { Favicon } from "@/components/ui/Favicon";
+import { Favicon, type FaviconInvert } from "@/components/ui/Favicon";
 import { cn } from "@/lib/utils";
 
 // The pieces every entry on the experience lists and achievement cards shares.
@@ -10,7 +10,7 @@ export interface ExperienceItemType {
   organization: string;
   url: string;
   description: string;
-  invertFavicon?: boolean | "light" | "dark" | "always";
+  invertFavicon?: FaviconInvert;
   hideFavicon?: boolean;
   image?: string;
   invertImage?: "light" | "dark" | "always";

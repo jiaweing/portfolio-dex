@@ -3,11 +3,7 @@
 import Image from "next/image";
 import { useState } from "react";
 import type { Project } from "@/lib/content";
-
-// Site icon of a host, served by unavatar (404 instead of a placeholder)
-export function faviconUrl(hostname: string): string {
-  return `https://unavatar.io/${hostname}?fallback=false`;
-}
+import { unavatarIcon } from "@/lib/favicon-urls";
 
 const SIZES = {
   sm: { box: "h-8 w-8", favicon: "h-5 w-5", px: 20 },
@@ -52,7 +48,7 @@ export function ProjectFallbackIcon({
             fill
             onError={() => setFaviconError(true)}
             sizes={`${px}px`}
-            src={faviconUrl(new URL(project.url).hostname)}
+            src={unavatarIcon(new URL(project.url).hostname)}
           />
         </div>
       </div>

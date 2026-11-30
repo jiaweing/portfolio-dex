@@ -1,4 +1,4 @@
-import type { Block, RichText } from "@/lib/blocks";
+import { type Block, isHeading, type RichText } from "@/lib/blocks";
 
 const URL_REGEX = /(?:https?:\/\/|www\.)\S+/gi;
 const EMOJI_REGEX = /[\p{Extended_Pictographic}\uFE0F]/gu;
@@ -46,12 +46,6 @@ export function toSpeechText(text: string): string {
 export function spokenText(richText: { plain_text: string }[]) {
   return richText.map((t) => toSpeechText(t.plain_text)).join("");
 }
-
-const HEADINGS = new Set<Block["type"]>([
-  "heading_1",
-  "heading_2",
-  "heading_3",
-]);
 
 /** A read out block's rich text: every type in WRAP keeps it in `rich_text` */
 const richTextOf = (block: Block) =>
@@ -103,7 +97,7 @@ export function blocksSpeechText(blocks: Block[]): string {
   let text = "";
   for (const block of blocks) {
     if (
-      HEADINGS.has(block.type) &&
+      isHeading(block) &&
       spokenText(richTextOf(block)).trim().toLowerCase() === "references"
     ) {
       break;

@@ -1,4 +1,5 @@
 import { getBlogPosts, getProjects } from "@/lib/content";
+import { blogPostUrl } from "@/lib/metadata";
 
 // What the portfolio MCP server (/mcp, its server card and the /api/mcp
 // routes) tells agents: who it is, its profile tool and content summaries.
@@ -31,6 +32,6 @@ export async function postSummaries() {
     date: p.date,
     description: p.description,
     tags: p.tags,
-    url: `https://jiaweing.com/blog/${p.slug}`,
+    url: blogPostUrl(p.slug),
   }));
 }

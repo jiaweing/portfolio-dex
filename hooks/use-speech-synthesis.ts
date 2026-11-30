@@ -100,20 +100,36 @@ export function useSpeechSynthesis(
     [estimateDuration]
   );
 
-  const setPlaying = React.useCallback((playing: boolean) => {
-    setSpeaking(playing);
-    speakingRef.current = playing;
-    setPaused(false);
-    pausedRef.current = false;
+  // Each piece of state below has a ref twin for the speech callbacks; these
+  // setters keep the pair in step
+  const setPausedBoth = React.useCallback((paused: boolean) => {
+    setPaused(paused);
+    pausedRef.current = paused;
+  }, []);
+
+  const setPlaying = React.useCallback(
+    (playing: boolean) => {
+      setSpeaking(playing);
+      speakingRef.current = playing;
+      setPausedBoth(false);
+    },
+    [setPausedBoth]
+  );
+
+  const setCharIndex = React.useCallback((charIndex: number) => {
+    currentCharIndexRef.current = charIndex;
+    setCurrentCharIndex(charIndex);
   }, []);
 
   // Moves the read position to a char index, shown as a percent of the text
-  const moveTo = React.useCallback((charIndex: number, percent: number) => {
-    currentCharIndexRef.current = charIndex;
-    setCurrentCharIndex(charIndex);
-    setProgress(percent);
-    setElapsedSeconds((percent / 100) * totalSecondsRef.current);
-  }, []);
+  const moveTo = React.useCallback(
+    (charIndex: number, percent: number) => {
+      setCharIndex(charIndex);
+      setProgress(percent);
+      setElapsedSeconds((percent / 100) * totalSecondsRef.current);
+    },
+    [setCharIndex]
+  );
 
   const clearProgressTimer = React.useCallback(() => {
     if (intervalRef.current) {
@@ -202,17 +218,14 @@ export function useSpeechSynthesis(
 
       utterance.onboundary = (event) => {
         if (event.name === "word") {
-          const absIndex = offset + event.charIndex;
-          currentCharIndexRef.current = absIndex;
-          setCurrentCharIndex(absIndex);
+          setCharIndex(offset + event.charIndex);
         }
       };
 
       utterance.onend = () => {
         setPlaying(false);
         setProgress(100);
-        setCurrentCharIndex(text.length);
-        currentCharIndexRef.current = text.length;
+        setCharIndex(text.length);
         clearProgressTimer();
         utteranceRef.current = null;
         onEnd?.();
@@ -235,23 +248,20 @@ export function useSpeechSynthesis(
       onEnd,
       updateTotal,
       setPlaying,
+      setCharIndex,
     ]
   );
 
   const setText = React.useCallback(
     (text: string) => {
       currentTextRef.current = text;
-      const estimated = updateTotal(text);
+      updateTotal(text);
       if (!(speakingRef.current || pausedRef.current)) {
-        const initialProgress = text.length
-          ? (currentCharIndexRef.current / text.length) * 100
-          : 0;
-        const initialElapsed = (initialProgress / 100) * estimated;
-        setProgress(initialProgress);
-        setElapsedSeconds(initialElapsed);
+        const index = currentCharIndexRef.current;
+        moveTo(index, text.length ? (index / text.length) * 100 : 0);
       }
     },
-    [updateTotal]
+    [updateTotal, moveTo]
   );
 
   const speak = React.useCallback(
@@ -278,24 +288,22 @@ export function useSpeechSynthesis(
   const pause = React.useCallback(() => {
     if (!(isSupported && speakingRef.current) || pausedRef.current) return;
     window.speechSynthesis.pause();
-    setPaused(true);
-    pausedRef.current = true;
+    setPausedBoth(true);
     pausedTimeRef.current = Date.now();
     clearProgressTimer();
-  }, [isSupported, clearProgressTimer]);
+  }, [isSupported, clearProgressTimer, setPausedBoth]);
 
   const resume = React.useCallback(() => {
     if (!(isSupported && pausedRef.current)) return;
     window.speechSynthesis.resume();
-    setPaused(false);
-    pausedRef.current = false;
+    setPausedBoth(false);
     // Calculate elapsed at the moment we paused so the progress bar continues
     // from the right position. startProgressTimer would otherwise reset
     // startTimeRef to Date.now() (initialElapsed=0), losing our position.
     const elapsedAtPause =
       (pausedTimeRef.current - startTimeRef.current) / 1000;
     startProgressTimer(totalSecondsRef.current, elapsedAtPause);
-  }, [isSupported, startProgressTimer]);
+  }, [isSupported, startProgressTimer, setPausedBoth]);
 
   // Seek to a position expressed as a percentage (0–100).
   // Maps the percentage to a char index and restarts speech from there.

@@ -8,7 +8,7 @@ import { FadeIn } from "@/components/ui/fade-in";
 import { extractDescriptionFromBlocks } from "@/lib/blocks";
 import { getProject, getProjects } from "@/lib/content";
 import { AUTHOR_JSON_LD, breadcrumbJsonLd } from "@/lib/json-ld";
-import { generateProjectMetadata, siteConfig } from "@/lib/metadata";
+import { generateProjectMetadata, projectPageUrl } from "@/lib/metadata";
 import { type RouteProps, slugParams } from "@/lib/route-props";
 
 export const revalidate = 60; // Revalidate every minute
@@ -48,10 +48,10 @@ export default async function ProjectPage({ params }: RouteProps) {
         data={{
           "@context": "https://schema.org",
           "@type": "SoftwareApplication",
-          "@id": `${siteConfig.url}/projects/${project.slug}#project`,
+          "@id": `${projectPageUrl(project.slug)}#project`,
           name: project.title,
           description: project.description,
-          url: project.url ?? `${siteConfig.url}/projects/${project.slug}`,
+          url: project.url ?? projectPageUrl(project.slug),
           author: AUTHOR_JSON_LD,
           applicationCategory: "WebApplication",
           operatingSystem: "Web",

@@ -23,19 +23,22 @@ import {
   TooltipProvider,
   TooltipTrigger,
 } from "@/components/ui/tooltip";
-import { blockToPlainText, extractDescriptionFromBlocks } from "@/lib/blocks";
+import {
+  blockToPlainText,
+  extractDescriptionFromBlocks,
+  HEADING_LEVELS,
+  isHeading,
+} from "@/lib/blocks";
 import { createBlogMarkdown } from "@/lib/blog-markdown";
 import { getBlogPost, getBlogPosts } from "@/lib/content";
 import { AUTHOR_JSON_LD, breadcrumbJsonLd } from "@/lib/json-ld";
-import { generateBlogMetadata, siteConfig } from "@/lib/metadata";
+import { blogPostUrl, generateBlogMetadata, siteUrl } from "@/lib/metadata";
 import { type RouteProps, slugParams } from "@/lib/route-props";
 import { highlightCodeBlocks } from "@/lib/shiki";
 import { getTagColorClass } from "@/lib/tag-colors";
 import { cn } from "@/lib/utils";
 
 export const revalidate = 3600;
-
-const HEADING_LEVELS = { heading_1: 1, heading_2: 2, heading_3: 3 } as const;
 
 export async function generateStaticParams() {
   return slugParams(await getBlogPosts());
@@ -105,7 +108,7 @@ export default async function BlogPostPage({ params }: RouteProps) {
 
   const highlightedCodeMap = await highlightCodeBlocks(blocks);
 
-  const postUrl = `${siteConfig.url}/blog/${post.slug}`;
+  const postUrl = blogPostUrl(post.slug);
   const postMarkdown = createBlogMarkdown({
     title: post.title,
     description: post.description,
@@ -117,7 +120,7 @@ export default async function BlogPostPage({ params }: RouteProps) {
 
   const headings: TocHeading[] = blocks
     .flatMap((b) =>
-      b.type === "heading_1" || b.type === "heading_2" || b.type === "heading_3"
+      isHeading(b)
         ? [
             {
               id: b.id,
@@ -352,19 +355,12 @@ export default async function BlogPostPage({ params }: RouteProps) {
               "@type": "WebPage",
               "@id": postUrl,
             },
-            author: [
-              {
-                "@type": "Person",
-                "@id": "https://jiaweing.com/#person",
-                name: "Jia Wei Ng",
-                url: "https://jiaweing.com",
-              },
-            ],
+            author: [AUTHOR_JSON_LD],
             publisher: AUTHOR_JSON_LD,
             datePublished: post.date,
             dateModified: post.lastEdited ?? post.date,
             inLanguage: "en-US",
-            image: post.cover ? [`${siteConfig.url}${post.cover}`] : undefined,
+            image: post.cover ? [siteUrl(post.cover)] : undefined,
           }}
         />
         <JsonLdScript

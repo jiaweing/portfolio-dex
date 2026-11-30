@@ -4,9 +4,9 @@ import Image from "next/image";
 import Link from "next/link";
 import { useState } from "react";
 import { GenerativeGradient } from "@/components/GenerativeGradient";
-import { faviconUrl } from "@/components/projects/project-fallback-icon";
 import type { ProjectListProps } from "@/components/projects/project-list";
 import type { Project } from "@/lib/content";
+import { unavatarIcon } from "@/lib/favicon-urls";
 
 const HOME_PROJECT_LIMIT = 32;
 
@@ -141,7 +141,7 @@ function FaviconIcon({
           fill
           onError={onError}
           sizes="48px"
-          src={faviconUrl(hostname)}
+          src={unavatarIcon(hostname)}
         />
       </div>
     </div>

@@ -1,7 +1,6 @@
 "use client";
 import Link from "next/link";
-import type { ComponentProps } from "react";
-import { Favicon } from "@/components/ui/Favicon";
+import { Favicon, type FaviconInvert } from "@/components/ui/Favicon";
 import profileData from "@/data/profile.json";
 
 type GearItem = {
@@ -9,7 +8,7 @@ type GearItem = {
   description: string;
   url: string;
   category: string;
-  invertFavicon?: ComponentProps<typeof Favicon>["invert"];
+  invertFavicon?: FaviconInvert;
   hideFavicon?: boolean;
 };
 

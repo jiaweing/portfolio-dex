@@ -165,19 +165,34 @@ export function dynamicOgImage(params: Record<string, string | undefined>) {
   return og.toString();
 }
 
+/** A path on this site, such as a cover image, as a full URL */
+export const siteUrl = (path: string) => `${siteConfig.url}${path}`;
+
+export const blogPostUrl = (slug: string) => siteUrl(`/blog/${slug}`);
+
+export const projectPageUrl = (slug: string) => siteUrl(`/projects/${slug}`);
+
+/** A post or project's cover, else its generated OG card */
+function articleImage(
+  item: Pick<BlogPost, "cover" | "title" | "description">,
+  type: "blog" | "project"
+) {
+  return item.cover
+    ? siteUrl(item.cover)
+    : dynamicOgImage({
+        title: item.title,
+        type,
+        subtitle: item.description || undefined,
+      });
+}
+
 export function generateBlogMetadata(post: BlogPost): Metadata {
   const authorNames = [siteConfig.name];
 
   return generateMetadata({
     title: post.title,
     description: post.description,
-    image: post.cover
-      ? `${siteConfig.url}${post.cover}`
-      : dynamicOgImage({
-          title: post.title,
-          type: "blog",
-          subtitle: post.description || undefined,
-        }),
+    image: articleImage(post, "blog"),
     url: `/blog/${post.slug}`,
     type: "article",
     publishedTime: post.date,
@@ -192,13 +207,7 @@ export function generateProjectMetadata(project: Project): Metadata {
   return generateMetadata({
     title: project.title,
     description: project.description,
-    image: project.cover
-      ? `${siteConfig.url}${project.cover}`
-      : dynamicOgImage({
-          title: project.title,
-          type: "project",
-          subtitle: project.description || undefined,
-        }),
+    image: articleImage(project, "project"),
     url: `/projects/${project.slug}`,
     type: "article",
     category: "project",
@@ -210,7 +219,7 @@ export function generatePageMetadata(page: Page): Metadata {
   return generateMetadata({
     title: page.title,
     description: page.description,
-    image: page.cover ? `${siteConfig.url}${page.cover}` : undefined,
+    image: page.cover ? siteUrl(page.cover) : undefined,
     url: `/${page.slug}`, // Assuming generic pages are at root or need adjustment based on route
     modifiedTime: page.lastEdited,
   });

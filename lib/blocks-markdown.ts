@@ -283,9 +283,7 @@ export function markdownToBlocks(markdown: string): Block[] {
       i < lines.length &&
       lines[i].trim() &&
       !/^(#{1,3})\s+/.test(lines[i].trim()) &&
-      !/^\d+\.\s+/.test(lines[i].trim()) &&
-      !/^- /.test(lines[i].trim()) &&
-      !/^>\s?/.test(lines[i].trim()) &&
+      !LINE_BLOCKS.some(({ pattern }) => pattern.test(lines[i].trim())) &&
       !/^```/.test(lines[i].trim()) &&
       !/^<table\b/i.test(lines[i].trim()) &&
       !/^!\[[^\]]*\]\([^)\s]*\)$/.test(lines[i].trim()) &&

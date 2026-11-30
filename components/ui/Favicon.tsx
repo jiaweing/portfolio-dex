@@ -2,11 +2,16 @@
 
 import { useTheme } from "next-themes";
 import { useEffect, useState } from "react";
+import { googleFavicon } from "@/lib/favicon-urls";
+
+/** When a favicon is drawn inverted: always (true or "always"), never, or
+    only in the light or dark theme */
+export type FaviconInvert = boolean | "light" | "dark" | "always";
 
 type FaviconProps = {
   url: string;
   className?: string;
-  invert?: boolean | "light" | "dark" | "always";
+  invert?: FaviconInvert;
   hide?: boolean;
   fallback?: string;
 };
@@ -85,7 +90,7 @@ export function Favicon({
 
   try {
     const domain = new URL(url).hostname;
-    const faviconUrl = `https://www.google.com/s2/favicons?domain=${domain}&sz=128`;
+    const faviconUrl = googleFavicon(domain);
 
     return (
       <img

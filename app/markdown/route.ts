@@ -1,5 +1,6 @@
 import profileData from "@/data/profile.json";
 import { getBlogPosts, getProjects } from "@/lib/content";
+import { blogPostUrl } from "@/lib/metadata";
 
 export const dynamic = "force-dynamic";
 
@@ -50,7 +51,7 @@ export async function GET() {
   lines.push("", "## Recent Blog Posts", "");
   for (const post of recentPosts) {
     lines.push(
-      `- **${post.title}** (${post.date?.slice(0, 10) || ""}) — ${post.description} [https://jiaweing.com/blog/${post.slug}]`
+      `- **${post.title}** (${post.date?.slice(0, 10) || ""}) — ${post.description} [${blogPostUrl(post.slug)}]`
     );
   }
 

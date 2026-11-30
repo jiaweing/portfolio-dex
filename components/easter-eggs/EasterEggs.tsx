@@ -4,6 +4,7 @@ import { useReducedMotion } from "framer-motion";
 import { usePathname } from "next/navigation";
 import { useCallback, useEffect, useState } from "react";
 import { CONFETTI_COLORS, Confetti } from "@/components/confetti";
+import { isNavItemActive } from "@/components/nav-items";
 import {
   EGG_FOUND_EVENT,
   type EggId,
@@ -49,9 +50,7 @@ const endsWith = (input: string[], seq: string[]) =>
   seq.every((step, i) => input[input.length - seq.length + i] === step);
 
 function matchStop(pathname: string) {
-  return TOURIST_STOPS.find((stop) =>
-    stop === "/" ? pathname === "/" : pathname.startsWith(stop)
-  );
+  return TOURIST_STOPS.find((stop) => isNavItemActive(pathname, stop));
 }
 
 function trackVisit(pathname: string) {
