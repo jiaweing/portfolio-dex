@@ -186,17 +186,16 @@ export async function createRoom(o: RoomOptions): Promise<RoomHandle> {
   const scene = new Scene();
   scene.add(room.root);
 
-  /* ---------- Figures: five small Jia Weis hidden round the room ---------- */
+  /* ---------- Figures: small Jia Weis hidden round the room ---------- */
 
-  const windowWall = room.walls.find((w) => w.id === "n");
   const figs = buildFigures(
     room.root,
-    windowWall?.node ?? room.root,
+    Object.fromEntries(room.walls.map((w) => [w.id, w.node])),
     mats,
     Boolean(o.figuresReveal) && !o.mini
   );
   let figFound = new Set(o.figures ?? []);
-  /** The gold one is out: all five were found before, or just now */
+  /** The gold one is out: every figure was found before, or just now */
   let goldOut = figFound.size >= FIGURE_COUNT;
   /** Figures caught mid pop, and when they were picked up */
   const popping = new Map<string, number>();
