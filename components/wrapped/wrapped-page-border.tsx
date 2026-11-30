@@ -1,28 +1,39 @@
 "use client";
 
-const DEFAULT_COLORS = [
-  "rgb(59, 130, 246)",
-  "rgb(168, 85, 247)",
-  "rgb(239, 68, 68)",
-  "rgb(249, 115, 22)",
-];
+import { AnimatePresence, motion } from "framer-motion";
+import { WRAPPED_COLORS } from "@/components/wrapped/wrapped-colors";
 
-// The foil inks of the 2026 Wrapped page, for the glow behind its banner
-export const WRAPPED_2026_COLORS = [
-  "oklch(0.831 0.139 72)",
-  "oklch(0.699 0.226 351.9)",
-  "oklch(0.674 0.289 320.6)",
-  "oklch(0.649 0.189 276)",
-  "oklch(0.878 0.138 202.9)",
-  "oklch(0.896 0.184 152.9)",
-  "oklch(0.938 0.2 122.8)",
-];
-
-export function WrappedPageBorder({
-  colors = DEFAULT_COLORS,
+/** The glowing page edge, faded in over the whole page while `show` is on */
+export function WrappedPageGlow({
+  show,
+  colors,
 }: {
+  show: boolean;
   colors?: string[];
 }) {
+  return (
+    <AnimatePresence>
+      {show && (
+        <motion.div
+          animate={{ opacity: 1 }}
+          exit={{ opacity: 0 }}
+          initial={{ opacity: 0 }}
+          style={{
+            position: "fixed",
+            inset: 0,
+            zIndex: 50,
+            pointerEvents: "none",
+          }}
+          transition={{ duration: 0.5 }}
+        >
+          <WrappedPageBorder colors={colors} />
+        </motion.div>
+      )}
+    </AnimatePresence>
+  );
+}
+
+function WrappedPageBorder({ colors = WRAPPED_COLORS }: { colors?: string[] }) {
   return (
     <div className="pointer-events-none fixed inset-0 z-[100] h-screen w-screen overflow-hidden">
       <svg className="absolute inset-0 h-full w-full">

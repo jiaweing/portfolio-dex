@@ -1,13 +1,11 @@
 "use client";
 
-import { AnimatePresence, motion } from "framer-motion";
+import { motion } from "framer-motion";
 import { ArrowRight, XIcon } from "lucide-react";
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
-import {
-  WRAPPED_2026_COLORS,
-  WrappedPageBorder,
-} from "@/components/wrapped/wrapped-page-border";
+import { WRAPPED_2026_COLORS } from "@/components/wrapped/wrapped-colors";
+import { WrappedPageGlow } from "@/components/wrapped/wrapped-page-border";
 import {
   body as u26Body,
   display as u26Display,
@@ -126,24 +124,7 @@ export function WrappedBar2026({
       </motion.div>
 
       {/* The page edge glows in the 2026 foil while the bar is hovered */}
-      <AnimatePresence>
-        {hovered && (
-          <motion.div
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            initial={{ opacity: 0 }}
-            style={{
-              position: "fixed",
-              inset: 0,
-              zIndex: 50,
-              pointerEvents: "none",
-            }}
-            transition={{ duration: 0.5 }}
-          >
-            <WrappedPageBorder colors={WRAPPED_2026_COLORS} />
-          </motion.div>
-        )}
-      </AnimatePresence>
+      <WrappedPageGlow colors={WRAPPED_2026_COLORS} show={hovered} />
     </>
   );
 }

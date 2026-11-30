@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import { BUILDS, type Build } from "@/lib/wrapped-2026-data";
+import { BUILDS, type Build } from "@/lib/wrapped-2026-builds";
 import { Rise, type Vars } from "./parts";
 
 /* The standout builds of 2026: a short, picked shelf instead of every repo.

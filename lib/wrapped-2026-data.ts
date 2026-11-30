@@ -2,10 +2,6 @@
 // (contributions, blog posts, social growth) are read in app/2026/page.tsx.
 // Static numbers below were checked on 27 Nov 2026.
 
-import { BUILDS as BUILDS_LIST, type Build } from "./wrapped-2026-builds";
-
-export type { Build } from "./wrapped-2026-builds";
-
 export const HOOK = {
   applied: 4100,
   interviews: 0,
@@ -194,8 +190,6 @@ export const FIRSTS = [
   "comebck",
   "graduated",
 ] as const;
-
-export const BUILDS: Build[] = BUILDS_LIST;
 
 export const RYU_APPS = [
   "activity",

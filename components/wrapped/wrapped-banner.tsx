@@ -6,6 +6,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 import { WrappedBar2026 } from "@/components/wrapped/wrapped-bar-2026";
+import { WRAPPED_COLORS } from "@/components/wrapped/wrapped-colors";
 import {
   SEASONAL_EVENT,
   type SeasonalEffect,
@@ -23,14 +24,7 @@ const WRAPPED_YEAR = 2026;
 const WRAPPED_RELEASED = new Date("2026-11-27");
 const RECENT_DAYS = 45;
 
-// One palette per announcement drives the text shimmer and the icon gradient
-const WRAPPED_COLORS = [
-  "rgb(59, 130, 246)",
-  "rgb(168, 85, 247)",
-  "rgb(239, 68, 68)",
-  "rgb(249, 115, 22)",
-];
-
+// One palette per announcement drives the text shimmer and the icon gradient.
 // Repeats the first colour at the end so the 200% wide shimmer loops seamlessly
 function toStops(colors: string[]) {
   const loop = [...colors, colors[0]];
