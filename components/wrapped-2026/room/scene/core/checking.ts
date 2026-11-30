@@ -1,3 +1,4 @@
+import type { LiveName } from "../../live";
 import type { Figure } from "../figures";
 import type { Core } from "./context";
 import { DEG } from "./util";
@@ -12,29 +13,42 @@ export function createChecking(c: Core): Pick<Core, "claimHandles"> {
   // spot from the console, for checking the model and taking stills. The
   // room that is drawing claims it each frame, so a room React threw away in
   // development cannot keep it.
-  const debug = new URLSearchParams(window.location.search).has("room-debug")
-    ? {
-        look(
-          x: number,
-          y: number,
-          z: number,
-          azDeg: number,
-          elDeg = 31,
-          size = 1.5
-        ) {
-          st.selected = null;
-          goal.az = azDeg * DEG;
-          goal.el = elDeg * DEG;
-          goal.size = size;
-          goal.target.set(x, y, z);
-          wake();
-        },
-        /** Jump to a moment of the live event that is playing, in seconds */
-        liveSeek(seconds: number) {
-          st.live?.seek(seconds, st.time);
-        },
-      }
-    : undefined;
+  // Never the miniature on the page: it would take the handle from the room.
+  const debug =
+    !o.mini && new URLSearchParams(window.location.search).has("room-debug")
+      ? {
+          look(
+            x: number,
+            y: number,
+            z: number,
+            azDeg: number,
+            elDeg = 31,
+            size = 1.5
+          ) {
+            st.selected = null;
+            goal.az = azDeg * DEG;
+            goal.el = elDeg * DEG;
+            goal.size = size;
+            goal.target.set(x, y, z);
+            wake();
+          },
+          /** Jump to a moment of the live event that is playing, in seconds */
+          liveSeek(seconds: number) {
+            st.live?.seek(seconds, st.time);
+          },
+          /** Start a live event by name, whatever has played already */
+          livePlay(name: LiveName) {
+            c.loadLive()
+              .then((live) => {
+                if (!live.active()) {
+                  live.start(name, st.time);
+                  wake();
+                }
+              })
+              .catch(() => undefined);
+          },
+        }
+      : undefined;
 
   // With ?figures=all, a handle for checking the spots from the console. The
   // room that is drawing claims it each frame, so a room React threw away in

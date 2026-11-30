@@ -2,7 +2,7 @@
 
 import { LIVE_COPY } from "../live";
 import { FigureFace } from "./glyphs";
-import type { LiveNow, Toast } from "./state";
+import type { LiveCall, LiveNow, Toast } from "./state";
 
 export function ToastNote({ toast }: { toast: Toast }) {
   return (
@@ -25,12 +25,15 @@ export function ToastNote({ toast }: { toast: Toast }) {
 }
 
 /** Over the room while a live event has it: one big button that skips
-    it, its name, and how to skip */
+    it, its name, the countdown and the words stamped across it, and how to
+    skip */
 export function LiveCover({
   live,
+  call,
   onSkip,
 }: {
   live: LiveNow;
+  call: LiveCall | null;
   onSkip: () => void;
 }) {
   return (
@@ -41,20 +44,32 @@ export function LiveCover({
         onClick={onSkip}
         type="button"
       />
+      {live.step === "outro" ? null : (
+        <p className="u26-room-live-cap">
+          <i aria-hidden="true" className="u26-room-live-dot" />
+          <span>Live</span>
+          <b>
+            {live.step === "warn" ? "Event in" : LIVE_COPY[live.name].title}
+          </b>
+        </p>
+      )}
+      {call ? (
+        <p
+          aria-live="assertive"
+          className="u26-room-live-call"
+          data-count={call.count}
+          key={call.key}
+        >
+          <span>{call.text}</span>
+        </p>
+      ) : null}
       {live.step === "body" ? (
-        <>
-          <p className="u26-room-live-cap">
-            <i aria-hidden="true" className="u26-room-live-dot" />
-            <span>Live</span>
-            <b>{LIVE_COPY[live.name].title}</b>
-          </p>
-          <p className="u26-hand u26-room-live-skip">
-            <span className="u26-room-hint-mouse">
-              click anywhere or press Esc to skip
-            </span>
-            <span className="u26-room-hint-touch">tap anywhere to skip</span>
-          </p>
-        </>
+        <p className="u26-hand u26-room-live-skip">
+          <span className="u26-room-hint-mouse">
+            click anywhere or press Esc to skip
+          </span>
+          <span className="u26-room-hint-touch">tap anywhere to skip</span>
+        </p>
       ) : null}
     </>
   );

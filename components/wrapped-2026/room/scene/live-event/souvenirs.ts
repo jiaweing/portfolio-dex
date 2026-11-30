@@ -1,7 +1,7 @@
-import { Box3, Mesh, type Object3D, OctahedronGeometry, Vector3 } from "three";
+import { Box3, type Object3D } from "three";
 import type { LiveName } from "../../live";
 import type { LiveKit } from "./kit";
-import { buildPlanet, buildWhale } from "./models";
+import { buildHoop, buildRock, buildRocket } from "./models";
 
 /** The keepsakes each event leaves behind */
 export function createSouvenirs(k: LiveKit) {
@@ -9,42 +9,38 @@ export function createSouvenirs(k: LiveKit) {
 
   /* ----- Souvenirs: one for each event seen, on the air conditioner ----- */
 
-  let shelf:
-    | { whale: Object3D; float: Object3D; drift: Object3D; spin: Object3D }
-    | undefined;
+  let shelf: Record<LiveName, Object3D> | undefined;
   const setSouvenirs = (names: LiveName[]) => {
     if (!shelf) {
       if (names.length === 0) {
         return;
       }
       const top = 2.42;
-      const mini = buildWhale(paper).whale;
-      mini.scale.setScalar(0.048);
-      mini.position.set(1.66, top + 0.052, 0.1);
-      mini.rotation.y = -0.55;
-      // Lying on one face on top of the air conditioner, quite still: it is
-      // there to be spotted, not pointed out
-      const gem = new Mesh(new OctahedronGeometry(0.034, 0), s.mats.foil);
-      gem.quaternion.setFromUnitVectors(
-        new Vector3(-1, -1, -1).normalize(),
-        new Vector3(0, -1, 0)
-      );
-      gem.rotateOnWorldAxis(new Vector3(0, 1, 0), 0.4);
-      gem.position.set(1.95, top + 0.034 / Math.sqrt(3), 0.1);
-      const world = buildPlanet(paper);
-      world.planet.scale.setScalar(0.05);
-      world.planet.position.set(2.21, top + 0.07, 0.1);
+      // A piece of the big one, still warm
+      const rock = buildRock(paper, 71, true);
+      rock.scale.setScalar(0.055);
+      rock.position.set(1.66, top, 0.1);
+      rock.rotation.set(0.4, 0.7, 0.2);
+      const rocket = buildRocket(paper);
+      rocket.scale.setScalar(0.05);
+      rocket.position.set(1.95, top, 0.1);
+      rocket.rotation.y = 0.5;
+      // The hoop leans back against the wall, with the dark still in it
+      const hoop = buildHoop(s.mats);
+      hoop.scale.setScalar(0.05);
+      hoop.position.set(2.21, top, 0.07);
+      hoop.rotation.x = -0.32;
       // Each one rests on the top of the air conditioner, none in the air
-      for (const keep of [mini, gem, world.planet]) {
+      for (const keep of [rock, rocket, hoop]) {
         keep.updateMatrixWorld(true);
         keep.position.y += top - new Box3().setFromObject(keep, true).min.y;
       }
-      s.north.add(mini, gem, world.planet);
-      shelf = { whale: mini, float: gem, drift: world.planet, spin: gem };
+      s.north.add(rock, rocket, hoop);
+      shelf = { strike: rock, launch: rocket, rift: hoop };
     }
-    shelf.whale.visible = names.includes("whale");
-    shelf.float.visible = names.includes("float");
-    shelf.drift.visible = names.includes("drift");
+    shelf.strike.visible = names.includes("strike");
+    shelf.launch.visible = names.includes("launch");
+    shelf.rift.visible = names.includes("rift");
   };
 
   return setSouvenirs;

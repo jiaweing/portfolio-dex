@@ -5,7 +5,7 @@ import {
   useEffect,
 } from "react";
 import type { WrappedData } from "../../types";
-import { type LiveName, type LiveStep, liveSeen } from "../live";
+import { type LiveBeat, type LiveName, type LiveStep, liveSeen } from "../live";
 import type { RoomHandle } from "../scene";
 import type { Sound } from "../scene/sound";
 import { isFestive } from "../season";
@@ -27,6 +27,7 @@ export function useRoomScene({
   collect,
   collectFigure,
   onLive,
+  onBeat,
   setHover,
   setTouched,
   setFestive,
@@ -44,6 +45,7 @@ export function useRoomScene({
   collect: (id: string) => void;
   collectFigure: (id: string) => void;
   onLive: (step: LiveStep, name: LiveName) => void;
+  onBeat: (beat: LiveBeat) => void;
   setHover: Dispatch<SetStateAction<string | null>>;
   setTouched: Dispatch<SetStateAction<boolean>>;
   setFestive: Dispatch<SetStateAction<boolean>>;
@@ -92,6 +94,7 @@ export function useRoomScene({
           onFigure: collectFigure,
           souvenirs: liveSeen(),
           onLive,
+          onLiveBeat: onBeat,
           onHover: setHover,
           onPick: (id, isFind, cue) => {
             // A gadget makes its own sound; a find's chime plays over it
@@ -129,7 +132,7 @@ export function useRoomScene({
       handle.current = null;
       made?.dispose();
     };
-  }, [data, collect, collectFigure, onLive]);
+  }, [data, collect, collectFigure, onLive, onBeat]);
 
   // Follow the site's light and dark switch
   // biome-ignore lint/correctness/useExhaustiveDependencies: the refs and state setters passed in from RoomMode are stable, so the list is the one it had there
