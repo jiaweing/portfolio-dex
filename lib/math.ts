@@ -34,3 +34,14 @@ export const easeInOutCubic = (t: number) =>
 
 /** Fast at first, then it settles */
 export const easeOutQuart = (t: number) => 1 - (1 - t) ** 4;
+
+/** A seeded generator (Lehmer's, as Park and Miller tuned it): the same run
+    of numbers from 0 to 1 for the same seed, on the server and in the
+    browser */
+export function lehmer(seed: number) {
+  let s = seed;
+  return () => {
+    s = (s * 16_807) % 2_147_483_647;
+    return s / 2_147_483_647;
+  };
+}
