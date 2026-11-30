@@ -26,7 +26,14 @@ import {
 import type { WrappedData } from "../../types";
 import { FIGURE_COUNT } from "../figure-ids";
 import { skyPhase } from "../season";
-import { type Actor, buildRoom, HOME_AZ, type Logos, ROOM } from "./build";
+import {
+  type Actor,
+  buildRoom,
+  HOME_AZ,
+  type Logos,
+  ROOM,
+  WINDOW,
+} from "./build";
 import { buildFigures, type Figure } from "./figures";
 import {
   createMats,
@@ -38,6 +45,7 @@ import {
   INK_LIST,
   oklch,
 } from "./kit";
+import { buildOutside } from "./outside";
 import { createScreens, type Fonts } from "./screens";
 import type { Cue } from "./sound";
 
@@ -153,6 +161,9 @@ export async function createRoom(o: RoomOptions): Promise<RoomHandle> {
     canvas,
     antialias: true,
     alpha: true,
+    // The window marks its own pixels, so the estate outside shows only
+    // through the glass (outside.ts)
+    stencil: true,
     powerPreference: "high-performance",
   });
   renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
@@ -168,7 +179,7 @@ export async function createRoom(o: RoomOptions): Promise<RoomHandle> {
   const logos: Logos = { ryu, claude };
 
   const mats = createMats();
-  const screens = createScreens(o.data, o.fonts, o.festive);
+  const screens = createScreens(o.data, o.fonts);
   // The decorations are only fetched when they are wanted
   const decorate = o.festive ? (await import("./festive")).decorate : undefined;
   const room = buildRoom(mats, screens, logos, decorate);
@@ -478,6 +489,17 @@ export async function createRoom(o: RoomOptions): Promise<RoomHandle> {
   let raf = 0;
   let last = 0;
   let time = 0;
+
+  /* ---------- Outside the window ---------- */
+
+  buildOutside(room.glass, {
+    window: WINDOW,
+    skies: Object.values(screens.skies).map((made) => made.tex),
+    festive: o.festive,
+    lite: mini || window.matchMedia("(max-width: 760px)").matches,
+    phase: () => sky,
+    time: () => time,
+  });
   let dirty = true;
   let dead = false;
   let asleep = false;
