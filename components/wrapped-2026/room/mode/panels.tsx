@@ -2,8 +2,9 @@
 
 import type { Vars } from "../../parts";
 import type { RoomItem } from "../items";
-import { Glyph } from "./glyphs";
-import type { Status } from "./state";
+import { Veil } from "../veil";
+import { Glyph, GlyphPin } from "./glyphs";
+import type { Status } from "./types";
 
 /** Everything in the room as a plain list, for when it cannot be drawn */
 export function Plain({ items }: { items: RoomItem[] }) {
@@ -20,9 +21,7 @@ export function Plain({ items }: { items: RoomItem[] }) {
           const vars: Vars = { "--accent": item.ink };
           return (
             <li className="u26-card" key={item.id} style={vars}>
-              <span aria-hidden="true" className="u26-room-pin">
-                <Glyph id={item.id} />
-              </span>
+              <GlyphPin id={item.id} />
               <div>
                 <p className="u26-kicker u26-dim">{item.kicker}</p>
                 <h3 className="u26-head">{item.title}</h3>
@@ -112,14 +111,7 @@ export function Standby({
   quiet: boolean;
 }) {
   if (status === "loading") {
-    if (quiet) {
-      return null;
-    }
-    return (
-      <output className="u26-room-veil">
-        <span className="u26-hand">tidying up the room...</span>
-      </output>
-    );
+    return quiet ? null : <Veil />;
   }
   return status === "failed" ? <Plain items={items} /> : null;
 }

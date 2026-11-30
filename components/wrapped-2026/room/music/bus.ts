@@ -9,6 +9,7 @@ import {
 } from "@/hooks/use-seasonal-effect";
 import { clamp } from "@/lib/math";
 import { currentSeason, type Season, seasonForEffect } from "@/lib/seasons";
+import { isOff, queryParam } from "../query";
 
 export type MusicSeason = Season | "default";
 
@@ -28,12 +29,12 @@ export const STORE_MUSIC = "u26-room-music";
 /** Window event the music listens to: detail { level, ms } */
 export const MUSIC_DUCK_EVENT = "u26-room-music-duck";
 
-export type MusicDuck = {
+export interface MusicDuck {
   /** Music volume while ducked, 0 (silent) to 1 (untouched) */
   level: number;
   /** How long to hold it down before easing back, in milliseconds */
   ms: number;
-};
+}
 
 /**
  * Lower the room music for a while, for a live event that wants to be heard.
@@ -93,13 +94,12 @@ export function parseMusicSeason(value: string | null): MusicSeason | null {
 export function initialMusicSeason(
   search: string = window.location.search
 ): MusicSeason {
-  const params = new URLSearchParams(search);
-  const forced = parseMusicSeason(params.get("season"));
+  const forced = parseMusicSeason(queryParam("season", search));
   if (forced) {
     return forced;
   }
-  const xmas = params.get("xmas");
-  if (xmas !== null && !["0", "off", "false"].includes(xmas)) {
+  const xmas = queryParam("xmas", search);
+  if (xmas !== null && !isOff(xmas)) {
     return "christmas";
   }
   return currentSeason() ?? "default";

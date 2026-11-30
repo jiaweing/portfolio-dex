@@ -3,7 +3,7 @@
 import type { RefObject } from "react";
 import type { Vars } from "../../parts";
 import type { RoomItem } from "../items";
-import { Glyph, line } from "./glyphs";
+import { GLYPH_STROKE, GlyphPin } from "./glyphs";
 
 export function Card({
   item,
@@ -40,14 +40,16 @@ export function Card({
           type="button"
         >
           <svg aria-hidden="true" viewBox="0 0 24 24">
-            <path {...line} d="M6 6 L18 18 M18 6 L6 18" strokeWidth="3" />
+            <path
+              {...GLYPH_STROKE}
+              d="M6 6 L18 18 M18 6 L6 18"
+              strokeWidth="3"
+            />
           </svg>
         </button>
       </div>
       <div className="u26-room-card-head">
-        <span aria-hidden="true" className="u26-room-pin">
-          <Glyph id={item.id} />
-        </span>
+        <GlyphPin id={item.id} />
         <div>
           <p className="u26-hand u26-room-thing">{item.thing}</p>
           <h2 className="u26-display u26-room-title" id="u26-room-card-title">

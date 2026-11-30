@@ -1,18 +1,18 @@
 /* The default piece, for days with no season: a cosy lo-fi loop. */
 
 import {
+  barClock,
   type Composer,
   chance,
   chord,
   cycle,
-  jitter,
+  epLead,
   melodyNotes,
   oddSection,
   PENTATONIC,
   pick,
   scale,
   sectionMelody,
-  swing,
 } from "./theory";
 
 export const lofi: Composer = (k, t0) => {
@@ -60,7 +60,7 @@ export const lofi: Composer = (k, t0) => {
     bar(i, t) {
       const c = cycle(prog, i);
       const next = cycle(prog, i + 1);
-      const at = (beat: number) => t + swing(beat, sw) * b + jitter(r);
+      const at = barClock(r, t, b, 0.008, sw);
       if (i % 8 === 0) {
         melody = sectionMelody(r, 4, 2, 0.32, sc.length);
       }
@@ -97,11 +97,11 @@ export const lofi: Composer = (k, t0) => {
       }
 
       if (oddSection(i)) {
-        for (const n of melodyNotes(melody(i % 8), sc, c)) {
-          k.ep(lead, at(n.at), n.m, n.len * b * 0.9, 0.5 + r() * 0.15, {
-            gain: 0.07,
-          });
-        }
+        epLead(k, lead, melodyNotes(melody(i % 8), sc, c), at, b, {
+          hold: 0.9,
+          spread: 0.15,
+          gain: 0.07,
+        });
       }
     },
   };

@@ -5,6 +5,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import type { WrappedData } from "../types";
 import { type Arrival, bridge } from "./mini-bridge";
+import { Veil } from "./veil";
 
 /* The door to the room. This is the only part of the immersive mode the page
    loads up front: it watches for #room in the address, and only then fetches
@@ -20,14 +21,6 @@ const HASH = "#room";
 /** How long the room takes to turn home before it fades, and to fade */
 const TURN_HOME_MS = 420;
 const FADE_MS = 300;
-
-function Veil() {
-  return (
-    <output className="u26-room-veil">
-      <span className="u26-hand">tidying up the room...</span>
-    </output>
-  );
-}
 
 const RoomMode = dynamic(() => import("./room-mode").then((m) => m.RoomMode), {
   ssr: false,

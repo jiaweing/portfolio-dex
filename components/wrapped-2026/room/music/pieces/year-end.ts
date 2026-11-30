@@ -1,6 +1,7 @@
 /* The pieces for the end of the year: Christmas, Halloween and New Year. */
 
 import {
+  barClock,
   type Composer,
   chance,
   chord,
@@ -8,7 +9,6 @@ import {
   figure,
   figureNotes,
   HARMONIC_MINOR,
-  jitter,
   LYDIAN,
   MAJOR,
   melodyNotes,
@@ -54,7 +54,7 @@ export const christmas: Composer = (k) => {
     beats: 3,
     bar(i, t) {
       const c = cycle(prog, i);
-      const at = (beat: number) => t + beat * b + jitter(r);
+      const at = barClock(r, t, b);
       if (i % 8 === 0) {
         melody = sectionMelody(r, 3, 2, 0.3, major.length);
         fig = figure(r, 6, 8, 0.15);
@@ -159,7 +159,7 @@ export const halloween: Composer = (k, t0) => {
     bar(i, t) {
       const c = cycle(prog, i);
       // A music box that is not quite in time, or quite in tune
-      const at = (beat: number) => t + beat * b + jitter(r, 0.04);
+      const at = barClock(r, t, b, 0.04);
       if (i % 8 === 0) {
         melody = sectionMelody(r, 3, 2, 0.42, sc.length);
         fig = figure(r, 6, 6, 0.12);
@@ -261,7 +261,7 @@ export const newyear: Composer = (k) => {
     beats: 4,
     bar(i, t) {
       const c = cycle(prog, i);
-      const at = (bt: number) => t + bt * b + jitter(r, 0.006);
+      const at = barClock(r, t, b, 0.006);
       if (i % 8 === 0) {
         shape = pick(r, shapes);
         walk = figure(r, 16, 8, 0);

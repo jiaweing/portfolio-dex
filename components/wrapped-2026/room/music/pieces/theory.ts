@@ -1,17 +1,18 @@
 /* What a season's piece is, and the shared theory behind every one: scales,
-   chords, and the seeded walks that grow melodies and figures bar by bar. */
+   chords, the seeded walks that grow melodies and figures bar by bar, the
+   loose beat clock, and the few parts more than one piece plays. */
 
 import { clamp } from "@/lib/math";
 import type { Rnd } from "@/lib/random";
 import type { Kit } from "../kit";
 
-export type Piece = {
+export interface Piece {
   bpm: number;
   beats: number;
   /** Fader level, so the seasons sit at about the same loudness */
   level: number;
   bar: (i: number, t: number) => void;
-};
+}
 
 export type Composer = (k: Kit, t0: number) => Piece;
 
@@ -33,7 +34,10 @@ export function scale(root: number, steps: number[], lo: number, hi: number) {
   return out;
 }
 
-export type Chord = { bass: number; notes: number[] };
+export interface Chord {
+  bass: number;
+  notes: number[];
+}
 export const chord = (bass: number, ...notes: number[]): Chord => ({
   bass,
   notes,
@@ -52,7 +56,7 @@ export const cycle = <T>(list: readonly T[], i: number): T =>
 export const oddSection = (bar: number) => Math.floor(bar / 8) % 2 === 1;
 
 /** Shift an off-beat later, for a lazy swing. `at` is in beats. */
-export function swing(at: number, amount: number) {
+function swing(at: number, amount: number) {
   const frac = at - Math.floor(at);
   if (Math.abs(frac - 0.5) < 1e-6) {
     return at + amount;
@@ -63,7 +67,11 @@ export function swing(at: number, amount: number) {
   return at;
 }
 
-type Note = { at: number; len: number; idx: number };
+interface Note {
+  at: number;
+  len: number;
+  idx: number;
+}
 
 /**
  * A melodic cell: a rhythm on a grid and a random walk of scale steps that
@@ -184,13 +192,20 @@ export function sectionMelody(
   };
 }
 
+interface MelodyNote {
+  at: number;
+  len: number;
+  /** MIDI note */
+  m: number;
+}
+
 /**
  * A bar of melody as MIDI notes on the scale `sc`. Given a chord, each note
  * on a beat moves to the nearest chord tone. Notes off the scale are dropped.
  */
 export function melodyNotes(notes: Note[], sc: number[], c?: Chord) {
   const tones = c ? pcs(c) : null;
-  const out: { at: number; len: number; m: number }[] = [];
+  const out: MelodyNote[] = [];
   for (const n of notes) {
     const idx = tones && n.at % 1 === 0 ? snap(sc, n.idx, tones) : n.idx;
     const m = sc[idx];
@@ -201,4 +216,31 @@ export function melodyNotes(notes: Note[], sc: number[], c?: Chord) {
   return out;
 }
 
-export const jitter = (r: Rnd, s = 0.008) => (r() - 0.5) * s;
+const jitter = (r: Rnd, s = 0.008) => (r() - 0.5) * s;
+
+/**
+ * When each beat of a bar that starts at `t` falls, in seconds, with beats
+ * `b` seconds long: a hair off the grid like a player (`loose` seconds of
+ * spread), and swung by `sw` beats when given.
+ */
+export const barClock =
+  (r: Rnd, t: number, b: number, loose = 0.008, sw = 0) =>
+  (beat: number) =>
+    t + swing(beat, sw) * b + jitter(r, loose);
+
+/** A lead line on the electric piano: each note held for `hold` of its
+    length, at a velocity of 0.5 plus up to `spread` */
+export function epLead(
+  k: Kit,
+  ch: AudioNode,
+  notes: MelodyNote[],
+  at: (beat: number) => number,
+  b: number,
+  o: { hold: number; spread: number; gain: number }
+) {
+  for (const n of notes) {
+    k.ep(ch, at(n.at), n.m, n.len * b * o.hold, 0.5 + k.rnd() * o.spread, {
+      gain: o.gain,
+    });
+  }
+}

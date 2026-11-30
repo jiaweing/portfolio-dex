@@ -2,7 +2,7 @@
 
 import { LIVE_COPY } from "../live";
 import { FigureFace } from "./glyphs";
-import type { LiveNow, Toast } from "./state";
+import type { LiveNow, Toast } from "./types";
 
 export function ToastNote({ toast }: { toast: Toast }) {
   return (

@@ -3,13 +3,14 @@
 
 import { clamp } from "@/lib/math";
 import {
+  barClock,
   type Composer,
   chance,
   chord,
   cycle,
+  epLead,
   figure,
   figureNotes,
-  jitter,
   MAJOR,
   melodyNotes,
   oddSection,
@@ -18,7 +19,6 @@ import {
   scale,
   sectionMelody,
   spread,
-  swing,
 } from "./theory";
 
 /* ---------- Lunar New Year: zither, fiddle, gongs, pentatonic ---------- */
@@ -48,7 +48,7 @@ export const lunar: Composer = (k) => {
     level: 1.1,
     beats: 4,
     bar(i, t) {
-      const at = (bt: number) => t + bt * b + jitter(r, 0.012);
+      const at = barClock(r, t, b, 0.012);
       const root = cycle(roots, Math.floor(i / 4));
       const ri = sc.indexOf(root);
       if (i % 8 === 0) {
@@ -172,7 +172,7 @@ export const valentines: Composer = (k) => {
     bar(i, t) {
       const c = cycle(prog, i);
       const next = cycle(prog, i + 1);
-      const at = (bt: number) => t + swing(bt, sw) * b + jitter(r, 0.01);
+      const at = barClock(r, t, b, 0.01, sw);
       if (i % 8 === 0) {
         melody = sectionMelody(r, 4, 2, 0.24, sc.length);
       }
@@ -209,11 +209,11 @@ export const valentines: Composer = (k) => {
       }
 
       if (oddSection(i)) {
-        for (const n of melodyNotes(melody(i % 8), sc, c)) {
-          k.ep(lead, at(n.at), n.m, n.len * b * 0.95, 0.5 + r() * 0.12, {
-            gain: 0.075,
-          });
-        }
+        epLead(k, lead, melodyNotes(melody(i % 8), sc, c), at, b, {
+          hold: 0.95,
+          spread: 0.12,
+          gain: 0.075,
+        });
       } else if (i % 2 === 1) {
         k.bell(spark, at(pick(r, [1.5, 2, 3])), pick(r, spread(c, 24)), {
           ratio: 4,
@@ -262,7 +262,7 @@ export const easter: Composer = (k) => {
     beats: 4,
     bar(i, t) {
       const c = cycle(prog, i);
-      const at = (bt: number) => t + bt * b + jitter(r, 0.01);
+      const at = barClock(r, t, b, 0.01);
       if (i % 8 === 0) {
         melody = sectionMelody(r, 4, 2, 0.34, major.length);
         fig = figure(r, 8, 8, 0.12);

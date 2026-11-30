@@ -7,7 +7,10 @@ import type { Rnd } from "@/lib/random";
 /** A MIDI note number's frequency in Hz */
 export const mtof = (m: number) => 440 * 2 ** ((m - 69) / 12);
 
-type Shared = { noise: AudioBuffer; impulse: AudioBuffer };
+interface Shared {
+  noise: AudioBuffer;
+  impulse: AudioBuffer;
+}
 const shared = new WeakMap<BaseAudioContext, Shared>();
 
 function makeShared(ctx: BaseAudioContext): Shared {
@@ -35,7 +38,7 @@ function makeShared(ctx: BaseAudioContext): Shared {
   return { noise, impulse };
 }
 
-export type ChannelOptions = {
+export interface ChannelOptions {
   gain?: number;
   pan?: number;
   /** Reverb send, 0 to 1 */
@@ -46,12 +49,12 @@ export type ChannelOptions = {
   highpass?: number;
   /** Gentle volume wobble, like a Rhodes tremolo */
   trem?: { rate: number; depth: number };
-};
+}
 
-export type EnvOptions = {
+export interface EnvOptions {
   gain?: number;
   pan?: number;
-};
+}
 
 /** The base of a season's Kit: its mix bus, room and echo */
 export class KitCore {

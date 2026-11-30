@@ -4,12 +4,18 @@ import {
   type SetStateAction,
   useEffect,
 } from "react";
+import { prefersReducedMotion } from "@/lib/motion";
 import type { WrappedData } from "../../types";
 import { type LiveName, type LiveStep, liveSeen } from "../live";
+import { isDark, loadFonts, onThemeChange, pageFonts } from "../page";
+import { queryParam } from "../query";
 import type { RoomHandle } from "../scene";
 import type { Sound } from "../scene/sound";
 import { isFestive } from "../season";
-import { revealFigures, type Status } from "./state";
+import type { Status } from "./types";
+
+/** ?figures=all shows where every figure hides, for checking them */
+const revealFigures = () => queryParam("figures") === "all";
 
 /** Fetch three.js and the scene, build the room, and keep it in step with
     the site's light and dark switch. Called from RoomMode at the same point
@@ -60,22 +66,11 @@ export function useRoomScene({
     }
     let live = true;
     let made: RoomHandle | null = null;
-    const css = getComputedStyle(root);
-    const fonts = {
-      display:
-        css.getPropertyValue("--font-u26-display").trim() || "sans-serif",
-      body: css.getPropertyValue("--font-u26-body").trim() || "sans-serif",
-      hand: css.getPropertyValue("--font-u26-hand").trim() || "cursive",
-    };
-    const still = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const fonts = pageFonts(root);
+    const still = prefersReducedMotion();
     const dressed = isFestive();
     setFestive(dressed);
-    const ready = Promise.all([
-      import("../scene"),
-      ...Object.values(fonts).map((family) =>
-        document.fonts.load(`700 40px ${family}`).catch(() => undefined)
-      ),
-    ]);
+    const ready = Promise.all([import("../scene"), ...loadFonts(fonts)]);
     ready
       .then(([scene]) =>
         scene.createRoom({
@@ -83,7 +78,7 @@ export function useRoomScene({
           label: tag,
           data,
           fonts,
-          dark: document.documentElement.classList.contains("dark"),
+          dark: isDark(),
           still,
           festive: dressed,
           found: foundRef.current,
@@ -133,11 +128,5 @@ export function useRoomScene({
 
   // Follow the site's light and dark switch
   // biome-ignore lint/correctness/useExhaustiveDependencies: the refs and state setters passed in from RoomMode are stable, so the list is the one it had there
-  useEffect(() => {
-    const html = document.documentElement;
-    const sync = () => handle.current?.setDark(html.classList.contains("dark"));
-    const watch = new MutationObserver(sync);
-    watch.observe(html, { attributes: true, attributeFilter: ["class"] });
-    return () => watch.disconnect();
-  }, []);
+  useEffect(() => onThemeChange((dark) => handle.current?.setDark(dark)), []);
 }

@@ -3,7 +3,7 @@
 import type { Vars } from "../../parts";
 import { FIGURE_COUNT } from "../figure-ids";
 import { MusicToggle } from "../music-toggle";
-import { FigureFace, line } from "./glyphs";
+import { FigureFace, GLYPH_STROKE } from "./glyphs";
 
 export function Meter({
   found,
@@ -60,11 +60,11 @@ export function Meter({
           <path d="M3.5 9.5 H7 L12 5 V19 L7 14.5 H3.5Z" fill="currentColor" />
           {sound ? (
             <path
-              {...line}
+              {...GLYPH_STROKE}
               d="M15.5 9 a4.5 4.5 0 0 1 0 6 M18 6 a8.5 8.5 0 0 1 0 12"
             />
           ) : (
-            <path {...line} d="M16 9.5 L21 14.5 M21 9.5 L16 14.5" />
+            <path {...GLYPH_STROKE} d="M16 9.5 L21 14.5 M21 9.5 L16 14.5" />
           )}
         </svg>
       </button>

@@ -15,7 +15,7 @@ const CROSSFADE = 3.5;
 const AHEAD = 1.2;
 const TICK_MS = 200;
 
-type Voice = {
+interface Voice {
   season: MusicSeason;
   kit: Kit;
   piece: Piece;
@@ -23,14 +23,14 @@ type Voice = {
   next: number;
   /** When it stops writing new bars; Infinity while it is the one playing */
   until: number;
-};
+}
 
-export type MusicOptions = {
+export interface MusicOptions {
   /** Fixed seed, for a repeatable render */
   seed?: number;
   /** false for an OfflineAudioContext: no timers, no page listeners */
   live?: boolean;
-};
+}
 
 export function createMusic(ctx: BaseAudioContext, opts: MusicOptions = {}) {
   const live = opts.live ?? true;
@@ -116,6 +116,7 @@ export function createMusic(ctx: BaseAudioContext, opts: MusicOptions = {}) {
     if (current) {
       retire(current, at);
     }
+    // biome-ignore lint/suspicious/noBitwiseOperators: a 32 bit LCG step, so each new season gets its own seed
     seed = (seed * 1_103_515_245 + 12_345) >>> 0;
     const kit = new Kit(ctx, level, mulberry32(seed));
     const piece = PIECES[season](kit, at);
