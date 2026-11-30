@@ -13,12 +13,12 @@ import { cn } from "@/lib/utils";
 import { getHighScore } from "./game-logic";
 import type { CardType, Difficulty, ScoreMode } from "./types";
 
-// Setup screen component
 const CARD_TYPES: { value: CardType; label: string }[] = [
   { value: "cover", label: "Covers" },
   { value: "logo", label: "Logos" },
 ];
 
+// Setup screen component
 export function GameSetup({
   onStart,
   difficulty,

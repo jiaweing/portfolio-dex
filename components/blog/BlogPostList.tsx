@@ -12,6 +12,7 @@ import {
   inCategories,
   inPostTags,
 } from "@/components/blog/post-list/post-filters";
+import { groupByMonth } from "@/components/blog/post-list/post-months";
 import { useBlogCalendarData } from "@/components/blog/post-list/use-blog-calendar-data";
 import { useBlogTagStats } from "@/components/blog/post-list/use-blog-tag-stats";
 import { RssFeedLink } from "@/components/blog/rss-feed-link";
@@ -118,27 +119,13 @@ export function BlogPostList({ allPosts, ssrGeneratedAt }: BlogPostListProps) {
 
   const { pinnedPosts, groups } = useMemo(() => {
     const pinned: BlogPost[] = [];
-    const grouped: { label: string; posts: BlogPost[] }[] = [];
-
     if (!hasActiveFilters) {
       for (const post of posts) {
         if (post.pinned) pinned.push(post);
       }
     }
 
-    for (const post of visiblePosts) {
-      const label = post.date
-        ? formatDate(new Date(post.date), "MMM yyyy")
-        : "Unknown";
-      const existing = grouped.find((group) => group.label === label);
-      if (existing) {
-        existing.posts.push(post);
-      } else {
-        grouped.push({ label, posts: [post] });
-      }
-    }
-
-    return { pinnedPosts: pinned, groups: grouped };
+    return { pinnedPosts: pinned, groups: groupByMonth(visiblePosts) };
   }, [visiblePosts, posts, hasActiveFilters]);
 
   useEffect(() => {

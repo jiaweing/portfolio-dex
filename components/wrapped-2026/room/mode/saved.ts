@@ -1,5 +1,12 @@
+import {
+  loadItem,
+  loadList,
+  removeItem,
+  saveItem,
+  saveList,
+  within,
+} from "@/lib/storage";
 import { FIGURE_IDS } from "../figure-ids";
-import { loadItem, loadList, removeItem, saveItem, saveList } from "../storage";
 
 /* What the room keeps between visits: the finds, the little figures and
    whether the sound effects are on */
@@ -7,12 +14,6 @@ import { loadItem, loadList, removeItem, saveItem, saveList } from "../storage";
 const STORE_FOUND = "u26-room-found";
 const STORE_FIGURES = "u26-room-figures";
 const STORE_SOUND = "u26-room-sound";
-
-/** Keeps only ids that are in `valid` */
-const within =
-  (valid: ReadonlySet<string>) =>
-  (id: unknown): id is string =>
-    valid.has(id as string);
 
 /** The finds picked up before that are still in the room */
 export const readFound = (valid: Set<string>) =>

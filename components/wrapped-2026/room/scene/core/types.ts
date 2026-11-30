@@ -67,7 +67,8 @@ export interface RoomHandle {
   /** Look at one thing and set it off, or pass null to step back */
   select: (id: string | null) => void;
   setDark: (dark: boolean) => void;
-  setFound: (ids: string[]) => void;
+  /** Draws a fresh frame, after the finds change */
+  redraw: () => void;
   /** Room taken by the card, in pixels, so the camera can frame around it */
   setInsets: (left: number, bottom: number) => void;
   celebrate: () => void;

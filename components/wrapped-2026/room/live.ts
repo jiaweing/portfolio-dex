@@ -4,8 +4,8 @@
    cards say, and when one may happen.
    No three.js in here, so the interface can use it before the scene loads. */
 
+import { loadItem, loadList, saveItem, saveList } from "@/lib/storage";
 import { isOff, queryParam } from "./query";
-import { loadItem, loadList, saveItem, saveList } from "./storage";
 
 export const LIVE_NAMES = ["whale", "float", "drift"] as const;
 export type LiveName = (typeof LIVE_NAMES)[number];

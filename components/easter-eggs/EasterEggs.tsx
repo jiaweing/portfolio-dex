@@ -11,6 +11,7 @@ import {
   OPEN_TRACKER_EVENT,
   TOTAL_EGGS,
 } from "@/lib/easter-eggs";
+import { loadList, saveList, within } from "@/lib/storage";
 import { RewardDialog } from "./EggReward";
 import { EggUnlock, type Unlock } from "./EggUnlock";
 
@@ -40,6 +41,7 @@ const KEY_MAP: Record<string, string> = {
 };
 
 const TOURIST_STOPS = ["/", "/about", "/blog", "/projects", "/books", "/setup"];
+const STOP_SET = new Set(TOURIST_STOPS);
 const VISITED_KEY = "easter-eggs:visited";
 
 const endsWith = (input: string[], seq: string[]) =>
@@ -55,16 +57,10 @@ function matchStop(pathname: string) {
 function trackVisit(pathname: string) {
   const stop = matchStop(pathname);
   if (!stop) return;
-  try {
-    const visited = new Set<string>(
-      JSON.parse(localStorage.getItem(VISITED_KEY) ?? "[]")
-    );
-    visited.add(stop);
-    localStorage.setItem(VISITED_KEY, JSON.stringify([...visited]));
-    if (TOURIST_STOPS.every((s) => visited.has(s))) findEgg("tourist");
-  } catch {
-    // Storage blocked, skip tracking
-  }
+  const visited = new Set(loadList(VISITED_KEY, within(STOP_SET)));
+  visited.add(stop);
+  saveList(VISITED_KEY, [...visited]);
+  if (TOURIST_STOPS.every((s) => visited.has(s))) findEgg("tourist");
 }
 
 export function EasterEggs() {

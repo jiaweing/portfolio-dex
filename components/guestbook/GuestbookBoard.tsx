@@ -18,6 +18,7 @@ import {
 import { Input } from "@/components/ui/input";
 import type { GuestbookEntry } from "@/lib/guestbook";
 import { clamp } from "@/lib/math";
+import { loadJson, saveJson } from "@/lib/storage";
 import { cn } from "@/lib/utils";
 
 const OWNED_KEY = "guestbook:owned";
@@ -33,21 +34,9 @@ const INK_FILL: Record<GuestbookEntry["paths"][number]["color"], string> = {
 
 type Owned = Record<string, string>;
 
-function readOwned(): Owned {
-  try {
-    return JSON.parse(localStorage.getItem(OWNED_KEY) ?? "{}") as Owned;
-  } catch {
-    return {};
-  }
-}
-
-function writeOwned(owned: Owned) {
-  try {
-    localStorage.setItem(OWNED_KEY, JSON.stringify(owned));
-  } catch {
-    // Storage blocked, ownership lasts for this visit only
-  }
-}
+// Ownership lasts for this visit only when storage is blocked
+const readOwned = () => loadJson<Owned>(OWNED_KEY, {});
+const writeOwned = (owned: Owned) => saveJson(OWNED_KEY, owned);
 
 // Keeps a signature centre inside the board, as a fraction of its size
 const clampToBoard = (v: number) => clamp(v, 0.05, 0.95);

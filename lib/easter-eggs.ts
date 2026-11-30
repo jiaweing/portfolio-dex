@@ -4,8 +4,6 @@ import { useSyncExternalStore } from "react";
 import { isSeason, type Season } from "@/lib/seasons";
 import { createStoredValue } from "@/lib/stored-value";
 
-export { isSeason, type Season } from "@/lib/seasons";
-
 export type EggId =
   | "konami"
   | "poke"

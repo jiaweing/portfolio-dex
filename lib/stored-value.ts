@@ -2,6 +2,8 @@
    useSyncExternalStore: shared by every component on the page, remembered
    between visits, and updated when another tab changes it. */
 
+import { loadItem, saveItem } from "@/lib/storage";
+
 interface StoredValue<T> {
   /** The current value, read from storage once and then cached */
   read: () => T;
@@ -12,9 +14,9 @@ interface StoredValue<T> {
 }
 
 /**
- * `decode` turns the stored string (or null when unset) into a value; when
- * storage is blocked or `decode` throws, the value is `fallback`. Writes that
- * storage refuses last for this page view only.
+ * `decode` turns the stored string (or null when unset or storage is
+ * blocked) into a value; when `decode` throws, the value is `fallback`.
+ * Writes that storage refuses last for this page view only.
  */
 export function createStoredValue<T>({
   key,
@@ -36,7 +38,7 @@ export function createStoredValue<T>({
       return cache.value;
     }
     try {
-      cache = { value: decode(window.localStorage.getItem(key)) };
+      cache = { value: decode(loadItem(key)) };
     } catch {
       cache = { value: fallback() };
     }
@@ -45,17 +47,14 @@ export function createStoredValue<T>({
 
   const write = (value: T) => {
     cache = { value };
-    try {
-      window.localStorage.setItem(key, encode(value));
-    } catch {
-      // Storage blocked: the value lives for this page view only
-    }
+    saveItem(key, encode(value));
     window.dispatchEvent(new Event(changeEvent));
   };
 
   const subscribe = (onChange: () => void) => {
     const onStorage = (e: StorageEvent) => {
-      if (e.key !== key) {
+      // A null key is another tab clearing all of storage
+      if (e.key !== null && e.key !== key) {
         return;
       }
       cache = null;

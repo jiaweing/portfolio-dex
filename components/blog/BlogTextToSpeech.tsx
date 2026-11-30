@@ -1,124 +1,31 @@
 "use client";
 
 import * as React from "react";
-import { spokenText } from "@/components/content/block-text-length";
 import { SpeechHighlightProvider } from "@/components/content/SpeechHighlightContext";
 import { FadeIn } from "@/components/ui/fade-in";
 import { useSpeechSynthesis } from "@/hooks/use-speech-synthesis";
 import type { Block } from "@/lib/blocks";
+import { blocksSpeechText } from "@/lib/speech-text";
+import { loadItem, saveItem } from "@/lib/storage";
 import { TextToSpeechControls } from "./TextToSpeechControls";
+
+const AUTOSCROLL_KEY = "tts-autoscroll";
 
 interface BlogTextToSpeechProps {
   blocks: Block[];
   children: React.ReactNode;
 }
 
-function extractTextFromBlocks(blocks: Block[]): string {
-  let text = "";
-
-  for (const block of blocks) {
-    // Stop reading at the References section (and anything after it)
-    if (
-      block.type === "heading_1" ||
-      block.type === "heading_2" ||
-      block.type === "heading_3"
-    ) {
-      const headingText = spokenText((block as any)[block.type].rich_text)
-        .trim()
-        .toLowerCase();
-      if (headingText === "references") break;
-    }
-
-    switch (block.type) {
-      case "paragraph": {
-        const rt = block.paragraph.rich_text;
-        text += spokenText(rt) + "\n\n";
-        break;
-      }
-      case "heading_1": {
-        const rt = block.heading_1.rich_text;
-        text += spokenText(rt) + "\n\n";
-        break;
-      }
-      case "heading_2": {
-        const rt = block.heading_2.rich_text;
-        text += spokenText(rt) + "\n\n";
-        break;
-      }
-      case "heading_3": {
-        const rt = block.heading_3.rich_text;
-        text += spokenText(rt) + "\n\n";
-        break;
-      }
-      case "bulleted_list_item": {
-        const rt = block.bulleted_list_item.rich_text;
-        text += "- " + spokenText(rt) + "\n";
-        break;
-      }
-      case "numbered_list_item": {
-        const rt = block.numbered_list_item.rich_text;
-        text += spokenText(rt) + "\n";
-        break;
-      }
-      case "quote": {
-        const rt = block.quote.rich_text;
-        text += '"' + spokenText(rt) + '"\n\n';
-        break;
-      }
-      case "callout": {
-        const rt = block.callout.rich_text;
-        text += spokenText(rt) + "\n\n";
-        break;
-      }
-      case "to_do": {
-        const rt = block.to_do.rich_text;
-        text += "[ ] " + spokenText(rt) + "\n";
-        break;
-      }
-      case "table": {
-        const rows: any[] = (block as any).children || [];
-        for (const row of rows) {
-          if (row.type === "table_row") {
-            const cells = row.table_row.cells as any[][];
-            text += cells.map((cell) => spokenText(cell)).join(" | ") + "\n";
-          }
-        }
-        text += "\n";
-        break;
-      }
-      case "column_list": {
-        const columns: any[] = (block as any).children || [];
-        for (const col of columns) {
-          const children: any[] = (col as any).children || [];
-          text += extractTextFromBlocks(children);
-        }
-        break;
-      }
-      default:
-        break;
-    }
-  }
-
-  return text.trim();
-}
-
 export function BlogTextToSpeech({ blocks, children }: BlogTextToSpeechProps) {
-  const text = extractTextFromBlocks(blocks);
+  const text = blocksSpeechText(blocks);
   const [autoScroll, setAutoScrollState] = React.useState(() => {
-    if (typeof window === "undefined") return true;
-    try {
-      const saved = localStorage.getItem("tts-autoscroll");
-      return saved === null ? true : saved === "true";
-    } catch {
-      return true;
-    }
+    const saved = loadItem(AUTOSCROLL_KEY);
+    return saved === null ? true : saved === "true";
   });
 
   const setAutoScroll = React.useCallback((v: boolean) => {
     setAutoScrollState(v);
-    try {
-      localStorage.setItem("tts-autoscroll", String(v));
-    } catch {}
+    saveItem(AUTOSCROLL_KEY, String(v));
   }, []);
 
   const {

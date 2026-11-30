@@ -1,6 +1,6 @@
 import { type Object3D, PlaneGeometry } from "three";
 import { lerp } from "@/lib/math";
-import { loadItem, saveItem } from "../../storage";
+import { loadItem, saveItem } from "@/lib/storage";
 import { ball, box, cyl, INK, oklch, shape } from "../kit";
 import { approach } from "../motion";
 import { C, type Kit, TURN, WINDOW } from "./base";

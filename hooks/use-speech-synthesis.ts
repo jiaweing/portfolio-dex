@@ -1,31 +1,16 @@
 "use client";
 
 import * as React from "react";
+import { loadItem, saveItem } from "@/lib/storage";
 
 const LS_RATE = "tts-rate";
 const LS_VOLUME = "tts-volume";
 const LS_VOICE = "tts-voice";
 
-function lsRead(key: string): string | null {
-  if (typeof window === "undefined") return null;
-  try {
-    return localStorage.getItem(key);
-  } catch {
-    return null;
-  }
-}
-
 // A saved number setting, 1 when missing, unreadable or zero
 function lsReadNumber(key: string): number {
-  const saved = lsRead(key);
+  const saved = loadItem(key);
   return saved ? Number.parseFloat(saved) || 1 : 1;
-}
-
-function lsWrite(key: string, value: string): void {
-  if (typeof window === "undefined") return;
-  try {
-    localStorage.setItem(key, value);
-  } catch {}
 }
 
 interface UseSpeechSynthesisOptions {
@@ -93,7 +78,7 @@ export function useSpeechSynthesis(
   const pitchRef = React.useRef(1);
   const volumeRef = React.useRef(lsReadNumber(LS_VOLUME));
   const selectedVoiceRef = React.useRef<SpeechSynthesisVoice | null>(null);
-  const savedVoiceNameRef = React.useRef<string | null>(lsRead(LS_VOICE));
+  const savedVoiceNameRef = React.useRef<string | null>(loadItem(LS_VOICE));
   const totalSecondsRef = React.useRef(0);
 
   const isSupported =
@@ -353,7 +338,7 @@ export function useSpeechSynthesis(
     (newRate: number) => {
       rateRef.current = newRate;
       setRateState(newRate);
-      lsWrite(LS_RATE, String(newRate));
+      saveItem(LS_RATE, String(newRate));
       if (currentTextRef.current) {
         updateTotal(currentTextRef.current);
       }
@@ -375,7 +360,7 @@ export function useSpeechSynthesis(
     (newVolume: number) => {
       volumeRef.current = newVolume;
       setVolumeState(newVolume);
-      lsWrite(LS_VOLUME, String(newVolume));
+      saveItem(LS_VOLUME, String(newVolume));
       restartIfPlaying();
     },
     [restartIfPlaying]
@@ -385,7 +370,7 @@ export function useSpeechSynthesis(
     (voice: SpeechSynthesisVoice) => {
       selectedVoiceRef.current = voice;
       setSelectedVoiceState(voice);
-      lsWrite(LS_VOICE, voice.name);
+      saveItem(LS_VOICE, voice.name);
       restartIfPlaying();
     },
     [restartIfPlaying]

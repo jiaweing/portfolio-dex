@@ -212,7 +212,7 @@ export async function createRoom(o: RoomOptions): Promise<RoomHandle> {
       }
       wake();
     },
-    setFound() {
+    redraw() {
       // Nothing floats over the things that can be found: spotting them is
       // the game, and the only cue is the glow when the pointer is already
       // on one. So a new list of finds only needs a fresh frame.

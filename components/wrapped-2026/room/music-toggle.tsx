@@ -3,6 +3,7 @@
 import "./music/music.css";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { newAudioContext } from "@/lib/audio";
+import { loadItem, saveItem } from "@/lib/storage";
 import {
   initialMusicSeason,
   type MusicSeason,
@@ -10,7 +11,6 @@ import {
   STORE_MUSIC,
 } from "./music/bus";
 import type { Music } from "./music/engine";
-import { loadItem, saveItem } from "./storage";
 
 /* The music note beside the speaker. Music is off until the visitor turns
    it on, the choice is remembered, and the synth is only fetched then, so

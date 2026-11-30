@@ -1,4 +1,4 @@
-import { lehmer } from "@/lib/math";
+import { lehmer } from "@/lib/random";
 
 /* The mountain of the key art: 4,100 applications piled into a hill, with
    the desk built on its summit. */

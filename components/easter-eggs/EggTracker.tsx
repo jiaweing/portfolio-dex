@@ -12,13 +12,13 @@ import {
   countCore,
   type Egg,
   type EggId,
-  isSeason,
   OPEN_TRACKER_EVENT,
   SEASON_LABEL,
   SEASONAL_EGGS,
   TOTAL_EGGS,
   useFoundEggs,
 } from "@/lib/easter-eggs";
+import { isSeason } from "@/lib/seasons";
 import { cn } from "@/lib/utils";
 import { RewardCard } from "./EggReward";
 import { SeasonalEggIcon } from "./SeasonalEggIcon";

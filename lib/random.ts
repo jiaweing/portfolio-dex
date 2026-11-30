@@ -16,3 +16,14 @@ export function mulberry32(seed: number): Rnd {
     return ((t ^ (t >>> 14)) >>> 0) / 4_294_967_296;
   };
 }
+
+/** A seeded generator (Lehmer's, as Park and Miller tuned it): the same run
+    of numbers from 0 to 1 for the same seed, on the server and in the
+    browser */
+export function lehmer(seed: number): Rnd {
+  let s = seed;
+  return () => {
+    s = (s * 16_807) % 2_147_483_647;
+    return s / 2_147_483_647;
+  };
+}

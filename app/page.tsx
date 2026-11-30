@@ -1,19 +1,14 @@
-import { formatDate } from "date-fns";
-import { Radio } from "lucide-react";
 import Link from "next/link";
 import { AppDeck } from "@/components/AppDeck";
 import { PostTags } from "@/components/blog/PostTags";
+import { PostDayBadge } from "@/components/blog/post-day-badge";
+import { groupByMonth } from "@/components/blog/post-list/post-months";
+import { RssFeedLink } from "@/components/blog/rss-feed-link";
 import { ExperienceSection } from "@/components/ExperienceSection";
 import { ProfileBio } from "@/components/ProfileBio";
 import { StatsBento } from "@/components/StatsBento";
 import { FadeIn } from "@/components/ui/fade-in";
 import { PhotoGallery } from "@/components/ui/gallery";
-import {
-  Tooltip,
-  TooltipContent,
-  TooltipProvider,
-  TooltipTrigger,
-} from "@/components/ui/tooltip";
 import { getBlogPosts, getProjects } from "@/lib/content";
 import { generateMetadata } from "@/lib/metadata";
 
@@ -30,15 +25,7 @@ export default async function Home() {
     getBlogPosts(),
   ]);
   const recentPosts = allPosts.slice(0, 5);
-  const groups: { label: string; posts: typeof recentPosts }[] = [];
-  for (const post of recentPosts) {
-    const label = post.date
-      ? formatDate(new Date(post.date), "MMM yyyy")
-      : "Unknown";
-    const existing = groups.find((g) => g.label === label);
-    if (existing) existing.posts.push(post);
-    else groups.push({ label, posts: [post] });
-  }
+  const groups = groupByMonth(recentPosts);
 
   return (
     <>
@@ -81,25 +68,7 @@ export default async function Home() {
                 <div className="mb-4 flex items-center justify-between">
                   <div className="flex items-center gap-2">
                     <h3 className="font-semibold">writing</h3>
-                    <TooltipProvider>
-                      <Tooltip>
-                        <TooltipTrigger asChild>
-                          <Link
-                            aria-label="RSS feed"
-                            className="text-muted-foreground transition-colors hover:text-foreground"
-                            href="/feed.xml"
-                          >
-                            <Radio className="h-4 w-4" />
-                          </Link>
-                        </TooltipTrigger>
-                        <TooltipContent>
-                          <p>
-                            Subscribe to my RSS feed to get new posts in your
-                            reader
-                          </p>
-                        </TooltipContent>
-                      </Tooltip>
-                    </TooltipProvider>
+                    <RssFeedLink />
                   </div>
                   <Link
                     className="text-muted-foreground text-sm hover:text-foreground"
@@ -121,14 +90,7 @@ export default async function Home() {
                             key={post.id}
                           >
                             <div className="flex min-w-0 items-center gap-2">
-                              {post.date && (
-                                <time
-                                  className="flex h-6 w-6 shrink-0 items-center justify-center rounded border font-medium text-xs tabular-nums"
-                                  dateTime={post.date}
-                                >
-                                  {formatDate(new Date(post.date), "d")}
-                                </time>
-                              )}
+                              {post.date && <PostDayBadge date={post.date} />}
                               <Link
                                 className="min-w-0 truncate font-medium text-foreground leading-relaxed"
                                 href={`/blog/${post.slug}`}

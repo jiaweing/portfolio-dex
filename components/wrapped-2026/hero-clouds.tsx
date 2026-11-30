@@ -1,4 +1,4 @@
-import { lehmer } from "@/lib/math";
+import { lehmer } from "@/lib/random";
 
 /* The clouds of the key art: the sea of cloud the mountain stands in and the
    loose clouds that drift in front of it. */

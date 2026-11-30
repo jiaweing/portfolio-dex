@@ -123,7 +123,7 @@ export function RoomMode({
       setFound(next);
       setFresh(id);
       saveFound(next);
-      handle.current?.setFound(next);
+      handle.current?.redraw();
       if (next.length === ids.size) {
         setDone(true);
         audio.current?.fanfare();
@@ -257,7 +257,7 @@ export function RoomMode({
     setFound([]);
     setDone(false);
     putBack();
-    handle.current?.setFound([]);
+    handle.current?.redraw();
     clearFound();
   };
 

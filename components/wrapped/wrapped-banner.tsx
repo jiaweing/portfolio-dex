@@ -18,6 +18,7 @@ import {
   seasonForEffect,
   seasonYear,
 } from "@/lib/seasons";
+import { loadItem, saveItem } from "@/lib/storage";
 
 // Bump these when a new Wrapped ships. For RECENT_DAYS after release the
 // Wrapped announcement wins over any seasonal greeting.
@@ -148,13 +149,10 @@ export function WrappedBanner({
 
   useEffect(() => {
     const show = (next: Announcement, ignoreDismissed: boolean) => {
-      try {
-        if (!ignoreDismissed && localStorage.getItem(next.key)) {
-          setAnnouncement(null);
-          return;
-        }
-      } catch {
-        // Storage blocked, just show it
+      // With storage blocked nothing reads as dismissed, so it shows
+      if (!ignoreDismissed && loadItem(next.key)) {
+        setAnnouncement(null);
+        return;
       }
       setAnnouncement(next);
     };
@@ -177,11 +175,8 @@ export function WrappedBanner({
     if (!announcement) {
       return;
     }
-    try {
-      localStorage.setItem(announcement.key, "true");
-    } catch {
-      // Storage blocked, hide for this visit only
-    }
+    // With storage blocked it stays hidden for this visit only
+    saveItem(announcement.key, "true");
     setAnnouncement(null);
   };
 
