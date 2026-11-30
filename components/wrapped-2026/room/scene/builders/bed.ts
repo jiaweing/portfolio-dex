@@ -7,10 +7,10 @@ import {
 } from "three";
 import { easeInOutCubic } from "@/lib/math";
 import { box, cyl, INK, oklch } from "../kit";
-import { arc, easeBack } from "../motion";
+import { arc, easeBack, squash } from "../motion";
 import { dozy, elephant, nibble, rabbit, redPanda } from "../plushies";
 import { C, D, HOME_AZ, type Kit, TURN, W } from "./base";
-import { group, part, picture, spun, turned } from "./util";
+import { group, part, picture, spun, turned, turnedPart } from "./util";
 
 /* The bed along the far wall, head to the wardrobe side, with its row of
    plush toys and the lights on the wall over its head */
@@ -136,7 +136,7 @@ export function buildBed(k: Kit, dream: Mesh) {
     react: (p) => {
       toys.forEach((toy, i) => {
         const q = arc(part(p, i * 0.07, 0.5 + i * 0.07));
-        toy.scale.set(1 + 0.16 * q, 1 - 0.2 * q, 1 + 0.16 * q);
+        squash(toy, q, 0.16, 0.2);
         toy.position.y =
           Math.sin(part(p, i * 0.07 + 0.2, 0.7 + i * 0.07) * Math.PI) * 0.14;
       });
@@ -191,11 +191,7 @@ export function buildOverTheBed(k: Kit, dream: Mesh, bz: number) {
   });
 
   // The certificate
-  const diploma = group(
-    turned(e, [W - 0.02, 1.4, bz - 0.2], -TURN),
-    [0, 0, 0],
-    true
-  );
+  const diploma = turnedPart(e, [W - 0.02, 1.4, bz - 0.2], -TURN);
   box(diploma, C.woodDark, [0.5, 0.39, 0.03], [0, -0.195, 0]);
   picture(
     diploma,

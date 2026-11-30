@@ -4,7 +4,8 @@
 import type { Color, Matrix4 } from "three";
 import { lerp } from "@/lib/math";
 import { HOME_AZ, HOME_EL } from "../builders/base";
-import type { EstateTone } from "./look";
+import type { V3 } from "../kit";
+import { BULBS, type EstateTone } from "./look";
 
 /* The home view the estate is composed for: the camera 26 degrees round
    and 31 up (HOME_AZ and HOME_EL in builders/base.ts). Seen through the glass,
@@ -44,8 +45,8 @@ export interface Piece {
 
 /** Puts one piece in its list: where its middle is, its size, its colour */
 export type Place = (
-  at: [number, number, number],
-  dims: [number, number, number],
+  at: V3,
+  dims: V3,
   tone: EstateTone,
   haze?: number,
   more?: Partial<Piece>
@@ -66,3 +67,10 @@ export interface Estate {
   box: Place;
   ball: Place;
 }
+
+/** One fairy light, `i` along its string, in the next colour round */
+export const bulb = (place: Place, at: V3, r: number, i: number) =>
+  place(at, [r, r, r], "block", 0, {
+    tint: BULBS[i % BULBS.length],
+    glow: true,
+  });

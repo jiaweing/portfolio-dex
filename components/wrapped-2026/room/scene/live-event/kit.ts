@@ -40,6 +40,8 @@ export interface LiveKit {
   along: Vector3;
   FORWARD: Vector3;
   st: LiveState;
+  /** Sends the camera round to `az` (by the shorter way), `elDeg` up, at
+      `size`, looking at (x, y, z) */
   aim: (
     az: number,
     elDeg: number,

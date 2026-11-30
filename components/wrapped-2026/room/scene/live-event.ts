@@ -41,14 +41,7 @@ export function createLiveEvents(s: LiveStage) {
 
   const st: LiveState = { run: null, glitchAt: 0, clean: true };
 
-  const aim = (
-    az: number,
-    elDeg: number,
-    size: number,
-    x: number,
-    y: number,
-    z: number
-  ) => {
+  const aim: LiveKit["aim"] = (az, elDeg, size, x, y, z) => {
     s.goal.az = nearestAngle(az, s.goal.az);
     s.goal.el = elDeg * DEG;
     s.goal.size = size;

@@ -6,7 +6,7 @@ import {
   Vector2,
   Vector3,
 } from "three";
-import { smoothstep } from "@/lib/math";
+import { lerp, smoothstep } from "@/lib/math";
 import { shape } from "../kit";
 import { _d, DZ, H, onHead, R } from "./head-shape";
 import type { Look } from "./look";
@@ -19,8 +19,7 @@ const PART = -0.78;
     forehead (the fringe covers it), just over the ears, low at the nape */
 function hairline(theta: number) {
   const c = Math.cos(theta);
-  const base =
-    c > 0 ? 1.54 + (1.0 - 1.54) * c ** 0.7 : 1.54 + (2.5 - 1.54) * (-c) ** 0.9;
+  const base = c > 0 ? lerp(1.54, 1.0, c ** 0.7) : lerp(1.54, 2.5, (-c) ** 0.9);
   // Short sideburns in front of each ear
   const burn = Math.exp(-(((Math.abs(theta) - 1.2) / 0.11) ** 2));
   return base + 0.22 * burn;
@@ -83,7 +82,7 @@ export function hairCap(head: Object3D, look: Look) {
       const theta = (i / cols) * Math.PI * 2;
       const max = hairline(theta);
       const v = j / rows;
-      const phi = 0.02 + (max - 0.02) * v;
+      const phi = lerp(0.02, max, v);
       const ease = smoothstep((max - phi) / 0.3);
       const off = hairRaw(theta, phi) * ease - 0.0007 * (1 - ease);
       hairPoint(theta, phi, off, p);

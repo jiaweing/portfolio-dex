@@ -1,7 +1,8 @@
 import type { Color, Object3D, Texture } from "three";
 import { ball, box, cyl, INK, oklch, type V3 } from "../kit";
+import type { Cue } from "../sound/types";
 import { C, type Kit, TURN } from "./base";
-import { group, picture } from "./util";
+import { group, picture, turned } from "./util";
 
 /* Pieces that turn up more than once: a screen on an arm, a gaming chair,
    a letter in its envelope, and a fan with its motor. */
@@ -18,8 +19,7 @@ export function armedMonitor(
   rotY: number,
   lift = 0.14
 ) {
-  const g = group(k.root, at, true);
-  g.rotation.y = rotY;
+  const g = turned(k.root, at, rotY);
   // Clamp and post, behind the screen
   box(g, C.black, [0.07, 0.03, 0.08], [0, 0, -0.13], { r: 0.008 });
   cyl(g, C.black, [0.018, 0.018, lift + h * 0.55], [0, 0.03, -0.13]);
@@ -72,8 +72,7 @@ export function chair(
     ball(g, C.coal, 0.042, [Math.cos(a) * 0.3, 0.042, Math.sin(a) * 0.3]);
   }
   cyl(g, C.black, [0.04, 0.05, 0.3], [0, 0.07, 0]);
-  const top = group(g, [0, 0, 0], true);
-  top.rotation.y = rotY;
+  const top = turned(g, [0, 0, 0], rotY);
 
   // The bucket seat: a base, a softer middle and two raised edges
   box(top, C.black, [0.5, 0.08, 0.46], [0, 0.33, -0.01], { r: 0.035 });
@@ -168,7 +167,7 @@ export function fan(parent: Object3D, at: V3, stem: number, r: number) {
 
 /** Turns a fan's blades. A press switches it off, and it slows to a stop; a
     press again switches it on, and it rushes up to speed and settles. */
-export function motor(k: Kit, blades: Object3D, speed: number, rush: number) {
+function motor(k: Kit, blades: Object3D, speed: number, rush: number) {
   let on = true;
   let spin = speed;
   let kick = 0;
@@ -185,4 +184,47 @@ export function motor(k: Kit, blades: Object3D, speed: number, rush: number) {
       kick = on ? 1 : 0;
     },
   };
+}
+
+/** How a fan behaves when pressed */
+interface FanSwitch {
+  /** Turns a second at full speed, and the extra rush when switched on */
+  speed: number;
+  rush: number;
+  /** Size and centre of the part you can press, its tag, and how close the
+      camera comes */
+  hit: V3;
+  hitAt: V3;
+  top: number;
+  zoom: number;
+  /** Seconds it shakes its head for, and how far */
+  dur: number;
+  shake: number;
+  /** What switching it on and off sounds like */
+  on: Cue;
+  off: Cue;
+}
+
+/** Makes a fan from `fan` a toy: its motor runs, and a press shakes its head
+    and switches it off, or on again */
+export function switchedFan(
+  k: Kit,
+  id: string,
+  f: ReturnType<typeof fan>,
+  o: FanSwitch
+) {
+  const m = motor(k, f.blades, o.speed, o.rush);
+  k.add(id, f.g, {
+    collect: false,
+    hit: o.hit,
+    hitAt: o.hitAt,
+    top: o.top,
+    zoom: o.zoom,
+    dur: o.dur,
+    react: (p) => {
+      f.g.rotation.y = Math.sin(p * Math.PI * 2) * o.shake;
+    },
+    tap: m.toggle,
+    cue: () => (m.on() ? o.on : o.off),
+  });
 }

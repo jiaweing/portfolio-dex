@@ -2,7 +2,7 @@ import type { Color } from "three";
 import type { SkyPhase } from "../../season";
 import { WINDOW } from "../builders/base";
 import { INK } from "../kit";
-import type { SkyGuest } from "../screens/canvas";
+import { fillDisc, type SkyGuest } from "../screens/canvas";
 import { SKY_H, SKY_W } from "../sky";
 import { WHALE, WHALE_EYE } from "./models";
 
@@ -104,18 +104,12 @@ export function whaleAtWindow(at: {
 
     // The eye: it turns to the glass as it comes level
     ctx.fillStyle = belly;
-    ctx.beginPath();
-    ctx.arc(WHALE_EYE.x, WHALE_EYE.y, 0.2, 0, Math.PI * 2);
-    ctx.fill();
+    fillDisc(ctx, WHALE_EYE.x, WHALE_EYE.y, 0.2);
     ctx.stroke();
     ctx.fillStyle = ink;
-    ctx.beginPath();
-    ctx.arc(WHALE_EYE.x, WHALE_EYE.y, 0.125, 0, Math.PI * 2);
-    ctx.fill();
+    fillDisc(ctx, WHALE_EYE.x, WHALE_EYE.y, 0.125);
     ctx.fillStyle = belly;
-    ctx.beginPath();
-    ctx.arc(WHALE_EYE.x + 0.045, WHALE_EYE.y + 0.05, 0.04, 0, Math.PI * 2);
-    ctx.fill();
+    fillDisc(ctx, WHALE_EYE.x + 0.045, WHALE_EYE.y + 0.05, 0.04);
     if (at.blink > 0) {
       ctx.fillStyle = back;
       ctx.beginPath();

@@ -1,4 +1,4 @@
-import { P, round, screen, type Type } from "./canvas";
+import { fillDisc, P, round, screen, type Type } from "./canvas";
 
 /* The signs and the small pictures: the name over the door, the two neons,
    the certificate, the chair's wordmark, the cup's number and the bed's Z. */
@@ -53,9 +53,7 @@ export function createSigns(type: Type) {
     ctx.lineTo(122, 172);
     ctx.stroke();
     for (const x of [88, 128, 168]) {
-      ctx.beginPath();
-      ctx.arc(x, 106, 10, 0, Math.PI * 2);
-      ctx.fill();
+      fillDisc(ctx, x, 106, 10);
     }
   });
 
@@ -81,9 +79,7 @@ export function createSigns(type: Type) {
     round(ctx, 130, 206, 160, 9, 4);
     ctx.fill();
     ctx.fillStyle = P.amber;
-    ctx.beginPath();
-    ctx.arc(328, 246, 28, 0, Math.PI * 2);
-    ctx.fill();
+    fillDisc(ctx, 328, 246, 28);
     ctx.strokeStyle = P.ink;
     ctx.lineWidth = 4;
     ctx.stroke();

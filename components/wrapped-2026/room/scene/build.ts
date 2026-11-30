@@ -1,17 +1,9 @@
-import {
-  BoxGeometry,
-  type BufferGeometry,
-  Group,
-  Mesh,
-  type Object3D,
-  Vector3,
-} from "three";
+import { BoxGeometry, Group, Mesh, Vector3 } from "three";
 import {
   type Actor,
   HOME_AZ,
   type Kit,
   type Logos,
-  type Press,
   type Wall,
   type WallId,
 } from "./builders/base";
@@ -30,7 +22,7 @@ import { buildSecondDesk } from "./builders/second-desk";
 import { buildShell } from "./builders/shell";
 import { dice, group, plain } from "./builders/util";
 import { buildWindowWall } from "./builders/window-wall";
-import { foilSlice, type Mats, type V3, weld } from "./kit";
+import { foilSlice, type Mats, weld } from "./kit";
 import type { Screens } from "./screens";
 
 /* The room itself. It follows the real one, wall by wall, and the gear on
@@ -76,17 +68,10 @@ export function buildRoom(
     w: wall("w", -1, 0),
   };
 
-  /** Pieces of foil: each shows a slice of the gradient, and it all drifts */
-  const foil = (
-    parent: Object3D,
-    geo: BufferGeometry,
-    at: V3,
-    from: number,
-    to: number,
-    rot?: V3
-  ) => plain(parent, foilSlice(geo, from, to), mats.foil, at, rot);
+  const foil: Kit["foil"] = (parent, geo, at, from, to, rot) =>
+    plain(parent, foilSlice(geo, from, to), mats.foil, at, rot);
 
-  const add = (id: string, node: Object3D, o: Press) => {
+  const add: Kit["add"] = (id, node, o) => {
     if (o.markAt) {
       marked.add(id);
     }

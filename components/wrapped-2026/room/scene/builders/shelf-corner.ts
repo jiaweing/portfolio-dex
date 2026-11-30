@@ -17,10 +17,10 @@ import {
   shape,
   type V3,
 } from "../kit";
-import { arc } from "../motion";
+import { approach, arc } from "../motion";
 import { C, type Kit, TURN } from "./base";
 import { STEM } from "./flowers";
-import { group, part, turned } from "./util";
+import { group, part, turnedPart } from "./util";
 import { breathe, wash } from "./wash";
 
 /* The stretch of the high shelf that runs along the left wall. From the
@@ -34,7 +34,7 @@ export function buildShelfCorner(k: Kit) {
   const top = 2.24;
 
   // The arcade machine, facing into the room
-  const arcade = group(turned(w, [0.145, top, 0.45], TURN), [0, 0, 0], true);
+  const arcade = turnedPart(w, [0.145, top, 0.45], TURN);
   const navy = oklch(0.4, 0.09, 272);
   box(arcade, navy, [0.12, 0.11, 0.1], [0, 0, 0], { r: 0.008 });
   box(arcade, C.black, [0.124, 0.022, 0.058], [0, 0.098, 0.034], {
@@ -150,7 +150,7 @@ export function buildShelfCorner(k: Kit) {
   let lit = 1;
   idles.push((time, dt) => {
     const want = lavaOn ? 1 : 0;
-    lit = dt === 0 ? want : lit + (want - lit) * Math.min(1, dt * 6);
+    lit = approach(lit, want, dt, 6);
     halo.color.copy(foilAt(time * FOIL_SPEED + 0.05));
     halo.opacity = 0.4 * lit * (0.82 + 0.18 * breathe(time, 0.7, 0.9));
   });

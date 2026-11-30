@@ -1,12 +1,12 @@
 import {
+  type BufferGeometry,
   CylinderGeometry,
   type Material,
-  type Mesh,
+  Mesh,
   MeshBasicMaterial,
   MeshPhysicalMaterial,
   MeshStandardMaterial,
   type Object3D,
-  Mesh as ThreeMesh,
   TorusGeometry,
 } from "three";
 import { INK, type Mats } from "../kit";
@@ -50,27 +50,23 @@ export function repaint(node: Object3D, mats: Mats, paint: Paint) {
 
 /** For checking the hiding spots: a ring and a beam that show through walls */
 export function beacon(parent: Object3D) {
-  const mat = new MeshBasicMaterial({
-    color: INK.pink,
-    transparent: true,
-    opacity: 0.85,
-    depthTest: false,
-  });
-  const halo = new ThreeMesh(new TorusGeometry(0.085, 0.006, 6, 32), mat);
+  /** Pink, drawn over everything, `y` up */
+  const showing = (geo: BufferGeometry, opacity: number, y: number) => {
+    const mesh = new Mesh(
+      geo,
+      new MeshBasicMaterial({
+        color: INK.pink,
+        transparent: true,
+        opacity,
+        depthTest: false,
+      })
+    );
+    mesh.position.y = y;
+    mesh.renderOrder = 10;
+    parent.add(mesh);
+    return mesh;
+  };
+  const halo = showing(new TorusGeometry(0.085, 0.006, 6, 32), 0.85, 0.004);
   halo.rotation.x = Math.PI / 2;
-  halo.position.y = 0.004;
-  halo.renderOrder = 10;
-  parent.add(halo);
-  const beam = new ThreeMesh(
-    new CylinderGeometry(0.006, 0.006, 0.5, 8),
-    new MeshBasicMaterial({
-      color: INK.pink,
-      transparent: true,
-      opacity: 0.45,
-      depthTest: false,
-    })
-  );
-  beam.position.y = 0.42;
-  beam.renderOrder = 10;
-  parent.add(beam);
+  showing(new CylinderGeometry(0.006, 0.006, 0.5, 8), 0.45, 0.42);
 }

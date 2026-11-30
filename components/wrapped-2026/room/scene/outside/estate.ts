@@ -4,8 +4,7 @@
 import { hash, lerp } from "@/lib/math";
 import { T } from "../builders/base";
 import type { V3 } from "../kit";
-import { A_MAX, type Estate } from "./common";
-import { BULBS } from "./look";
+import { A_MAX, bulb, type Estate } from "./common";
 
 /** The thickness of the wall round the glass, and what lies on the sill */
 export function buildOpening(e: Estate) {
@@ -39,12 +38,11 @@ export function buildOpening(e: Estate) {
     }
     for (let i = 0; i < 12; i++) {
       const x = left + 0.05 + (i / 11) * (win.w - 0.1);
-      ball(
+      bulb(
+        ball,
         [x, sill + 0.045 + Math.sin(i * 1.7) * 0.008, -deep + 0.045],
-        [0.016, 0.016, 0.016],
-        "block",
-        0,
-        { tint: BULBS[i % BULBS.length], glow: true }
+        0.016,
+        i
       );
     }
   }

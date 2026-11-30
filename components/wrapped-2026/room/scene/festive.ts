@@ -10,13 +10,16 @@ import {
   SphereGeometry,
   TorusGeometry,
   TubeGeometry,
+  Vector2,
   Vector3,
 } from "three";
+import { lerp } from "@/lib/math";
 import { C, DOOR_X, type Kit, ROOM } from "./builders/base";
 import { ALEX_TOP } from "./builders/cabinets";
-import { group } from "./builders/util";
+import { group, spun } from "./builders/util";
 import { ball, box, cyl, INK, INK_LIST, oklch, shape, type V3 } from "./kit";
 import { arc } from "./motion";
+import { traced } from "./soft";
 
 /* December in the room. A tree with presents by the door-side wall, fairy
    lights over the window and along the high shelf, a wreath on the door,
@@ -76,12 +79,11 @@ function strand(
   perLoop: number
 ) {
   const at = (t: number, drop = 0): V3 => [
-    from[0] + (to[0] - from[0]) * t,
-    from[1] +
-      (to[1] - from[1]) * t -
+    lerp(from[0], to[0], t),
+    lerp(from[1], to[1], t) -
       sag * Math.abs(Math.sin(t * loops * Math.PI)) -
       drop,
-    from[2] + (to[2] - from[2]) * t,
+    lerp(from[2], to[2], t),
   ];
   const steps = loops * 8;
   const line = new CatmullRomCurve3(
@@ -103,16 +105,15 @@ function strand(
 
 /** A five-pointed star, flat, standing up */
 function starShape(outer: number, inner: number, depth: number) {
-  const outline = new Shape();
-  for (let i = 0; i < 10; i++) {
-    const a = (i / 10) * Math.PI * 2 + Math.PI / 2;
-    const r = i % 2 ? inner : outer;
-    if (i === 0) {
-      outline.moveTo(Math.cos(a) * r, Math.sin(a) * r);
-    } else {
-      outline.lineTo(Math.cos(a) * r, Math.sin(a) * r);
-    }
-  }
+  // Ten points round, out to a tip and in again
+  const outline = traced(
+    new Shape(),
+    Array.from({ length: 10 }, (_, i) => {
+      const a = (i / 10) * Math.PI * 2 + Math.PI / 2;
+      const r = i % 2 ? inner : outer;
+      return new Vector2(Math.cos(a) * r, Math.sin(a) * r);
+    })
+  );
   outline.closePath();
   const geo = new ExtrudeGeometry(outline, { depth, bevelEnabled: false });
   geo.translate(0, 0, -depth / 2);
@@ -128,8 +129,7 @@ function present(
   ribbon: Color,
   rotY: number
 ) {
-  const g = group(parent, at);
-  g.rotation.y = rotY;
+  const g = spun(parent, at, rotY);
   const [w, h, d] = size;
   box(g, paper, size, [0, 0, 0]);
   box(g, ribbon, [w * 0.2, h + 0.006, d + 0.006], [0, 0, 0]);

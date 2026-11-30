@@ -2,7 +2,7 @@ import { easeOutCubic } from "@/lib/math";
 import { ball, box } from "../kit";
 import { arc } from "../motion";
 import { C, D, DOOR_X, type Kit, TURN, TV_X } from "./base";
-import { group, part, picture, turned } from "./util";
+import { part, picture, turnedPart } from "./util";
 
 /* The door wall: the TV on its arm by the foot of the bed, then the door,
    with the name on the shelf over it */
@@ -30,11 +30,7 @@ export function buildDoorWall(k: Kit) {
   );
 
   box(s, C.black, [0.06, 0.06, 0.2], [TV_X, 1.4, D - 0.1]);
-  const tv = group(
-    turned(s, [TV_X, 1.12, D - 0.22], TURN - 0.12),
-    [0, 0, 0],
-    true
-  );
+  const tv = turnedPart(s, [TV_X, 1.12, D - 0.22], TURN - 0.12);
   // The PRISM+ Q43-QE, the old 43 inch desk screen, now the TV: next to no
   // bezel, and the small logo dot under the screen
   box(tv, C.black, [0.032, 0.552, 0.967], [0, 0.02, 0], { corner: 0.012 });

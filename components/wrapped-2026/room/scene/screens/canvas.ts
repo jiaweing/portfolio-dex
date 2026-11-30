@@ -113,3 +113,10 @@ export function round(
   ctx.beginPath();
   ctx.roundRect(x, y, w, h, r);
 }
+
+/** A filled circle */
+export function fillDisc(ctx: Ctx, x: number, y: number, r: number) {
+  ctx.beginPath();
+  ctx.arc(x, y, r, 0, Math.PI * 2);
+  ctx.fill();
+}

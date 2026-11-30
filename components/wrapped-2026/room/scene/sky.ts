@@ -1,6 +1,6 @@
 import { hash } from "@/lib/math";
 import type { SkyPhase } from "../season";
-import type { Ctx } from "./screens/canvas";
+import { type Ctx, fillDisc } from "./screens/canvas";
 
 /* The sky behind everything outside the window, in the room's print style:
    three bands of colour, the sun or the moon, puffy clouds drifting past,
@@ -60,12 +60,6 @@ const SKY_LOOKS: Record<SkyPhase, SkyLook> = {
   },
 };
 
-function disc(ctx: Ctx, x: number, y: number, r: number) {
-  ctx.beginPath();
-  ctx.arc(x, y, r, 0, Math.PI * 2);
-  ctx.fill();
-}
-
 function skyBands(ctx: Ctx, look: SkyLook) {
   const g = ctx.createLinearGradient(0, 0, 0, HORIZON);
   g.addColorStop(0, look.sky[0]);
@@ -79,11 +73,11 @@ function skyBands(ctx: Ctx, look: SkyLook) {
 function glowDisc(ctx: Ctx, x: number, y: number, r: number, colour: string) {
   ctx.fillStyle = colour;
   ctx.globalAlpha = 0.14;
-  disc(ctx, x, y, r * 2.3);
+  fillDisc(ctx, x, y, r * 2.3);
   ctx.globalAlpha = 0.24;
-  disc(ctx, x, y, r * 1.55);
+  fillDisc(ctx, x, y, r * 1.55);
   ctx.globalAlpha = 1;
-  disc(ctx, x, y, r);
+  fillDisc(ctx, x, y, r);
 }
 
 function sunOrMoon(ctx: Ctx, phase: SkyPhase) {
@@ -100,15 +94,15 @@ function sunOrMoon(ctx: Ctx, phase: SkyPhase) {
     const moon = "oklch(0.95 0.04 95)";
     ctx.fillStyle = moon;
     ctx.globalAlpha = 0.12;
-    disc(ctx, 222, 62, 44);
+    fillDisc(ctx, 222, 62, 44);
     ctx.globalAlpha = 0.2;
-    disc(ctx, 222, 62, 30);
+    fillDisc(ctx, 222, 62, 30);
     ctx.globalAlpha = 1;
     ctx.beginPath();
     ctx.rect(-FX, -FY, SKY_W, SKY_H);
     ctx.arc(231, 55, 17, 0, Math.PI * 2);
     ctx.clip("evenodd");
-    disc(ctx, 222, 62, 19);
+    fillDisc(ctx, 222, 62, 19);
   }
   ctx.restore();
 }
@@ -136,7 +130,7 @@ function stars(ctx: Ctx, time: number) {
   ctx.fillRect(px, py, 2, 2);
   if (Math.sin(time * 6) > 0.3) {
     ctx.fillStyle = "oklch(0.7 0.22 25)";
-    disc(ctx, px + 4, py + 1, 1.6);
+    fillDisc(ctx, px + 4, py + 1, 1.6);
   }
 }
 
@@ -151,12 +145,12 @@ function cloud(ctx: Ctx, x: number, y: number, s: number, look: SkyLook) {
   ];
   ctx.fillStyle = look.cloudShade;
   for (const [dx, dy, r] of puffs) {
-    disc(ctx, x + dx * s, y + (dy + 4) * s, r * s);
+    fillDisc(ctx, x + dx * s, y + (dy + 4) * s, r * s);
   }
   ctx.fillRect(x - 36 * s, y + 2 * s, 80 * s, 12 * s);
   ctx.fillStyle = look.cloud;
   for (const [dx, dy, r] of puffs) {
-    disc(ctx, x + dx * s, y + dy * s, r * s);
+    fillDisc(ctx, x + dx * s, y + dy * s, r * s);
   }
   ctx.fillRect(x - 36 * s, y - 2 * s, 80 * s, 10 * s);
 }

@@ -1,5 +1,5 @@
 import { nf } from "@/lib/format";
-import { hash } from "@/lib/math";
+import { clamp, hash } from "@/lib/math";
 import { CODE_STATS } from "@/lib/wrapped-2026-data";
 import type { WrappedData } from "../../../types";
 import { summarise } from "../../items";
@@ -69,7 +69,7 @@ export function createMonitors(data: WrappedData, type: Type) {
         ctx.fillStyle =
           best && day.date === best.date && day.count > 0
             ? P.pink
-            : LEVELS[Math.min(4, Math.max(0, day.level))];
+            : LEVELS[clamp(day.level, 0, 4)];
         round(ctx, x0 + c * pitch, y0 + r * pitch, size, size, 4);
         ctx.fill();
       }

@@ -16,7 +16,7 @@ import {
   scoop,
 } from "./cabinets";
 import { flowers } from "./flowers";
-import { fan, motor } from "./props";
+import { fan, switchedFan } from "./props";
 import { group, part, plain, turned } from "./util";
 
 export function buildDrawersAndTheFan(k: Kit) {
@@ -124,18 +124,16 @@ export function buildDrawersAndTheFan(k: Kit) {
     0.16,
     0.17
   );
-  const deskMotor = motor(k, desk.blades, 2.2, 24);
-  add("fan", desk.g, {
-    collect: false,
+  switchedFan(k, "fan", desk, {
+    speed: 2.2,
+    rush: 24,
     hit: [0.3, 0.52, 0.4],
     hitAt: [0.02, 0.26, 0],
     top: 0.6,
     zoom: 2.2,
     dur: 0.6,
-    react: (p) => {
-      desk.g.rotation.y = Math.sin(p * Math.PI * 2) * 0.5;
-    },
-    tap: deskMotor.toggle,
-    cue: () => (deskMotor.on() ? "deskFanOn" : "deskFanOff"),
+    shake: 0.5,
+    on: "deskFanOn",
+    off: "deskFanOff",
   });
 }

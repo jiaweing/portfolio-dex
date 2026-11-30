@@ -18,7 +18,7 @@ import {
   SRGBColorSpace,
   Vector3,
 } from "three";
-import { clamp, smoothstep } from "@/lib/math";
+import { clamp, lerp, smoothstep } from "@/lib/math";
 import { GRADIENT, LCH } from "./palette";
 import { type SoftBox, softBox, softCyl } from "./soft";
 
@@ -88,11 +88,7 @@ export function foilAt(t: number) {
   if (dh < -180) {
     dh += 360;
   }
-  return oklch(
-    a[0] + (b[0] - a[0]) * f,
-    a[1] + (b[1] - a[1]) * f,
-    a[2] + dh * f
-  );
+  return oklch(lerp(a[0], b[0], f), lerp(a[1], b[1], f), a[2] + dh * f);
 }
 
 /** How fast the gradient travels along every light strip: turns a second.
@@ -127,7 +123,7 @@ function toonSteps() {
     const at = clamp(Math.floor(x), 0, tones.length - 2);
     // Flat through the middle of each tone, blended across the joins
     const blend = smoothstep((x - at - 0.5) / 0.42 + 0.5);
-    data[i] = Math.round(tones[at] + (tones[at + 1] - tones[at]) * blend);
+    data[i] = Math.round(lerp(tones[at], tones[at + 1], blend));
   }
   const tex = new DataTexture(data, size, 1, RedFormat);
   tex.minFilter = LinearFilter;
@@ -368,7 +364,7 @@ export function weld(root: Object3D, mats: Mats) {
 export function foilSlice(geo: BufferGeometry, from: number, to: number) {
   const uv = geo.attributes.uv;
   for (let i = 0; i < uv.count; i++) {
-    uv.setX(i, from + (to - from) * uv.getX(i));
+    uv.setX(i, lerp(from, to, uv.getX(i)));
   }
   uv.needsUpdate = true;
   return geo;

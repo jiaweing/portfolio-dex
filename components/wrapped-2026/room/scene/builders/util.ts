@@ -88,6 +88,12 @@ export function turned(parent: Object3D, at: V3, rotY: number) {
   return g;
 }
 
+/** A part that moves when pressed, in a holder turned like `turned`: the
+    part itself stays at zero, so a reaction moves it in the turned frame */
+export function turnedPart(parent: Object3D, at: V3, rotY: number) {
+  return group(turned(parent, at, rotY), [0, 0, 0], true);
+}
+
 /** A static group turned about y. Unlike `turned`, it welds with the room. */
 export function spun(parent: Object3D, at: V3, rotY: number) {
   const g = group(parent, at);

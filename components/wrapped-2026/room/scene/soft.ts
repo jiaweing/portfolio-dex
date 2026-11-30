@@ -4,7 +4,10 @@ import {
   type Path,
   Shape,
   ShapeGeometry,
+  type Vector2,
 } from "three";
+import { clamp, lerp } from "@/lib/math";
+import type { V3 } from "./kit";
 
 /* Soft shapes. Nothing in the room has a hard corner: a box is a slab with
    rounded corners and rolled edges, a cylinder has rolled rims. Each shape
@@ -117,7 +120,7 @@ const TURNS: Record<Axis, (v: number[], i: number) => void> = {
   },
 };
 
-function pickAxis(size: [number, number, number]): Axis {
+function pickAxis(size: V3): Axis {
   const [w, h] = size;
   const sorted = [...size].sort((p, q) => p - q);
   if (sorted[0] >= sorted[1] * 0.45 || sorted[0] === h) {
@@ -127,7 +130,7 @@ function pickAxis(size: [number, number, number]): Axis {
 }
 
 /** A box as its slab sees it: how thick, then half of each side of its face */
-function slabOf([w, h, d]: [number, number, number], axis: Axis) {
+function slabOf([w, h, d]: V3, axis: Axis) {
   if (axis === "x") {
     return { tall: w, a: d / 2, c: h / 2 };
   }
@@ -160,7 +163,7 @@ function outline(a: number, c: number, radii: number[], steps: number) {
 }
 
 /** A box with rounded corners and rolled edges, centred on the origin */
-export function softBox(size: [number, number, number], o: SoftBox = {}) {
+export function softBox(size: V3, o: SoftBox = {}) {
   const axis = o.axis ?? pickAxis(size);
   const { tall, a, c } = slabOf(size, axis);
   const face = Math.min(a, c);
@@ -174,7 +177,7 @@ export function softBox(size: [number, number, number], o: SoftBox = {}) {
   // Corners that differ only have to fit beside each other
   const most = each ? face * 2 - r : face * 0.98;
   const radii = (each ? want : [want, want, want, want]).map((n) =>
-    Math.min(Math.max(n, r), most)
+    clamp(n, r, most)
   );
   const steps = arcSteps(Math.max(...radii));
   const n = 4 * (steps + 1);
@@ -226,7 +229,7 @@ export function softCyl(
   const want = roll ?? Math.min(0.025, wide * 0.4, height * 0.42);
   const bt = Math.min(want, rt * 0.9, height * 0.48);
   const bb = Math.min(want, rb * 0.9, height * 0.48);
-  const sides = Math.round(Math.min(28, Math.max(9, 8 + wide * 120)));
+  const sides = Math.round(clamp(8 + wide * 120, 9, 28));
   // The centres the two rims turn about, and the lean of the side between
   const ct = rt - bt;
   const cb = rb - bb;
@@ -252,12 +255,12 @@ export function softCyl(
   };
   const upper = rollSteps(bt);
   for (let k = 0; k <= upper; k++) {
-    const t = QUARTER + (lean - QUARTER) * (k / upper);
+    const t = lerp(QUARTER, lean, k / upper);
     row(ct + bt * Math.cos(t), height / 2 - bt + bt * Math.sin(t), t);
   }
   const lower = rollSteps(bb);
   for (let k = 0; k <= lower; k++) {
-    const t = lean + (-QUARTER - lean) * (k / lower);
+    const t = lerp(lean, -QUARTER, k / lower);
     row(cb + bb * Math.cos(t), -height / 2 + bb + bb * Math.sin(t), t);
   }
   for (let i = 0; i + 1 < rows.length; i++) {
@@ -271,6 +274,19 @@ export function softCyl(
     false
   );
   return mesh.build(TURNS.y, [wide * 2, height, wide * 2]);
+}
+
+/** A run of points traced into `path`: a move to the first, then a line to
+    each of the rest */
+export function traced<T extends Path>(path: T, points: Vector2[]): T {
+  points.forEach((p, i) => {
+    if (i === 0) {
+      path.moveTo(p.x, p.y);
+    } else {
+      path.lineTo(p.x, p.y);
+    }
+  });
+  return path;
 }
 
 /** A rounded rectangle traced into `path`, centred on the origin */

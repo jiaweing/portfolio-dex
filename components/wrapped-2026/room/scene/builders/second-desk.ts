@@ -6,7 +6,7 @@ import { C, type Kit, TURN, W } from "./base";
 import { ALEX, alexDrawers } from "./cabinets";
 import { flowers } from "./flowers";
 import { keyboard, mxMaster, ROWS_60, standingDesk } from "./gear";
-import { chair, fan, motor } from "./props";
+import { chair, fan, switchedFan } from "./props";
 import { group, part, picture, spun, turned } from "./util";
 import { breathe, wash } from "./wash";
 
@@ -47,8 +47,7 @@ export function buildSecondDesk(k: Kit) {
   // The Dell S2721DS, the second desk's main screen: a flat silver foot, a
   // slim silver column and a silver back. It shows the posts on the blog.
   const silver = oklch(0.86, 0.006, 250);
-  const dell = group(root, [3.07, 0.77, 0.28], true);
-  dell.rotation.y = 0.06;
+  const dell = turned(root, [3.07, 0.77, 0.28], 0.06);
   box(dell, silver, [0.26, 0.012, 0.17], [0, 0, -0.03], {
     r: 0.005,
     corner: 0.03,
@@ -109,8 +108,7 @@ export function buildSecondDesk(k: Kit) {
 
   // The Acer KG251Q, stood on its end to the right of the Dell and turned in
   // a little: black, with the deeper bezel along what is now its side
-  const acer = group(root, [3.6, 0.77, 0.3], true);
-  acer.rotation.y = -0.22;
+  const acer = turned(root, [3.6, 0.77, 0.3], -0.22);
   for (const a of [0.75, -0.75, Math.PI]) {
     const prong = spun(acer, [0, 0, -0.04], a);
     box(prong, C.black, [0.024, 0.012, 0.13], [0, 0, 0.055], { r: 0.004 });
@@ -182,19 +180,17 @@ export function buildSecondDesk(k: Kit) {
     0.05,
     0.08
   );
-  const smallMotor = motor(k, small.blades, 3.2, 30);
-  add("smallFan", small.g, {
-    collect: false,
+  switchedFan(k, "smallFan", small, {
+    speed: 3.2,
+    rush: 30,
     hit: [0.16, 0.26, 0.2],
     hitAt: [0.02, 0.12, 0],
     top: 0.3,
     zoom: 1.8,
     dur: 0.5,
-    react: (p) => {
-      small.g.rotation.y = Math.sin(p * Math.PI * 2) * 0.4;
-    },
-    tap: smallMotor.toggle,
-    cue: () => (smallMotor.on() ? "smallFanOn" : "smallFanOff"),
+    shake: 0.4,
+    on: "smallFanOn",
+    off: "smallFanOff",
   });
   // The Mac mini, on the left of the desk beside the screen: a small silver
   // square with round corners, its dark foot, and the white power light

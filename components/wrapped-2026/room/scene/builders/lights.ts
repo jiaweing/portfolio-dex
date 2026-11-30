@@ -1,4 +1,5 @@
 import { box, cyl, FOIL_SPEED, foilAt, oklch, type V3 } from "../kit";
+import { approach } from "../motion";
 import { softBox } from "../soft";
 import { C, DESK_LEFT, type Kit, ROOM, TURN, TV_X } from "./base";
 import { group } from "./util";
@@ -128,7 +129,7 @@ export function buildFloorLight(k: Kit) {
   ];
   idles.push((time, dt) => {
     const want = lampOn ? 1 : 0;
-    lit = dt === 0 ? want : lit + (want - lit) * Math.min(1, dt * 9);
+    lit = approach(lit, want, dt, 9);
     const glow = (0.78 + 0.22 * breathe(time, 0.9)) * lit;
     for (const w of washes) {
       // The same travel as the foil on the bar, a step behind each other

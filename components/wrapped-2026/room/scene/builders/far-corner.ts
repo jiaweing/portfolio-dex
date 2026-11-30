@@ -3,7 +3,7 @@ import { box, type V3 } from "../kit";
 import { arc } from "../motion";
 import { elephant, nibble } from "../plushies";
 import { C, CHEST, type Kit, TURN, W } from "./base";
-import { envelope, fan, motor } from "./props";
+import { envelope, fan, switchedFan } from "./props";
 import { part, picture, turned } from "./util";
 
 /* The wardrobe, all white with sliding doors, along the right-hand wall just
@@ -108,18 +108,16 @@ export function buildDeskEnd(k: Kit) {
     0.2,
     0.17
   );
-  const tallMotor = motor(k, tall.blades, 1.6, 18);
-  add("bigFan", tall.g, {
-    collect: false,
+  switchedFan(k, "bigFan", tall, {
+    speed: 1.6,
+    rush: 18,
     hit: [0.3, 0.6, 0.4],
     hitAt: [0.02, 0.28, 0],
     top: 0.66,
     zoom: 2.2,
     dur: 0.7,
-    react: (p) => {
-      tall.g.rotation.y = Math.sin(p * Math.PI * 2) * 0.35;
-    },
-    tap: tallMotor.toggle,
-    cue: () => (tallMotor.on() ? "bigFanOn" : "bigFanOff"),
+    shake: 0.35,
+    on: "bigFanOn",
+    off: "bigFanOff",
   });
 }

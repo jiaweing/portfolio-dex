@@ -1,8 +1,8 @@
 /* The HDB blocks outside: three rows of them, near, middle and far. */
 
 import { hash, lerp } from "@/lib/math";
-import { A_MAX, type Estate } from "./common";
-import { BULBS, STRIPS } from "./look";
+import { A_MAX, bulb, type Estate } from "./common";
+import { STRIPS } from "./look";
 
 export function buildRows(e: Estate) {
   const { ball, box, festive, floorAt, lite, win, X, Y } = e;
@@ -89,13 +89,7 @@ export function buildRows(e: Estate) {
     if (festive) {
       const n = Math.round(w / 0.07);
       for (let i = 0; i <= n; i++) {
-        ball(
-          [x - w / 2 + (i / n) * w, top - 0.012, z + 0.012],
-          [0.013, 0.013, 0.013],
-          "block",
-          0,
-          { tint: BULBS[i % BULBS.length], glow: true }
-        );
+        bulb(ball, [x - w / 2 + (i / n) * w, top - 0.012, z + 0.012], 0.013, i);
       }
       return;
     }
