@@ -3,11 +3,34 @@
 import { Minus, Plus, RotateCcw, X } from "lucide-react";
 import React from "react";
 import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog";
+import { clamp } from "@/lib/math";
 import { cn } from "@/lib/utils";
 
 const MIN_ZOOM = 1;
 const MAX_ZOOM = 4;
 const ZOOM_STEP = 0.25;
+
+// A round control in the zoom toolbar
+function ZoomButton({
+  label,
+  onClick,
+  children,
+}: {
+  label: string;
+  onClick: () => void;
+  children: React.ReactNode;
+}) {
+  return (
+    <button
+      aria-label={label}
+      className="inline-flex h-9 w-9 items-center justify-center rounded-full border-0 text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
+      onClick={onClick}
+      type="button"
+    >
+      {children}
+    </button>
+  );
+}
 
 interface Point {
   x: number;
@@ -34,22 +57,15 @@ export function ImageLightbox({
     setOffset({ x: 0, y: 0 });
   }, []);
 
-  const clampZoom = React.useCallback((value: number) => {
-    return Math.min(MAX_ZOOM, Math.max(MIN_ZOOM, value));
+  const handleZoom = React.useCallback((delta: number) => {
+    setZoom((current) => {
+      const next = clamp(current + delta, MIN_ZOOM, MAX_ZOOM);
+      if (next === 1) {
+        setOffset({ x: 0, y: 0 });
+      }
+      return next;
+    });
   }, []);
-
-  const handleZoom = React.useCallback(
-    (delta: number) => {
-      setZoom((current) => {
-        const next = clampZoom(current + delta);
-        if (next === 1) {
-          setOffset({ x: 0, y: 0 });
-        }
-        return next;
-      });
-    },
-    [clampZoom]
-  );
 
   const startDrag = (point: Point) => {
     if (zoom <= 1) return;
@@ -107,33 +123,21 @@ export function ImageLightbox({
             onClick={(event) => event.stopPropagation()}
           >
             <div className="flex items-center gap-1 rounded-full bg-background/80 p-1 shadow-md backdrop-blur-sm">
-              <button
-                aria-label="Zoom out"
-                className="inline-flex h-9 w-9 items-center justify-center rounded-full border-0 text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
+              <ZoomButton
+                label="Zoom out"
                 onClick={() => handleZoom(-ZOOM_STEP)}
-                type="button"
               >
                 <Minus className="h-4 w-4" />
-              </button>
+              </ZoomButton>
               <span className="min-w-12 text-center font-medium text-xs tabular-nums">
                 {Math.round(zoom * 100)}%
               </span>
-              <button
-                aria-label="Zoom in"
-                className="inline-flex h-9 w-9 items-center justify-center rounded-full border-0 text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
-                onClick={() => handleZoom(ZOOM_STEP)}
-                type="button"
-              >
+              <ZoomButton label="Zoom in" onClick={() => handleZoom(ZOOM_STEP)}>
                 <Plus className="h-4 w-4" />
-              </button>
-              <button
-                aria-label="Reset zoom"
-                className="inline-flex h-9 w-9 items-center justify-center rounded-full border-0 text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
-                onClick={resetView}
-                type="button"
-              >
+              </ZoomButton>
+              <ZoomButton label="Reset zoom" onClick={resetView}>
                 <RotateCcw className="h-4 w-4" />
-              </button>
+              </ZoomButton>
             </div>
 
             <button

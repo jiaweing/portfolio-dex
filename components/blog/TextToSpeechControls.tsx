@@ -5,6 +5,7 @@ import { AlignLeft } from "lucide-react";
 import * as React from "react";
 import { Frame } from "@/components/ui/frame";
 import { Switch } from "@/components/ui/switch";
+import { useHoldPress } from "@/lib/use-hold-press";
 import { TextToSpeechFloatingControls } from "./text-to-speech-floating-controls";
 import {
   SeekSlider,
@@ -56,7 +57,6 @@ export function TextToSpeechControls({
   const [isPlayerVisible, setIsPlayerVisible] = React.useState(true);
   const [showFloatingPanel, setShowFloatingPanel] = React.useState(false);
   const controlsRef = React.useRef<HTMLDivElement | null>(null);
-  const holdTimerRef = React.useRef<number | null>(null);
 
   const handlePlayPause = () => {
     if (speaking && !paused) pause();
@@ -128,26 +128,11 @@ export function TextToSpeechControls({
     setShowSettings(false);
   }, []);
 
-  const beginHoldToOpen = React.useCallback(() => {
-    if (holdTimerRef.current !== null)
-      window.clearTimeout(holdTimerRef.current);
-    holdTimerRef.current = window.setTimeout(() => {
-      openFloatingPanel();
-    }, 450);
-  }, [openFloatingPanel]);
-
-  const cancelHoldToOpen = React.useCallback(() => {
-    if (holdTimerRef.current !== null) {
-      window.clearTimeout(holdTimerRef.current);
-      holdTimerRef.current = null;
-    }
-  }, []);
-
-  React.useEffect(() => {
-    return () => {
-      cancelHoldToOpen();
-    };
-  }, [cancelHoldToOpen]);
+  // Holding the floating play button opens the full panel
+  const { start: beginHoldToOpen, cancel: cancelHoldToOpen } = useHoldPress(
+    450,
+    openFloatingPanel
+  );
 
   return (
     <>

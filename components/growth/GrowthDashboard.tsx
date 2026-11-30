@@ -3,7 +3,7 @@
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
-import { useState } from "react";
+import { type ReactNode, useState } from "react";
 import {
   PLATFORM_CONFIG,
   PLATFORMS,
@@ -13,6 +13,27 @@ import type { Project } from "@/lib/content";
 
 interface Props {
   projects: Project[];
+}
+
+function DayStepButton({
+  disabled,
+  onClick,
+  children,
+}: {
+  disabled: boolean;
+  onClick: () => void;
+  children: ReactNode;
+}) {
+  return (
+    <button
+      className="flex h-7 w-7 items-center justify-center rounded-full text-muted-foreground transition-colors hover:text-foreground disabled:opacity-30"
+      disabled={disabled}
+      onClick={onClick}
+      type="button"
+    >
+      {children}
+    </button>
+  );
 }
 
 export function GrowthDashboard({ projects }: Props) {
@@ -25,26 +46,22 @@ export function GrowthDashboard({ projects }: Props) {
     <div className="space-y-6">
       {/* Day navigator */}
       <div className="flex items-center gap-3">
-        <button
-          className="flex h-7 w-7 items-center justify-center rounded-full text-muted-foreground transition-colors hover:text-foreground disabled:opacity-30"
+        <DayStepButton
           disabled={idx === 0}
           onClick={() => setIdx((i) => Math.max(0, i - 1))}
-          type="button"
         >
           <ChevronLeft className="h-4 w-4" />
-        </button>
+        </DayStepButton>
         <span className="font-medium text-sm tabular-nums">
           Day {snap.day}{" "}
           <span className="font-normal text-muted-foreground">of {total}</span>
         </span>
-        <button
-          className="flex h-7 w-7 items-center justify-center rounded-full text-muted-foreground transition-colors hover:text-foreground disabled:opacity-30"
+        <DayStepButton
           disabled={idx === total - 1}
           onClick={() => setIdx((i) => Math.min(total - 1, i + 1))}
-          type="button"
         >
           <ChevronRight className="h-4 w-4" />
-        </button>
+        </DayStepButton>
         <span className="text-muted-foreground text-xs">{snap.date}</span>
       </div>
 
