@@ -10,6 +10,7 @@
     "start": "next start",
     "lint": "next lint",
     "registry:build": "shadcn build",
+    "check:lines": "bun scripts/check-file-lines.ts --all",
     "prepare": "husky",
     "postinstall": "fumadocs-mdx"
   },
