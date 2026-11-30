@@ -796,6 +796,21 @@ export function createSound() {
       });
       note(261.63, 0.72, 0.8, "sawtooth", 0.025);
     },
+    /** Something is about to happen: two low, uneasy notes */
+    omen() {
+      note(110, 0, 0.9, "sine", 0.09);
+      note(116.5, 0.5, 1.1, "sine", 0.08);
+      note(880, 1.3, 0.08, "square", 0.012);
+      note(660, 1.9, 0.08, "square", 0.012);
+    },
+    /** A live event begins: a slow chord that opens upward */
+    swell() {
+      const chord = [196, 293.66, 392, 493.88, 587.33];
+      chord.forEach((f, i) => {
+        note(f, i * 0.28, 2.6 - i * 0.2, "sine", 0.05);
+      });
+      note(1174.66, 1.5, 1.4, "triangle", 0.03);
+    },
     dispose() {
       ctx?.close().catch(() => undefined);
       ctx = null;
