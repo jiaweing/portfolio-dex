@@ -1,0 +1,209 @@
+import { BoxGeometry, MeshBasicMaterial, Vector3 } from "three";
+import { arc, ball, box, cyl, easeInOut, easeOut, INK, oklch } from "../kit";
+import { softBox } from "../soft";
+import { C, DESK_FRONT, DESK_LEFT, type Kit, TURN, type V3 } from "./base";
+import { g502, keyboard, ROWS_75, scarlett, standingDesk, xm5 } from "./gear";
+import { armedMonitor } from "./props";
+import { group, part, picture, plain, rod, spun } from "./util";
+import { breathe, wash } from "./wash";
+
+/* The main desk (window wall, left) */
+export function buildMainDesk(k: Kit) {
+  const { root, screens, add, foil } = k;
+
+  // It runs left to a hand's width from the wall: the floor light stands in
+  // that corner
+  standingDesk(
+    k,
+    [2.22, 0.05, 0.8],
+    [DESK_LEFT + 1.11, 0.72, DESK_FRONT - 0.4],
+    [DESK_LEFT + 0.1, 2.28]
+  );
+  // The glow behind the monitors
+  foil(root, softBox([1.36, 0.06, 0.05]), [1.42, 0.8, 0.11], 0.1, 0.5);
+  // The Yunzii AL75: a silver aluminium case, Aifei Stealth caps in one dark
+  // charcoal, and the thin light bar beside the arrows
+  const yunzii = keyboard(k, root, [1.32, 0.77, 0.68], 0, {
+    w: 0.315,
+    d: 0.138,
+    h: 0.026,
+    body: oklch(0.84, 0.006, 250),
+    cap: oklch(0.33, 0.008, 270),
+    rows: ROWS_75,
+  });
+  // Its light bar breathes, and the glow under the board breathes with it
+  const backlight = new MeshBasicMaterial({ color: INK.cyan.clone() });
+  plain(
+    yunzii,
+    new BoxGeometry(0.03, 0.004, 0.004),
+    backlight,
+    [0.06, 0.032, 0.066]
+  );
+  const under = wash(root, 0.46, 0.26, [1.32, 0.7724, 0.68], [-TURN, 0, 0]);
+  under.color.copy(INK.cyan);
+  k.idles.push((time) => {
+    const b = breathe(time, 1.3, 0.4);
+    backlight.color.copy(INK.cyan).multiplyScalar(0.55 + 0.45 * b);
+    under.opacity = 0.12 + 0.16 * b;
+  });
+  // The desk mat, the G502 and a cup
+  box(root, C.coal, [0.3, 0.006, 0.27], [1.86, 0.77, 0.68]);
+  g502(root, [1.86, 0.776, 0.68], -0.1);
+  cyl(root, C.cream, [0.04, 0.032, 0.11], [2.1, 0.77, 0.56]);
+  // The Scarlett 2i2 for the SM7B, and the XM5s put down beside it
+  scarlett(root, [0.5, 0.77, 0.66], 0.35);
+  xm5(root, [0.33, 0.77, 0.7], 0.5);
+
+  // Three screens, as they stood before the PRISM+ went to the wall: two
+  // side by side, angled in a little, and a third stood on its end at the
+  // right of the desk and turned in. Each hangs on its own ULTI Core arm
+  // and wears a Xiaomi light bar. The left one is the Dell S2725DSM, the
+  // primary; the gear page does not name the other two.
+  const monA = armedMonitor(
+    k,
+    [1.04, 0.77, 0.3],
+    0.64,
+    0.36,
+    screens.left,
+    0.14
+  );
+  const monB = armedMonitor(
+    k,
+    [1.72, 0.77, 0.3],
+    0.64,
+    0.36,
+    screens.right,
+    -0.14
+  );
+  k.refs.monitor = monA.head;
+  const monitors = group(root, [1.38, 0.77, 0.3], true);
+  add("monitors", monitors, {
+    hit: [1.45, 0.6, 0.3],
+    hitAt: [0, 0.4, 0.03],
+    top: 0.76,
+    zoom: 2.5,
+    dur: 1.5,
+    cue: "monitors",
+    react: (p) => {
+      screens.drawMonitors(easeOut(p));
+      const s = 1 + 0.07 * arc(part(p, 0, 0.35));
+      monA.head.scale.setScalar(s);
+      monB.head.scale.setScalar(s);
+    },
+  });
+  // The screens lift with their own group
+  monitors.attach(monA.g);
+  monitors.attach(monB.g);
+  armedMonitor(k, [2.29, 0.77, 0.36], 0.36, 0.62, screens.code.tex, -0.5, 0.16);
+
+  // The 13-inch iPad Air, stood on end with the hills on, held up over the
+  // right corner of the desk by a boom arm. The arm clamps over the right
+  // edge of the desk, stands up a short post, and reaches the back of the
+  // iPad in two jointed sections with an elbow between them. Nothing but
+  // the clamp touches the desk.
+  const pad = spun(root, [2.2, 0.885, 0.75], -0.5);
+  const slate = group(pad, [0, 0, 0]);
+  slate.rotation.x = -0.2;
+  const PAD = { w: 0.215, h: 0.281, t: 0.008 };
+  box(slate, oklch(0.5, 0.006, 260), [PAD.w, PAD.h, PAD.t], [0, 0, 0], {
+    r: 0.003,
+    corner: 0.02,
+  });
+  picture(
+    slate,
+    screens.hills.tex,
+    PAD.w - 0.017,
+    PAD.h - 0.017,
+    [0, PAD.h / 2, PAD.t / 2 + 0.001],
+    0,
+    false,
+    0.013
+  );
+  // The holder on its back: a spine with a claw over the top and bottom
+  // edges, and the round head the arm turns on
+  box(slate, C.black, [0.04, PAD.h + 0.014, 0.008], [0, -0.007, -0.008], {
+    r: 0.003,
+  });
+  for (const y of [-0.009, PAD.h - 0.003]) {
+    box(slate, C.black, [0.07, 0.012, 0.022], [0, y, -0.002], { r: 0.004 });
+  }
+  cyl(slate, C.coal, [0.024, 0.024, 0.018], [0, 0, 0], {
+    rot: [TURN, 0, 0],
+  }).position.set(0, PAD.h / 2, -0.02);
+  slate.updateWorldMatrix(true, false);
+  const head = slate
+    .localToWorld(new Vector3(0, PAD.h / 2, -0.04))
+    .toArray() as V3;
+  const clampX = 2.405;
+  const clampZ = 0.6;
+  // The clamp: a plate on the desk, a jaw under it and the spine that joins
+  // them past the edge
+  box(root, C.black, [0.08, 0.022, 0.085], [clampX + 0.005, 0.77, clampZ], {
+    r: 0.008,
+  });
+  box(root, C.black, [0.07, 0.05, 0.075], [clampX, 0.66, clampZ], { r: 0.01 });
+  box(root, C.black, [0.022, 0.15, 0.075], [2.449, 0.648, clampZ], {
+    r: 0.006,
+  });
+  cyl(root, C.black, [0.017, 0.019, 0.105], [clampX, 0.79, clampZ]);
+  const shoulder: V3 = [clampX, 0.905, clampZ];
+  const elbow: V3 = [clampX + 0.012, 1.15, clampZ - 0.07];
+  rod(root, C.black, shoulder, elbow, 0.014);
+  rod(root, C.black, elbow, head, 0.012);
+  // Each joint is a fat knuckle with its pin through it
+  for (const [at, r] of [
+    [shoulder, 0.026],
+    [elbow, 0.026],
+    [head, 0.021],
+  ] as [V3, number][]) {
+    ball(root, C.coal, r, at);
+    cyl(root, C.grey, [r * 0.42, r * 0.42, r * 2.3], [0, 0, 0], {
+      rot: [0, 0, TURN],
+    }).position.set(...at);
+  }
+
+  // The iPhone 14 Pro Max on its stand: the Dynamic Island on the screen
+  // and the square bump with three cameras on the back
+  const phone = group(root, [1.63, 0.77, 0.52], true);
+  box(phone, C.coal, [0.09, 0.02, 0.09], [0, 0, 0]);
+  const handset = group(phone, [0, 0.02, 0], true);
+  handset.rotation.set(0, -0.2, 0);
+  const slab = group(handset, [0, 0, 0], true);
+  slab.rotation.x = -0.22;
+  box(slab, C.black, [0.08, 0.165, 0.009], [0, 0, 0], { corner: 0.012 });
+  picture(
+    slab,
+    screens.phone.tex,
+    0.072,
+    0.156,
+    [0, 0.0825, 0.0048],
+    0,
+    false,
+    0.01
+  );
+  box(slab, C.black, [0.02, 0.006, 0.002], [0, 0.149, 0.0055], { r: 0.0009 });
+  box(slab, C.coal, [0.036, 0.036, 0.004], [-0.016, 0.12, -0.0062], {
+    r: 0.002,
+    corner: 0.008,
+  });
+  for (const [x, y] of [
+    [-0.025, 0.146],
+    [-0.025, 0.128],
+    [-0.008, 0.137],
+  ]) {
+    cyl(slab, C.black, [0.0068, 0.0068, 0.004], [x, y, -0.008], {
+      rot: [TURN, 0, 0],
+    });
+  }
+  add("phone", phone, {
+    hit: [0.24, 0.34, 0.24],
+    hitAt: [0, 0.14, 0],
+    top: 0.34,
+    zoom: 1.7,
+    cue: "phone",
+    react: (p) => {
+      handset.position.y = 0.02 + arc(p) * 0.22;
+      handset.rotation.y = -0.2 + easeInOut(p) * Math.PI * 2;
+    },
+  });
+}
