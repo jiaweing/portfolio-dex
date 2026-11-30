@@ -39,3 +39,10 @@ export function formatDay(date: string) {
 
 /** Sun, Mon, Tue */
 export const WEEKDAY_SHORT = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
+
+/** 75 seconds as "1:15" */
+export function formatClock(seconds: number) {
+  const mins = Math.floor(seconds / 60);
+  const secs = Math.floor(seconds % 60);
+  return `${mins}:${secs.toString().padStart(2, "0")}`;
+}

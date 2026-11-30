@@ -5,6 +5,7 @@ import { Clock, Gamepad2, MousePointerClick } from "lucide-react";
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { Project } from "@/lib/content";
 import { findEgg } from "@/lib/easter-eggs";
+import { formatClock } from "@/lib/format";
 import { cn } from "@/lib/utils";
 import { GameConfetti } from "./memory-game/game-confetti";
 import {
@@ -245,13 +246,11 @@ export function MemoryGame({ projects }: MemoryGameProps) {
             key="playing"
           >
             {/* Game Stats Bar */}
-            {/* Game Stats Bar */}
             <div className="mx-auto mb-6 flex w-full max-w-5xl items-center justify-between rounded-xl bg-secondary/50 px-4 py-3">
               <div className="flex items-center gap-4 text-sm">
                 <div className="flex items-center gap-2 text-muted-foreground">
                   <Clock className="h-4 w-4" />
-                  {Math.floor(elapsedTime / 60)}:
-                  {(elapsedTime % 60).toString().padStart(2, "0")}
+                  {formatClock(elapsedTime)}
                 </div>
                 <div className="flex items-center gap-2 text-muted-foreground">
                   <MousePointerClick className="h-4 w-4" />

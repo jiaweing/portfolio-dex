@@ -20,7 +20,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { formatTime } from "./text-to-speech-format";
+import { formatClock } from "@/lib/format";
 
 // The pieces the inline speech player and the floating mobile player share.
 
@@ -108,7 +108,7 @@ export function SeekSlider({ transport }: { transport: SpeechTransport }) {
       onCommit={(v) => seek(v)}
       renderValue={(v) => (
         <span>
-          {formatTime((v / 100) * totalSeconds)} / {formatTime(totalSeconds)}
+          {formatClock((v / 100) * totalSeconds)} / {formatClock(totalSeconds)}
         </span>
       )}
       rightIcon={null}

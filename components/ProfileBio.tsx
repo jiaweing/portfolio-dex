@@ -3,7 +3,7 @@
 import { motion, useInView } from "framer-motion";
 import Image from "next/image";
 import Link from "next/link";
-import { Suspense, useEffect, useRef, useState } from "react";
+import { type ReactNode, Suspense, useEffect, useRef, useState } from "react";
 import profileData from "@/data/profile.json";
 import { useSeasonalEffect } from "@/hooks/use-seasonal-effect";
 import { fadeUpVariants, staggerVariants } from "@/lib/reveal-variants";
@@ -19,6 +19,20 @@ import { YouTubeLiveBanner } from "./YouTubeLiveBanner";
 
 const containerVariants = staggerVariants(0.12, 0.1);
 const itemVariants = fadeUpVariants(15, 0.6);
+
+// An external link in the bio, underlined with a dashed line
+function BioLink({ href, children }: { href: string; children: ReactNode }) {
+  return (
+    <Link
+      className="border-muted-foreground/40 border-b border-dashed text-black text-foreground transition-colors duration-300 hover:border-foreground dark:text-white"
+      href={href}
+      rel="noopener noreferrer"
+      target="_blank"
+    >
+      {children}
+    </Link>
+  );
+}
 
 export function ProfileBio() {
   const ref = useRef(null);
@@ -103,14 +117,7 @@ export function ProfileBio() {
 
       <motion.p variants={itemVariants}>
         I&apos;m currently the CEO at{" "}
-        <Link
-          className="border-muted-foreground/40 border-b border-dashed text-black text-foreground transition-colors duration-300 hover:border-foreground dark:text-white"
-          href="https://amajor.ai"
-          rel="noopener noreferrer"
-          target="_blank"
-        >
-          A Major
-        </Link>{" "}
+        <BioLink href="https://amajor.ai">A Major</BioLink>{" "}
         <StackedFavicons
           isProject
           items={[
@@ -123,23 +130,8 @@ export function ProfileBio() {
           ]}
         />
         , building and scaling{" "}
-        <Link
-          className="border-muted-foreground/40 border-b border-dashed text-black text-foreground transition-colors duration-300 hover:border-foreground dark:text-white"
-          href="https://updatenight.com"
-          rel="noopener noreferrer"
-          target="_blank"
-        >
-          Update Night
-        </Link>{" "}
-        and{" "}
-        <Link
-          className="border-muted-foreground/40 border-b border-dashed text-black text-foreground transition-colors duration-300 hover:border-foreground dark:text-white"
-          href="https://ryuhq.com"
-          rel="noopener noreferrer"
-          target="_blank"
-        >
-          Ryu
-        </Link>{" "}
+        <BioLink href="https://updatenight.com">Update Night</BioLink> and{" "}
+        <BioLink href="https://ryuhq.com">Ryu</BioLink>{" "}
         <StackedFavicons
           isProject
           items={[
@@ -158,15 +150,7 @@ export function ProfileBio() {
       </motion.p>
 
       <motion.p variants={itemVariants}>
-        I also wear{" "}
-        <Link
-          className="border-muted-foreground/40 border-b border-dashed text-black text-foreground transition-colors duration-300 hover:border-foreground dark:text-white"
-          href="https://supply.tf"
-          rel="noopener noreferrer"
-          target="_blank"
-        >
-          supply.tf
-        </Link>{" "}
+        I also wear <BioLink href="https://supply.tf">supply.tf</BioLink>{" "}
         <StackedFavicons
           isProject
           items={[
@@ -182,15 +166,7 @@ export function ProfileBio() {
       </motion.p>
 
       <motion.p variants={itemVariants}>
-        Previously, I scaled{" "}
-        <Link
-          className="border-muted-foreground/40 border-b border-dashed text-black text-foreground transition-colors duration-300 hover:border-foreground dark:text-white"
-          href="https://titan.tf"
-          rel="noopener noreferrer"
-          target="_blank"
-        >
-          titan.tf
-        </Link>{" "}
+        Previously, I scaled <BioLink href="https://titan.tf">titan.tf</BioLink>{" "}
         <StackedFavicons
           isProject
           items={[

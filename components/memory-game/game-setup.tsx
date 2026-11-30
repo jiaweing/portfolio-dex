@@ -14,6 +14,11 @@ import { getHighScore } from "./game-logic";
 import type { CardType, Difficulty, ScoreMode } from "./types";
 
 // Setup screen component
+const CARD_TYPES: { value: CardType; label: string }[] = [
+  { value: "cover", label: "Covers" },
+  { value: "logo", label: "Logos" },
+];
+
 export function GameSetup({
   onStart,
   difficulty,
@@ -89,28 +94,20 @@ export function GameSetup({
 
       {/* Card Type Selection */}
       <div className="grid grid-cols-2 gap-2 rounded-lg bg-secondary/50 p-1">
-        <button
-          className={cn(
-            "rounded-md py-2 font-medium text-sm transition-all",
-            cardType === "cover"
-              ? "bg-background text-foreground shadow-sm"
-              : "text-muted-foreground hover:text-foreground"
-          )}
-          onClick={() => setCardType("cover")}
-        >
-          Covers
-        </button>
-        <button
-          className={cn(
-            "rounded-md py-2 font-medium text-sm transition-all",
-            cardType === "logo"
-              ? "bg-background text-foreground shadow-sm"
-              : "text-muted-foreground hover:text-foreground"
-          )}
-          onClick={() => setCardType("logo")}
-        >
-          Logos
-        </button>
+        {CARD_TYPES.map((type) => (
+          <button
+            className={cn(
+              "rounded-md py-2 font-medium text-sm transition-all",
+              cardType === type.value
+                ? "bg-background text-foreground shadow-sm"
+                : "text-muted-foreground hover:text-foreground"
+            )}
+            key={type.value}
+            onClick={() => setCardType(type.value)}
+          >
+            {type.label}
+          </button>
+        ))}
       </div>
 
       {/* Difficulty Selection */}
