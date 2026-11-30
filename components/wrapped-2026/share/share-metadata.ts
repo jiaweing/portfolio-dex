@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { generateMetadata } from "@/lib/metadata";
 import {
   cardImageUrl,
+  isMainCard,
   MAIN_CARD,
   type ShareCard,
   SITE_URL,
@@ -13,7 +14,7 @@ import {
    finished card (1200 x 630) for Open Graph and X's large image card. */
 
 export function wrappedMetadata(card: ShareCard = MAIN_CARD): Metadata {
-  const isMain = card.slug === MAIN_CARD.slug;
+  const isMain = isMainCard(card);
   const path = sharePath(card);
   const image = cardImageUrl(card, "wide");
   const title = isMain ? "2026 Wrapped" : `${card.title} · 2026 Wrapped`;

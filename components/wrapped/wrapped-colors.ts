@@ -1,6 +1,7 @@
-/* The Wrapped palettes. WRAPPED_COLORS is the 2025 page's glowing edge and the
-   shimmer on the Wrapped announcement; WRAPPED_2026_COLORS are the foil inks
-   of the 2026 page, for the glow behind its banner. */
+/* The Wrapped palettes. WRAPPED_COLORS is the 2025 page's glowing edge and
+   title, the shimmer on the Wrapped announcement and the nav's gift icon;
+   WRAPPED_2026_COLORS are the foil inks of the 2026 page, for the glow
+   behind its banner. */
 
 export const WRAPPED_COLORS = [
   "rgb(59, 130, 246)",

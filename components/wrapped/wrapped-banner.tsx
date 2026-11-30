@@ -5,6 +5,7 @@ import { XIcon } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
+import { shimmer, toStops } from "@/components/wrapped/shimmer";
 import { WrappedBar2026 } from "@/components/wrapped/wrapped-bar-2026";
 import { WRAPPED_COLORS } from "@/components/wrapped/wrapped-colors";
 import {
@@ -24,26 +25,13 @@ const WRAPPED_YEAR = 2026;
 const WRAPPED_RELEASED = new Date("2026-11-27");
 const RECENT_DAYS = 45;
 
-// One palette per announcement drives the text shimmer and the icon gradient.
-// Repeats the first colour at the end so the 200% wide shimmer loops seamlessly
-function toStops(colors: string[]) {
-  const loop = [...colors, colors[0]];
-  return loop.map((color, i) => ({ color, offset: i / (loop.length - 1) }));
-}
-
-function toGradient(colors: string[]) {
-  const stops = toStops(colors)
-    .map(({ color, offset }) => `${color} ${Math.round(offset * 100)}%`)
-    .join(", ");
-  return `linear-gradient(120deg, ${stops})`;
-}
-
 const GREETINGS: Record<
   Season,
   {
     before: string;
     highlight: (year: number) => string;
     after: TrailingText;
+    /** Drives the text shimmer and the icon gradient */
     colors: string[];
   }
 > = {
@@ -100,7 +88,7 @@ const GREETINGS: Record<
 // highlight alone, which looks cut off
 type TrailingText = `${string} ${string}`;
 
-type Announcement = {
+interface Announcement {
   // Each announcement has its own dismiss key, so a new season shows again
   key: string;
   href?: string;
@@ -109,7 +97,7 @@ type Announcement = {
   after: string;
   colors: string[];
   isWrapped: boolean;
-};
+}
 
 // `season` comes from the active seasonal effect. A manual pick from the footer
 // always shows its greeting, the date based one gives way to a fresh Wrapped.
@@ -186,7 +174,9 @@ export function WrappedBanner({
   const handleDismiss = (e: React.MouseEvent) => {
     e.preventDefault();
     e.stopPropagation();
-    if (!announcement) return;
+    if (!announcement) {
+      return;
+    }
     try {
       localStorage.setItem(announcement.key, "true");
     } catch {
@@ -273,22 +263,8 @@ export function WrappedBanner({
                   {announcement.before}
                 </span>
                 <motion.div
-                  animate={{
-                    backgroundPosition: ["0% center", "200% center"],
-                  }}
                   className="font-semibold"
-                  style={{
-                    backgroundImage: toGradient(announcement.colors),
-                    backgroundSize: "200% auto",
-                    backgroundClip: "text",
-                    WebkitBackgroundClip: "text",
-                    color: "transparent",
-                  }}
-                  transition={{
-                    duration: 4,
-                    ease: "linear",
-                    repeat: Number.POSITIVE_INFINITY,
-                  }}
+                  {...shimmer(announcement.colors)}
                 >
                   <span>{announcement.highlight}</span>
                 </motion.div>

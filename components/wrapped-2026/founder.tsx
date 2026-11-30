@@ -15,7 +15,7 @@ const stroke = {
   strokeLinejoin: "round",
 } as const;
 
-function Glyph({ children }: { children: ReactNode }) {
+function PinArt({ children }: { children: ReactNode }) {
   return (
     <svg aria-hidden="true" viewBox="0 0 32 32">
       {children}
@@ -28,22 +28,22 @@ const PINS: Record<string, { ink: string; art: ReactNode }> = {
   graduated: {
     ink: "var(--cyan)",
     art: (
-      <Glyph>
+      <PinArt>
         <path d="M3 13 L16 7 L29 13 L16 19Z" fill="var(--ink)" />
         <path {...stroke} d="M8.5 16.5 V22 C8.5 25.5 23.5 25.5 23.5 22 V16.5" />
         <path {...stroke} d="M29 13 V21" />
         <circle cx="29" cy="23" fill="var(--ink)" r="2" />
-      </Glyph>
+      </PinArt>
     ),
   },
   "better-age": {
     ink: "var(--green)",
     art: (
-      <Glyph>
+      <PinArt>
         <rect {...stroke} height="24" rx="3.5" width="15" x="8.5" y="4" />
         <path {...stroke} d="M12 15.5 l3 3 l5.5 -6" />
         <path {...stroke} d="M14 24 h4" />
-      </Glyph>
+      </PinArt>
     ),
   },
   ceo: {
@@ -61,13 +61,13 @@ const PINS: Record<string, { ink: string; art: ReactNode }> = {
   live: {
     ink: "var(--pink)",
     art: (
-      <Glyph>
+      <PinArt>
         <circle cx="16" cy="16" fill="var(--ink)" r="4" />
         <path {...stroke} d="M10 10 a8.5 8.5 0 0 0 0 12" />
         <path {...stroke} d="M22 10 a8.5 8.5 0 0 1 0 12" />
         <path {...stroke} d="M5.5 5.5 a15 15 0 0 0 0 21" />
         <path {...stroke} d="M26.5 5.5 a15 15 0 0 1 0 21" />
-      </Glyph>
+      </PinArt>
     ),
   },
   block71: {
@@ -78,7 +78,7 @@ const PINS: Record<string, { ink: string; art: ReactNode }> = {
   backstage: {
     ink: "var(--pink)",
     art: (
-      <Glyph>
+      <PinArt>
         <rect {...stroke} height="14" rx="2.5" width="20" x="8" y="5" />
         <rect
           fill="var(--paper-3)"
@@ -93,7 +93,7 @@ const PINS: Record<string, { ink: string; art: ReactNode }> = {
         <rect fill="var(--ink)" height="3.5" rx="1.2" width="8" x="7" y="14" />
         <circle cx="19" cy="16" fill="var(--ink)" r="2.6" />
         <path d="M14.5 25 C14.5 20.5 23.5 20.5 23.5 25Z" fill="var(--ink)" />
-      </Glyph>
+      </PinArt>
     ),
   },
   ryu: {
@@ -115,18 +115,18 @@ const PINS: Record<string, { ink: string; art: ReactNode }> = {
   comebck: {
     ink: "var(--indigo)",
     art: (
-      <Glyph>
+      <PinArt>
         <circle {...stroke} cx="11.5" cy="10" r="4" />
         <path {...stroke} d="M3.5 26 C3.5 17 19.5 17 19.5 26" />
         <circle cx="22.5" cy="13" fill="var(--ink)" r="3.2" />
         <path {...stroke} d="M22 19.5 C26 19.5 28.5 22 28.5 26" />
-      </Glyph>
+      </PinArt>
     ),
   },
   grind: {
     ink: "var(--magenta)",
     art: (
-      <Glyph>
+      <PinArt>
         <path
           d="M16 3 C18 9 25 11 25 19 a9 9 0 0 1 -18 0 C7 15 10 13.5 11 9.5 C13 12 15 11 16 3Z"
           fill="var(--ink)"
@@ -135,7 +135,7 @@ const PINS: Record<string, { ink: string; art: ReactNode }> = {
           d="M16 15.5 C17 18.5 20 19 20 22.5 a4 4 0 0 1 -8 0 C12 20.5 14.5 19.5 16 15.5Z"
           fill="var(--amber)"
         />
-      </Glyph>
+      </PinArt>
     ),
   },
 };

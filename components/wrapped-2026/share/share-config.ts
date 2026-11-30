@@ -3,6 +3,7 @@ import { nf } from "@/lib/format";
 import { SNAPSHOT_CONTRIBUTIONS } from "@/lib/wrapped-2026-contributions";
 import {
   BACKSTAGE,
+  CHANNELS,
   CODE_STATS,
   GITHUB_PROFILE,
   HOOK,
@@ -42,15 +43,11 @@ function abbreviate(n: number) {
   return nf.format(n);
 }
 
-/** Followers across the channels the page charts (Twitch is left out there
-    too), on the last day of the social data */
+/** Followers across the channels the page charts, on the last day of the
+    social data */
 const LAST_SOCIAL = socialGrowthData.at(-1);
 const FOLLOWERS = LAST_SOCIAL
-  ? LAST_SOCIAL.youtube +
-    LAST_SOCIAL.threads +
-    LAST_SOCIAL.x +
-    LAST_SOCIAL.instagram +
-    LAST_SOCIAL.tiktok
+  ? CHANNELS.reduce((sum, key) => sum + LAST_SOCIAL[key], 0)
   : 0;
 
 /** The headline numbers, formatted the way the page prints them */
@@ -353,6 +350,9 @@ export function findCard(slug: string): ShareCard | undefined {
   return ALL_CARDS.find((c) => c.slug === slug);
 }
 
+/** The card of the whole Wrapped, not of one chapter */
+export const isMainCard = (card: ShareCard) => card.slug === MAIN_CARD.slug;
+
 /* ---------- Links ---------- */
 
 /** The networks in the desktop menu, beside Copy link */
@@ -378,9 +378,7 @@ export const NETWORK_LABEL: Record<Network | "copy" | "native", string> = {
 
 /** The page a card belongs to: /2026, or /2026/<slug> for a chapter */
 export function sharePath(card: ShareCard) {
-  return card.slug === MAIN_CARD.slug
-    ? WRAPPED_PATH
-    : `${WRAPPED_PATH}/${card.slug}`;
+  return isMainCard(card) ? WRAPPED_PATH : `${WRAPPED_PATH}/${card.slug}`;
 }
 
 /**
@@ -392,7 +390,7 @@ export function shareUrl(card: ShareCard, source: string, origin = SITE_URL) {
   url.searchParams.set("utm_source", source);
   url.searchParams.set("utm_medium", "social");
   url.searchParams.set("utm_campaign", UTM_CAMPAIGN);
-  if (card.slug !== MAIN_CARD.slug) {
+  if (!isMainCard(card)) {
     url.searchParams.set("utm_content", card.slug);
     url.hash = card.anchor;
   }

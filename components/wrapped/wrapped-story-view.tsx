@@ -40,7 +40,9 @@ export function WrappedStoryView({
 
   // Auto-advance
   useEffect(() => {
-    if (isPaused) return;
+    if (isPaused) {
+      return;
+    }
     const timer = setTimeout(handleNext, DURATION_PER_SLIDE);
     return () => clearTimeout(timer);
   }, [currentIndex, isPaused, handleNext]);
@@ -48,10 +50,18 @@ export function WrappedStoryView({
   // Keyboard navigation
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.key === "Escape") onClose();
-      if (e.key === "ArrowRight") handleNext();
-      if (e.key === "ArrowLeft") handlePrev();
-      if (e.key === " ") setIsPaused((prev) => !prev);
+      if (e.key === "Escape") {
+        onClose();
+      }
+      if (e.key === "ArrowRight") {
+        handleNext();
+      }
+      if (e.key === "ArrowLeft") {
+        handlePrev();
+      }
+      if (e.key === " ") {
+        setIsPaused((prev) => !prev);
+      }
     };
     window.addEventListener("keydown", handleKeyDown);
     return () => window.removeEventListener("keydown", handleKeyDown);
@@ -62,6 +72,14 @@ export function WrappedStoryView({
   const Icon = itemIcon(currentItem);
   const theme = storyTheme(currentItem.color);
   const hasImage = !!currentItem.backgroundImage;
+
+  // Holding either half of the story pauses it
+  const holdToPause = {
+    onMouseDown: () => setIsPaused(true),
+    onMouseUp: () => setIsPaused(false),
+    onTouchEnd: () => setIsPaused(false),
+    onTouchStart: () => setIsPaused(true),
+  };
 
   return (
     <motion.div
@@ -222,22 +240,8 @@ export function WrappedStoryView({
 
         {/* Navigation Overlay */}
         <div className="absolute inset-0 z-10 flex">
-          <div
-            className="h-full w-1/3"
-            onClick={handlePrev}
-            onMouseDown={() => setIsPaused(true)}
-            onMouseUp={() => setIsPaused(false)}
-            onTouchEnd={() => setIsPaused(false)}
-            onTouchStart={() => setIsPaused(true)}
-          />
-          <div
-            className="h-full w-2/3"
-            onClick={handleNext}
-            onMouseDown={() => setIsPaused(true)}
-            onMouseUp={() => setIsPaused(false)}
-            onTouchEnd={() => setIsPaused(false)}
-            onTouchStart={() => setIsPaused(true)}
-          />
+          <div className="h-full w-1/3" onClick={handlePrev} {...holdToPause} />
+          <div className="h-full w-2/3" onClick={handleNext} {...holdToPause} />
         </div>
 
         {/* Bottom Footer / Branding */}

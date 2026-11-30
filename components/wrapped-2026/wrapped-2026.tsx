@@ -23,7 +23,7 @@ import { Broadcast } from "./broadcast";
 import { summarise } from "./days";
 import { Drops } from "./drops";
 import { Finale } from "./finale";
-import { body, display, hand } from "./fonts";
+import { FONT_CLASSES } from "./fonts";
 import { Founder } from "./founder";
 import { Grind } from "./grind";
 import { Hero } from "./hero";
@@ -54,7 +54,7 @@ export function Wrapped2026({
   const contributions = total || CODE_STATS.contributionsFallback;
   const peak = Math.max(0, ...perMonth);
   const peakMonth = perMonth.indexOf(peak);
-  const fonts = `${display.variable} ${body.variable} ${hand.variable}`;
+  const fonts = FONT_CLASSES.join(" ");
   const room = {
     days,
     posts,

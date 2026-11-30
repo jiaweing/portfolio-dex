@@ -3,8 +3,10 @@ import path from "node:path";
 import puppeteer from "puppeteer";
 import {
   ALL_CARDS,
+  CARD_DIR,
+  cardImagePath,
   type Ink,
-  MAIN_CARD,
+  isMainCard,
   type ShareCard,
   sharePath,
 } from "@/components/wrapped-2026/share/share-config";
@@ -19,7 +21,7 @@ import {
    Puppeteer uses its own Chrome, or the one in PUPPETEER_EXECUTABLE_PATH. */
 
 const ROOT = process.cwd();
-const OUT = path.join(ROOT, "public", "2026", "og");
+const PUBLIC = path.join(ROOT, "public");
 const FONTS = path.join(ROOT, "components", "wrapped-2026", "share", "fonts");
 
 const font = (file: string) =>
@@ -253,10 +255,81 @@ function title(card: ShareCard, size: number, fit: number) {
     .join("")}</h1>`;
 }
 
+/* Sizes in px of the main card's pieces, one set per format: "2026", the
+   "Wrapped" plate under it and the note in the margin, then the stat card
+   with its label, the big number and the stamp under it */
+const MAIN_WIDE = {
+  yearTop: 22,
+  year: 150,
+  plateTop: 16,
+  platePad: "10px 26px 4px",
+  plateBorder: 4,
+  plateRadius: 18,
+  plateShadow: 10,
+  word: 78,
+  noteTop: 30,
+  note: 34,
+
+  cardPad: "28px 30px 30px",
+  label: 17,
+  bigTop: 16,
+  big: 100,
+  stampTop: 18,
+  stampPad: "8px 18px 4px",
+  stamp: 30,
+  stampBorder: 3,
+  stampRadius: 10,
+  stampShadow: 4,
+};
+
+type MainSizes = typeof MAIN_WIDE;
+
+const MAIN_STORY: MainSizes = {
+  yearTop: 44,
+  year: 230,
+  plateTop: 22,
+  platePad: "14px 36px 6px",
+  plateBorder: 5,
+  plateRadius: 24,
+  plateShadow: 14,
+  word: 118,
+  noteTop: 44,
+  note: 50,
+
+  cardPad: "44px 48px 48px",
+  label: 26,
+  bigTop: 22,
+  big: 170,
+  stampTop: 24,
+  stampPad: "12px 26px 6px",
+  stamp: 44,
+  stampBorder: 4,
+  stampRadius: 14,
+  stampShadow: 6,
+};
+
+/** The main card's "2026 Wrapped" lockup and the note under it */
+function lockup(card: ShareCard, z: MainSizes) {
+  return `<h1 class="title" style="margin-top:${z.yearTop}px;font-size:${z.year}px;line-height:0.9">2026</h1>
+    <div style="display:inline-block;margin-top:${z.plateTop}px;padding:${z.platePad};background:var(--lime);border:${z.plateBorder}px solid var(--ink);border-radius:${z.plateRadius}px;box-shadow:${z.plateShadow}px ${z.plateShadow}px 0 var(--ink);rotate:-1.5deg">
+      <span class="title" style="font-size:${z.word}px;text-shadow:none">Wrapped</span>
+    </div>
+    <p class="hand" style="margin-top:${z.noteTop}px;font-size:${z.note}px;rotate:-1.5deg">${esc(card.note)}</p>`;
+}
+
+/** The main card's stat card: the big number with its stamp */
+function mainStat(card: ShareCard, z: MainSizes) {
+  return `<div class="card" style="padding:${z.cardPad};text-align:center">
+    <p class="kicker" style="font-size:${z.label}px">${esc(card.bigLabel)}</p>
+    <p class="big" style="margin-top:${z.bigTop}px;font-size:${z.big}px">${esc(card.big)}</p>
+    <p style="display:inline-block;margin-top:${z.stampTop}px;padding:${z.stampPad};font-family:'Dela Gothic One';font-size:${z.stamp}px;background:var(--pink);border:${z.stampBorder}px solid var(--ink);border-radius:${z.stampRadius}px;box-shadow:${z.stampShadow}px ${z.stampShadow}px 0 var(--ink)">${esc(card.bigFoot)}</p>
+  </div>`;
+}
+
 /* ---------- 1200 x 630 ---------- */
 
 function wide(card: ShareCard) {
-  const isMain = card.slug === MAIN_CARD.slug;
+  const isMain = isMainCard(card);
   const pills = isMain
     ? `<span class="pill pill--foil" style="font-size:17px">Jia Wei Ng</span>`
     : `<span class="pill pill--foil" style="font-size:15px">Jia Wei Ng · 2026 Wrapped</span>
@@ -265,11 +338,7 @@ function wide(card: ShareCard) {
   const left = isMain
     ? `<div style="position:absolute;left:56px;top:46px;width:600px">
         <div class="pills">${pills}</div>
-        <h1 class="title" style="margin-top:22px;font-size:150px;line-height:0.9">2026</h1>
-        <div style="display:inline-block;margin-top:16px;padding:10px 26px 4px;background:var(--lime);border:4px solid var(--ink);border-radius:18px;box-shadow:10px 10px 0 var(--ink);rotate:-1.5deg">
-          <span class="title" style="font-size:78px;text-shadow:none">Wrapped</span>
-        </div>
-        <p class="hand" style="margin-top:30px;font-size:34px;rotate:-1.5deg">${esc(card.note)}</p>
+        ${lockup(card, MAIN_WIDE)}
         <p class="lede" style="margin-top:10px;font-size:22px;max-width:540px">${esc(card.lede)}</p>
       </div>`
     : `<div style="position:absolute;left:56px;top:46px;width:560px">
@@ -282,11 +351,7 @@ function wide(card: ShareCard) {
 
   const right = isMain
     ? `<div style="position:absolute;right:62px;top:62px;width:400px;rotate:2deg">
-        <div class="card" style="padding:28px 30px 30px;text-align:center">
-          <p class="kicker" style="font-size:17px">${esc(card.bigLabel)}</p>
-          <p class="big" style="margin-top:16px;font-size:100px">${esc(card.big)}</p>
-          <p style="display:inline-block;margin-top:18px;padding:8px 18px 4px;font-family:'Dela Gothic One';font-size:30px;background:var(--pink);border:3px solid var(--ink);border-radius:10px;box-shadow:4px 4px 0 var(--ink)">${esc(card.bigFoot)}</p>
-        </div>
+        ${mainStat(card, MAIN_WIDE)}
       </div>
       <div class="chips" style="position:absolute;right:56px;top:372px;width:380px;flex-direction:column;align-items:flex-end;font-size:19px">${chips(card)}</div>`
     : `<div style="position:absolute;right:66px;top:${card.notes ? 50 : 128}px;width:${card.notes ? 460 : 420}px;rotate:${card.notes ? 1.5 : -2.5}deg">
@@ -309,25 +374,15 @@ function wide(card: ShareCard) {
 /* ---------- 1080 x 1920 ---------- */
 
 function story(card: ShareCard) {
-  const isMain = card.slug === MAIN_CARD.slug;
+  const isMain = isMainCard(card);
   const pills = `<span class="pill pill--foil" style="font-size:24px">Jia Wei Ng</span>
     <span class="pill" style="font-size:24px">${esc(isMain ? "A Major year" : card.chapter)}</span>`;
 
   const head = isMain
-    ? `<h1 class="title" style="margin-top:44px;font-size:230px;line-height:0.9">2026</h1>
-       <div style="display:inline-block;margin-top:22px;padding:14px 36px 6px;background:var(--lime);border:5px solid var(--ink);border-radius:24px;box-shadow:14px 14px 0 var(--ink);rotate:-1.5deg">
-         <span class="title" style="font-size:118px;text-shadow:none">Wrapped</span>
-       </div>
-       <p class="hand" style="margin-top:44px;font-size:50px;rotate:-1.5deg">${esc(card.note)}</p>`
+    ? lockup(card, MAIN_STORY)
     : `<div style="margin-top:44px">${title(card, 150, 888)}</div>`;
 
-  const card_ = isMain
-    ? `<div class="card" style="padding:44px 48px 48px;text-align:center">
-        <p class="kicker" style="font-size:26px">${esc(card.bigLabel)}</p>
-        <p class="big" style="margin-top:22px;font-size:170px">${esc(card.big)}</p>
-        <p style="display:inline-block;margin-top:24px;padding:12px 26px 6px;font-family:'Dela Gothic One';font-size:44px;background:var(--pink);border:4px solid var(--ink);border-radius:14px;box-shadow:6px 6px 0 var(--ink)">${esc(card.bigFoot)}</p>
-      </div>`
-    : statCard(card, 1.55, 720);
+  const card_ = isMain ? mainStat(card, MAIN_STORY) : statCard(card, 1.55, 720);
 
   return `<body style="width:1080px;height:1920px;--accent:${inkVar(card.ink)}">
     <div class="rays" style="left:0;right:0;bottom:0;height:880px;--at:50% 118%;--from:3deg"></div>
@@ -365,7 +420,7 @@ async function main() {
   const cards = only.length
     ? ALL_CARDS.filter((c) => only.includes(c.slug))
     : ALL_CARDS;
-  fs.mkdirSync(OUT, { recursive: true });
+  fs.mkdirSync(path.join(PUBLIC, CARD_DIR), { recursive: true });
 
   const browser = await puppeteer.launch({
     executablePath: process.env.PUPPETEER_EXECUTABLE_PATH || undefined,
@@ -384,10 +439,7 @@ async function main() {
       );
       await page.evaluate("document.fonts.ready.then(() => true)");
       await page.evaluate(FIT);
-      const file = path.join(
-        OUT,
-        `${card.slug}${format === "story" ? "-story" : ""}.png`
-      );
+      const file = path.join(PUBLIC, cardImagePath(card, format));
       await page.screenshot({ path: file as `${string}.png`, type: "png" });
       console.log(`${path.relative(ROOT, file)}  ${width} x ${height}`);
     }

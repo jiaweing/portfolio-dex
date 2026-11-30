@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useLayoutEffect } from "react";
-import { body, display, hand } from "@/components/wrapped-2026/fonts";
+import { FONT_CLASSES } from "@/components/wrapped-2026/fonts";
 import { isFestive } from "@/components/wrapped-2026/room/season";
 import {
   triggerSeasonalEffect,
@@ -23,7 +23,7 @@ import "./u26-xmas.css";
 // page is open, <body> carries a class and the page fonts, so the sheets in
 // styles/ can dress them in the same print. Leaving the page takes both off again,
 // so every other page keeps the normal site look.
-const CLASSES = ["u26-chrome", display.variable, body.variable, hand.variable];
+const CLASSES = ["u26-chrome", ...FONT_CLASSES];
 
 // The Christmas print: on while the site's own snow mode is on in December
 // (the room's isFestive() is the date rule, so there is one December check),
