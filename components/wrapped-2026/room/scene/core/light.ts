@@ -1,0 +1,84 @@
+import {
+  DirectionalLight,
+  HemisphereLight,
+  type MeshBasicMaterial,
+  PointLight,
+} from "three";
+import { skyPhase } from "../../season";
+import { ROOM } from "../build";
+import { FOIL_SPEED, foilAt, oklch } from "../kit";
+import type { Core } from "./context";
+
+/** Day and night: the sky light, the sun, and the two lamps */
+export function createLight(
+  c: Core
+): Pick<Core, "hemi" | "sun" | "strip" | "desk" | "applyLight"> {
+  const { room, screens, scene, st } = c;
+
+  /* ---------- Light ---------- */
+
+  const hemi = new HemisphereLight(0xff_ff_ff, 0xff_ff_ff, 1);
+  const sun = new DirectionalLight(0xff_ff_ff, 1);
+  sun.target.position.set(ROOM.w / 2, 0, ROOM.d / 2);
+  sun.castShadow = true;
+  sun.shadow.mapSize.set(1024, 1024);
+  sun.shadow.camera.left = -6;
+  sun.shadow.camera.right = 6;
+  sun.shadow.camera.top = 6;
+  sun.shadow.camera.bottom = -6;
+  sun.shadow.camera.near = 1;
+  sun.shadow.camera.far = 30;
+  sun.shadow.bias = -0.0004;
+  sun.shadow.normalBias = 0.02;
+  sun.shadow.radius = 5;
+  sun.shadow.blurSamples = 12;
+  const strip = new PointLight(0xff_ff_ff, 0, 11, 1.4);
+  strip.position.set(ROOM.w * 0.5, 2.45, ROOM.d * 0.45);
+  const desk = new PointLight(0xff_ff_ff, 0, 5, 1.5);
+  desk.position.set(1.4, 1.05, 0.62);
+  scene.add(hemi, sun, sun.target, strip, desk);
+
+  const DAY = {
+    sky: oklch(1, 0.01, 90),
+    ground: oklch(0.9, 0.05, 80),
+    hemi: 1.75,
+    sun: oklch(0.98, 0.03, 85),
+    sunPower: 2.05,
+    strip: 0,
+    desk: 0,
+  };
+  const NIGHT = {
+    sky: oklch(0.6, 0.1, 268),
+    ground: oklch(0.42, 0.07, 300),
+    hemi: 1.1,
+    sun: oklch(0.8, 0.05, 262),
+    sunPower: 0.85,
+    strip: 2.4,
+    desk: 2.2,
+  };
+  let skyAt = 0;
+  const applyLight = (time: number) => {
+    hemi.color.copy(DAY.sky).lerp(NIGHT.sky, st.night);
+    hemi.groundColor.copy(DAY.ground).lerp(NIGHT.ground, st.night);
+    hemi.intensity = DAY.hemi + (NIGHT.hemi - DAY.hemi) * st.night;
+    sun.color.copy(DAY.sun).lerp(NIGHT.sun, st.night);
+    sun.intensity = DAY.sunPower + (NIGHT.sunPower - DAY.sunPower) * st.night;
+    strip.intensity = NIGHT.strip * st.night;
+    desk.intensity = NIGHT.desk * st.night;
+    strip.color.copy(foilAt(time * FOIL_SPEED * 0.5 + 0.55));
+    desk.color.copy(foilAt(time * FOIL_SPEED * 0.5 + 0.1));
+    // The window follows the visitor's own clock, not the site's theme
+    if (time - skyAt > 60) {
+      skyAt = time;
+      st.sky = skyPhase();
+    }
+    const glass = room.glass.material as MeshBasicMaterial;
+    const want = screens.skies[st.sky].tex;
+    if (glass.map !== want) {
+      glass.map = want;
+      glass.needsUpdate = true;
+    }
+  };
+
+  return { hemi, sun, strip, desk, applyLight };
+}

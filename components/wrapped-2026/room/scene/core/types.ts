@@ -1,0 +1,76 @@
+import type { WrappedData } from "../../../types";
+import type { LiveName, LiveStep } from "../../live";
+import type { Fonts } from "../screens";
+import type { Cue } from "../sound";
+
+export interface RoomOptions {
+  canvas: HTMLCanvasElement;
+  /** A tag that follows the thing under the pointer */
+  label?: HTMLElement;
+  data: WrappedData;
+  fonts: Fonts;
+  dark: boolean;
+  still: boolean;
+  /** December: the room is dressed up and it snows outside */
+  festive: boolean;
+  found: string[];
+  /** The miniature on the page: nothing to touch, and the camera
+      is placed by `setPose` instead of by the visitor */
+  mini?: boolean;
+  onHover?: (id: string | null) => void;
+  /** `cue` is the gadget's own sound, if it has one */
+  onPick?: (id: string, collect: boolean, cue?: Cue) => void;
+  /** The little figures already found on an earlier visit */
+  figures?: string[];
+  /** Show every figure's hiding place, for checking them */
+  figuresReveal?: boolean;
+  /** A hidden figure was picked up */
+  onFigure?: (id: string) => void;
+  /** The live events this visitor has seen: each leaves a souvenir */
+  souvenirs?: LiveName[];
+  /** A live event got going, began to wind up, or is over */
+  onLive?: (step: LiveStep, name: LiveName) => void;
+}
+
+/** Where the miniature sits on the canvas, in CSS pixels */
+export interface Box {
+  x: number;
+  y: number;
+  w: number;
+  h: number;
+}
+
+export interface Pose {
+  /** 0 is the miniature, framed inside `box`; 1 is the room's own home view */
+  t: number;
+  /** How far the miniature is turned from home, in radians */
+  spin: number;
+  /** Where the miniature is drawn; the whole canvas when left out */
+  box?: Box;
+}
+
+export interface RoomHandle {
+  /** Step back to the home view, wherever the visitor had turned to */
+  home: () => void;
+  /** The miniature only: place the camera between the card and the room */
+  setPose: (pose: Pose) => void;
+  /** Measure the canvas again now and draw at once, after it has moved */
+  refit: () => void;
+  /** Stop drawing while nobody can see it */
+  setAwake: (awake: boolean) => void;
+  /** Which figures are found; with all of them, the gold one comes out */
+  setFigures: (ids: string[], fresh?: boolean) => void;
+  /** Starts a live event: a warning, then it takes the camera for a while */
+  playLive: (name: LiveName) => void;
+  /** Ends the live event early and hands the room back */
+  stopLive: () => void;
+  setSouvenirs: (names: LiveName[]) => void;
+  /** Look at one thing and set it off, or pass null to step back */
+  select: (id: string | null) => void;
+  setDark: (dark: boolean) => void;
+  setFound: (ids: string[]) => void;
+  /** Room taken by the card, in pixels, so the camera can frame around it */
+  setInsets: (left: number, bottom: number) => void;
+  celebrate: () => void;
+  dispose: () => void;
+}

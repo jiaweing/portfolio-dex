@@ -1,0 +1,244 @@
+import { Raycaster, Vector2 } from "three";
+import { ROOM } from "../build";
+import type { Core } from "./context";
+import { clamp, DEG, EL, nearest } from "./util";
+
+/** The pointer: hover, press, drag to turn, pinch and scroll */
+export function createPointer(
+  c: Core
+): Pick<
+  Core,
+  | "setHover"
+  | "select"
+  | "pointers"
+  | "onDown"
+  | "onMove"
+  | "onUp"
+  | "onLeave"
+  | "onWheel"
+  | "onMenu"
+  | "onShow"
+> {
+  const {
+    o,
+    canvas,
+    room,
+    byId,
+    camera,
+    view,
+    goal,
+    right,
+    up,
+    axes,
+    frame,
+    shown,
+    wake,
+    figureAt,
+    pickFigure,
+    st,
+  } = c;
+
+  /* ---------- Pointer ---------- */
+
+  const ray = new Raycaster();
+  ray.layers.set(1);
+  const ndc = new Vector2();
+  const under = (clientX: number, clientY: number) => {
+    const box = canvas.getBoundingClientRect();
+    ndc.set(
+      ((clientX - box.left) / box.width) * 2 - 1,
+      -((clientY - box.top) / box.height) * 2 + 1
+    );
+    ray.setFromCamera(ndc, camera);
+    const hits = room.actors.filter(shown).map((a) => a.hit);
+    const hit = ray.intersectObjects(hits, false)[0];
+    return (hit?.object.userData.actor as string | undefined) ?? null;
+  };
+
+  let overFigure = false;
+  const setHover = (id: string | null) => {
+    if (id === st.hovered) {
+      return;
+    }
+    st.hovered = id;
+    canvas.style.cursor = id || overFigure ? "pointer" : "grab";
+    o.onHover?.(id);
+    wake();
+  };
+
+  const select = (id: string | null) => {
+    const was = st.selected;
+    st.selected = id && byId.has(id) ? id : null;
+    const actor = st.selected ? byId.get(st.selected) : undefined;
+    if (actor) {
+      // Swing round to the side the thing shows its face from
+      if (!was) {
+        st.backAz = goal.az;
+      }
+      actor.clickedAt = st.time;
+      goal.az = nearest(actor.az, goal.az);
+    } else {
+      goal.az = st.backAz;
+    }
+    goal.el = EL;
+    frame();
+    wake();
+  };
+
+  const pointers = new Map<number, { x: number; y: number }>();
+  let moved = 0;
+  let pinch = 0;
+  let downAt = 0;
+
+  const limit = () => {
+    // All the way round: the walls get out of the way
+    goal.el = clamp(goal.el, 17 * DEG, 50 * DEG);
+    goal.size = clamp(goal.size, 1.5, st.fit * 1.15);
+    goal.target.x = clamp(goal.target.x, -0.5, ROOM.w + 0.5);
+    goal.target.y = clamp(goal.target.y, -1.5, ROOM.h + 0.5);
+    goal.target.z = clamp(goal.target.z, -0.5, ROOM.d + 0.5);
+  };
+
+  const pan = (dx: number, dy: number) => {
+    axes(view.az, view.el);
+    const perPx = view.size / st.height;
+    goal.target
+      .addScaledVector(right, -dx * perPx)
+      .addScaledVector(up, dy * perPx);
+  };
+
+  /** The mouse resting over something: a find, a toy, or a figure */
+  const hoverAt = (x: number, y: number) => {
+    if (st.liveOn) {
+      return;
+    }
+    const over = Boolean(figureAt(x, y, 10));
+    if (over !== overFigure) {
+      overFigure = over;
+      canvas.style.cursor = over || st.hovered ? "pointer" : "grab";
+    }
+    // A figure comes first, as it does for a press: the thing it hides
+    // behind stays as it is, and does not light up once the figure is gone
+    setHover(over ? null : under(x, y));
+  };
+
+  let finger = false;
+  const onDown = (e: PointerEvent) => {
+    // The room is not the visitor's to turn while an event has the camera
+    if (st.liveOn) {
+      return;
+    }
+    finger = e.pointerType !== "mouse";
+    canvas.setPointerCapture(e.pointerId);
+    pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    if (pointers.size === 1) {
+      moved = 0;
+      downAt = performance.now();
+    } else {
+      moved = 99;
+      const [a, b] = [...pointers.values()];
+      pinch = Math.hypot(a.x - b.x, a.y - b.y);
+    }
+    canvas.style.cursor = "grabbing";
+  };
+
+  const twoFingers = (dx: number, dy: number) => {
+    const [a, b] = [...pointers.values()];
+    const dist = Math.hypot(a.x - b.x, a.y - b.y);
+    if (pinch > 0 && dist > 0) {
+      goal.size *= pinch / dist;
+    }
+    pinch = dist;
+    pan(dx / 2, dy / 2);
+  };
+
+  const onMove = (e: PointerEvent) => {
+    const prev = pointers.get(e.pointerId);
+    if (!prev) {
+      if (e.pointerType === "mouse") {
+        hoverAt(e.clientX, e.clientY);
+      }
+      return;
+    }
+    const dx = e.clientX - prev.x;
+    const dy = e.clientY - prev.y;
+    prev.x = e.clientX;
+    prev.y = e.clientY;
+    moved += Math.abs(dx) + Math.abs(dy);
+    if (pointers.size >= 2) {
+      twoFingers(dx, dy);
+    } else if (e.shiftKey || e.buttons === 2) {
+      pan(dx, dy);
+    } else if (moved > 6) {
+      goal.az -= dx * 0.006;
+      goal.el += dy * 0.004;
+    }
+    limit();
+    wake();
+  };
+
+  /** A press that did not turn into a drag */
+  const tap = (x: number, y: number) => {
+    if (st.liveOn) {
+      return;
+    }
+    // The figures first: they are small, and often stand in front of things
+    const fig = figureAt(x, y, finger ? 34 : 16);
+    if (fig) {
+      pickFigure(fig);
+      return;
+    }
+    const id = under(x, y);
+    const actor = id ? byId.get(id) : undefined;
+    if (!actor) {
+      return;
+    }
+    actor.tap?.();
+    if (actor.collect) {
+      select(actor.id);
+    } else {
+      actor.clickedAt = st.time;
+      wake();
+    }
+    o.onPick?.(actor.id, actor.collect, actor.cue?.());
+  };
+
+  const onUp = (e: PointerEvent) => {
+    const had = pointers.delete(e.pointerId);
+    if (canvas.hasPointerCapture(e.pointerId)) {
+      canvas.releasePointerCapture(e.pointerId);
+    }
+    canvas.style.cursor = st.hovered || overFigure ? "pointer" : "grab";
+    if (!had || pointers.size > 0) {
+      return;
+    }
+    if (moved < 8 && performance.now() - downAt < 600) {
+      tap(e.clientX, e.clientY);
+    }
+  };
+
+  const onLeave = () => setHover(null);
+
+  const onWheel = (e: WheelEvent) => {
+    e.preventDefault();
+    goal.size *= Math.exp(clamp(e.deltaY, -120, 120) * 0.0016);
+    limit();
+    wake();
+  };
+
+  const onMenu = (e: Event) => e.preventDefault();
+  const onShow = () => wake();
+
+  return {
+    setHover,
+    select,
+    pointers,
+    onDown,
+    onMove,
+    onUp,
+    onLeave,
+    onWheel,
+    onMenu,
+    onShow,
+  };
+}
