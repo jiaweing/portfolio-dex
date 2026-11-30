@@ -1,7 +1,10 @@
 "use client";
 
 import { useSyncExternalStore } from "react";
-import { PACKAGE_MANAGERS, type PackageManager } from "@/lib/component-docs";
+import {
+  PACKAGE_MANAGERS,
+  type PackageManager,
+} from "@/lib/component-docs/commands";
 import { createStoredValue } from "@/lib/stored-value";
 
 // The chosen package manager is shared by every command block on the page

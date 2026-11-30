@@ -2,16 +2,18 @@ import Link from "next/link";
 import { CodeBlock } from "@/components/component-docs/code-block";
 import { CommandBlock } from "@/components/component-docs/command-block";
 import {
-  addCommand,
   COMPONENT_DOCS,
   GROUPS,
-  PACKAGE_MANAGERS,
-  type PackageManager,
   REGISTRY_NAMESPACE,
   REGISTRY_URL,
 } from "@/lib/component-docs";
-import { componentDocsMetadata } from "@/lib/component-docs-meta";
-import { highlight } from "@/lib/highlight";
+import {
+  addCommand,
+  PACKAGE_MANAGERS,
+  type PackageManager,
+} from "@/lib/component-docs/commands";
+import { componentDocsMetadata } from "@/lib/component-docs/metadata";
+import { highlightSnippet } from "@/lib/shiki";
 
 const DESCRIPTION =
   "Components from this site, published as a shadcn registry. Install them with the shadcn CLI and make them yours.";
@@ -35,7 +37,7 @@ function commandsFor(target: string) {
 }
 
 export default async function ComponentsPage() {
-  const registriesHtml = await highlight(REGISTRIES_JSON, "json");
+  const registriesHtml = await highlightSnippet(REGISTRIES_JSON, "json");
 
   return (
     <article className="space-y-10 pb-10">

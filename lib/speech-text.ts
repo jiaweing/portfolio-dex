@@ -13,21 +13,14 @@ export function buildSpeechTextMapping(text: string): SpeechTextMapping {
 
   const ignored = new Array<boolean>(text.length).fill(false);
 
-  for (const match of text.matchAll(URL_REGEX)) {
-    const start = match.index ?? -1;
-    if (start < 0) continue;
-    const end = start + match[0].length;
-    for (let i = start; i < end && i < text.length; i++) {
-      ignored[i] = true;
-    }
-  }
-
-  for (const match of text.matchAll(EMOJI_REGEX)) {
-    const start = match.index ?? -1;
-    if (start < 0) continue;
-    const end = start + match[0].length;
-    for (let i = start; i < end && i < text.length; i++) {
-      ignored[i] = true;
+  for (const pattern of [URL_REGEX, EMOJI_REGEX]) {
+    for (const match of text.matchAll(pattern)) {
+      const start = match.index ?? -1;
+      if (start < 0) continue;
+      const end = start + match[0].length;
+      for (let i = start; i < end && i < text.length; i++) {
+        ignored[i] = true;
+      }
     }
   }
 

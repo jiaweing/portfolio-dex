@@ -1,21 +1,13 @@
 import { notFound } from "next/navigation";
 import { ProjectModal } from "@/components/ProjectModal";
 import { getProject, getProjects } from "@/lib/content";
-
-interface ProjectModalProps {
-  params: Promise<{
-    slug: string;
-  }>;
-}
+import { type RouteProps, slugParams } from "@/lib/route-props";
 
 export async function generateStaticParams() {
-  const projects = await getProjects();
-  return projects.map((project) => ({
-    slug: project.slug,
-  }));
+  return slugParams(await getProjects());
 }
 
-export default async function ProjectModalPage({ params }: ProjectModalProps) {
+export default async function ProjectModalPage({ params }: RouteProps) {
   const { slug } = await params;
   const { project, blocks } = await getProject(slug);
 

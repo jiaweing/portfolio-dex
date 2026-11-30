@@ -19,17 +19,16 @@ function unescapeMarkdownPunctuation(value: string): string {
   return value.replace(/\\([!"#$%&'()*+,\-./:;<=>?@[\\\]^_`{|}~])/g, "$1");
 }
 
-function makeRichTextSegment(
-  text: string,
-  options?: {
-    bold?: boolean;
-    italic?: boolean;
-    strikethrough?: boolean;
-    underline?: boolean;
-    code?: boolean;
-    href?: string;
-  }
-) {
+type SegmentStyle = {
+  bold?: boolean;
+  italic?: boolean;
+  strikethrough?: boolean;
+  underline?: boolean;
+  code?: boolean;
+  href?: string;
+};
+
+function makeRichTextSegment(text: string, options?: SegmentStyle) {
   return {
     type: "text",
     text: { content: text, link: options?.href ? { url: options.href } : null },
@@ -46,12 +45,37 @@ function makeRichTextSegment(
   };
 }
 
+// Capture groups of the inline pattern below that hold styled text, in
+// pattern order, with the style each gives.
+const STYLED_GROUPS: [group: number, style: SegmentStyle][] = [
+  [4, { bold: true, italic: true }], // ***bold italic***
+  [5, { bold: true }], // **bold**
+  [6, { bold: true }], // __bold__
+  [7, { italic: true }], // *italic*
+  [8, { italic: true }], // _italic_
+  [9, { strikethrough: true }], // ~~strikethrough~~
+  [10, { code: true }], // `code`
+  [11, { underline: true }], // <u>underline</u>
+  [12, { italic: true }], // <em>italic</em>
+  [13, { bold: true }], // <strong>bold</strong>
+  [14, { code: true }], // <code>code</code>
+];
+
+function styledSegment(match: RegExpExecArray) {
+  for (const [group, style] of STYLED_GROUPS) {
+    if (match[group]) {
+      return makeRichTextSegment(match[group], style);
+    }
+  }
+  return null;
+}
+
 export function parseInlineRichText(text: string): any[] {
   const normalized = unescapeMarkdownPunctuation(decodeHtmlEntities(text));
   const richText: any[] = [];
   // Alternatives in priority order:
-  // 1. Links [text](url) — checked before bold/italic so nested markers inside link text are handled separately
-  // 2. Bold-italic ***text*** — before **bold** to avoid partial match
+  // 1. Links [text](url), checked before bold/italic so nested markers inside link text are handled separately
+  // 2. Bold-italic ***text***, before **bold** to avoid partial match
   // 3. **bold** and __bold__
   // 4. *italic* and _italic_
   // 5. ~~strikethrough~~, `code`, HTML tags
@@ -68,7 +92,7 @@ export function parseInlineRichText(text: string): any[] {
     }
 
     if (match[2] && match[3]) {
-      // [link text](url) — process nested bold/italic inside the link text
+      // [link text](url): process nested bold/italic inside the link text
       const linkText = match[2];
       const linkUrl = match[3];
       const boldItalicInner = linkText.match(/^\*\*\*(.+)\*\*\*$/);
@@ -99,44 +123,14 @@ export function parseInlineRichText(text: string): any[] {
       } else {
         richText.push(makeRichTextSegment(linkText, { href: linkUrl }));
       }
-    } else if (match[4]) {
-      // ***bold italic***
-      richText.push(
-        makeRichTextSegment(match[4], { bold: true, italic: true })
-      );
-    } else if (match[5]) {
-      // **bold**
-      richText.push(makeRichTextSegment(match[5], { bold: true }));
-    } else if (match[6]) {
-      // __bold__
-      richText.push(makeRichTextSegment(match[6], { bold: true }));
-    } else if (match[7]) {
-      // *italic*
-      richText.push(makeRichTextSegment(match[7], { italic: true }));
-    } else if (match[8]) {
-      // _italic_
-      richText.push(makeRichTextSegment(match[8], { italic: true }));
-    } else if (match[9]) {
-      // ~~strikethrough~~
-      richText.push(makeRichTextSegment(match[9], { strikethrough: true }));
-    } else if (match[10]) {
-      // `code`
-      richText.push(makeRichTextSegment(match[10], { code: true }));
-    } else if (match[11]) {
-      // <u>underline</u>
-      richText.push(makeRichTextSegment(match[11], { underline: true }));
-    } else if (match[12]) {
-      // <em>italic</em>
-      richText.push(makeRichTextSegment(match[12], { italic: true }));
-    } else if (match[13]) {
-      // <strong>bold</strong>
-      richText.push(makeRichTextSegment(match[13], { bold: true }));
-    } else if (match[14]) {
-      // <code>code</code>
-      richText.push(makeRichTextSegment(match[14], { code: true }));
-    } else if (match[15] && match[16]) {
-      // <a href="url">text</a>
-      richText.push(makeRichTextSegment(match[16], { href: match[15] }));
+    } else {
+      const styled = styledSegment(match);
+      if (styled) {
+        richText.push(styled);
+      } else if (match[15] && match[16]) {
+        // <a href="url">text</a>
+        richText.push(makeRichTextSegment(match[16], { href: match[15] }));
+      }
     }
 
     cursor = pattern.lastIndex;

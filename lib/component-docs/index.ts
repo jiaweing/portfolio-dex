@@ -1,12 +1,8 @@
 import registry from "@/registry.json";
-import { INTERFACE_DOCS } from "./component-docs/interface";
-import { MOTION_DOCS } from "./component-docs/motion";
-import { PRINT_DOCS } from "./component-docs/print";
-import type {
-  ComponentDoc,
-  ComponentDocExtra,
-  RegistryItem,
-} from "./component-docs/types";
+import { INTERFACE_DOCS } from "./interface";
+import { MOTION_DOCS } from "./motion";
+import { PRINT_DOCS } from "./print";
+import type { ComponentDoc, ComponentDocExtra, RegistryItem } from "./types";
 
 // Docs for the shadcn registry at /components. Files, dependencies and
 // descriptions come from registry.json, so the docs and the published JSON
@@ -14,12 +10,6 @@ import type {
 
 export const REGISTRY_URL = "https://jiaweing.com/r";
 export const REGISTRY_NAMESPACE = "@jiaweing";
-
-export type {
-  ComponentDoc,
-  PropRow,
-  PropTable,
-} from "./component-docs/types";
 
 const EXTRA: Record<string, ComponentDocExtra> = {
   ...PRINT_DOCS,
@@ -85,29 +75,4 @@ export function toInstalledSource(source: string) {
     );
   }
   return out;
-}
-
-export function addCommand(pm: PackageManager, target: string) {
-  return `${PM_RUNNERS[pm]} shadcn@latest add ${target}`;
-}
-
-export const PACKAGE_MANAGERS = ["npx", "pnpm", "bun", "yarn"] as const;
-export type PackageManager = (typeof PACKAGE_MANAGERS)[number];
-
-const PM_RUNNERS: Record<PackageManager, string> = {
-  npx: "npx",
-  pnpm: "pnpm dlx",
-  bun: "bunx --bun",
-  yarn: "yarn dlx",
-};
-
-const PM_INSTALL: Record<PackageManager, string> = {
-  npx: "npm install",
-  pnpm: "pnpm add",
-  bun: "bun add",
-  yarn: "yarn add",
-};
-
-export function installDepsCommand(pm: PackageManager, deps: string[]) {
-  return `${PM_INSTALL[pm]} ${deps.join(" ")}`;
 }

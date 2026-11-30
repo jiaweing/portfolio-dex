@@ -13,21 +13,17 @@ import {
   TooltipProvider,
   TooltipTrigger,
 } from "@/components/ui/tooltip";
-
-interface VideoMeta {
-  videoId: string;
-  title: string | null;
-  channelName: string | null;
-}
-
-interface LiveStatus {
-  isLive: boolean;
-  videoId: string | null;
-  title: string | null;
-  channelName: string | null;
-  startedAt: string | null;
-  latestReplay: VideoMeta | null;
-}
+import { LivePingDot } from "@/components/youtube-live/icons";
+import { YouTubeOfflineTooltip } from "@/components/youtube-live/offline-tooltip";
+import { useLiveDuration, useLiveStatus } from "@/lib/use-youtube-live";
+import {
+  EMBED_ALLOW,
+  embedUrl,
+  type LiveStatus,
+  MUTED_AUTOPLAY_QUERY,
+  SIMULATE_VIDEO_ID,
+  simulatedStartedAt,
+} from "@/lib/youtube-live";
 
 const MIN_W = 240;
 const ASPECT = 9 / 16;
@@ -40,8 +36,6 @@ function clampWidth(w: number) {
   if (typeof window === "undefined") return w;
   return Math.min(w, window.innerWidth - PANEL_MARGIN);
 }
-
-const SIMULATE_VIDEO_ID = "jfKfPfyJRdk";
 
 function Embed({
   videoId,
@@ -58,10 +52,10 @@ function Embed({
     <div style={{ width, height: Math.round(width * ASPECT) }}>
       {show && (
         <iframe
-          allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+          allow={EMBED_ALLOW}
           allowFullScreen
           className="h-full w-full"
-          src={`https://www.youtube.com/embed/${videoId}?autoplay=1&mute=1&rel=0&playsinline=1&cc_load_policy=1&color=white&controls=1`}
+          src={embedUrl(videoId, MUTED_AUTOPLAY_QUERY)}
           title={title ?? "YouTube video"}
         />
       )}
@@ -106,7 +100,7 @@ function FloatPanel({
         initial={{ y: initY }}
         style={{ width, height }}
       >
-        {/* Grip — invisible until hover */}
+        {/* Grip, invisible until hover */}
         <div
           className="absolute top-0 right-0 left-0 z-10 flex cursor-grab select-none items-center justify-center bg-muted/50 opacity-0 transition-opacity duration-200 active:cursor-grabbing group-hover/panel:opacity-100"
           onPointerDown={(e) => controls.start(e)}
@@ -136,22 +130,24 @@ export function YouTubeLiveFloat() {
   const isHome = pathname === "/";
   const simulateLive = searchParams.get("live") === "1";
 
-  const [status, setStatus] = useState<LiveStatus>({
-    isLive: false,
-    videoId: null,
-    title: null,
-    channelName: null,
-    startedAt: null,
-    latestReplay: null,
-  });
   const [replayOpen, setReplayOpen] = useState(false);
   const [liveOpen, setLiveOpen] = useState(simulateLive);
+  // On wide home pages, open the player as soon as there is something to show.
+  const openOnHome = useCallback(
+    (data: LiveStatus) => {
+      if (isHome && window.innerWidth >= 1024) {
+        if (data.isLive) setLiveOpen(true);
+        else if (data.latestReplay) setReplayOpen(true);
+      }
+    },
+    [isHome]
+  );
+  const status = useLiveStatus(simulateLive, openOnHome);
   const [panelWidth, setPanelWidth] = useState(() => clampWidth(DEFAULT_W));
   const [direction, setDirection] = useState<"up" | "down">(() =>
     typeof window !== "undefined" && window.innerWidth >= 1024 ? "down" : "up"
   );
   const wrapperRef = useRef<HTMLDivElement>(null);
-  const [durationLabel, setDurationLabel] = useState("");
 
   const effectiveStatus: LiveStatus = simulateLive
     ? {
@@ -159,26 +155,12 @@ export function YouTubeLiveFloat() {
         videoId: SIMULATE_VIDEO_ID,
         title: "Live Stream Preview",
         channelName: null,
-        startedAt: new Date(Date.now() - 47 * 60 * 1000).toISOString(),
+        startedAt: simulatedStartedAt(),
         latestReplay: null,
       }
     : status;
 
-  useEffect(() => {
-    const startedAt = effectiveStatus.startedAt;
-    if (!startedAt) return;
-    const compute = () => {
-      const mins = Math.floor(
-        (Date.now() - new Date(startedAt).getTime()) / 60_000
-      );
-      const h = Math.floor(mins / 60);
-      const m = mins % 60;
-      setDurationLabel(h > 0 ? `${h}h ${m}m` : `${m}m`);
-    };
-    compute();
-    const id = setInterval(compute, 60_000);
-    return () => clearInterval(id);
-  }, [effectiveStatus.startedAt]);
+  const durationLabel = useLiveDuration(effectiveStatus.startedAt);
 
   useEffect(() => {
     const update = () => {
@@ -189,28 +171,6 @@ export function YouTubeLiveFloat() {
     window.addEventListener("resize", update);
     return () => window.removeEventListener("resize", update);
   }, []);
-
-  useEffect(() => {
-    if (simulateLive) return;
-    const check = async () => {
-      try {
-        const res = await fetch("/api/youtube/live");
-        if (res.ok) {
-          const data = await res.json();
-          setStatus(data);
-          if (isHome && window.innerWidth >= 1024) {
-            if (data.isLive) setLiveOpen(true);
-            else if (data.latestReplay) setReplayOpen(true);
-          }
-        }
-      } catch {
-        /* ignore */
-      }
-    };
-    check();
-    const interval = setInterval(check, 120_000);
-    return () => clearInterval(interval);
-  }, [isHome, simulateLive]);
 
   useEffect(() => {
     const handler = (e: MouseEvent) => {
@@ -256,13 +216,6 @@ export function YouTubeLiveFloat() {
   const tooltipSide =
     direction === "down" ? ("right" as const) : ("top" as const);
 
-  const liveDot = (
-    <span className="absolute -top-0.5 -right-0.5 flex h-3 w-3">
-      <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-green-400 opacity-75" />
-      <span className="relative inline-flex h-3 w-3 rounded-full bg-green-500 ring-2 ring-background" />
-    </span>
-  );
-
   // 2026 Wrapped: the avatar is the way home, with no stream popover
   if (pathname === "/2026") {
     return (
@@ -305,24 +258,17 @@ export function YouTubeLiveFloat() {
                 <SantaAvatar className="size-10" />
               </button>
             </TooltipTrigger>
-            <TooltipContent
-              className="flex flex-col gap-0.5 px-2 py-1.5 text-xs"
+            <YouTubeOfflineTooltip
+              replayTitle={effectiveStatus.latestReplay.title}
               side={tooltipSide}
-            >
-              <span className="font-medium">Currently Offline</span>
-              {effectiveStatus.latestReplay.title && (
-                <span className="text-muted-foreground">
-                  {effectiveStatus.latestReplay.title}
-                </span>
-              )}
-            </TooltipContent>
+            />
           </Tooltip>
         </TooltipProvider>
       </div>
     );
   }
 
-  // Offline no replay — navigate home
+  // Offline no replay: navigate home
   if (!effectiveStatus.isLive) {
     return (
       <div className={wrapperCls}>
@@ -370,7 +316,12 @@ export function YouTubeLiveFloat() {
               type="button"
             >
               <SantaAvatar className="size-10" />
-              {liveDot}
+              <LivePingDot
+                position="absolute -top-0.5 -right-0.5"
+                size="h-3 w-3"
+                solidClassName="ring-2 ring-background"
+                tone="green"
+              />
             </button>
           </TooltipTrigger>
           <TooltipContent className="px-2 py-1 text-xs" side={tooltipSide}>

@@ -4,24 +4,21 @@ import { ContentRenderer } from "@/components/ContentRenderer";
 import { ScrollProgress } from "@/components/core/scroll-progress";
 import { SeasonalEmoji } from "@/components/SeasonalEmoji";
 import { FadeIn } from "@/components/ui/fade-in";
-import { extractDescriptionFromBlocks, getPage, getPages } from "@/lib/content";
+import { extractDescriptionFromBlocks } from "@/lib/blocks";
+import { getPage, getPages } from "@/lib/content";
 import { generatePageMetadata } from "@/lib/metadata";
-import { highlightCode } from "@/lib/shiki";
+import { type RouteProps, slugParams } from "@/lib/route-props";
+import { highlightCodeBlocks } from "@/lib/shiki";
 
 export const revalidate = 3600;
 
 export async function generateStaticParams() {
-  const pages = await getPages();
-  return pages.map((page) => ({
-    slug: page.slug,
-  }));
+  return slugParams(await getPages());
 }
 
 export async function generateMetadata({
   params,
-}: {
-  params: Promise<{ slug: string }>;
-}): Promise<Metadata> {
+}: RouteProps): Promise<Metadata> {
   const { slug } = await params;
   const { page, blocks } = await getPage(slug);
 
@@ -35,11 +32,7 @@ export async function generateMetadata({
   return generatePageMetadata({ ...page, description });
 }
 
-export default async function GenericPage({
-  params,
-}: {
-  params: Promise<{ slug: string }>;
-}) {
+export default async function GenericPage({ params }: RouteProps) {
   const { slug } = await params;
   const { page, blocks } = await getPage(slug);
 
@@ -47,19 +40,7 @@ export default async function GenericPage({
     notFound();
   }
 
-  const highlightedCodeMap: Record<string, string> = {};
-  if (blocks) {
-    await Promise.all(
-      blocks
-        .filter((b) => b.type === "code")
-        .map(async (block) => {
-          const b = block as Extract<typeof block, { type: "code" }>;
-          const code = b.code.rich_text.map((t) => t.plain_text).join("");
-          const html = await highlightCode(code, b.code.language);
-          if (html) highlightedCodeMap[block.id] = html;
-        })
-    );
-  }
+  const highlightedCodeMap = await highlightCodeBlocks(blocks);
 
   return (
     <>

@@ -1,10 +1,9 @@
 import { type NextRequest, NextResponse } from "next/server";
-import { extractDescriptionFromBlocks, getBlogPost } from "@/lib/content";
+import { extractDescriptionFromBlocks } from "@/lib/blocks";
+import { getBlogPost } from "@/lib/content";
+import type { RouteProps } from "@/lib/route-props";
 
-export async function GET(
-  _request: NextRequest,
-  { params }: { params: Promise<{ slug: string }> }
-) {
+export async function GET(_request: NextRequest, { params }: RouteProps) {
   const { slug } = await params;
   const { post, blocks } = await getBlogPost(slug);
 

@@ -1,4 +1,4 @@
-import { CLASS_NAME } from "./shared";
+import { CLASS_NAME } from "./common-props";
 import type { ComponentDocExtra } from "./types";
 
 export const INTERFACE_DOCS: Record<string, ComponentDocExtra> = {
