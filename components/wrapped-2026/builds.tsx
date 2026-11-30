@@ -126,6 +126,75 @@ const ART: Record<Build["art"], ReactNode> = {
       <path d="M56 68 h8" />
     </g>
   ),
+  // An L plate, a road and a warning sign: theory tests
+  road: (
+    <g {...S}>
+      <path d="M12 78 L44 50 H72 L104 78Z" fill="var(--paper-3)" />
+      <path d="M58 55 v5 M58 66 v7" />
+      <rect fill="var(--paper-3)" height="30" rx="5" width="30" x="10" y="10" />
+      <path d="M20 17 v15 h11" stroke="var(--build)" strokeWidth="5" />
+      <path d="M96 44 v34" />
+      <path d="M96 8 L114 40 H78Z" fill="var(--build)" />
+      <path d="M96 20 v8 M96 34 v0.5" />
+    </g>
+  ),
+  // A whiteboard with a tree on it and a speech bubble: interview practice
+  board: (
+    <g {...S}>
+      <path d="M30 60 l-8 18 M66 60 l8 18" />
+      <rect fill="var(--paper-3)" height="50" rx="6" width="76" x="10" y="10" />
+      <path d="M32 24 L22 44 M32 24 L42 44" />
+      <circle cx="32" cy="24" fill="var(--build)" r="6" />
+      <circle cx="22" cy="44" fill="var(--paper-3)" r="6" />
+      <circle cx="42" cy="44" fill="var(--build)" r="6" />
+      <path d="M56 22 h18 M56 32 h12" />
+      <path
+        d="M80 40 h28 a6 6 0 0 1 6 6 v16 a6 6 0 0 1 -6 6 h-6 v8 l-9 -8 h-13 a6 6 0 0 1 -6 -6 v-16 a6 6 0 0 1 6 -6Z"
+        fill="var(--build)"
+      />
+      <path d="M86 54 h0.5 M94 54 h0.5 M102 54 h0.5" />
+    </g>
+  ),
+  // A script on a screen with a microphone beside it: a teleprompter
+  mic: (
+    <g {...S}>
+      <rect fill="var(--paper-3)" height="56" rx="8" width="72" x="10" y="12" />
+      <path d="M22 28 h40 M22 40 h30 M22 52 h36" />
+      <path d="M22 40 h18" stroke="var(--build)" strokeWidth="6" />
+      <rect fill="var(--build)" height="30" rx="9" width="18" x="91" y="14" />
+      <path d="M86 36 a14 14 0 0 0 28 0 M100 50 v14 M92 66 h16" />
+    </g>
+  ),
+  // A shield with a star on it: a co-op game mode
+  shield: (
+    <g {...S}>
+      <path
+        d="M60 8 L94 20 V44 C94 62 78 74 60 80 C42 74 26 62 26 44 V20Z"
+        fill="var(--paper-3)"
+      />
+      <path
+        d="M60 26 L65 38 L78 38 L68 46 L72 59 L60 51 L48 59 L52 46 L42 38 L55 38Z"
+        fill="var(--build)"
+      />
+      <path d="M12 70 l10 -10 M108 70 l-10 -10" />
+    </g>
+  ),
+  // An open sketchbook with a pencil: a designer's portfolio
+  sketch: (
+    <g {...S}>
+      <path
+        d="M60 18 C46 10 26 10 12 14 V72 C26 68 46 68 60 76Z"
+        fill="var(--paper-3)"
+      />
+      <path
+        d="M60 18 C74 10 94 10 108 14 V72 C94 68 74 68 60 76Z"
+        fill="var(--build)"
+      />
+      <path d="M60 18 V76" />
+      <path d="M22 34 q10 -8 22 0 M24 48 h20" />
+      <path d="M72 58 L96 30 L102 36 L78 64 L70 66Z" fill="var(--paper-3)" />
+    </g>
+  ),
 };
 
 function BuildCard({ build, index }: { build: Build; index: number }) {
