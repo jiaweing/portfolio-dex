@@ -2139,10 +2139,36 @@ a.u26-ach:hover {
   );
 }
 
+/* Six half-columns, two per card, so a short last row can sit in the
+   middle of the shelf instead of hugging the left edge. */
 .u26-build-grid {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-columns: repeat(6, minmax(0, 1fr));
   gap: 18px;
+}
+
+.u26-build {
+  grid-column: span 2;
+}
+
+@media (min-width: 901px) {
+  .u26-build:nth-child(3n + 1):nth-last-child(2) {
+    grid-column: 2 / span 2;
+  }
+
+  .u26-build:nth-child(3n + 1):last-child {
+    grid-column: 3 / span 2;
+  }
+}
+
+@media (min-width: 601px) and (max-width: 900px) {
+  .u26-build-grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+
+  .u26-build:nth-child(odd):last-child {
+    grid-column: 2 / span 2;
+  }
 }
 
 .u26-build-card {
@@ -2586,7 +2612,6 @@ a.u26-ach:hover {
 }
 
 @media (max-width: 900px) {
-  .u26-build-grid,
   .u26-promise-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
@@ -2611,6 +2636,10 @@ a.u26-ach:hover {
   .u26-build-grid,
   .u26-promise-grid {
     grid-template-columns: 1fr;
+  }
+
+  .u26-build {
+    grid-column: auto;
   }
 
   .u26-inv-open {

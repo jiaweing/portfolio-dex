@@ -6,7 +6,7 @@ import {
   InstancedMesh,
   type Material,
   Matrix4,
-  Mesh,
+  type Mesh,
   MeshBasicMaterial,
   Object3D,
   OctahedronGeometry,
@@ -46,8 +46,8 @@ import {
   INK_LIST,
   oklch,
 } from "./kit";
-import { buildOutside } from "./outside";
 import type { Live } from "./live-event";
+import { buildOutside } from "./outside";
 import { createScreens, type Fonts } from "./screens";
 import type { Cue } from "./sound";
 
