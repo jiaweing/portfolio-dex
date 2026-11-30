@@ -276,8 +276,8 @@ export function softCyl(
   return mesh.build(TURNS.y, [wide * 2, height, wide * 2]);
 }
 
-/** A run of points traced into `path`: a move to the first, then a line to
-    each of the rest */
+/** Traces a run of points into `path`, with a move to the first and then a
+    line to each of the rest */
 export function traced<T extends Path>(path: T, points: Vector2[]): T {
   points.forEach((p, i) => {
     if (i === 0) {
