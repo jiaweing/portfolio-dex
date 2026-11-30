@@ -1,9 +1,16 @@
 /* What the estate outside the window shares: the home view it is
    composed for, and the pieces it is built of. */
 
-import type { Color, Matrix4 } from "three";
+import {
+  type Camera,
+  type Color,
+  type Matrix4,
+  type Object3D,
+  Quaternion,
+  Vector3,
+} from "three";
 import { lerp } from "@/lib/math";
-import { HOME_AZ, HOME_EL } from "../builders/base";
+import { HOME_AZ, HOME_EL, T } from "../builders/base";
 import type { V3 } from "../kit";
 import { BULBS, type EstateTone } from "./look";
 
@@ -26,6 +33,39 @@ export const K_LOW = lerp(HOME_K, K_MAX, LIFT);
 /** How far the painted sky turns, in its own units */
 export const SKY_TURN = 70;
 export const SKY_RISE = 50;
+
+/** How the view slides past what is outside, for one camera: `a` sideways
+    and `k` down for each metre of depth, and the gentler measures the estate
+    is drawn to. Things outside are drawn shifted by the difference. */
+export interface Slide {
+  a: number;
+  k: number;
+  aSoft: number;
+  kSoft: number;
+}
+
+const look = new Vector3();
+const facing = new Quaternion();
+
+/** Which way this camera looks, as the window wall sees it */
+export function slideFor(camera: Camera, wall: Object3D, out: Slide) {
+  camera.getWorldDirection(look);
+  look.applyQuaternion(wall.getWorldQuaternion(facing).invert());
+  // The glass faces +z, into the room: looking out is -z
+  const away = Math.max(-look.z, 0.0001);
+  out.a = look.x / away;
+  out.k = -look.y / away;
+  out.aSoft = soft(out.a);
+  out.kSoft = lerp(HOME_K, Math.min(out.k, K_MAX), LIFT);
+  return out;
+}
+
+/** How far back the opening in the wall goes, from the glass to outdoors */
+export const OPENING_DEEP = T + 0.07;
+/** Where the opening ends, outdoors, on the wall's own z */
+export const OPENING_OUT = 0.04 - OPENING_DEEP;
+/** The ledge that runs along the outside of the sill, front to back */
+export const LEDGE_DEEP = 0.15;
 
 /* ---------- Shapes ---------- */
 

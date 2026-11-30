@@ -141,6 +141,7 @@ export function createLoop(
   };
 
   const moveFigures = () => {
+    c.placeOutdoors?.();
     movePops();
     moveSparks();
     if (st.goldAt >= 0) {

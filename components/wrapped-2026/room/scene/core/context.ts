@@ -111,6 +111,8 @@ export interface Core {
   spot: Vector3;
   aim: Vector3;
   inSight: (f: Figure) => boolean;
+  /** Keeps the figure outdoors sat on its ledge as the camera turns */
+  placeOutdoors: () => void;
   /** Where a figure's face is on the page. `box` is the canvas. */
   sightOnPage: (f: Figure, box: DOMRect) => { x: number; y: number };
   figureAt: (x: number, y: number, reach: number) => Figure | undefined;

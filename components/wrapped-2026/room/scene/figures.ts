@@ -1,4 +1,11 @@
-import { BoxGeometry, Mesh, type Object3D, Vector3 } from "three";
+import {
+  BoxGeometry,
+  EqualStencilFunc,
+  type Material,
+  Mesh,
+  type Object3D,
+  Vector3,
+} from "three";
 import { mulberry32 } from "@/lib/random";
 import { MALM, MALM_Z } from "./builders/cabinets";
 import { turned } from "./builders/util";
@@ -32,6 +39,30 @@ export function buildFigures(
   reveal: boolean
 ) {
   const paint = vinyl(false);
+  // The one outdoors is drawn the way the estate is: after the glass, and
+  // only on the pixels the glass covers (outside.ts)
+  const through = new Map<Material, Material>();
+  const outdoors = (holder: Object3D) => {
+    holder.traverse((child) => {
+      const mesh = child as Mesh;
+      if (!(mesh.isMesh && mesh.userData.fig)) {
+        return;
+      }
+      const inside = mesh.material as Material;
+      let mat = through.get(inside);
+      if (!mat) {
+        mat = inside.clone();
+        mat.stencilWrite = true;
+        mat.stencilRef = 1;
+        mat.stencilFunc = EqualStencilFunc;
+        through.set(inside, mat);
+      }
+      mesh.material = mat;
+      mesh.renderOrder = 44;
+      mesh.castShadow = false;
+      mesh.receiveShadow = false;
+    });
+  };
   // Each visit they are found in new, relaxed poses
   const rand = mulberry32(visitSeed());
   const figures: Figure[] = HIDES.map((h) => {
@@ -44,6 +75,9 @@ export function buildFigures(
     body.position.y = lax.lift;
     weld(holder, mats);
     repaint(holder, mats, paint);
+    if (h.outside) {
+      outdoors(holder);
+    }
     body.updateMatrix();
     // A press only needs to land near it: a box a good deal bigger than it,
     // leaning or lying with it
@@ -65,6 +99,7 @@ export function buildFigures(
         new Vector3(0, sit ? 0.076 : 0.105, 0.03),
         new Vector3(0, sit ? 0.03 : 0.05, 0.018),
       ].map((v) => v.applyMatrix4(body.matrix)),
+      outside: h.outside ? new Vector3(...h.at) : undefined,
     };
   });
 
