@@ -6,7 +6,7 @@ import type { SkyPhase } from "../season";
 import { paintSky, SKY_H, SKY_W } from "./sky";
 
 /** Canvas pixels for each unit of the sky */
-const SKY_PX = 1.6;
+const SKY_PX = 1.3;
 
 /* Everything in the room that shows a picture: the screens, the signs and
    the frame. Each one is a small canvas drawn with the page's own fonts and
@@ -97,12 +97,7 @@ function round(
   ctx.roundRect(x, y, w, h, r);
 }
 
-export function createScreens(
-  data: WrappedData,
-  fonts: Fonts,
-  /** December: snow outside the window */
-  snowy = false
-) {
+export function createScreens(data: WrappedData, fonts: Fonts) {
   const display = (px: number) => `${px}px ${fonts.display}, sans-serif`;
   const body = (px: number, weight = 700) =>
     `${weight} ${px}px ${fonts.body}, sans-serif`;
@@ -450,13 +445,13 @@ export function createScreens(
     ctx.fillText("Z", 64, 70);
   });
 
-  /* What is outside the window, by day and by night. Drawn at a little
-     more than one pixel per unit, the shape of the glass. */
+  /* The sky outside the window, by day and by night. Drawn at a little
+     more than one pixel per unit. */
   const sky = (phase: SkyPhase) =>
-    // Here the second number is the time, so the clouds drift and snow falls
+    // Here the second number is the time, so the clouds drift
     screen(SKY_W * SKY_PX, SKY_H * SKY_PX, (ctx, time) => {
       ctx.setTransform(SKY_PX, 0, 0, SKY_PX, 0, 0);
-      paintSky(ctx, phase, snowy, time);
+      paintSky(ctx, phase, time);
       ctx.setTransform(1, 0, 0, 1, 0, 0);
     });
 
@@ -495,11 +490,12 @@ export function createScreens(
     }
   };
 
-  /** Moves the sky that is showing along: falling snow in December, or
-      just the drifting clouds and the windows, a few times a second */
+  /** Moves the sky that is showing along, a few times a second: the clouds
+      drift, the stars twinkle. The snow is not in this picture: it falls
+      among the blocks outside (outside.ts). */
   let skyAt = -1;
   const snow = (time: number, phase: SkyPhase) => {
-    if (snowy || time - skyAt > 0.25) {
+    if (time - skyAt > 0.25) {
       skyAt = time;
       all.skies[phase].draw(time);
     }

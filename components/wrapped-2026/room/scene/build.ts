@@ -1751,10 +1751,16 @@ function buildShelfCorner(k: Kit) {
     );
     z += thick + 0.002;
   }
-  box(w, INK.green, [0.14, 0.19, 0.026], [front - 0.07, top + 0.002, z + 0.04], {
-    r: 0.003,
-    rot: [-0.28, 0, 0],
-  });
+  box(
+    w,
+    INK.green,
+    [0.14, 0.19, 0.026],
+    [front - 0.07, top + 0.002, z + 0.04],
+    {
+      r: 0.003,
+      rot: [-0.28, 0, 0],
+    }
+  );
 
   // The lava lamp: a black foot and cap, and the glass between them in one
   // colour of the gradient, which washes up the wall behind. A press
@@ -1853,11 +1859,7 @@ function buildShelfCorner(k: Kit) {
           : [at.x + side * 0.022, at.y - 0.012, at.z + 0.008],
         { squash: v === 0 ? [0.3, 1, 0.8] : [0.8, 1, 0.3] }
       );
-      leaf.rotation.set(
-        v === 0 ? side * 0.5 : 0,
-        0,
-        v === 0 ? 0 : -side * 0.5
-      );
+      leaf.rotation.set(v === 0 ? side * 0.5 : 0, 0, v === 0 ? 0 : -side * 0.5);
     }
   });
 }
@@ -2260,9 +2262,15 @@ function buildSecondDesk(k: Kit) {
     r: 0.004,
   });
   box(dellHead, C.black, [0.05, 0.05, 0.016], [0, 0.31, -0.05], { r: 0.006 });
-  box(dellHead, oklch(0.97, 0.03, 85), [0.4, 0.003, 0.008], [0, 0.3615, 0.022], {
-    glow: true,
-  });
+  box(
+    dellHead,
+    oklch(0.97, 0.03, 85),
+    [0.4, 0.003, 0.008],
+    [0, 0.3615, 0.022],
+    {
+      glow: true,
+    }
+  );
   const warm = wash(root, 0.74, 0.5, [3.09, 0.7728, 0.5], [-TURN, 0, 0]);
   warm.color.copy(oklch(0.9, 0.09, 80));
   k.idles.push((time) => {
