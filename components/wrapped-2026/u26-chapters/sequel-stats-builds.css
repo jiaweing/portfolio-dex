@@ -1,0 +1,252 @@
+/* ---------- The sequel: growth on every stat ---------- */
+
+/* A stamped chip with the change since 2025 */
+.u26-delta {
+  display: inline-flex;
+  align-items: center;
+  margin-left: 0.6em;
+  padding: 0.24em 0.55em;
+  color: var(--ink);
+  font-size: 0.7rem;
+  font-weight: 800;
+  font-stretch: 90%;
+  line-height: 1.1;
+  letter-spacing: 0.06em;
+  white-space: nowrap;
+  text-transform: uppercase;
+  vertical-align: 0.15em;
+  background: var(--lime);
+  border: 2px solid var(--ink);
+  border-radius: 6px;
+  rotate: -2deg;
+}
+
+.u26-delta--new {
+  background: var(--pink);
+}
+
+.u26-board-row dt .u26-delta {
+  margin-left: 0.5em;
+}
+
+.u26-tv-then {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 10px;
+  align-items: center;
+  margin: -4px 0 12px;
+  color: var(--paper-2);
+  font-size: 0.86rem;
+  font-weight: 700;
+}
+
+.u26-tv-then .u26-delta {
+  margin-left: 0;
+}
+
+.u26-lead-new {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 10px;
+  align-items: center;
+  margin: 0 0 6px;
+  padding: 0 20px 12px;
+  font-size: 0.88rem;
+  font-weight: 700;
+  border-bottom: 2px dashed color-mix(in oklch, var(--fg) 30%, transparent);
+}
+
+.u26-lead-new .u26-delta {
+  margin-left: 0;
+}
+
+/* ---------- Day 4: standout builds ---------- */
+
+.u26-builds {
+  margin-top: clamp(64px, 8vw, 104px);
+  scroll-margin-top: 90px;
+}
+
+.u26-builds-head {
+  max-width: 760px;
+  margin-bottom: 26px;
+}
+
+.u26-builds-title {
+  font-size: clamp(1.7rem, 4vw, 2.8rem);
+  text-shadow: 0.06em 0.06em 0 var(--accent);
+}
+
+.dark .u26 .u26-builds-title {
+  text-shadow: 0.06em 0.06em 0 var(--indigo);
+}
+
+.u26-builds-lede {
+  margin-top: 12px;
+  font-size: 1.05rem;
+  line-height: 1.5;
+}
+
+.u26-builds-then {
+  font-size: 1.3em;
+  background: linear-gradient(
+    transparent 58%,
+    color-mix(in oklch, var(--accent) 70%, transparent) 58% 90%,
+    transparent 90%
+  );
+}
+
+/* Six half-columns, two per card, so a short last row can sit in the
+   middle of the shelf instead of hugging the left edge. */
+.u26-build-grid {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 18px;
+}
+
+.u26-build {
+  grid-column: span 2;
+}
+
+@media (min-width: 901px) {
+  .u26-build:nth-child(3n + 1):nth-last-child(2) {
+    grid-column: 2 / span 2;
+  }
+
+  .u26-build:nth-child(3n + 1):last-child {
+    grid-column: 3 / span 2;
+  }
+}
+
+@media (min-width: 601px) and (max-width: 900px) {
+  .u26-build-grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+
+  .u26-build:nth-child(odd):last-child {
+    grid-column: 2 / span 2;
+  }
+}
+
+.u26-build-card {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  padding: 14px 16px 16px;
+  box-shadow: 6px 6px 0 var(--build);
+  transition:
+    translate 160ms ease,
+    box-shadow 160ms ease;
+}
+
+.u26-build-card:hover {
+  translate: -3px -3px;
+  box-shadow: 9px 9px 0 var(--build);
+}
+
+.u26-build-art {
+  display: grid;
+  place-items: center;
+  height: 112px;
+  margin-bottom: 12px;
+  background:
+    radial-gradient(
+      color-mix(in oklch, var(--ink) 16%, transparent) 1.2px,
+      transparent 1.5px
+    )
+    0 0 / 12px 12px,
+    color-mix(in oklch, var(--build) 30%, var(--paper-3));
+  border: 2.5px solid var(--ink);
+  border-radius: 10px;
+}
+
+.u26-build-art svg {
+  width: 120px;
+  height: 84px;
+  overflow: visible;
+  transition: rotate 200ms ease;
+}
+
+.u26-build-card:hover .u26-build-art svg {
+  rotate: -4deg;
+}
+
+.u26-build-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 10px;
+}
+
+.u26-build-tag {
+  padding: 0.2em 0.55em;
+  font-size: 0.68rem;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  border: 2px solid var(--line);
+  border-radius: 6px;
+}
+
+.u26-build-tag--stat {
+  color: var(--ink);
+  background: var(--build);
+  border-color: var(--ink);
+}
+
+.u26-build-name {
+  font-size: 1.45rem;
+}
+
+.u26-build-line {
+  flex: 1;
+  margin-top: 8px;
+  color: var(--fg-dim);
+  font-size: 0.94rem;
+  line-height: 1.45;
+}
+
+.u26-build-go {
+  margin-top: 14px;
+  font-size: 0.86rem;
+  font-weight: 800;
+  text-decoration: underline;
+  text-decoration-color: var(--build);
+  text-decoration-thickness: 3px;
+  text-underline-offset: 4px;
+}
+
+/* The full app list, folded away */
+.u26-inv summary {
+  cursor: pointer;
+  list-style: none;
+}
+
+.u26-inv summary::-webkit-details-marker {
+  display: none;
+}
+
+.u26-inv-open {
+  margin-left: auto;
+  padding: 0.4em 0.9em;
+  color: var(--ink);
+  font-size: 0.86rem;
+  font-weight: 800;
+  background: var(--accent);
+  border: 2.5px solid var(--ink);
+  border-radius: 999px;
+  box-shadow: 3px 3px 0 var(--ink);
+}
+
+.u26-inv-hide,
+.u26-inv[open] .u26-inv-show {
+  display: none;
+}
+
+.u26-inv[open] .u26-inv-hide {
+  display: inline;
+}
+
+.u26-inv:not([open]) .u26-inv-head {
+  margin-bottom: 0;
+}

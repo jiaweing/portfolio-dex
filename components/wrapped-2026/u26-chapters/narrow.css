@@ -1,0 +1,146 @@
+/* ---------- Narrow screens ---------- */
+
+@media (max-width: 900px) {
+  .u26-queue {
+    --stage-h: 640px;
+  }
+
+  .u26-lobby-body {
+    grid-template-columns: 1fr;
+    gap: 22px;
+  }
+
+  .u26-lobby-stats {
+    grid-template-columns: 1fr;
+    gap: 14px;
+  }
+
+  .u26-lobby-feed li:nth-child(n + 4) {
+    display: none;
+  }
+
+  .u26-founder-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .u26-founder-side {
+    position: static;
+    max-width: 360px;
+    margin-inline: auto;
+  }
+
+  .u26-items {
+    grid-template-columns: 1fr;
+    max-width: 420px;
+  }
+
+  .u26-item--foil {
+    order: -1;
+  }
+
+  .u26-broadcast-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .u26-board dl {
+    grid-template-columns: 1fr;
+  }
+
+  .u26-map-scroll {
+    padding-bottom: 8px;
+    margin-inline: -4px;
+    overflow-x: auto;
+  }
+
+  .u26-map-inner {
+    min-width: 660px;
+    padding: 6px 4px 0;
+  }
+}
+
+@media (max-width: 640px) {
+  .u26-ach-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .u26-grind-top {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  /* The sticker sits on the corner of the big number */
+  .u26-times {
+    position: absolute;
+    top: 14px;
+    right: -10px;
+    width: 108px;
+  }
+
+  .u26-xp-big {
+    font-size: 15.5vw;
+  }
+
+  .u26-times-big {
+    font-size: 1.75rem;
+  }
+
+  .u26-times-note {
+    font-size: 1rem;
+  }
+
+  .u26-grind-top {
+    position: relative;
+  }
+
+  .u26-lobby-bar {
+    gap: 10px;
+    padding: 11px 14px;
+  }
+
+  .u26-lobby-lights {
+    display: none;
+  }
+
+  .u26-lobby-bar .u26-kicker {
+    font-size: 0.62rem;
+    letter-spacing: 0.1em;
+    white-space: nowrap;
+  }
+
+  .u26-lobby-status {
+    font-size: 0.78rem;
+    white-space: nowrap;
+  }
+
+  .u26-lobby-feed li {
+    grid-template-columns: 4.2em 1fr auto;
+    gap: 8px;
+    padding: 9px 10px;
+    font-size: 0.82rem;
+    white-space: nowrap;
+  }
+
+  .u26-lobby-chip {
+    font-size: 0.64rem;
+  }
+
+  .u26-tv-box {
+    grid-template-columns: 1fr;
+  }
+
+  .u26-tv-side {
+    display: none;
+  }
+
+  .u26-lead li a {
+    grid-template-columns: 1.2em 26px minmax(0, 1fr) auto;
+  }
+
+  .u26-lead .u26-spark {
+    display: none;
+  }
+
+  .u26-finale-ctas .u26-btn {
+    width: 100%;
+  }
+}

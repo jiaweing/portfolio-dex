@@ -1,0 +1,294 @@
+/* ---------- Day 3: the grind ---------- */
+
+.u26-grind {
+  --accent: var(--lime);
+}
+
+.u26-grind-top {
+  display: flex;
+  gap: clamp(20px, 5vw, 64px);
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 44px;
+}
+
+.u26-xp {
+  flex: 1;
+  min-width: 0;
+}
+
+.u26-xp-big {
+  margin: 4px 0 30px;
+  font-size: clamp(4.6rem, 16vw, 12rem);
+  text-shadow: 0.05em 0.05em 0 var(--accent);
+}
+
+.dark .u26 .u26-xp-big {
+  color: var(--lime);
+  text-shadow: 0.05em 0.05em 0 var(--pink);
+}
+
+.u26-xp-bars {
+  display: grid;
+  gap: 10px;
+  max-width: 640px;
+}
+
+.u26-xp-row {
+  display: grid;
+  grid-template-columns: 3.2em minmax(0, 1fr) 4.2em;
+  gap: 12px;
+  align-items: center;
+}
+
+.u26-xp-row b {
+  font-size: 1.1rem;
+  text-align: right;
+}
+
+.u26-xp-bar {
+  display: block;
+  height: 24px;
+  overflow: hidden;
+  background: var(--card);
+  border: 2.5px solid var(--line);
+  border-radius: 999px;
+}
+
+.u26-xp-bar i {
+  display: block;
+  width: var(--w, 100%);
+  height: 100%;
+  background: var(--fg-dim);
+  border-right: 2.5px solid var(--line);
+  border-radius: 0 999px 999px 0;
+  transform-origin: left;
+  scale: 0 1;
+  transition: scale 1400ms cubic-bezier(0.2, 0.8, 0.2, 1) 200ms;
+}
+
+.u26-xp-bar--now i {
+  background: var(--foil);
+  background-size:
+    100% 100%,
+    400% 100%;
+  animation: u26-foil-drift 18s linear infinite;
+  border-right: 0;
+}
+
+.u26-rise[data-in="true"] .u26-xp-bar i {
+  scale: 1 1;
+}
+
+/* The multiplier, on a starburst sticker */
+.u26-times {
+  position: relative;
+  display: grid;
+  flex: none;
+  place-content: center;
+  width: clamp(150px, 20vw, 230px);
+  aspect-ratio: 1;
+  color: var(--ink);
+  text-align: center;
+  rotate: 9deg;
+  filter: drop-shadow(6px 6px 0 var(--shade-2));
+}
+
+.u26-times-burst {
+  position: absolute;
+  inset: 0;
+  background: var(--pink);
+  clip-path: polygon(
+    50% 0%,
+    58.6% 9.5%,
+    70.2% 4.3%,
+    74.5% 16.2%,
+    87.2% 16.6%,
+    86.6% 29.3%,
+    98% 34.8%,
+    92.5% 46.3%,
+    100% 56.5%,
+    90% 64.5%,
+    93% 77%,
+    80.7% 80.2%,
+    78.3% 92.7%,
+    65.8% 90.4%,
+    58.3% 100.6%,
+    48% 93%,
+    36.7% 99%,
+    30.7% 87.8%,
+    18% 88.4%,
+    17.4% 75.7%,
+    5.5% 71%,
+    10.2% 59.2%,
+    1.5% 49.9%,
+    10.6% 41%,
+    6.4% 29%,
+    18.4% 24.8%,
+    19.7% 12.1%,
+    32.3% 13.6%,
+    38.7% 2.6%
+  );
+  animation: u26-spin 50s linear infinite;
+}
+
+.u26-times-big {
+  position: relative;
+  font-size: clamp(2.3rem, 5.6vw, 3.9rem);
+}
+
+.u26-times-note {
+  position: relative;
+  font-size: clamp(1.1rem, 2.2vw, 1.6rem);
+}
+
+.u26-map-card {
+  padding: clamp(16px, 2.4vw, 26px);
+}
+
+.u26-map-grid {
+  display: grid;
+  grid-template-rows: repeat(7, 1fr);
+  grid-template-columns: repeat(var(--weeks), minmax(0, 1fr));
+  grid-auto-flow: column;
+  gap: 3px;
+}
+
+.u26-map i[data-l] {
+  display: block;
+  aspect-ratio: 1;
+  background: color-mix(in oklch, var(--fg) 10%, transparent);
+  border-radius: 3px;
+}
+
+.u26-map-grid i {
+  opacity: 0;
+  transition: scale 120ms ease;
+}
+
+.u26-map[data-in="true"] .u26-map-grid i {
+  animation: u26-pop 420ms cubic-bezier(0.2, 1.5, 0.4, 1) both;
+  animation-delay: calc(var(--i) * 11ms);
+}
+
+@keyframes u26-pop {
+  from {
+    opacity: 0;
+    transform: scale(0);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+.u26-map-grid i:hover {
+  position: relative;
+  z-index: 2;
+  outline: 2px solid var(--fg);
+  scale: 1.7;
+}
+
+/* Quiet to on fire: a deep green, then three of the spot inks */
+.u26-map i[data-l="1"] {
+  background: oklch(0.6 0.15 152.9);
+}
+.u26-map i[data-l="2"] {
+  background: var(--green);
+}
+.u26-map i[data-l="3"] {
+  background: var(--lime);
+}
+.u26-map i[data-l="4"] {
+  background: var(--pink);
+}
+.u26-map i[data-l="x"] {
+  visibility: hidden;
+}
+
+.u26-map-grid i[data-best="true"] {
+  position: relative;
+  z-index: 1;
+  outline: 2.5px solid var(--fg);
+  outline-offset: 1.5px;
+}
+
+.u26-map-months {
+  display: flex;
+  justify-content: space-between;
+  padding-inline: 1%;
+  margin-top: 8px;
+  color: var(--fg-dim);
+  font-size: 0.74rem;
+  font-weight: 700;
+}
+
+.u26-map-foot {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px 24px;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: 14px;
+}
+
+.u26-map-read {
+  display: flex;
+  gap: 10px;
+  align-items: baseline;
+  min-height: 2.2rem;
+  font-weight: 600;
+}
+
+.u26-map-read b {
+  font-size: 1.9rem;
+}
+
+.u26-map-key {
+  display: flex;
+  gap: 5px;
+  align-items: center;
+  color: var(--fg-dim);
+  font-size: 0.78rem;
+  font-weight: 700;
+}
+
+.u26-map-key i {
+  width: 14px;
+}
+
+.u26-board {
+  margin-top: 46px;
+}
+
+.u26-board-title {
+  margin-bottom: 14px;
+  font-size: 1.5rem;
+}
+
+.u26-board dl {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px clamp(28px, 5vw, 64px);
+}
+
+.u26-board-row {
+  display: flex;
+  gap: 12px;
+  align-items: baseline;
+}
+
+.u26-board-row dt {
+  font-weight: 700;
+}
+
+.u26-board-row i {
+  flex: 1;
+  min-width: 20px;
+  border-bottom: 3px dotted color-mix(in oklch, var(--fg) 45%, transparent);
+  translate: 0 -5px;
+}
+
+.u26-board-row dd {
+  font-size: clamp(1.5rem, 2.6vw, 2.1rem);
+}

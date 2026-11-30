@@ -1,0 +1,49 @@
+/* The site chrome on 2026 Wrapped: the header controls, the search and
+   command dialog, the egg menu and the avatar, printed like the page under
+   them (ink outlines, hard offset shadows, cream paper, the spot inks). The
+   page sets body.u26-chrome while it is open, so no other page changes.
+   The palette copies u26.css under its own names, since these pieces are
+   portalled outside the page's .u26 root. */
+
+body.u26-chrome {
+  --u26c-ink: oklch(0.2 0.02 62);
+  --u26c-ink-2: oklch(0.255 0.022 62);
+  --u26c-paper: oklch(0.955 0.032 88);
+  --u26c-paper-2: oklch(0.915 0.042 86);
+  --u26c-paper-3: oklch(0.985 0.016 90);
+  --u26c-pink: oklch(0.699 0.226 351.9);
+  --u26c-lime: oklch(0.938 0.2 122.8);
+  --u26c-cyan: oklch(0.878 0.138 202.9);
+  --u26c-amber: oklch(0.831 0.139 72);
+  --u26c-foil: linear-gradient(
+    90deg in oklch,
+    oklch(0.831 0.139 72) 0%,
+    oklch(0.699 0.226 351.9) 17%,
+    oklch(0.674 0.289 320.6) 33%,
+    oklch(0.649 0.189 276) 50%,
+    oklch(0.878 0.138 202.9) 67%,
+    oklch(0.896 0.184 152.9) 83%,
+    oklch(0.938 0.2 122.8) 100%
+  );
+
+  /* Day print */
+  --u26c-bg: var(--u26c-paper-3);
+  --u26c-bg-2: var(--u26c-paper-2);
+  --u26c-fg: var(--u26c-ink);
+  --u26c-fg-dim: oklch(0.43 0.03 62);
+  --u26c-line: var(--u26c-ink);
+  --u26c-shade: var(--u26c-ink);
+  --u26c-body: var(--font-u26-body), ui-sans-serif, system-ui, sans-serif;
+  --u26c-display: var(--font-u26-display), "Arial Black", sans-serif;
+  --u26c-hand: var(--font-u26-hand), "Comic Sans MS", cursive;
+}
+
+.dark body.u26-chrome {
+  /* Night print */
+  --u26c-bg: var(--u26c-ink-2);
+  --u26c-bg-2: var(--u26c-ink);
+  --u26c-fg: var(--u26c-paper);
+  --u26c-fg-dim: oklch(0.8 0.03 86);
+  --u26c-line: var(--u26c-paper);
+  --u26c-shade: var(--u26c-pink);
+}
