@@ -1,3 +1,4 @@
+import { lerp } from "@/lib/math";
 import type { InkPoint, InkStroke, OutlineOptions } from "./ink";
 import { WIDTHS } from "./ink";
 
@@ -5,9 +6,9 @@ type Vec = [number, number];
 const add = (a: Vec, b: Vec): Vec => [a[0] + b[0], a[1] + b[1]];
 const sub = (a: Vec, b: Vec): Vec => [a[0] - b[0], a[1] - b[1]];
 const mul = (a: Vec, n: number): Vec => [a[0] * n, a[1] * n];
-const lerp = (a: Vec, b: Vec, t: number): Vec => [
-  a[0] + (b[0] - a[0]) * t,
-  a[1] + (b[1] - a[1]) * t,
+const lerpVec = (a: Vec, b: Vec, t: number): Vec => [
+  lerp(a[0], b[0], t),
+  lerp(a[1], b[1], t),
 ];
 const dist = (a: Vec, b: Vec) => Math.hypot(a[0] - b[0], a[1] - b[1]);
 const norm = (a: Vec): Vec => {
@@ -30,10 +31,7 @@ const easeOut = (t: number) => t * (2 - t);
  * toward the pointer, width follows pen pressure or, for a mouse or finger, speed, the ends taper, sharp turns get round joins,
  * and both ends get round caps. Returns the outline polygon; pass it to `outlineToPath` for SVG.
  */
-export function getStrokeOutline(
-  input: InkPoint[],
-  options: OutlineOptions
-): Vec[] {
+function getStrokeOutline(input: InkPoint[], options: OutlineOptions): Vec[] {
   const {
     size,
     thinning = 0.62,
@@ -62,7 +60,7 @@ export function getStrokeOutline(
     const sample = input[i]!;
     const raw: Vec = [sample.x, sample.y];
     const at =
-      i === input.length - 1 && last ? raw : lerp(prev, raw, 1 - streamline);
+      i === input.length - 1 && last ? raw : lerpVec(prev, raw, 1 - streamline);
     const d = dist(at, prev);
     if (d < 0.4) continue;
     length += d;
@@ -121,7 +119,7 @@ export function getStrokeOutline(
     radii.push(radius);
 
     const next = pts[i + 1]?.vector ?? point.vector;
-    const offset = mul(perp(lerp(next, point.vector, 0.5)), radius);
+    const offset = mul(perp(lerpVec(next, point.vector, 0.5)), radius);
     // A sharp turn: sweep round the corner so the outline does not pinch.
     if (i > 0 && i < pts.length - 1 && dot(point.vector, next) < -0.2) {
       const corner = mul(perp(prevVector), radius);
@@ -163,7 +161,7 @@ export function getStrokeOutline(
 
 const round = (value: number) => Math.round(value * 100) / 100;
 /** Draws an outline as one smooth closed path, with quadratic curves through the midpoints of its edges. */
-export function outlineToPath(points: Vec[]) {
+function outlineToPath(points: Vec[]) {
   if (points.length < 3) return "";
   let d = `M${round(points[0]![0])} ${round(points[0]![1])} Q`;
   for (let i = 0; i < points.length; i++) {
@@ -174,7 +172,7 @@ export function outlineToPath(points: Vec[]) {
   return `${d}Z`;
 }
 
-export function strokeOptions(
+function strokeOptions(
   stroke: Pick<InkStroke, "width" | "points">,
   last: boolean
 ): OutlineOptions {
@@ -188,6 +186,16 @@ export function strokeOptions(
     last,
   };
 }
+
+/** The SVG path of `points` drawn with the nib of `stroke`; `last` is false while the stroke is still being drawn. */
+export function strokeOutlinePath(
+  stroke: Pick<InkStroke, "width" | "points">,
+  points: InkPoint[],
+  last: boolean
+) {
+  return outlineToPath(getStrokeOutline(points, strokeOptions(stroke, last)));
+}
+
 /** The SVG path of a stroke, or of its first `upTo` ms while it is replayed. */
 export function strokePath(
   stroke: Pick<InkStroke, "width" | "points">,
@@ -196,5 +204,5 @@ export function strokePath(
   const all = stroke.points;
   const done = upTo >= all[all.length - 1]!.t;
   const points = done ? all : all.filter((point) => point.t <= upTo);
-  return outlineToPath(getStrokeOutline(points, strokeOptions(stroke, done)));
+  return strokeOutlinePath(stroke, points, done);
 }

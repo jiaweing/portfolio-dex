@@ -3,11 +3,10 @@
 import { motion, useMotionValue } from "framer-motion";
 import { PenLine, X } from "lucide-react";
 import { useCallback, useEffect, useRef, useState } from "react";
-import {
-  type InkStroke,
-  SignaturePad,
-  strokePath,
-} from "@/components/arc/signature-pad/signature-pad";
+import type { InkStroke } from "@/components/arc/signature-pad/ink";
+import { inkBounds } from "@/components/arc/signature-pad/signature-export";
+import { SignaturePad } from "@/components/arc/signature-pad/signature-pad";
+import { strokePath } from "@/components/arc/signature-pad/stroke-outline";
 import { SeasonalEmoji } from "@/components/SeasonalEmoji";
 import { Button } from "@/components/ui/button";
 import {
@@ -18,6 +17,7 @@ import {
 } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import type { GuestbookEntry } from "@/lib/guestbook";
+import { clamp } from "@/lib/math";
 import { cn } from "@/lib/utils";
 
 const OWNED_KEY = "guestbook:owned";
@@ -49,30 +49,8 @@ function writeOwned(owned: Owned) {
   }
 }
 
-// Tight, padded bounds of the ink so stored signatures are cropped
-function inkBounds(strokes: InkStroke[]): [number, number, number, number] {
-  let minX = Number.POSITIVE_INFINITY;
-  let minY = Number.POSITIVE_INFINITY;
-  let maxX = Number.NEGATIVE_INFINITY;
-  let maxY = Number.NEGATIVE_INFINITY;
-  for (const stroke of strokes) {
-    for (const p of stroke.points) {
-      minX = Math.min(minX, p.x);
-      minY = Math.min(minY, p.y);
-      maxX = Math.max(maxX, p.x);
-      maxY = Math.max(maxY, p.y);
-    }
-  }
-  const pad = 12;
-  return [
-    Math.floor(minX - pad),
-    Math.floor(minY - pad),
-    Math.ceil(maxX - minX + pad * 2),
-    Math.ceil(maxY - minY + pad * 2),
-  ];
-}
-
-const clamp = (v: number) => Math.min(0.95, Math.max(0.05, v));
+// Keeps a signature centre inside the board, as a fraction of its size
+const clampToBoard = (v: number) => clamp(v, 0.05, 0.95);
 
 function Signature({
   entry,
@@ -109,10 +87,10 @@ function Signature({
         const board = boardRef.current?.getBoundingClientRect();
         const self = ref.current?.getBoundingClientRect();
         if (!(board && self)) return;
-        const x = clamp(
+        const x = clampToBoard(
           (self.left + self.width / 2 - board.left) / board.width
         );
-        const y = clamp(
+        const y = clampToBoard(
           (self.top + self.height / 2 - board.top) / board.height
         );
         // Commit the new spot, then drop the drag offset so it doesn't double up
@@ -242,6 +220,8 @@ export function GuestbookBoard() {
       ? (window.innerHeight / 2 - board.top) / board.height
       : 0.5;
     const jitter = () => (Math.random() - 0.5) * 0.12;
+    // Stored signatures are cropped to the ink with a tighter margin than exports
+    const box = inkBounds(strokes, 12);
 
     try {
       const res = await fetch("/api/guestbook", {
@@ -253,9 +233,9 @@ export function GuestbookBoard() {
           paths: strokes
             .map((s) => ({ d: strokePath(s), color: s.color }))
             .filter((p) => p.d.length > 0),
-          viewBox: inkBounds(strokes),
-          x: clamp(0.5 + jitter()),
-          y: clamp(centerY + jitter()),
+          viewBox: [box.x, box.y, box.width, box.height],
+          x: clampToBoard(0.5 + jitter()),
+          y: clampToBoard(centerY + jitter()),
         }),
       });
       const data = (await res.json()) as {
