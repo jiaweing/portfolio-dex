@@ -6,12 +6,19 @@ import type { LiveSfx } from "../../live";
 import type { CuePlay } from "./types";
 import type { Voice } from "./voice";
 
-export function liveCues({
-  click,
-  hiss,
-  thump,
-  tone,
-}: Voice): Record<LiveSfx, CuePlay> {
+/** One dial for all of them: well over the gadgets, but short of clipping
+    when a blast lands on top of a rumble */
+const LEVEL = 0.8;
+
+export function liveCues(voice: Voice): Record<LiveSfx, CuePlay> {
+  const tone: Voice["tone"] = (a, t, o) =>
+    voice.tone(a, t, { ...o, loud: o.loud * LEVEL });
+  const hiss: Voice["hiss"] = (a, t, o) =>
+    voice.hiss(a, t, { ...o, loud: o.loud * LEVEL });
+  const thump: Voice["thump"] = (a, t, at, freq, loud, len) =>
+    voice.thump(a, t, at, freq, loud * LEVEL, len);
+  const click: Voice["click"] = (a, t, at, freq, loud, len) =>
+    voice.click(a, t, at, freq, loud * LEVEL, len);
   return {
     /** Three rising wails */
     alarm(a, t) {
