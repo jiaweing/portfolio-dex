@@ -1,9 +1,9 @@
 import type { SocialSeries } from "@/components/wrapped-2026/types";
 import { Wrapped2026 } from "@/components/wrapped-2026/wrapped-2026";
-import contributionsSnapshot from "@/data/contributions-2026.json";
 import { socialGrowthData } from "@/data/social-growth";
 import { getBlogPosts } from "@/lib/content";
 import { getCachedContributions } from "@/lib/get-cached-contributions";
+import { wrappedCalendar } from "@/lib/wrapped-2026-contributions";
 import { SOCIAL_LINKS } from "@/lib/wrapped-2026-data";
 
 /* The whole 2026 Wrapped with its live numbers. /2026 renders it, and so does
@@ -53,25 +53,9 @@ export async function Wrapped2026View() {
     getBlogPosts(),
   ]);
 
-  // The contributions API rate limits during builds. Fall back to the
-  // calendar saved on 27 Nov 2026 so the heatmap is never empty.
-  const live = contributions.filter((d) => d.date.startsWith(YEAR));
-  const base = live.length > 0 ? live : contributionsSnapshot;
-  const hq = new Map(
-    hqContributions
-      .filter((d) => d.date.startsWith(YEAR))
-      .map((d) => [d.date, d] as const)
-  );
-  const days = base.map((d) => {
-    const extra = hq.get(d.date);
-    return extra
-      ? {
-          ...d,
-          count: d.count + extra.count,
-          level: Math.max(d.level, extra.level),
-        }
-      : d;
-  });
+  // Both accounts in one calendar. An account the API did not answer for
+  // uses its saved calendar, so the total never falls back to one account.
+  const days = wrappedCalendar(contributions, hqContributions);
 
   const yearPosts = allPosts.filter((p) => p.date?.startsWith(YEAR));
   const lastYearPosts = allPosts.filter((p) => p.date?.startsWith("2025"));

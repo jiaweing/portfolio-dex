@@ -86,7 +86,7 @@ export function Wrapped2026({
     <div
       className={`u26 ${display.variable} ${body.variable} ${hand.variable}`}
     >
-      <Hero />
+      <Hero contributions={contributions} />
       <Trail />
       <main>
         <Ticker

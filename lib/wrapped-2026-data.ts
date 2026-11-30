@@ -106,9 +106,11 @@ export const MILESTONES: Milestone[] = [
 // recounted on 28 Nov). Pull requests and commits are public only: most
 // contributions are private. From 29 Nov the numbers add Jia Wei's second
 // account, amajorhq (94 contributions, 77 commits, 16 PRs in 2026).
+// contributionsFallback is both accounts on 30 Nov 2026 (6,269 + 94), the
+// same sum as the saved calendars in lib/wrapped-2026-contributions.ts.
 export const CODE_STATS = {
   contributions2025: 2045,
-  contributionsFallback: 6279,
+  contributionsFallback: 6363,
   pullRequests: 216,
   commits: 1707,
   issues: 272,

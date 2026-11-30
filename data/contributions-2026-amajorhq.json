@@ -1,0 +1,12 @@
+[
+  { "date": "2026-07-12", "count": 1, "level": 1 },
+  { "date": "2026-07-22", "count": 2, "level": 1 },
+  { "date": "2026-10-08", "count": 5, "level": 1 },
+  { "date": "2026-10-09", "count": 30, "level": 4 },
+  { "date": "2026-10-13", "count": 3, "level": 1 },
+  { "date": "2026-10-23", "count": 13, "level": 3 },
+  { "date": "2026-10-24", "count": 14, "level": 3 },
+  { "date": "2026-10-25", "count": 24, "level": 4 },
+  { "date": "2026-10-31", "count": 1, "level": 1 },
+  { "date": "2026-11-27", "count": 1, "level": 1 }
+]
