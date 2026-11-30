@@ -1,23 +1,31 @@
-import { smoothstep } from "@/lib/math";
+import { clamp } from "@/lib/math";
 import type { LiveName } from "../../live";
 
-/* The events' clock: how long the warning, each event and the wind-up
-   last, and the smooth curves the events are timed with. */
+/* The events' clock: how long the countdown, each event and the wind-up
+   last, and the curves the events are timed with. */
 
-export const WARN = 3.2;
-export const OUTRO = 1.5;
+/** The countdown before anything happens: three, two, one */
+export const WARN = 3.4;
+export const OUTRO = 1.2;
 export const DUR: Record<LiveName, number> = {
-  whale: 26,
-  float: 23,
-  drift: 25,
+  strike: 20,
+  launch: 21,
+  rift: 17,
 };
-/** The lights dip a few times, well apart, never a flicker */
-export const DIPS = [0.5, 1.3, 2.2, 2.75];
 
-/** Up from 0 to 1 over the first `rise` seconds, and back down to 0 over
-    `fall` seconds from `until` */
-export const fade = (T: number, rise: number, until: number, fall: number) =>
-  smoothstep(T / rise) * (1 - smoothstep((T - until) / fall));
+/** 0 before `from`, 1 after `to`, and a straight line between */
+export const ramp = (t: number, from: number, to: number) =>
+  clamp((t - from) / (to - from));
+
+/** A knock that starts at `at` and dies away over `len` seconds */
+export const knock = (t: number, at: number, len: number) => {
+  const p = (t - at) / len;
+  return p < 0 || p > 1 ? 0 : (1 - p) ** 2;
+};
+
+/** Up and back down again between `from` and `to` */
+export const bump = (t: number, from: number, to: number) =>
+  Math.sin(ramp(t, from, to) * Math.PI);
 
 /** A smooth path through timed points, with no overshoot to speak of */
 export function track(keys: [number, number][], t: number) {

@@ -23,3 +23,11 @@ export interface LiveNow {
   /** The visitor asked for it, so the card does not say they waited */
   asked: boolean;
 }
+
+/** A word stamped across the room as an event goes along */
+export interface LiveCall {
+  key: number;
+  text: string;
+  /** A number of the countdown, which is set bigger than a word */
+  count: boolean;
+}

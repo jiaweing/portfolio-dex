@@ -134,45 +134,99 @@
   animation: u26-room-toast-in 420ms 900ms cubic-bezier(0.3, 1.5, 0.5, 1) both;
 }
 
-/* Adrift: the paper behind the room turns to night sky, printed the same
-   way: flat ink, halftone, and stars as dots of the spot colours */
-.u26-room-space {
+/* A word stamped across the room: a sticker slapped on at an angle. The
+   numbers of the countdown are set much bigger, with no sticker under them. */
+.u26-room-live-call {
   position: absolute;
-  inset: 0;
+  bottom: 108px;
+  left: 50%;
+  z-index: 7;
+  margin: 0;
   pointer-events: none;
-  background-color: oklch(0.2 0.06 268);
-  background-image:
-    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='520' height='520'%3E%3Ccircle cx='62' cy='124' r='3.4' fill='%23fff7e0'/%3E%3Ccircle cx='407' cy='403' r='2.6' fill='%23f5bf6a'/%3E%3Ccircle cx='405' cy='110' r='3' fill='%2382e6f2'/%3E%3Ccircle cx='211' cy='324' r='2.2' fill='%23fff7e0'/%3E%3Ccircle cx='157' cy='460' r='3.2' fill='%23d9f56b'/%3E%3Ccircle cx='317' cy='213' r='1.9' fill='%23fff7e0'/%3E%3Ccircle cx='492' cy='262' r='2.4' fill='%23ff6fb0'/%3E%3Ccircle cx='40' cy='370' r='2' fill='%2382e6f2'/%3E%3Ccircle cx='278' cy='42' r='2.6' fill='%23fff7e0'/%3E%3C/svg%3E"),
-    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='330' height='330'%3E%3Cg fill='%23fff7e0' fill-opacity='.7'%3E%3Ccircle cx='87' cy='212' r='1.3'/%3E%3Ccircle cx='47' cy='284' r='1.6'/%3E%3Ccircle cx='133' cy='56' r='1.2'/%3E%3Ccircle cx='213' cy='35' r='1.5'/%3E%3Ccircle cx='158' cy='224' r='1.1'/%3E%3Ccircle cx='288' cy='170' r='1.6'/%3E%3Ccircle cx='252' cy='294' r='1.2'/%3E%3Ccircle cx='22' cy='104' r='1.1'/%3E%3C/g%3E%3C/svg%3E"),
-    radial-gradient(oklch(0.34 0.09 262 / 0.9) 1.3px, transparent 1.7px),
-    radial-gradient(
-      ellipse 75% 60% at 50% 62%,
-      oklch(0.4 0.12 248) 0%,
-      oklch(0.28 0.09 258) 45%,
-      transparent 78%
-    );
-  background-size:
-    520px 520px,
-    330px 330px,
-    14px 14px,
-    100% 100%;
-  opacity: 0;
-  transition: opacity 1.6s ease;
-  animation: u26-room-space 60s linear infinite paused;
+  translate: -50% 0;
+  rotate: -3deg;
+  animation:
+    u26-room-live-slap 260ms cubic-bezier(0.2, 1.7, 0.4, 1) both,
+    u26-room-live-gone 280ms 1.35s ease-in forwards;
 }
 
-.u26-room[data-live="drift"][data-live-step="body"] .u26-room-space {
-  opacity: 1;
-  animation-play-state: running;
+.u26-room-live-call span {
+  display: block;
+  padding: 0.12em 0.5em 0.16em;
+  font-family: var(--font-u26-display), sans-serif;
+  font-size: clamp(1.7rem, 4.4vw, 3.3rem);
+  line-height: 1;
+  color: var(--ink);
+  text-transform: uppercase;
+  letter-spacing: 0.01em;
+  white-space: nowrap;
+  background: var(--lime);
+  border: 3px solid var(--ink);
+  border-radius: 0.16em;
+  box-shadow: 6px 6px 0 var(--ink);
 }
 
-@keyframes u26-room-space {
+.u26-room[data-live="strike"] .u26-room-live-call span {
+  background: var(--amber);
+}
+
+.u26-room[data-live="rift"] .u26-room-live-call span {
+  background: var(--pink);
+}
+
+.u26-room-live-call[data-count="true"] {
+  top: 50%;
+  bottom: auto;
+  translate: -50% -50%;
+  rotate: none;
+  animation: u26-room-live-count 950ms cubic-bezier(0.2, 0.9, 0.3, 1) both;
+}
+
+.u26-room .u26-room-live-call[data-count="true"] span {
+  padding: 0;
+  font-size: clamp(9rem, 34vw, 21rem);
+  color: var(--paper-3);
+  background: none;
+  border: 0;
+  box-shadow: none;
+  -webkit-text-stroke: 0.045em var(--ink);
+  paint-order: stroke fill;
+  text-shadow: 0.05em 0.05em 0 var(--ink);
+}
+
+@keyframes u26-room-live-slap {
+  from {
+    scale: 2.4;
+    opacity: 0;
+  }
+}
+
+@keyframes u26-room-live-gone {
   to {
-    background-position:
-      -520px 0,
-      -660px 0,
-      0 0,
-      0 0;
+    scale: 0.86;
+    opacity: 0;
+  }
+}
+
+@keyframes u26-room-live-count {
+  0% {
+    scale: 2.6;
+    opacity: 0;
+  }
+
+  16% {
+    scale: 1;
+    opacity: 1;
+  }
+
+  70% {
+    scale: 0.94;
+    opacity: 1;
+  }
+
+  100% {
+    scale: 0.7;
+    opacity: 0;
   }
 }
 
@@ -192,6 +246,11 @@
     bottom: 58px;
     font-size: 1.05rem;
   }
+
+  .u26-room-live-call span {
+    border-width: 3px;
+    box-shadow: 5px 5px 0 var(--ink);
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -200,7 +259,7 @@
   }
 
   .u26-room-live-dot,
-  .u26-room-space {
+  .u26-room-live-call {
     animation: none;
   }
 }

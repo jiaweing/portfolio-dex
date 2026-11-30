@@ -178,7 +178,7 @@ export function RoomMode({
     return () => window.clearTimeout(t);
   }, [toast]);
 
-  const { onLive, playLive, skipLive } = useLiveEvents({
+  const { onLive, onBeat, call, playLive, skipLive } = useLiveEvents({
     handle,
     audio,
     stage,
@@ -203,6 +203,7 @@ export function RoomMode({
     collect,
     collectFigure,
     onLive,
+    onBeat,
     setHover,
     setTouched,
     setFestive,
@@ -291,7 +292,6 @@ export function RoomMode({
       tabIndex={-1}
     >
       <div aria-hidden="true" className="u26-room-sky" />
-      <div aria-hidden="true" className="u26-room-space" />
       <canvas
         aria-label="A small model of my room. Drag to look around, and press things to pick them up."
         className="u26-room-canvas"
@@ -335,7 +335,7 @@ export function RoomMode({
 
       {toast ? <ToastNote key={toast.key} toast={toast} /> : null}
 
-      {live ? <LiveCover live={live} onSkip={skipLive} /> : null}
+      {live ? <LiveCover call={call} live={live} onSkip={skipLive} /> : null}
 
       {status === "ready" ? (
         <>

@@ -4,6 +4,9 @@
 /** Multiply degrees by this to get radians */
 export const DEG = Math.PI / 180;
 
+/** One full turn, in radians */
+export const TAU = Math.PI * 2;
+
 /** Keeps n between lo and hi, 0 to 1 unless told otherwise */
 export const clamp = (n: number, lo = 0, hi = 1) =>
   Math.min(hi, Math.max(lo, n));

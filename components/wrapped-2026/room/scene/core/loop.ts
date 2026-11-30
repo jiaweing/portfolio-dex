@@ -41,6 +41,8 @@ export function createLoop(
     view,
     goal,
     placeCamera,
+    right,
+    up,
     measure,
     frame,
     snap,
@@ -200,14 +202,23 @@ export function createLoop(
     strip.intensity += fx?.glow ?? 0;
     desk.intensity += (fx?.glow ?? 0) * 0.7;
 
-    // The miniature goes exactly where it is put
-    const k = mini ? 1 : ease(fx ? fx.pace : 5.5);
+    // The miniature goes exactly where it is put, and a live event can cut
+    // straight to a new shot
+    const k = mini || fx?.cut ? 1 : ease(fx ? fx.pace : 5.5);
     view.az += (goal.az - view.az) * k;
     view.el += (goal.el - view.el) * k;
     view.size += (goal.size - view.size) * k;
     view.target.lerp(goal.target, k);
     placeCamera();
-    moveWalls(ease);
+    if (fx?.shake) {
+      // A blast shakes the picture, not the room
+      const by = fx.shake * view.size;
+      camera.position
+        .addScaledVector(right, Math.sin(st.time * 97) * by)
+        .addScaledVector(up, Math.sin(st.time * 131 + 1.3) * by);
+      camera.updateMatrixWorld();
+    }
+    moveWalls(fx?.cut ? () => 1 : ease);
 
     const map = mats.foil.map;
     if (map && !still) {

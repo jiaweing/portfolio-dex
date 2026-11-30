@@ -1,16 +1,45 @@
-/* The room's live events: a one-off spectacle for a visitor who leaves the
-   room open long enough, or who presses "Make something happen". This file
-   holds what the interface and the scene share: the events by name, what the
-   cards say, and when one may happen.
+/* The room's live events: a one-off set piece for a visitor who leaves the
+   room open long enough, or who presses "Make something happen". Each one is
+   loud on purpose: a countdown, hard camera cuts, things blowing up, and the
+   room back in one piece at the end. This file holds what the interface and
+   the scene share: the events by name, what the cards say, what is called
+   out and heard as one plays, and when one may happen.
    No three.js in here, so the interface can use it before the scene loads. */
 
 import { loadItem, loadList, saveItem, saveList } from "@/lib/storage";
 import { isOff, queryParam } from "./query";
 
-export const LIVE_NAMES = ["whale", "float", "drift"] as const;
+export const LIVE_NAMES = ["strike", "launch", "rift"] as const;
 export type LiveName = (typeof LIVE_NAMES)[number];
 /** What the scene tells the interface as an event goes along */
 export type LiveStep = "body" | "outro" | "end";
+
+/** The sounds an event can ask for: see scene/sound/cues-live.ts */
+export type LiveSfx =
+  | "alarm"
+  | "tick"
+  | "ignite"
+  | "rumble"
+  | "whoosh"
+  | "hit"
+  | "shield"
+  | "shatter"
+  | "charge"
+  | "laser"
+  | "boom"
+  | "warp"
+  | "land"
+  | "crack"
+  | "suck"
+  | "heart";
+
+/** One moment of an event: a word stamped across the room, a sound, or both */
+export interface LiveBeat {
+  say?: string;
+  sfx?: LiveSfx;
+  /** A number of the countdown, which is set bigger than a word */
+  count?: boolean;
+}
 
 export const LIVE_COPY: Record<
   LiveName,
@@ -24,26 +53,26 @@ export const LIVE_COPY: Record<
     calm: string;
   }
 > = {
-  whale: {
-    title: "The Paper Whale",
-    seen: "A paper whale swam past the window and had a look in. Only people who stay a while get to see it.",
+  strike: {
+    title: "Meteor Storm",
+    seen: "A meteor storm hit the room. The shield took nine of them, then the room shot the big one out of the sky. Only people who stay a while get to see it.",
     asked:
-      "A paper whale swam past the window and had a look in. It left a small one on the air conditioner.",
-    calm: "A paper whale just drifted past the window.",
+      "A meteor storm hit the room. The shield took nine of them, then the room shot the big one out of the sky. A piece of it landed on the air conditioner.",
+    calm: "A meteor storm just hit the room. The room won.",
   },
-  float: {
-    title: "Gravity Took a Break",
-    seen: "Everything in the room lifted off for a moment, then settled back. You stayed long enough to see it.",
+  launch: {
+    title: "Liftoff",
+    seen: "The room took off, flew through an asteroid field, jumped home at warp speed and stuck the landing. You stayed long enough to be on board.",
     asked:
-      "Everything in the room lifted off for a moment, then settled back. Something small stayed up on the air conditioner.",
-    calm: "Everything in the room just lifted off for a moment.",
+      "The room took off, flew through an asteroid field, jumped home at warp speed and stuck the landing. A small rocket is parked on the air conditioner.",
+    calm: "The room just flew to space and back.",
   },
-  drift: {
-    title: "Adrift",
-    seen: "The room slipped out among the stars and found its way back. Hardly anyone sees that.",
+  rift: {
+    title: "The Rift",
+    seen: "A rift tore open over the room and swallowed everything in it. Then it all came back with a bang. Hardly anyone sees that.",
     asked:
-      "The room slipped out among the stars and found its way back. It brought a small planet home.",
-    calm: "The room just slipped out among the stars and back.",
+      "A rift tore open over the room and swallowed everything in it. Then it all came back with a bang. A little piece of it stayed on the air conditioner.",
+    calm: "A rift just swallowed the room and spat it back out.",
   },
 };
 
@@ -67,8 +96,8 @@ export const liveVisit = { ms: 0, played: false };
 const isName = (value: unknown): value is LiveName =>
   (LIVE_NAMES as readonly unknown[]).includes(value);
 
-/** ?event=now (or ?event=1) plays one at once, and ?event=whale, float or
-    drift picks which */
+/** ?event=now (or ?event=1) plays one at once, and ?event=strike, launch or
+    rift picks which */
 export function liveForced(
   search: string = window.location.search
 ): LiveName | "any" | null {

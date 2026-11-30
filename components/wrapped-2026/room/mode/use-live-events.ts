@@ -5,6 +5,7 @@ import {
   useCallback,
   useEffect,
   useRef,
+  useState,
 } from "react";
 import { findEgg } from "@/lib/easter-eggs";
 import { prefersReducedMotion } from "@/lib/motion";
@@ -13,6 +14,7 @@ import {
   LIVE_COPY,
   LIVE_LATEST_MS,
   LIVE_QUIET_MS,
+  type LiveBeat,
   type LiveName,
   type LiveStep,
   liveForced,
@@ -26,13 +28,14 @@ import {
 import { duckMusic } from "../music/bus";
 import type { RoomHandle } from "../scene/core/types";
 import type { Sound } from "../scene/sound";
-import type { LiveNow, Status, Toast } from "./types";
+import type { LiveCall, LiveNow, Status, Toast } from "./types";
 
 /** The room's music steps back for an event, a little longer than any lasts */
-const LIVE_DUCK = { level: 0.4, ms: 34_000 };
+const LIVE_DUCK = { level: 0.3, ms: 28_000 };
 
-/** The room's live events: showing, awarding, playing, skipping and when one
-    happens. Called from RoomMode at the same point its hooks used to sit. */
+/** The room's live events: showing, awarding, playing, skipping, what is
+    called out as one goes along, and when one happens. Called from RoomMode
+    at the same point its hooks used to sit. */
 export function useLiveEvents({
   handle,
   audio,
@@ -57,6 +60,32 @@ export function useLiveEvents({
   leaving: boolean;
 }) {
   /* ---------- Live events ---------- */
+
+  const [call, setCall] = useState<LiveCall | null>(null);
+  const calls = useRef(0);
+  useEffect(() => {
+    if (!call) {
+      return;
+    }
+    const t = window.setTimeout(() => setCall(null), call.count ? 950 : 1700);
+    return () => window.clearTimeout(t);
+  }, [call]);
+
+  /** A beat of the event: its sound, and its word across the room */
+  // biome-ignore lint/correctness/useExhaustiveDependencies: the refs and state setters passed in from RoomMode are stable, so the list is the one it had there
+  const onBeat = useCallback((beat: LiveBeat) => {
+    if (beat.sfx) {
+      audio.current?.live(beat.sfx);
+    }
+    if (beat.say) {
+      calls.current += 1;
+      setCall({
+        key: calls.current,
+        text: beat.say,
+        count: Boolean(beat.count),
+      });
+    }
+  }, []);
 
   // biome-ignore lint/correctness/useExhaustiveDependencies: the refs and state setters passed in from RoomMode are stable, so the list is the one it had there
   const showLive = useCallback((next: LiveNow | null) => {
@@ -88,6 +117,7 @@ export function useLiveEvents({
         // Skipped before it began: nothing was seen, so nothing is won
         const began = liveRef.current?.step !== "warn";
         showLive(null);
+        setCall(null);
         duckMusic(1, 0);
         if (began) {
           awardLive(name, asked);
@@ -95,8 +125,8 @@ export function useLiveEvents({
         return;
       }
       showLive({ name, step, asked });
-      if (step === "body") {
-        audio.current?.swell();
+      if (step === "outro") {
+        setCall(null);
       }
     },
     [awardLive, showLive]
@@ -113,7 +143,6 @@ export function useLiveEvents({
         return;
       }
       liveVisit.played = true;
-      audio.current?.omen();
       if (prefersReducedMotion()) {
         // With motion turned off: no camera and no dipping lights, just word of it
         setToast({
@@ -129,21 +158,17 @@ export function useLiveEvents({
         }, 4000);
         return;
       }
+      // No note this time: the countdown says it
       showLive({ name, step: "warn", asked });
       duckMusic(LIVE_DUCK.level, LIVE_DUCK.ms);
       setHover(null);
-      setToast({
-        key: Date.now(),
-        live: true,
-        hold: 3000,
-        title: "Something's happening...",
-      });
+      setToast(null);
       room.playLive(name);
     },
     [awardLive, showLive]
   );
 
-  /** Any press or Escape ends it, once it has properly begun */
+  /** Any press or Escape ends it, once the countdown is done */
   // biome-ignore lint/correctness/useExhaustiveDependencies: the refs and state setters passed in from RoomMode are stable, so the list is the one it had there
   const skipLive = useCallback(() => {
     if (liveRef.current?.step === "body") {
@@ -213,5 +238,5 @@ export function useLiveEvents({
     };
   }, [status, leaving, playLive]);
 
-  return { onLive, playLive, skipLive };
+  return { onLive, onBeat, call, playLive, skipLive };
 }
