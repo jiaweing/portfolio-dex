@@ -15,7 +15,7 @@ import {
   type Texture,
   Vector3,
 } from "three";
-import { clamp, hash, lerp } from "@/lib/math";
+import { clamp, hash } from "@/lib/math";
 import type { SkyPhase } from "../season";
 import type { V3 } from "./kit";
 import { buildRows } from "./outside/blocks";
@@ -24,13 +24,12 @@ import {
   HOME_A_SOFT,
   HOME_K,
   K_LOW,
-  K_MAX,
-  LIFT,
   type Piece,
   type Place,
   SKY_RISE,
   SKY_TURN,
-  soft,
+  type Slide,
+  slideFor,
 } from "./outside/common";
 import { buildGround, buildOpening, makeTree } from "./outside/estate";
 import { ESTATE_LOOKS, type EstateLook, type EstateTone } from "./outside/look";
@@ -332,18 +331,10 @@ export function buildOutside(glass: Mesh, o: OutsideOptions) {
      for the true slide. Where the true slide would run away (the wall
      nearly edge on, or the camera right up or down), the estate leans to
      meet a gentler one, and the sky turns by the same gentler measure. */
-  const look = new Vector3();
-  const facing = new Quaternion();
+  const slide: Slide = { a: 0, k: 0, aSoft: 0, kSoft: 0 };
   mask.onBeforeRender = (_renderer, _scene, camera) => {
     tick(o.time());
-    camera.getWorldDirection(look);
-    look.applyQuaternion(wall.getWorldQuaternion(facing).invert());
-    // The glass faces +z, into the room: looking out is -z
-    const out = Math.max(-look.z, 0.0001);
-    const a = look.x / out;
-    const k = -look.y / out;
-    const aSoft = soft(a);
-    const kSoft = lerp(HOME_K, Math.min(k, K_MAX), LIFT);
+    const { a, k, aSoft, kSoft } = slideFor(camera, wall, slide);
     lean.identity();
     // x and y each shift by a measure of z
     lean.elements[8] = aSoft - a;

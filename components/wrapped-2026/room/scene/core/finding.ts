@@ -1,5 +1,7 @@
 import { type Object3D, Raycaster, Vector2, Vector3 } from "three";
+import { WINDOW } from "../builders/base";
 import type { Figure } from "../figures/hides";
+import { OPENING_OUT, type Slide, slideFor } from "../outside/common";
 import type { Core } from "./context";
 import { cameraToPage, pageToCamera } from "./projection";
 
@@ -8,7 +10,13 @@ export function createFinding(
   c: Core
 ): Pick<
   Core,
-  "spot" | "aim" | "inSight" | "sightOnPage" | "figureAt" | "pickFigure"
+  | "spot"
+  | "aim"
+  | "inSight"
+  | "sightOnPage"
+  | "figureAt"
+  | "pickFigure"
+  | "placeOutdoors"
 > {
   const {
     o,
@@ -35,8 +43,78 @@ export function createFinding(
   const spot = new Vector3();
   const aim = new Vector3();
 
+  /* ---------- The one outdoors ---------- */
+
+  const slide: Slide = { a: 0, k: 0, aSoft: 0, kSoft: 0 };
+  const GLASS_Z = 0.052;
+  const EDGE = 0.004;
+  const left = WINDOW.x - WINDOW.w / 2 + EDGE;
+  const right = WINDOW.x + WINDOW.w / 2 - EDGE;
+  const sill = WINDOW.y - WINDOW.h / 2 + EDGE;
+  const head = WINDOW.y + WINDOW.h / 2 - EDGE;
+  const inOpening = (x: number, y: number) =>
+    x >= left && x <= right && y >= sill && y <= head;
+
+  /** Everything outdoors is drawn slid over by how the camera looks through
+      the window (outside.ts). The figure out there slides with it, every
+      frame, so it stays sat on its ledge. */
+  const placeOutdoors = () => {
+    for (const f of figs.figures) {
+      const wall = f.node.parent;
+      if (!(f.outside && wall)) {
+        continue;
+      }
+      const { a, k, aSoft, kSoft } = slideFor(camera, wall, slide);
+      f.node.position.set(
+        f.outside.x + (aSoft - a) * f.outside.z,
+        f.outside.y + (k - kSoft) * f.outside.z,
+        f.outside.z
+      );
+    }
+  };
+
+  /** The figure outdoors is in sight when the line to it runs clean through
+      the opening in the wall, from its outdoor end to the glass, and nothing
+      in the room stands between the glass and the camera */
+  const seenThroughWindow = (f: Figure, home: Vector3) => {
+    const wall = f.node.parent;
+    if (!wall) {
+      return false;
+    }
+    const { a, k, aSoft, kSoft } = slideFor(camera, wall, slide);
+    for (const sight of f.sights) {
+      // Where the point really is, on the wall's own measure: undo the slide
+      aim.copy(sight);
+      wall.worldToLocal(f.node.localToWorld(aim));
+      const x = aim.x - (aSoft - a) * home.z;
+      const y = aim.y - (k - kSoft) * home.z;
+      const z = aim.z;
+      const across = (to: number) => x - aSoft * (to - z);
+      const up = (to: number) => y + kSoft * (to - z);
+      if (
+        !(
+          inOpening(across(OPENING_OUT), up(OPENING_OUT)) &&
+          inOpening(across(GLASS_Z), up(GLASS_Z))
+        )
+      ) {
+        continue;
+      }
+      // From the glass in, the room is what it is: curtains, screens, a chair
+      aim.set(across(GLASS_Z), up(GLASS_Z), GLASS_Z);
+      wall.localToWorld(aim);
+      spot.copy(aim).project(camera);
+      at2.set(spot.x, spot.y);
+      look.setFromCamera(at2, camera);
+      const hit = look.intersectObjects(solids, false)[0];
+      if (!hit || hit.distance >= look.ray.origin.distanceTo(aim) - 0.03) {
+        return true;
+      }
+    }
+    return false;
+  };
+
   /** True when one of a figure's points is in plain sight from the camera */
-  const inSight = (f: Figure) => {
+  const seenIndoors = (f: Figure) => {
     for (const sight of f.sights) {
       aim.copy(sight);
       f.node.localToWorld(aim);
@@ -60,6 +138,9 @@ export function createFinding(
     }
     return false;
   };
+
+  const inSight = (f: Figure) =>
+    f.outside ? seenThroughWindow(f, f.outside) : seenIndoors(f);
 
   /** Where a figure's face is on the page. `box` is the canvas. */
   const sightOnPage = (f: Figure, box: DOMRect) => {
@@ -117,5 +198,13 @@ export function createFinding(
     wake();
   };
 
-  return { spot, aim, inSight, sightOnPage, figureAt, pickFigure };
+  return {
+    spot,
+    aim,
+    inSight,
+    sightOnPage,
+    figureAt,
+    pickFigure,
+    placeOutdoors,
+  };
 }

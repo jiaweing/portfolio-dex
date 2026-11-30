@@ -4,7 +4,7 @@
 import { hash, lerp } from "@/lib/math";
 import { T } from "../builders/base";
 import type { V3 } from "../kit";
-import { A_MAX, bulb, type Estate } from "./common";
+import { A_MAX, bulb, type Estate, LEDGE_DEEP, OPENING_DEEP } from "./common";
 
 /** The thickness of the wall round the glass, and what lies on the sill */
 export function buildOpening(e: Estate) {
@@ -14,16 +14,18 @@ export function buildOpening(e: Estate) {
 
   // The wall is 16 cm thick, and the glass sits on its inside face: looking
   // out, the sill and one side of the opening are in view before anything
-  // else. A lip runs along the outside of the sill.
-  const deep = T + 0.07;
+  // else. A ledge runs along the outside of the sill, wider than the
+  // window: wide enough for something small to sit on, out of sight past
+  // either end of the glass.
+  const deep = OPENING_DEEP;
   const mid = 0.04 - deep / 2;
   box([win.x, sill - 0.2, mid], [win.w + 0.6, 0.4, deep], "reveal");
   box([win.x, head + 0.2, mid], [win.w + 0.6, 0.4, deep], "reveal");
   box([left - 0.2, win.y, mid], [0.4, win.h, deep], "reveal");
   box([right + 0.2, win.y, mid], [0.4, win.h, deep], "reveal");
   box(
-    [win.x, sill - 0.03, 0.04 - deep - 0.03],
-    [win.w + 0.7, 0.06, 0.06],
+    [win.x, sill - 0.03, 0.04 - deep - LEDGE_DEEP / 2],
+    [win.w + 0.7, 0.06, LEDGE_DEEP],
     festive ? "snow" : "shade"
   );
   if (festive) {

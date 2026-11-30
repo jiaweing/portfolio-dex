@@ -1,4 +1,5 @@
 import type { Group, Mesh, Vector3 } from "three";
+import { WINDOW } from "../builders/base";
 import type { V3 } from "../kit";
 import type { Prop, Stance } from "./look";
 
@@ -12,6 +13,9 @@ export interface Figure {
   hit: Mesh;
   /** Points on it, in its own space, that must be in sight to pick it up */
   sights: Vector3[];
+  /** Outdoors, on the far side of the window wall: where it really sits, on
+      the wall's own measure. It is seen through the glass or not at all. */
+  outside?: Vector3;
 }
 
 /** One relaxed way a figure can be at its spot */
@@ -35,6 +39,8 @@ export interface Hide {
   swing: number;
   prop: Prop;
   ways: Way[];
+  /** It is outdoors, behind the window wall: `on` must be that wall */
+  outside?: true;
 }
 
 export const HIDES: Hide[] = [
@@ -137,14 +143,19 @@ export const HIDES: Hide[] = [
     prop: "none",
     ways: [{ pose: "perch" }],
   },
+  // The hard one. Outdoors, on the ledge under the window, a hand's width
+  // past the right end of the glass, so the wall hides it from the front.
+  // It only comes into view through the window from well round to the left,
+  // and only with the curtains open.
   {
-    id: "cabinet",
-    spot: "Perched on the far end of the last cabinet by the door, with a coffee",
-    on: "room",
-    at: [0.34, 0.76, 2.657],
+    id: "ledge",
+    spot: "Outside, sat on the ledge under the window, just past the right end of the glass, with a coffee",
+    on: "n",
+    at: [WINDOW.x + WINDOW.w / 2 + 0.06, WINDOW.y - WINDOW.h / 2, -0.285],
     turn: 0,
-    swing: 0.18,
+    swing: 0.12,
     prop: "cup",
-    ways: [{ pose: "perch" }],
+    ways: [{ pose: "sit" }],
+    outside: true,
   },
 ];
