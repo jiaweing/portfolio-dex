@@ -2,9 +2,7 @@
 
 import { useQuery } from "@tanstack/react-query";
 import { formatDate, isSameDay, startOfMonth } from "date-fns";
-import { CalendarDays, List, Radio } from "lucide-react";
-import Link from "next/link";
-import { usePathname, useRouter, useSearchParams } from "next/navigation";
+import { CalendarDays, List } from "lucide-react";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { BlogPostCalendar } from "@/components/blog/post-list/blog-post-calendar";
 import { BlogPostListFilters } from "@/components/blog/post-list/blog-post-list-filters";
@@ -12,17 +10,24 @@ import { BlogPostListView } from "@/components/blog/post-list/blog-post-list-vie
 import { PAGE_SIZE } from "@/components/blog/post-list/constants";
 import { useBlogCalendarData } from "@/components/blog/post-list/use-blog-calendar-data";
 import { useBlogTagStats } from "@/components/blog/post-list/use-blog-tag-stats";
+import { RssFeedLink } from "@/components/blog/rss-feed-link";
 import { ScrollProgress } from "@/components/core/scroll-progress";
 import { SeasonalEmoji } from "@/components/SeasonalEmoji";
 import { FadeIn } from "@/components/ui/fade-in";
 import { Toggle } from "@/components/ui/toggle";
-import {
-  Tooltip,
-  TooltipContent,
-  TooltipProvider,
-  TooltipTrigger,
-} from "@/components/ui/tooltip";
 import type { BlogPost } from "@/lib/content";
+import { matchesSelection } from "@/lib/facets";
+import {
+  toggleListParam,
+  useListParam,
+  useSearchParamInput,
+  useUrlQuery,
+} from "@/lib/url-query";
+
+const VIEW_MODES = [
+  { mode: "list", label: "List view", icon: <List /> },
+  { mode: "calendar", label: "Calendar view", icon: <CalendarDays /> },
+] as const;
 
 interface BlogPostListProps {
   allPosts: BlogPost[];
@@ -30,31 +35,26 @@ interface BlogPostListProps {
 }
 
 export function BlogPostList({ allPosts, ssrGeneratedAt }: BlogPostListProps) {
-  const router = useRouter();
-  const pathname = usePathname();
-  const searchParams = useSearchParams();
-
-  const urlSearch = searchParams.get("search") ?? "";
-  const [inputValue, setInputValue] = useState(urlSearch);
-  const debounceRef = useRef<NodeJS.Timeout | null>(null);
+  const { searchParams, updateQuery } = useUrlQuery();
+  const {
+    urlSearch: search,
+    inputValue,
+    setInputValue,
+  } = useSearchParamInput(searchParams, updateQuery);
   const sentinelRef = useRef<HTMLDivElement>(null);
 
   const viewMode = (
     searchParams.get("view") === "calendar" ? "calendar" : "list"
   ) as "list" | "calendar";
 
-  const setViewMode = (mode: "list" | "calendar") => {
-    const params = new URLSearchParams(searchParams.toString());
-    if (mode === "calendar") {
-      params.set("view", "calendar");
-    } else {
-      params.delete("view");
-    }
-    const query = params.toString();
-    router.replace(query ? `${pathname}?${query}` : pathname, {
-      scroll: false,
+  const setViewMode = (mode: "list" | "calendar") =>
+    updateQuery((params) => {
+      if (mode === "calendar") {
+        params.set("view", "calendar");
+      } else {
+        params.delete("view");
+      }
     });
-  };
   const [calendarDate, setCalendarDate] = useState(() =>
     startOfMonth(new Date())
   );
@@ -62,55 +62,8 @@ export function BlogPostList({ allPosts, ssrGeneratedAt }: BlogPostListProps) {
   const [showMonthPicker, setShowMonthPicker] = useState(false);
   const [pickerYear, setPickerYear] = useState(() => new Date().getFullYear());
 
-  useEffect(() => {
-    setInputValue(urlSearch);
-  }, [urlSearch]);
-
-  useEffect(() => {
-    if (debounceRef.current) {
-      clearTimeout(debounceRef.current);
-    }
-
-    debounceRef.current = setTimeout(() => {
-      if (inputValue !== urlSearch) {
-        const params = new URLSearchParams(searchParams.toString());
-        if (inputValue.trim().length > 0) {
-          params.set("search", inputValue);
-        } else {
-          params.delete("search");
-        }
-        const query = params.toString();
-        router.replace(query ? `${pathname}?${query}` : pathname, {
-          scroll: false,
-        });
-      }
-    }, 300);
-
-    return () => {
-      if (debounceRef.current) {
-        clearTimeout(debounceRef.current);
-      }
-    };
-  }, [inputValue, urlSearch, searchParams, router, pathname]);
-
-  const search = urlSearch;
-  const selectedTags = useMemo(() => {
-    const tags = searchParams.get("category");
-    if (!tags) return [];
-    return tags
-      .split(",")
-      .map((tag) => tag.trim())
-      .filter(Boolean);
-  }, [searchParams]);
-
-  const selectedPostTags = useMemo(() => {
-    const posttags = searchParams.get("tags");
-    if (!posttags) return [];
-    return posttags
-      .split(",")
-      .map((tag) => tag.trim())
-      .filter(Boolean);
-  }, [searchParams]);
+  const selectedTags = useListParam(searchParams, "category");
+  const selectedPostTags = useListParam(searchParams, "tags");
 
   const { data } = useQuery<{ posts: BlogPost[]; generatedAt: number }>({
     queryKey: ["blog-posts-full"],
@@ -151,12 +104,12 @@ export function BlogPostList({ allPosts, ssrGeneratedAt }: BlogPostListProps) {
         post.title.toLowerCase().includes(search) ||
         post.description.toLowerCase().includes(search) ||
         post.tags?.some((t) => t.toLowerCase().includes(search));
-      const matchesTags =
-        selectedTags.length === 0 ||
-        selectedTags.some((t) => post.tags?.includes(t));
-      const matchesPostTags =
-        selectedPostTags.length === 0 ||
-        selectedPostTags.some((t) => post.postTags?.includes(t));
+      const matchesTags = matchesSelection(selectedTags, (t) =>
+        post.tags?.includes(t)
+      );
+      const matchesPostTags = matchesSelection(selectedPostTags, (t) =>
+        post.postTags?.includes(t)
+      );
       return matchesSearch && matchesTags && matchesPostTags;
     });
   }, [posts, search, selectedTags, selectedPostTags]);
@@ -222,55 +175,20 @@ export function BlogPostList({ allPosts, ssrGeneratedAt }: BlogPostListProps) {
     selectedDay
   );
 
-  const toggleTag = (tag: string) => {
-    const nextTags = selectedTags.includes(tag)
-      ? selectedTags.filter((value) => value !== tag)
-      : [...selectedTags, tag];
+  const toggleTag = (tag: string) =>
+    updateQuery((params) =>
+      toggleListParam(params, "category", selectedTags, tag)
+    );
 
-    const params = new URLSearchParams(searchParams.toString());
-    if (nextTags.length > 0) {
-      params.set("category", nextTags.join(","));
-    } else {
-      params.delete("category");
-    }
+  const togglePostTag = (tag: string) =>
+    updateQuery((params) =>
+      toggleListParam(params, "tags", selectedPostTags, tag)
+    );
 
-    const query = params.toString();
-    router.replace(query ? `${pathname}?${query}` : pathname, {
-      scroll: false,
-    });
-  };
-
-  const togglePostTag = (tag: string) => {
-    const nextTags = selectedPostTags.includes(tag)
-      ? selectedPostTags.filter((value) => value !== tag)
-      : [...selectedPostTags, tag];
-
-    const params = new URLSearchParams(searchParams.toString());
-    if (nextTags.length > 0) {
-      params.set("tags", nextTags.join(","));
-    } else {
-      params.delete("tags");
-    }
-
-    const query = params.toString();
-    router.replace(query ? `${pathname}?${query}` : pathname, {
-      scroll: false,
-    });
-  };
-
-  const handlePrevMonth = () => {
-    setCalendarDate((d) => {
-      const prev = new Date(d);
-      prev.setMonth(prev.getMonth() - 1);
-      return startOfMonth(prev);
-    });
-    setSelectedDay(null);
-  };
-
-  const handleNextMonth = () => {
+  const stepMonth = (by: number) => {
     setCalendarDate((d) => {
       const next = new Date(d);
-      next.setMonth(next.getMonth() + 1);
+      next.setMonth(next.getMonth() + by);
       return startOfMonth(next);
     });
     setSelectedDay(null);
@@ -294,39 +212,19 @@ export function BlogPostList({ allPosts, ssrGeneratedAt }: BlogPostListProps) {
             writing
             <SeasonalEmoji size={16} />
           </h3>
-          <TooltipProvider>
-            <Tooltip>
-              <TooltipTrigger asChild>
-                <Link
-                  aria-label="RSS feed"
-                  className="text-muted-foreground transition-colors hover:text-foreground"
-                  href="/feed.xml"
-                >
-                  <Radio className="h-4 w-4" />
-                </Link>
-              </TooltipTrigger>
-              <TooltipContent>
-                <p>Subscribe to my RSS feed to get new posts in your reader</p>
-              </TooltipContent>
-            </Tooltip>
-          </TooltipProvider>
+          <RssFeedLink />
           <div className="ml-auto flex shrink-0 items-center">
-            <Toggle
-              aria-label="List view"
-              onPressedChange={() => setViewMode("list")}
-              pressed={viewMode === "list"}
-              size="sm"
-            >
-              <List />
-            </Toggle>
-            <Toggle
-              aria-label="Calendar view"
-              onPressedChange={() => setViewMode("calendar")}
-              pressed={viewMode === "calendar"}
-              size="sm"
-            >
-              <CalendarDays />
-            </Toggle>
+            {VIEW_MODES.map(({ mode, label, icon }) => (
+              <Toggle
+                aria-label={label}
+                key={mode}
+                onPressedChange={() => setViewMode(mode)}
+                pressed={viewMode === mode}
+                size="sm"
+              >
+                {icon}
+              </Toggle>
+            ))}
           </div>
         </div>
       </FadeIn>
@@ -336,10 +234,7 @@ export function BlogPostList({ allPosts, ssrGeneratedAt }: BlogPostListProps) {
         allTags={allTags}
         hasActiveFilters={hasActiveFilters}
         inputValue={inputValue}
-        pathname={pathname}
         postTagCounts={postTagCounts}
-        router={router}
-        searchParams={searchParams}
         selectedPostTags={selectedPostTags}
         selectedTags={selectedTags}
         setInputValue={setInputValue}
@@ -349,6 +244,7 @@ export function BlogPostList({ allPosts, ssrGeneratedAt }: BlogPostListProps) {
         tagsExpanded={tagsExpanded}
         togglePostTag={togglePostTag}
         toggleTag={toggleTag}
+        updateQuery={updateQuery}
       />
 
       {viewMode === "calendar" && (
@@ -360,8 +256,8 @@ export function BlogPostList({ allPosts, ssrGeneratedAt }: BlogPostListProps) {
           currentMonthPostCount={currentMonthPostCount}
           filteredPostsByDay={filteredPostsByDay}
           handleDayClick={handleDayClick}
-          handleNextMonth={handleNextMonth}
-          handlePrevMonth={handlePrevMonth}
+          handleNextMonth={() => stepMonth(1)}
+          handlePrevMonth={() => stepMonth(-1)}
           maxMonth={maxMonth}
           minMonth={minMonth}
           pickerYear={pickerYear}
