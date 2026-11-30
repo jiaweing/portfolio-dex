@@ -1,8 +1,4 @@
-export interface Day {
-  date: string;
-  count: number;
-  level: number;
-}
+import type { CalendarDay } from "@/lib/wrapped-2026-contributions";
 
 export interface PostTitle {
   title: string;
@@ -21,7 +17,7 @@ export interface SocialSeries {
 }
 
 export interface WrappedData {
-  days: Day[];
+  days: CalendarDay[];
   posts: PostTitle[];
   postTotal: number;
   /** Posts dated in 2025, for the comparison */

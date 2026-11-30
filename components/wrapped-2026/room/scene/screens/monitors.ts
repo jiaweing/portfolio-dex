@@ -1,6 +1,6 @@
 import { CODE_STATS } from "@/lib/wrapped-2026-data";
+import { summarise } from "../../../days";
 import type { WrappedData } from "../../../types";
-import { summarise } from "../../items";
 import {
   canvas,
   INKS,

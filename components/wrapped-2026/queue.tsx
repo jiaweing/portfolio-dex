@@ -2,30 +2,18 @@
 
 import { DistortionWave } from "distortion-waves";
 import Image from "next/image";
-import { useEffect, useRef, useState } from "react";
+import { useRef } from "react";
+import { nf } from "@/lib/format";
+import { easeOutCubic } from "@/lib/math";
 import { HOOK } from "@/lib/wrapped-2026-data";
-import { ChapterHead, useSeen } from "./parts";
+import { useAutoSwitch, useCountUp, useSeen } from "./hooks";
+import { WAVE_PALETTE } from "./inks";
+import { ChapterHead } from "./parts";
 
 /* Chapter 1, the plot twist. A grey matchmaking lobby counts up 4,100
    applications and finds 0 interviews. Pressing "Host my own" sends a
    Distortion Wave up from the button and leaves the company behind. */
 
-// The stops of the 2026 gradient as RGB, for the wave
-const WAVE_PALETTE = {
-  colors: [
-    [255, 184, 87],
-    [255, 80, 173],
-    [224, 54, 255],
-    [115, 126, 255],
-    [62, 241, 255],
-    [105, 255, 160],
-    [210, 255, 80],
-  ] as [number, number, number][],
-  ahead: [255, 80, 173] as [number, number, number],
-  behind: [62, 241, 255] as [number, number, number],
-};
-
-const nf = new Intl.NumberFormat("en-US");
 const FEED = [0, 1, 2, 3, 4, 5];
 
 function Lobby({ count, done }: { count: number; done: boolean }) {
@@ -107,54 +95,13 @@ function Founded() {
 export function Queue() {
   const [ref, seen] = useSeen<HTMLDivElement>(0.45);
   const button = useRef<HTMLButtonElement>(null);
-  const [count, setCount] = useState(0);
-  const [done, setDone] = useState(false);
-  const [revealed, setRevealed] = useState(false);
-  const touched = useRef(false);
-
   // Count the applications up once the lobby is on screen
-  useEffect(() => {
-    if (!seen) {
-      return;
-    }
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
-      setCount(HOOK.applied);
-      setDone(true);
-      return;
-    }
-    let frame = 0;
-    const start = performance.now();
-    const tick = (now: number) => {
-      const t = Math.min(1, (now - start) / 2600);
-      setCount(Math.round(HOOK.applied * (1 - (1 - t) ** 3)));
-      if (t < 1) {
-        frame = requestAnimationFrame(tick);
-      } else {
-        setDone(true);
-      }
-    };
-    frame = requestAnimationFrame(tick);
-    return () => cancelAnimationFrame(frame);
-  }, [seen]);
-
+  const [count, done] = useCountUp(HOOK.applied, seen, 2600, easeOutCubic);
   // Nobody should leave thinking the story ends in the queue: if the button
   // is left alone for a while, it presses itself
-  useEffect(() => {
-    if (!done || revealed || touched.current) {
-      return;
-    }
-    const id = window.setTimeout(() => {
-      if (!touched.current) {
-        setRevealed(true);
-      }
-    }, 5200);
-    return () => window.clearTimeout(id);
-  }, [done, revealed]);
+  const [revealed, setRevealed] = useAutoSwitch(done, 5200);
 
-  const toggle = () => {
-    touched.current = true;
-    setRevealed((r) => !r);
-  };
+  const toggle = () => setRevealed(!revealed);
 
   return (
     <section

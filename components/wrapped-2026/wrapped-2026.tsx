@@ -17,8 +17,10 @@ import "./u26-chapters/sequel-stats-builds.css";
 import "./u26-chapters/sequel.css";
 import "./u26-chapters/room-model.css";
 import "./u26-chapters/tokens.css";
+import { formatDay, MONTH_NAMES } from "@/lib/format";
 import { CODE_STATS } from "@/lib/wrapped-2026-data";
 import { Broadcast } from "./broadcast";
+import { summarise } from "./days";
 import { Drops } from "./drops";
 import { Finale } from "./finale";
 import { body, display, hand } from "./fonts";
@@ -39,22 +41,6 @@ import type { WrappedData } from "./types";
    release page. Each chapter lives in its own file; this one puts them in
    order and works out the few numbers more than one chapter needs. */
 
-const MONTH_NAMES = [
-  "January",
-  "February",
-  "March",
-  "April",
-  "May",
-  "June",
-  "July",
-  "August",
-  "September",
-  "October",
-  "November",
-  "December",
-];
-const SHORT = MONTH_NAMES.map((m) => m.slice(0, 3));
-
 export function Wrapped2026({
   days,
   posts,
@@ -64,14 +50,11 @@ export function Wrapped2026({
   social,
   socialSince,
 }: WrappedData) {
-  const total = days.reduce((sum, d) => sum + d.count, 0);
+  const { best, total } = summarise(days);
   const contributions = total || CODE_STATS.contributionsFallback;
-  const best = days.reduce<(typeof days)[number] | undefined>(
-    (top, d) => (!top || d.count > top.count ? d : top),
-    undefined
-  );
   const peak = Math.max(0, ...perMonth);
   const peakMonth = perMonth.indexOf(peak);
+  const fonts = `${display.variable} ${body.variable} ${hand.variable}`;
   const room = {
     days,
     posts,
@@ -83,9 +66,7 @@ export function Wrapped2026({
   };
 
   return (
-    <div
-      className={`u26 ${display.variable} ${body.variable} ${hand.variable}`}
-    >
+    <div className={`u26 ${fonts}`}>
       <Hero contributions={contributions} />
       <Trail />
       <main>
@@ -133,10 +114,7 @@ export function Wrapped2026({
         <PatchNotes
           bestDay={
             best
-              ? {
-                  count: best.count,
-                  label: `${SHORT[Number(best.date.slice(5, 7)) - 1]} ${Number(best.date.slice(8, 10))}`,
-                }
+              ? { count: best.count, label: formatDay(best.date) }
               : undefined
           }
           contributions={contributions}
@@ -151,10 +129,7 @@ export function Wrapped2026({
         <RoomMini data={room} />
         <Finale />
       </main>
-      <RoomGate
-        data={room}
-        fonts={`${display.variable} ${body.variable} ${hand.variable}`}
-      />
+      <RoomGate data={room} fonts={fonts} />
     </div>
   );
 }

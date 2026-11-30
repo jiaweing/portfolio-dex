@@ -5,8 +5,9 @@ import type { Vars } from "./parts";
    a desk built on top, and the ground. HeroParallax moves each layer by its
    depth (--d). All of it is decoration, hidden from assistive technology. */
 
-// A small seeded generator, so the server and the browser draw the same pile
-function seeded(seed: number) {
+// A small seeded generator (Lehmer's, as Park and Miller tuned it), so the
+// server and the browser draw the same pile
+function lehmer(seed: number) {
   let s = seed;
   return () => {
     s = (s * 16_807) % 2_147_483_647;
@@ -26,7 +27,7 @@ interface Envelope {
 
 // The pile: rows of envelopes inside a hill, smaller toward the summit
 function pile(): Envelope[] {
-  const rand = seeded(2026);
+  const rand = lehmer(2026);
   const out: Envelope[] = [];
   for (let y = 176; y <= 560; y += 23) {
     const t = (y - 150) / 410;
@@ -298,7 +299,7 @@ function scallops(
 // One loose cloud, w wide and h tall: scallops over the top, and a flat
 // base with its two ends rounded off
 function cloud(seed: number, w: number, h: number, bumps: number): Outline {
-  const rand = seeded(seed);
+  const rand = lehmer(seed);
   const end = h * 0.24;
   const top = h - end;
   const points: [number, number][] = [[0, top]];
@@ -323,7 +324,7 @@ function bank(
   swell: number,
   size: number
 ): Outline {
-  const rand = seeded(seed);
+  const rand = lehmer(seed);
   const points: [number, number][] = [[-70, base]];
   let x = -70;
   while (x < 2470) {
@@ -338,6 +339,18 @@ function bank(
 const BANK_FAR = bank(11, 146, 46, 120);
 const BANK_MID = bank(23, 206, 44, 104);
 const BANK_NEAR = bank(37, 258, 40, 92);
+
+// The nearest layer of a cloud: its fill, the dots that shade it toward the
+// base, and its outline
+function CloudFront({ shape }: { shape: Outline }) {
+  return (
+    <>
+      <path className="near" d={shape.d} />
+      <path className="dots" d={shape.d} mask="url(#u26-cloud-shade)" />
+      <path className="echo" d={shape.echo} />
+    </>
+  );
+}
 
 // The sea of cloud the mountain stands in: three banks, each one nearer,
 // paler and more firmly outlined than the one behind it
@@ -370,9 +383,7 @@ function CloudSea() {
       <path className="far" d={BANK_FAR.d} />
       <path className="mid" d={BANK_MID.d} />
       <path className="echo echo--mid" d={BANK_MID.echo} />
-      <path className="near" d={BANK_NEAR.d} />
-      <path className="dots" d={BANK_NEAR.d} mask="url(#u26-cloud-shade)" />
-      <path className="echo" d={BANK_NEAR.echo} />
+      <CloudFront shape={BANK_NEAR} />
     </svg>
   );
 }
@@ -391,16 +402,13 @@ function Cloud({
   bumps: number;
   className: string;
 }) {
-  const shape = cloud(seed, w, h, bumps);
   return (
     <svg
       aria-hidden="true"
       className={`u26-cloud ${className}`}
       viewBox={`0 0 ${w} ${h}`}
     >
-      <path className="near" d={shape.d} />
-      <path className="dots" d={shape.d} mask="url(#u26-cloud-shade)" />
-      <path className="echo" d={shape.echo} />
+      <CloudFront shape={cloud(seed, w, h, bumps)} />
     </svg>
   );
 }

@@ -1,4 +1,5 @@
 import { socialGrowthData } from "@/data/social-growth";
+import { nf } from "@/lib/format";
 import { SNAPSHOT_CONTRIBUTIONS } from "@/lib/wrapped-2026-contributions";
 import {
   BACKSTAGE,
@@ -27,10 +28,8 @@ export const UTM_CAMPAIGN = "wrapped-2026";
 /** Where the finished cards live in /public */
 export const CARD_DIR = `${WRAPPED_PATH}/og`;
 
-const nf = new Intl.NumberFormat("en-US");
-
 /** 261.7B, 1.38M, 83.4K */
-function short(n: number) {
+function abbreviate(n: number) {
   if (n >= 1e9) {
     return `${(n / 1e9).toFixed(1)}B`;
   }
@@ -42,10 +41,6 @@ function short(n: number) {
   }
   return nf.format(n);
 }
-
-/** The calendars of both accounts as saved on 30 Nov 2026. The cards are
-    drawn ahead of time, so they print this figure; the page counts live. */
-const CONTRIBUTIONS = SNAPSHOT_CONTRIBUTIONS;
 
 /** Followers across the channels the page charts (Twitch is left out there
     too), on the last day of the social data */
@@ -63,13 +58,17 @@ export const HEADLINE = {
   applied: nf.format(HOOK.applied),
   interviews: String(HOOK.interviews),
   companies: String(HOOK.companies),
-  tokens: short(TOKSCALE.tokens2026),
+  tokens: abbreviate(TOKSCALE.tokens2026),
   tokscaleRank: `#${TOKSCALE.rank}`,
-  contributions: nf.format(CONTRIBUTIONS),
-  contributionsTimes: (CONTRIBUTIONS / CODE_STATS.contributions2025).toFixed(1),
+  /* The calendars of both accounts as saved on 30 Nov 2026. The cards are
+     drawn ahead of time, so they print this figure; the page counts live. */
+  contributions: nf.format(SNAPSHOT_CONTRIBUTIONS),
+  contributionsTimes: (
+    SNAPSHOT_CONTRIBUTIONS / CODE_STATS.contributions2025
+  ).toFixed(1),
   ryuApps: String(CODE_STATS.ryuApps),
   achievements: String(MILESTONES.length),
-  threadsViews: short(THREADS.views),
+  threadsViews: abbreviate(THREADS.views),
 } as const;
 
 /** One line with the real numbers, for descriptions and alt text */
@@ -269,7 +268,7 @@ export const SHARE_CARDS: ShareCard[] = [
     bigFoot: "Last 12 months",
     sticker: { value: "May 4", label: "went live" },
     chips: [
-      { value: short(X_STATS.impressions), label: "impressions on X" },
+      { value: abbreviate(X_STATS.impressions), label: "impressions on X" },
       { value: nf.format(LINKEDIN.impressions), label: "on LinkedIn" },
       { value: nf.format(THREADS.likes), label: "likes on Threads" },
     ],

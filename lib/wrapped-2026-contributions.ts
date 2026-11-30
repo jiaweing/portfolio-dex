@@ -11,7 +11,9 @@ import hqSnapshot from "@/data/contributions-2026-amajorhq.json";
    for, and their sum is the figure the share cards print. To refresh them,
    save /v4/<account>?y=2026 from the API and keep the 2026 days. */
 
-export interface ContributionDay {
+/** One day of a year's calendar, as the contributions API returns it; the
+    tokens chapter lays its days out in the same shape */
+export interface CalendarDay {
   count: number;
   date: string;
   level: number;
@@ -19,14 +21,11 @@ export interface ContributionDay {
 
 const YEAR = "2026";
 
-const ofYear = (days: ContributionDay[]) =>
+const ofYear = (days: CalendarDay[]) =>
   days.filter((d) => d.date.startsWith(YEAR));
 
 /** One calendar with the second account's days added on */
-function addAccount(
-  base: ContributionDay[],
-  extra: ContributionDay[]
-): ContributionDay[] {
+function addAccount(base: CalendarDay[], extra: CalendarDay[]): CalendarDay[] {
   const byDate = new Map(extra.map((d) => [d.date, d] as const));
   return base.map((d) => {
     const more = byDate.get(d.date);
@@ -44,9 +43,9 @@ function addAccount(
     account with no days from the API (it failed or was rate limited) uses
     its saved calendar, so the total never drops to one account or to zero. */
 export function wrappedCalendar(
-  main: ContributionDay[],
-  hq: ContributionDay[]
-): ContributionDay[] {
+  main: CalendarDay[],
+  hq: CalendarDay[]
+): CalendarDay[] {
   const liveMain = ofYear(main);
   const liveHq = ofYear(hq);
   return addAccount(

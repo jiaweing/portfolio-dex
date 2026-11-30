@@ -1,9 +1,11 @@
+import { formatDay, MONTH_NAMES, nf } from "@/lib/format";
 import {
   CODE_STATS,
   HOOK,
   LINKEDIN,
   MILESTONES,
 } from "@/lib/wrapped-2026-data";
+import { summarise } from "../days";
 import type { WrappedData } from "../types";
 
 /* What there is to find in the room. Every card is built from the same facts
@@ -30,23 +32,6 @@ export interface RoomItem {
   tier: "Common" | "Rare" | "Legendary";
 }
 
-const nf = new Intl.NumberFormat("en-US");
-
-const MONTHS = [
-  "January",
-  "February",
-  "March",
-  "April",
-  "May",
-  "June",
-  "July",
-  "August",
-  "September",
-  "October",
-  "November",
-  "December",
-];
-
 function milestone(id: string) {
   const m = MILESTONES.find((x) => x.id === id);
   if (!m) {
@@ -55,34 +40,12 @@ function milestone(id: string) {
   return m;
 }
 
-export function summarise(days: WrappedData["days"]) {
-  let best: WrappedData["days"][number] | undefined;
-  let streak = 0;
-  let longest = 0;
-  let active = 0;
-  let total = 0;
-  for (const d of days) {
-    total += d.count;
-    if (!best || d.count > best.count) {
-      best = d;
-    }
-    if (d.count > 0) {
-      active++;
-      streak++;
-      longest = Math.max(longest, streak);
-    } else {
-      streak = 0;
-    }
-  }
-  return { best, longest, active, total };
-}
-
 export function roomItems(data: WrappedData): RoomItem[] {
   const { best, longest, active, total } = summarise(data.days);
   const contributions = total || CODE_STATS.contributionsFallback;
   const times = (contributions / CODE_STATS.contributions2025).toFixed(1);
   const peak = Math.max(0, ...data.perMonth);
-  const peakMonth = MONTHS[data.perMonth.indexOf(peak)];
+  const peakMonth = MONTH_NAMES[data.perMonth.indexOf(peak)];
 
   const graduated = milestone("graduated");
   const betterAge = milestone("better-age");
@@ -105,10 +68,9 @@ export function roomItems(data: WrappedData): RoomItem[] {
     { value: nf.format(CODE_STATS.issues), label: "issues" },
   ];
   if (best) {
-    const [, m, d] = best.date.split("-").map(Number);
     codeStats.push({
       value: nf.format(best.count),
-      label: `best day, ${MONTHS[m - 1].slice(0, 3)} ${d}`,
+      label: `best day, ${formatDay(best.date)}`,
     });
   }
   if (longest > 0) {

@@ -1,10 +1,11 @@
 "use client";
 
+import { formatDay, MONTH_INITIALS, MONTH_SHORT, nf } from "@/lib/format";
+import type { CalendarDay } from "@/lib/wrapped-2026-contributions";
 import { CLAUDE_CLOUD, TOKSCALE } from "@/lib/wrapped-2026-data";
-import { type MapUnit, TileMap } from "./grind";
 import { ChapterHead, Rise, type Vars } from "./parts";
+import { type MapUnit, TileMap } from "./tile-map";
 import { TOKEN_DAYS, TOKEN_DAYS_START } from "./token-days";
-import type { Day } from "./types";
 
 /* A side quest next to the grind: the AI models. Tokscale counts the tokens
    that went through the coding tools, day by day, so the year gets a second
@@ -12,26 +13,11 @@ import type { Day } from "./types";
    kept apart and never added in, the Claude cloud agents Tokscale cannot
    see, in Jia Wei's own figure. */
 
-const MONTHS = [
-  "Jan",
-  "Feb",
-  "Mar",
-  "Apr",
-  "May",
-  "Jun",
-  "Jul",
-  "Aug",
-  "Sep",
-  "Oct",
-  "Nov",
-];
-
-const nf = new Intl.NumberFormat("en-US");
 /** Billions of tokens a month, January to November */
 const PER_MONTH: readonly number[] = TOKSCALE.perMonth;
 
 /** 261.7B, 8.97B, 312M */
-function compact(n: number) {
+function abbreviateTokens(n: number) {
   if (n >= 1e11) {
     return `${(n / 1e9).toFixed(1)}B`;
   }
@@ -45,7 +31,7 @@ function compact(n: number) {
 }
 
 const TOKENS: MapUnit = {
-  amount: compact,
+  amount: abbreviateTokens,
   noun: () => "tokens",
   quiet: "idle",
   loud: "melting",
@@ -53,7 +39,7 @@ const TOKENS: MapUnit = {
 
 /** The year's days, with a level each from where it falls among the busy
     days: a quarter of them to each step */
-const DAYS: Day[] = (() => {
+const DAYS: CalendarDay[] = (() => {
   const start = new Date(`${TOKEN_DAYS_START}T00:00:00Z`).getTime();
   const busy = TOKEN_DAYS.filter((v) => v > 0).sort((a, b) => a - b);
   const cut = [0.25, 0.5, 0.75].map(
@@ -68,11 +54,6 @@ const DAYS: Day[] = (() => {
 })();
 const BEST = DAYS.reduce((a, b) => (b.count > a.count ? b : a));
 
-function formatDay(date: string) {
-  const [, m, d] = date.split("-").map(Number);
-  return `${MONTHS[m - 1]} ${d}`;
-}
-
 /** Billions a month: the climb */
 function Climb() {
   const max = Math.max(...PER_MONTH);
@@ -86,13 +67,13 @@ function Climb() {
         };
         return (
           <li
-            aria-label={`${MONTHS[i]}: ${b} billion tokens`}
+            aria-label={`${MONTH_SHORT[i]}: ${b} billion tokens`}
             data-peak={i === peak}
-            key={MONTHS[i]}
+            key={MONTH_SHORT[i]}
             style={vars}
           >
             <i aria-hidden="true" />
-            <span aria-hidden="true">{MONTHS[i][0]}</span>
+            <span aria-hidden="true">{MONTH_INITIALS[i]}</span>
           </li>
         );
       })}
@@ -118,7 +99,7 @@ export function Tokens() {
   const stats: { label: string; value: string; word?: boolean }[] = [
     {
       label: `Busiest day, ${formatDay(TOKSCALE.peak.date)}`,
-      value: compact(TOKSCALE.peak.tokens),
+      value: abbreviateTokens(TOKSCALE.peak.tokens),
     },
     {
       label: "Days with AI in the loop",
@@ -153,7 +134,7 @@ export function Tokens() {
           <Rise className="u26-xp">
             <p className="u26-kicker">Tokens in 2026</p>
             <p className="u26-num u26-xp-big u26-tokens-big">
-              {compact(TOKSCALE.tokens2026)}
+              {abbreviateTokens(TOKSCALE.tokens2026)}
             </p>
             <Climb />
             <p className="u26-hand u26-climb-note">
@@ -231,11 +212,11 @@ export function Tokens() {
               ${(TOKSCALE.cost2026 / 1000).toFixed(1)}K
             </p>
             <p className="u26-meter-line">
-              of usage, {compact(TOKSCALE.tokens2026)} tokens across the coding
-              tools
+              of usage, {abbreviateTokens(TOKSCALE.tokens2026)} tokens across
+              the coding tools
             </p>
             <p className="u26-dim u26-meter-small">
-              {compact(TOKSCALE.tokensAllTime)} tokens and $
+              {abbreviateTokens(TOKSCALE.tokensAllTime)} tokens and $
               {(TOKSCALE.costAllTime / 1000).toFixed(2)}K all-time, since
               October 2025
             </p>

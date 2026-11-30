@@ -1,7 +1,7 @@
 "use client";
 
 import Image from "next/image";
-import { type ReactNode, useEffect, useRef, useState } from "react";
+import type { ReactNode } from "react";
 import {
   BACKSTAGE,
   CODE_STATS,
@@ -10,7 +10,9 @@ import {
   RYU_APPS,
 } from "@/lib/wrapped-2026-data";
 import { Builds } from "./builds";
-import { ChapterHead, Tilt, useSeen, type Vars } from "./parts";
+import { useAutoSwitch, useSeen } from "./hooks";
+import { cycleInk } from "./inks";
+import { ChapterHead, Tilt, type Vars } from "./parts";
 
 /* Chapter 4: what shipped. A supply crate that opens into four item cards
    sorted by rarity, with A Major's two startups in the middle (Ryu is the
@@ -20,15 +22,8 @@ import { ChapterHead, Tilt, useSeen, type Vars } from "./parts";
 
 const RYU = MILESTONES.find((m) => m.id === "ryu");
 
-const INKS = [
-  "var(--amber)",
-  "var(--pink)",
-  "var(--cyan)",
-  "var(--lime)",
-  "var(--magenta)",
-  "var(--green)",
-  "var(--indigo)",
-];
+/** Where the crate's two straps run across it */
+const STRAPS = [56, 158];
 
 function Crate({ open }: { open: boolean }) {
   return (
@@ -55,8 +50,16 @@ function Crate({ open }: { open: boolean }) {
           y="110"
         />
         <path d="M30 144 H210 M30 178 H210" fill="none" />
-        <rect fill="var(--paper-3)" height="100" width="26" x="56" y="110" />
-        <rect fill="var(--paper-3)" height="100" width="26" x="158" y="110" />
+        {STRAPS.map((x) => (
+          <rect
+            fill="var(--paper-3)"
+            height="100"
+            key={x}
+            width="26"
+            x={x}
+            y="110"
+          />
+        ))}
         <rect fill="var(--ink)" height="34" rx="5" width="44" x="98" y="128" />
         <circle cx="120" cy="141" fill="var(--lime)" r="6" strokeWidth="3" />
         <path d="M120 147 V156" strokeLinecap="round" strokeWidth="5" />
@@ -72,24 +75,18 @@ function Crate({ open }: { open: boolean }) {
           x="20"
           y="82"
         />
-        <rect
-          fill="var(--paper-3)"
-          height="32"
-          stroke="var(--ink)"
-          strokeWidth="4"
-          width="26"
-          x="56"
-          y="82"
-        />
-        <rect
-          fill="var(--paper-3)"
-          height="32"
-          stroke="var(--ink)"
-          strokeWidth="4"
-          width="26"
-          x="158"
-          y="82"
-        />
+        {STRAPS.map((x) => (
+          <rect
+            fill="var(--paper-3)"
+            height="32"
+            key={x}
+            stroke="var(--ink)"
+            strokeWidth="4"
+            width="26"
+            x={x}
+            y="82"
+          />
+        ))}
       </g>
     </svg>
   );
@@ -238,7 +235,7 @@ function Inventory() {
       </summary>
       <ul className="u26-inv-grid">
         {RYU_APPS.map((app, i) => {
-          const vars: Vars = { "--slot": INKS[i % INKS.length] };
+          const vars: Vars = { "--slot": cycleInk(i) };
           return (
             <li key={app} style={vars}>
               <i aria-hidden="true" />
@@ -252,27 +249,11 @@ function Inventory() {
 }
 
 export function Drops() {
-  const [open, setOpen] = useState(false);
   const [ref, seen] = useSeen<HTMLDivElement>(0.8);
-  const touched = useRef(false);
-
   // The crate opens itself if it is left alone, so nobody misses the drops
-  useEffect(() => {
-    if (!seen) {
-      return;
-    }
-    const id = window.setTimeout(() => {
-      if (!touched.current) {
-        setOpen(true);
-      }
-    }, 2400);
-    return () => window.clearTimeout(id);
-  }, [seen]);
+  const [open, setOpen] = useAutoSwitch(seen, 2400);
 
-  const toggle = () => {
-    touched.current = true;
-    setOpen((o) => !o);
-  };
+  const toggle = () => setOpen(!open);
 
   return (
     <section
