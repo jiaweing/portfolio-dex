@@ -3,234 +3,26 @@
 "use client";
 
 import type { Day as WeekDay } from "date-fns";
-import {
-  differenceInCalendarDays,
-  eachDayOfInterval,
-  formatISO,
-  getDay,
-  getMonth,
-  getYear,
-  nextDay,
-  parseISO,
-  subWeeks,
-} from "date-fns";
+import { getYear, parseISO } from "date-fns";
 import {
   type CSSProperties,
-  createContext,
   Fragment,
   type HTMLAttributes,
   type ReactNode,
-  useContext,
   useMemo,
 } from "react";
 
 import { cn } from "@/lib/utils";
 
-export type Activity = {
-  date: string;
-  count: number;
-  level: number;
-};
+import { DEFAULT_LABELS, THEME } from "./contribution-graph/constants";
+import {
+  ContributionGraphContext,
+  useContributionGraph,
+} from "./contribution-graph/context";
+import { getMonthLabels, groupByWeeks } from "./contribution-graph/data";
+import type { Activity, Labels } from "./contribution-graph/types";
 
-type Week = Array<Activity | undefined>;
-
-export type Labels = {
-  months?: string[];
-  weekdays?: string[];
-  totalCount?: string;
-  legend?: {
-    less?: string;
-    more?: string;
-  };
-};
-
-type MonthLabel = {
-  weekIndex: number;
-  label: string;
-};
-
-const DEFAULT_MONTH_LABELS = [
-  "Jan",
-  "Feb",
-  "Mar",
-  "Apr",
-  "May",
-  "Jun",
-  "Jul",
-  "Aug",
-  "Sep",
-  "Oct",
-  "Nov",
-  "Dec",
-];
-
-const DEFAULT_LABELS: Labels = {
-  months: DEFAULT_MONTH_LABELS,
-  weekdays: ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"],
-  totalCount: "{{count}} activities in {{year}}",
-  legend: {
-    less: "Less",
-    more: "More",
-  },
-};
-
-const THEME = cn(
-  'data-[level="0"]:fill-muted-foreground/5',
-  'data-[level="1"]:fill-muted-foreground/20',
-  'data-[level="2"]:fill-muted-foreground/40',
-  'data-[level="3"]:fill-muted-foreground/60',
-  'data-[level="4"]:fill-muted-foreground/80'
-);
-
-type ContributionGraphContextType = {
-  data: Activity[];
-  weeks: Week[];
-  blockMargin: number;
-  blockRadius: number;
-  blockSize: number;
-  fontSize: number;
-  labels: Labels;
-  labelHeight: number;
-  maxLevel: number;
-  totalCount: number;
-  weekStart: WeekDay;
-  year: number;
-  width: number;
-  height: number;
-};
-
-const ContributionGraphContext =
-  createContext<ContributionGraphContextType | null>(null);
-
-const useContributionGraph = () => {
-  const context = useContext(ContributionGraphContext);
-
-  if (!context) {
-    throw new Error(
-      "ContributionGraph components must be used within a ContributionGraph"
-    );
-  }
-
-  return context;
-};
-
-const fillHoles = (activities: Activity[]): Activity[] => {
-  if (activities.length === 0) {
-    return [];
-  }
-
-  const sortedActivities = [...activities].sort((a, b) =>
-    a.date.localeCompare(b.date)
-  );
-
-  const calendar = new Map<string, Activity>(
-    activities.map((a) => [a.date, a])
-  );
-
-  const firstActivity = sortedActivities[0] as Activity;
-  const lastActivity = sortedActivities.at(-1);
-
-  if (!lastActivity) {
-    return [];
-  }
-
-  return eachDayOfInterval({
-    start: parseISO(firstActivity.date),
-    end: parseISO(lastActivity.date),
-  }).map((day) => {
-    const date = formatISO(day, { representation: "date" });
-
-    if (calendar.has(date)) {
-      return calendar.get(date) as Activity;
-    }
-
-    return {
-      date,
-      count: 0,
-      level: 0,
-    };
-  });
-};
-
-const groupByWeeks = (
-  activities: Activity[],
-  weekStart: WeekDay = 0
-): Week[] => {
-  if (activities.length === 0) {
-    return [];
-  }
-
-  const normalizedActivities = fillHoles(activities);
-  const firstActivity = normalizedActivities[0] as Activity;
-  const firstDate = parseISO(firstActivity.date);
-  const firstCalendarDate =
-    getDay(firstDate) === weekStart
-      ? firstDate
-      : subWeeks(nextDay(firstDate, weekStart), 1);
-
-  const paddedActivities = [
-    ...(new Array(differenceInCalendarDays(firstDate, firstCalendarDate)).fill(
-      undefined
-    ) as Activity[]),
-    ...normalizedActivities,
-  ];
-
-  const numberOfWeeks = Math.ceil(paddedActivities.length / 7);
-
-  return new Array(numberOfWeeks)
-    .fill(undefined)
-    .map((_, weekIndex) =>
-      paddedActivities.slice(weekIndex * 7, weekIndex * 7 + 7)
-    );
-};
-
-const getMonthLabels = (
-  weeks: Week[],
-  monthNames: string[] = DEFAULT_MONTH_LABELS
-): MonthLabel[] => {
-  return weeks
-    .reduce<MonthLabel[]>((labels, week, weekIndex) => {
-      const firstActivity = week.find((activity) => activity !== undefined);
-
-      if (!firstActivity) {
-        throw new Error(
-          `Unexpected error: Week ${weekIndex + 1} is empty: [${week}].`
-        );
-      }
-
-      const month = monthNames[getMonth(parseISO(firstActivity.date))];
-
-      if (!month) {
-        const monthName = new Date(firstActivity.date).toLocaleString("en-US", {
-          month: "short",
-        });
-        throw new Error(
-          `Unexpected error: undefined month label for ${monthName}.`
-        );
-      }
-
-      const prevLabel = labels.at(-1);
-
-      if (weekIndex === 0 || !prevLabel || prevLabel.label !== month) {
-        return labels.concat({ weekIndex, label: month });
-      }
-
-      return labels;
-    }, [])
-    .filter(({ weekIndex }, index, labels) => {
-      const minWeeks = 3;
-
-      if (index === 0) {
-        return labels[1] && labels[1].weekIndex - weekIndex >= minWeeks;
-      }
-
-      if (index === labels.length - 1) {
-        return weeks.slice(weekIndex).length >= minWeeks;
-      }
-
-      return true;
-    });
-};
+export type { Activity, Labels } from "./contribution-graph/types";
 
 export type ContributionGraphProps = HTMLAttributes<HTMLDivElement> & {
   data: Activity[];
