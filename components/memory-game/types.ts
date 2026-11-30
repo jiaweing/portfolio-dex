@@ -6,7 +6,7 @@ export interface GameCard {
   title: string;
   isFlipped: boolean;
   isMatched: boolean;
-  type: "cover" | "logo";
+  type: CardType;
 }
 
 export type Difficulty = 6 | 8 | 12 | 16;

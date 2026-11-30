@@ -9,6 +9,7 @@ import { cn } from "@/lib/utils";
 import { GameConfetti } from "./memory-game/game-confetti";
 import {
   calculateScore,
+  patchCards,
   saveHighScore,
   shuffleArray,
 } from "./memory-game/game-logic";
@@ -121,21 +122,21 @@ export function MemoryGame({ projects }: MemoryGameProps) {
         if (matchTimerRef.current) clearTimeout(matchTimerRef.current);
 
         setCards((prev) =>
-          prev.map((c) =>
-            flippedIds.includes(c.id) ? { ...c, isFlipped: false } : c
-          )
+          patchCards(prev, (c) => flippedIds.includes(c.id), {
+            isFlipped: false,
+          })
         );
         setFlippedIds([]);
 
         setCards((prev) =>
-          prev.map((c) => (c.id === cardId ? { ...c, isFlipped: true } : c))
+          patchCards(prev, (c) => c.id === cardId, { isFlipped: true })
         );
         setFlippedIds([cardId]);
         return;
       }
 
       setCards((prev) =>
-        prev.map((c) => (c.id === cardId ? { ...c, isFlipped: true } : c))
+        patchCards(prev, (c) => c.id === cardId, { isFlipped: true })
       );
 
       const newFlipped = [...flippedIds, cardId];
@@ -151,20 +152,19 @@ export function MemoryGame({ projects }: MemoryGameProps) {
         if (card1.projectId === card2.projectId) {
           matchTimerRef.current = setTimeout(() => {
             setCards((prev) =>
-              prev.map((c) =>
-                c.projectId === card1.projectId
-                  ? { ...c, isMatched: true, isFlipped: false }
-                  : c
-              )
+              patchCards(prev, (c) => c.projectId === card1.projectId, {
+                isMatched: true,
+                isFlipped: false,
+              })
             );
             setFlippedIds([]);
           }, 300);
         } else {
           matchTimerRef.current = setTimeout(() => {
             setCards((prev) =>
-              prev.map((c) =>
-                newFlipped.includes(c.id) ? { ...c, isFlipped: false } : c
-              )
+              patchCards(prev, (c) => newFlipped.includes(c.id), {
+                isFlipped: false,
+              })
             );
             setFlippedIds([]);
           }, 1000);

@@ -2,12 +2,14 @@ import React from "react";
 import type { Block } from "@/lib/blocks";
 import { toSpeechText } from "@/lib/speech-text";
 
+/** The text a run of rich text is read out as */
+export function spokenText(richText: { plain_text: string }[]) {
+  return richText.map((t) => toSpeechText(t.plain_text)).join("");
+}
+
 /** Characters the speech text gives a run of rich text */
 function spokenLength(richText: { plain_text: string }[]) {
-  return richText.reduce(
-    (sum, t) => sum + toSpeechText(t.plain_text).length,
-    0
-  );
+  return spokenText(richText).length;
 }
 
 export function useBlockCharOffset(

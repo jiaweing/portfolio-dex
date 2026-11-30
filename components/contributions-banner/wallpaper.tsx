@@ -2,9 +2,10 @@
 
 import { getYear, parseISO } from "date-fns";
 import { use, useMemo } from "react";
+import { groupByWeeks } from "@/components/contribution-graph/data";
 import type { Activity } from "@/components/contribution-graph/types";
 import { BandSvg, cellJitter } from "./band-svg";
-import { BLOCK, buildWeeks, type HoverState } from "./grid";
+import { BLOCK, type HoverState } from "./grid";
 import { YearBand } from "./year-band";
 
 export function Wallpaper({
@@ -20,7 +21,7 @@ export function Wallpaper({
   fullPage?: boolean;
   reduced?: boolean;
 }) {
-  const weeks = useMemo(() => buildWeeks(data), [data]);
+  const weeks = useMemo(() => groupByWeeks(data), [data]);
   if (!weeks.length) return null;
 
   const yearBands = useMemo(() => {
@@ -33,7 +34,7 @@ export function Wallpaper({
     }
     return [...byYear.entries()]
       .sort(([a], [b]) => b - a)
-      .map(([, acts]) => buildWeeks(acts));
+      .map(([, acts]) => groupByWeeks(acts));
   }, [data, fullPage]);
 
   // Only used for home banner (fullPage uses per-YearBand jitter)

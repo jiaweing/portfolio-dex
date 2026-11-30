@@ -2,8 +2,9 @@
 
 import { useInView } from "framer-motion";
 import { useMemo, useRef } from "react";
+import type { Week } from "@/components/contribution-graph/types";
 import { BAND_HEIGHT, BandSvg, bandWidth, cellJitter } from "./band-svg";
-import type { buildWeeks, HoverState } from "./grid";
+import type { HoverState } from "./grid";
 
 export function YearBand({
   band,
@@ -14,7 +15,7 @@ export function YearBand({
   onHoverChange,
   reduced,
 }: {
-  band: ReturnType<typeof buildWeeks>;
+  band: Week[];
   ti: number;
   centerWi: number;
   maxWeeks: number;

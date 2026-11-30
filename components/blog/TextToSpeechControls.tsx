@@ -18,29 +18,17 @@ import {
   VolumeSlider,
 } from "./text-to-speech-parts";
 
-interface TextToSpeechControlsProps {
-  text: string;
-  speak: () => void;
-  cancel: () => void;
-  pause: () => void;
-  resume: () => void;
-  seek: (percent: number) => void;
-  speaking: boolean;
-  paused: boolean;
-  voices: SpeechSynthesisVoice[];
-  selectedVoice: SpeechSynthesisVoice | null;
-  setSelectedVoice: (voice: SpeechSynthesisVoice) => void;
-  rate: number;
-  setRate: (rate: number) => void;
-  volume: number;
-  setVolume: (volume: number) => void;
-  autoScroll: boolean;
-  setAutoScroll: (v: boolean) => void;
-  isSupported: boolean;
-  progress: number;
-  elapsedSeconds: number;
-  totalSeconds: number;
-}
+type TextToSpeechControlsProps = Omit<SpeechSettings, "displayVoices"> &
+  Pick<SpeechTransport, "cancel" | "seek" | "progress" | "totalSeconds"> & {
+    text: string;
+    speak: () => void;
+    pause: () => void;
+    resume: () => void;
+    speaking: boolean;
+    paused: boolean;
+    isSupported: boolean;
+    elapsedSeconds: number;
+  };
 
 export function TextToSpeechControls({
   speak,

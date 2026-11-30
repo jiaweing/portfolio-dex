@@ -1,10 +1,10 @@
 "use client";
 
 import type { CSSProperties } from "react";
+import type { Week } from "@/components/contribution-graph/types";
 import { useContribPalette } from "@/hooks/use-contrib-palette";
 import {
   BLOCK,
-  type buildWeeks,
   CELL,
   cellPopStyle,
   GAP,
@@ -14,10 +14,8 @@ import {
   sweepDelay,
 } from "./grid";
 
-type Weeks = ReturnType<typeof buildWeeks>;
-
 /** A random pop-in delay of up to 0.18 s for every cell, keyed "week-day" */
-export function cellJitter(weeks: Weeks) {
+export function cellJitter(weeks: Week[]) {
   const map = new Map<string, number>();
   weeks.forEach((week, wi) =>
     week.forEach((_, di) => map.set(`${wi}-${di}`, Math.random() * 0.18))
@@ -47,7 +45,7 @@ export function BandSvg({
   reduced,
   style,
 }: {
-  weeks: Weeks;
+  weeks: Week[];
   ti: number;
   centerWi: number;
   halfSpan: number;
