@@ -1,7 +1,10 @@
 "use client";
 
 import { useCallback, useSyncExternalStore } from "react";
-import { PACKAGE_MANAGERS, type PackageManager } from "@/lib/component-docs";
+import {
+  PACKAGE_MANAGERS,
+  type PackageManager,
+} from "@/lib/component-docs/commands";
 
 // The chosen package manager is shared by every command block on the page
 // and remembered between visits, like the shadcn docs do.

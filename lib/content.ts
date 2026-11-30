@@ -4,24 +4,64 @@ import {
   projects as projectsCollection,
 } from "collections/server";
 import stackData from "@/content/stack.json";
-import {
-  type Block,
-  type BlogPost,
-  calculateReadingTime,
-  markdownToBlocks,
-  type Page,
-  type Project,
-  type StackItem,
-} from "@/lib/blocks";
+import { type Block, calculateReadingTime } from "@/lib/blocks";
+import { markdownToBlocks } from "@/lib/blocks-markdown";
 
-export type { Block, BlogPost, Page, Project, StackItem } from "@/lib/blocks";
-export {
-  blockToPlainText,
-  calculateReadingTime,
-  extractDescriptionFromBlocks,
-} from "@/lib/blocks";
+// All content lives in /content as markdown, collected by Fumadocs at build
+// time. This module holds the content types and their loaders.
 
-// All content lives in /content as markdown, collected by Fumadocs at build time
+export interface BlogPost {
+  id: string;
+  slug: string;
+  title: string;
+  date: string;
+  lastEdited?: string;
+  description: string;
+  tags: string[];
+  tagColors?: Record<string, string>;
+  postTags?: string[];
+  cover?: string;
+  readingTime: number; // in minutes
+  pinned?: boolean;
+}
+
+export interface Page {
+  id: string;
+  slug: string;
+  title: string;
+  content?: string;
+  cover?: string;
+  lastEdited: string;
+  description?: string;
+}
+
+export interface Project {
+  id: string;
+  slug: string;
+  title: string;
+  description: string;
+  url?: string;
+  github?: string;
+  techStack: string[];
+  badges: { name: string; color: string }[];
+  status: string;
+  cover?: string;
+  logo?: string;
+  year: string;
+  screenshots: string[];
+  lastEdited?: string;
+}
+
+export interface StackItem {
+  id: string;
+  name: string;
+  description: string;
+  url: string;
+  category: string;
+  categoryColor: string;
+  platforms: { name: string; color: string }[];
+  hideFavicon: boolean;
+}
 
 type Entry = {
   info: { path: string };

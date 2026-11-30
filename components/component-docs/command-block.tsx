@@ -2,7 +2,10 @@
 
 import { Terminal } from "lucide-react";
 import { Frame, FramePanel } from "@/components/ui/frame";
-import { PACKAGE_MANAGERS, type PackageManager } from "@/lib/component-docs";
+import {
+  PACKAGE_MANAGERS,
+  type PackageManager,
+} from "@/lib/component-docs/commands";
 import { cn } from "@/lib/utils";
 import { CopyButton } from "./copy-button";
 import { usePackageManager } from "./package-manager";

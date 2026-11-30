@@ -1,5 +1,6 @@
 import { type NextRequest, NextResponse } from "next/server";
-import { extractDescriptionFromBlocks, getBlogPost } from "@/lib/content";
+import { extractDescriptionFromBlocks } from "@/lib/blocks";
+import { getBlogPost } from "@/lib/content";
 
 export async function GET(
   _request: NextRequest,

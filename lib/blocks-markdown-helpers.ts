@@ -42,6 +42,13 @@ export function parseCalloutAttributes(rawAttributes: string): {
   };
 }
 
+// Callout and HTML table tags, which may share a line with paragraph text:
+// `open` matches text before an opening tag, `close` text after a closing tag.
+const BLOCK_TAGS = [
+  { open: /([^\n])(\s*<callout\b)/gi, close: /(<\/callout>)(\s*)([^\n])/gi },
+  { open: /([^\n])(\s*<table\b)/gi, close: /(<\/table>)(\s*)([^\n])/gi },
+];
+
 export function normalizeMarkdownContent(markdown: string): string {
   let normalized = markdown.replace(/\r\n/g, "\n");
 
@@ -57,28 +64,19 @@ export function normalizeMarkdownContent(markdown: string): string {
     normalized = normalized.replace(/\\n/g, "\n");
   }
 
-  // Normalize custom block tags (callouts, tables) into predictable block boundaries.
+  // Normalize custom block tags (callouts, tables) into predictable block
+  // boundaries, so the block parser finds each on its own line.
   normalized = normalized.replace(/\s*<empty-block\s*\/>\s*/gi, "\n\n");
-  normalized = normalized.replace(
-    /([^\n])(\s*<callout\b)/gi,
-    (_, before, tag) => `${before}\n\n${tag.trimStart()}`
-  );
-  normalized = normalized.replace(
-    /(<\/callout>)(\s*)([^\n])/gi,
-    (_, closeTag, _ws, after) => `${closeTag}\n\n${after}`
-  );
-
-  // Content may have <table> directly after paragraph text on the
-  // same line. Ensure HTML block-level table elements always start on their own line
-  // so the block parser can detect them correctly.
-  normalized = normalized.replace(
-    /([^\n])(\s*<table\b)/gi,
-    (_, before, tag) => `${before}\n\n${tag.trimStart()}`
-  );
-  normalized = normalized.replace(
-    /(<\/table>)(\s*)([^\n])/gi,
-    (_, closeTag, _ws, after) => `${closeTag}\n\n${after}`
-  );
+  for (const { open, close } of BLOCK_TAGS) {
+    normalized = normalized.replace(
+      open,
+      (_, before, tag) => `${before}\n\n${tag.trimStart()}`
+    );
+    normalized = normalized.replace(
+      close,
+      (_, closeTag, _ws, after) => `${closeTag}\n\n${after}`
+    );
+  }
 
   return normalized;
 }

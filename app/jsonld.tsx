@@ -1,3 +1,13 @@
+/** A schema.org JSON-LD script tag */
+export function JsonLdScript({ data }: { data: object }) {
+  return (
+    <script
+      dangerouslySetInnerHTML={{ __html: JSON.stringify(data) }}
+      type="application/ld+json"
+    />
+  );
+}
+
 export default function JsonLd() {
   const profilePageSchema = {
     "@context": "https://schema.org",
@@ -138,11 +148,7 @@ export default function JsonLd() {
   return (
     <>
       {schemas.map((schema, index) => (
-        <script
-          dangerouslySetInnerHTML={{ __html: JSON.stringify(schema) }}
-          key={`json-ld-${index}`}
-          type="application/ld+json"
-        />
+        <JsonLdScript data={schema} key={`json-ld-${index}`} />
       ))}
     </>
   );

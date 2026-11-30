@@ -1,8 +1,5 @@
-// Content types and the markdown to block parser used by the renderer.
-// Blocks keep the shape the renderer, text to speech and table of contents
-// are built around.
-
-import { markdownToBlocks as parseMarkdownToBlocks } from "@/lib/blocks-markdown";
+// The content block model the renderer, text to speech and table of contents
+// are built around, and the plain text read from it.
 
 export type RichText = {
   type?: string;
@@ -82,49 +79,6 @@ export type Block =
     })
   | (BlockBase & { type: "column_list" | "column" });
 
-// Types
-export interface BlogPost {
-  id: string;
-  slug: string;
-  title: string;
-  date: string;
-  lastEdited?: string;
-  description: string;
-  tags: string[];
-  tagColors?: Record<string, string>;
-  postTags?: string[];
-  cover?: string;
-  readingTime: number; // in minutes
-  pinned?: boolean;
-}
-
-export interface Page {
-  id: string;
-  slug: string;
-  title: string;
-  content?: string;
-  cover?: string;
-  lastEdited: string;
-  description?: string;
-}
-
-export interface Project {
-  id: string;
-  slug: string;
-  title: string;
-  description: string;
-  url?: string;
-  github?: string;
-  techStack: string[];
-  badges: { name: string; color: string }[];
-  status: string;
-  cover?: string;
-  logo?: string;
-  year: string;
-  screenshots: string[];
-  lastEdited?: string;
-}
-
 // Helper: Block to Plain Text
 export function blockToPlainText(block: any): string {
   if (!block) return "";
@@ -141,9 +95,6 @@ export function blockToPlainText(block: any): string {
     case "numbered_list_item":
     case "quote":
     case "callout":
-      return (
-        blockData.rich_text?.map((text: any) => text.plain_text).join("") || ""
-      );
     case "code":
       return (
         blockData.rich_text?.map((text: any) => text.plain_text).join("") || ""
@@ -204,16 +155,3 @@ export function calculateReadingTime(blocks: Block[]): number {
 
   return Math.max(1, Math.ceil(wordCount / wordsPerMinute));
 }
-
-export interface StackItem {
-  id: string;
-  name: string;
-  description: string;
-  url: string;
-  category: string;
-  categoryColor: string;
-  platforms: { name: string; color: string }[];
-  hideFavicon: boolean;
-}
-
-export const markdownToBlocks = parseMarkdownToBlocks;

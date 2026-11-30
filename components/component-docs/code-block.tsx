@@ -3,7 +3,7 @@ import { cn } from "@/lib/utils";
 import { CopyButton } from "./copy-button";
 
 // A highlighted code block in the site's Frame, like the blog's code blocks.
-// html comes from lib/highlight.ts on the server.
+// html comes from highlightSnippet in lib/shiki.ts on the server.
 export function CodeBlock({
   html,
   code,
