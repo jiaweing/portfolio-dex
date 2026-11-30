@@ -1,32 +1,16 @@
 /* ---------- The bottom bar on phones: a printed strip ---------- */
 
 /* The same print as the Wrapped bar at the top of the page: dotted paper
-   behind a thick ink rule, the page's body face for the labels, the tab you
-   are on picked out on a lime sticker and the home button as a pink one
-   with a hard offset shadow. Night print in dark mode. */
+   (paper-strip.css) behind a thick ink rule, the page's body face for the
+   labels, the tab you are on picked out on a lime sticker and the home
+   button as a pink one with a hard offset shadow. Night print in dark mode. */
 body.u26-chrome [data-site-chrome="mobile-nav-row"] {
   /* As tall as the body's bottom padding on phones (pb-20), so no strip of
      plain white shows between the end of the page and the bar */
   min-height: 5rem;
   padding-top: 12px;
   padding-bottom: max(14px, env(safe-area-inset-bottom));
-  color: var(--u26c-fg);
-  font-family: var(--u26c-body);
-  background-color: var(--u26c-paper);
-  background-image: radial-gradient(
-    color-mix(in oklch, var(--u26c-ink) 14%, transparent) 1.3px,
-    transparent 1.6px
-  );
-  background-size: 14px 14px;
   border-top: 3px solid var(--u26c-line);
-}
-
-.dark body.u26-chrome [data-site-chrome="mobile-nav-row"] {
-  background-color: var(--u26c-ink);
-  background-image: radial-gradient(
-    color-mix(in oklch, var(--u26c-paper) 12%, transparent) 1.3px,
-    transparent 1.6px
-  );
 }
 
 body.u26-chrome [data-site-chrome="mobile-nav-item"] {

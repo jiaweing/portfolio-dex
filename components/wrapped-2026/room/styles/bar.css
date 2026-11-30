@@ -22,6 +22,22 @@
   outline: none;
 }
 
+/* The room's paper pill: ink on cream, a thick ink rim and a hard offset
+   shadow. The way out, the two counters, the ask for a live event and its
+   caption all wear it; each sets its own size and any colour of its own. */
+.u26-room-back,
+.u26-room-count,
+.u26-room-figs,
+.u26-room-ask,
+.u26-room-live-cap {
+  color: var(--ink);
+  white-space: nowrap;
+  background: var(--paper-3);
+  border: 2.5px solid var(--ink);
+  border-radius: 999px;
+  box-shadow: 3px 3px 0 var(--ink);
+}
+
 /* The way out: a paper pill. It used to borrow the hero's home pill, which
    the hero no longer has, so it carries its own look. */
 .u26-room-back {
@@ -29,15 +45,9 @@
   gap: 0.5em;
   align-items: center;
   padding: 0.4em 0.8em;
-  color: var(--ink);
   font-family: inherit;
   font-size: 0.88rem;
   font-weight: 800;
-  white-space: nowrap;
-  background: var(--paper-3);
-  border: 2.5px solid var(--ink);
-  border-radius: 999px;
-  box-shadow: 3px 3px 0 var(--ink);
   cursor: pointer;
 }
 
@@ -63,19 +73,14 @@
   margin: 0;
   padding: 0.38em 0.95em 0.62em;
   overflow: hidden;
-  white-space: nowrap;
-  color: var(--ink);
-  background: var(--paper-3);
-  border: 2.5px solid var(--ink);
-  border-radius: 999px;
-  box-shadow: 3px 3px 0 var(--ink);
 }
 
 .u26-room-count .u26-num {
   font-size: 1.25rem;
 }
 
-.u26-room-count small {
+.u26-room-count small,
+.u26-room-figs small {
   font-size: 0.78em;
   opacity: 0.6;
 }

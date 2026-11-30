@@ -8,7 +8,7 @@ export function SileoToaster() {
   const { resolvedTheme } = useTheme();
   const pathname = usePathname();
   const isDark = resolvedTheme === "dark";
-  // 2026 Wrapped prints its toasts in u26-chrome/styles/drag-and-toasts.css; the important utility
+  // 2026 Wrapped prints its toasts in u26-chrome/styles/toasts.css; the important utility
   // classes below would beat that sheet, so they stay off there
   const printed = pathname?.startsWith("/2026") ?? false;
 

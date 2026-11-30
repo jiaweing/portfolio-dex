@@ -49,11 +49,12 @@
   outline-offset: 3px;
 }
 
-/* Small foil pieces (buttons, tags, the seal, the XP bar) are too small to
-   hold all seven inks at once. They show a quarter of the gradient at a time
-   and the rest drifts slowly past. The gradient starts and ends on amber, so
-   one full pass loops without a seam. */
+/* Small foil pieces (buttons and their gem, tags, the seal, the XP bar) are
+   too small to hold all seven inks at once. They show a quarter of the
+   gradient at a time and the rest drifts slowly past. The gradient starts
+   and ends on amber, so one full pass loops without a seam. */
 .u26-btn--foil,
+.u26-btn-gem,
 .u26-tag--foil,
 .u26-seal-shape {
   background: var(--foil);
@@ -81,6 +82,45 @@
   }
 }
 
+/* The starburst outline behind the hero seal and the times badge (grind and
+   tokens). Each sets its own fill and spin. */
+.u26-seal-shape,
+.u26-times-burst {
+  position: absolute;
+  inset: 0;
+  clip-path: polygon(
+    50% 0%,
+    58.6% 9.5%,
+    70.2% 4.3%,
+    74.5% 16.2%,
+    87.2% 16.6%,
+    86.6% 29.3%,
+    98% 34.8%,
+    92.5% 46.3%,
+    100% 56.5%,
+    90% 64.5%,
+    93% 77%,
+    80.7% 80.2%,
+    78.3% 92.7%,
+    65.8% 90.4%,
+    58.3% 100.6%,
+    48% 93%,
+    36.7% 99%,
+    30.7% 87.8%,
+    18% 88.4%,
+    17.4% 75.7%,
+    5.5% 71%,
+    10.2% 59.2%,
+    1.5% 49.9%,
+    10.6% 41%,
+    6.4% 29%,
+    18.4% 24.8%,
+    19.7% 12.1%,
+    32.3% 13.6%,
+    38.7% 2.6%
+  );
+}
+
 .dark .u26 .u26-btn--foil {
   --btn-shade: var(--paper);
 }
@@ -101,13 +141,9 @@
 .u26-btn-gem {
   width: 0.78em;
   height: 0.78em;
-  background: var(--foil);
-  background-size:
-    100% 100%,
-    400% 100%;
   border: 2px solid var(--ink);
   rotate: 45deg;
-  animation: u26-foil-drift 18s linear -4s infinite;
+  animation-delay: -4s;
 }
 
 /* The room opens over the whole page. Its interface and the 3D scene load
@@ -196,8 +232,11 @@
 }
 
 /* Holographic foil: the year's gradient with a sheen that follows the
-   pointer (--mx and --my are set by Tilt, 0 to 1) */
-.u26-foil {
+   pointer (--mx and --my are set by Tilt, 0 to 1). A foil item card in the
+   drops chapter matches the second selector too, so the foil beats the
+   card's own tier colour (.u26-item-frame in drops.css). */
+.u26-foil,
+.u26-item-frame.u26-foil {
   position: relative;
   background: var(--foil);
   background-size:
