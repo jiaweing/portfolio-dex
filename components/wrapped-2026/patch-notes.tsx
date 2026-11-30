@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import { nf } from "@/lib/format";
 import { CODE_STATS, HOOK, LAST_YEAR, LINKEDIN } from "@/lib/wrapped-2026-data";
 import { Rise, type Vars } from "./parts";
 import { ShareButton } from "./share/share-button";
@@ -6,8 +7,6 @@ import { ShareButton } from "./share/share-button";
 /* The recap: the whole year again as plain lines, sorted into what was
    removed, added and changed. Printed on a sheet of paper that stays paper
    in both themes. */
-
-const nf = new Intl.NumberFormat("en-US");
 
 interface Group {
   title: string;

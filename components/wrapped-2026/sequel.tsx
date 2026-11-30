@@ -1,7 +1,7 @@
 "use client";
 
 import Image from "next/image";
-import { useEffect, useRef, useState } from "react";
+import { nf } from "@/lib/format";
 import {
   CODE_STATS,
   FIRSTS,
@@ -9,7 +9,9 @@ import {
   MILESTONES,
   PROMISES,
 } from "@/lib/wrapped-2026-data";
-import { ChapterHead, Delta, Rise, useSeen, type Vars } from "./parts";
+import { useAutoSwitch, useSeen } from "./hooks";
+import { cycleInk } from "./inks";
+import { ChapterHead, Delta, Rise, type Vars } from "./parts";
 import type { SocialSeries } from "./types";
 
 /* Chapter 6: the sequel. 2025 Wrapped was the first one, so this chapter
@@ -17,8 +19,6 @@ import type { SocialSeries } from "./types";
    the promises 2025 made and how they went, and the things that happened
    for the first time. Every 2025 number is the one 2025 printed or the one
    GitHub counts for that year. */
-
-const nf = new Intl.NumberFormat("en-US");
 
 interface Row {
   label: string;
@@ -29,27 +29,12 @@ interface Row {
 }
 
 function Versus({ rows }: { rows: Row[] }) {
-  const [year, setYear] = useState<2025 | 2026>(2025);
   const [ref, seen] = useSeen<HTMLDivElement>(0.45);
-  const touched = useRef(false);
-
   // It plays the jump once by itself, the first time it is seen
-  useEffect(() => {
-    if (!seen) {
-      return;
-    }
-    const id = window.setTimeout(() => {
-      if (!touched.current) {
-        setYear(2026);
-      }
-    }, 900);
-    return () => window.clearTimeout(id);
-  }, [seen]);
+  const [now, setNow] = useAutoSwitch(seen, 900);
+  const year = now ? 2026 : 2025;
 
-  const pick = (y: 2025 | 2026) => {
-    touched.current = true;
-    setYear(y);
-  };
+  const pick = (y: 2025 | 2026) => setNow(y === 2026);
 
   return (
     <Rise className="u26-card u26-versus">
@@ -155,16 +140,6 @@ function Promises() {
   );
 }
 
-const FIRST_INKS = [
-  "var(--amber)",
-  "var(--pink)",
-  "var(--cyan)",
-  "var(--lime)",
-  "var(--magenta)",
-  "var(--green)",
-  "var(--indigo)",
-];
-
 function Firsts() {
   const firsts = FIRSTS.map((id) => MILESTONES.find((m) => m.id === id)).filter(
     (m) => m !== undefined
@@ -177,7 +152,7 @@ function Firsts() {
       </div>
       <ul className="u26-first-grid">
         {firsts.map((m, i) => {
-          const vars: Vars = { "--first": FIRST_INKS[i % FIRST_INKS.length] };
+          const vars: Vars = { "--first": cycleInk(i) };
           return (
             <Rise as="li" delay={i * 70} key={m.id} style={vars}>
               <span className="u26-first-badge">

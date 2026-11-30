@@ -1,48 +1,15 @@
 import type { SocialSeries } from "@/components/wrapped-2026/types";
 import { Wrapped2026 } from "@/components/wrapped-2026/wrapped-2026";
-import { socialGrowthData } from "@/data/social-growth";
+import { PLATFORM_CONFIG, socialGrowthData } from "@/data/social-growth";
 import { getBlogPosts } from "@/lib/content";
 import { getCachedContributions } from "@/lib/get-cached-contributions";
 import { wrappedCalendar } from "@/lib/wrapped-2026-contributions";
-import { SOCIAL_LINKS } from "@/lib/wrapped-2026-data";
+import { CHANNELS, SOCIAL_LINKS } from "@/lib/wrapped-2026-data";
 
 /* The whole 2026 Wrapped with its live numbers. /2026 renders it, and so does
    each chapter's own share page (/2026/tokens and the rest). */
 
 const YEAR = "2026";
-
-// Twitch is left out: its scraped follower count jumps to a flat 6,000 in
-// August, which is a scraper glitch, not growth
-const PLATFORMS: Omit<SocialSeries, "values" | "href">[] = [
-  {
-    key: "youtube",
-    label: "YouTube",
-    icon: "/logos/youtube.svg",
-  },
-  {
-    key: "threads",
-    label: "Threads",
-    icon: "/logos/threads.svg",
-    invertDark: true,
-  },
-  {
-    key: "x",
-    label: "X",
-    icon: "/logos/x.svg",
-    invertDark: true,
-  },
-  {
-    key: "instagram",
-    label: "Instagram",
-    icon: "/logos/instagram.svg",
-    invertDark: true,
-  },
-  {
-    key: "tiktok",
-    label: "TikTok",
-    icon: "/logos/tiktok.svg",
-  },
-];
 
 export async function Wrapped2026View() {
   const [contributions, hqContributions, allPosts] = await Promise.all([
@@ -75,10 +42,13 @@ export async function Wrapped2026View() {
   const snapshots = socialGrowthData.filter(
     (_s, i, all) => i % 7 === 0 || i === all.length - 1
   );
-  const social: SocialSeries[] = PLATFORMS.map((p) => ({
-    ...p,
-    href: SOCIAL_LINKS[p.key],
-    values: snapshots.map((s) => s[p.key]),
+  const social: SocialSeries[] = CHANNELS.map((key) => ({
+    key,
+    label: PLATFORM_CONFIG[key].label,
+    icon: PLATFORM_CONFIG[key].logo,
+    invertDark: PLATFORM_CONFIG[key].invertOnDark,
+    href: SOCIAL_LINKS[key],
+    values: snapshots.map((s) => s[key]),
   }));
   const first = socialGrowthData[0]?.date ?? `${YEAR}-05-04`;
   const socialSince = new Date(`${first}T00:00:00Z`).toLocaleDateString(

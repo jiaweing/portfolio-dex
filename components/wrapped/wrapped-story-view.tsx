@@ -1,108 +1,12 @@
 "use client";
 
 import { AnimatePresence, motion } from "framer-motion";
-import {
-  Airplane01Icon,
-  Award01Icon,
-  BankIcon,
-  Bicycle01Icon,
-  Book01Icon,
-  Briefcase01Icon,
-  Building02Icon,
-  BulbIcon,
-  Car01Icon,
-  CodeIcon,
-  ConferenceIcon,
-  CpuIcon,
-  DentalToothIcon,
-  EarthIcon,
-  EiffelTowerIcon,
-  EuroIcon,
-  FavouriteIcon,
-  File01Icon,
-  GitBranchIcon,
-  GitCommitIcon,
-  GithubIcon,
-  Globe02Icon,
-  HappyIcon,
-  LaurelWreathFirst02Icon,
-  LocationUser03Icon,
-  Mail01Icon,
-  MailAtSign01Icon,
-  MapsCircle01Icon,
-  Mic01Icon,
-  News01Icon,
-  Notion02Icon,
-  Rocket01Icon,
-  Search01Icon,
-  ShoppingBag01Icon,
-  SkullIcon,
-  SparklesIcon,
-  SpotifyIcon,
-  StarIcon,
-  ThreadsIcon,
-  TShirtIcon,
-  UserGroupIcon,
-  YoutubeIcon,
-} from "hugeicons-react";
-import { Ghost, X } from "lucide-react";
+import { X } from "lucide-react";
 import { useCallback, useEffect, useState } from "react";
 import { cn } from "@/lib/utils";
-import type { IconName, WrappedItem } from "@/lib/wrapped-data";
-
-const iconMap: Record<IconName, any> = {
-  Airplane01Icon,
-  Award01Icon,
-  BankIcon,
-  Bicycle01Icon,
-  Book01Icon,
-  Briefcase01Icon,
-  Building02Icon,
-  BulbIcon,
-  Car01Icon,
-  CodeIcon,
-  Search01Icon,
-  ConferenceIcon,
-  CpuIcon,
-  DentalToothIcon,
-  EarthIcon,
-  EiffelTowerIcon,
-  EuroIcon,
-  FavouriteIcon,
-  File01Icon,
-  GitBranchIcon,
-  GitCommitIcon,
-  GithubIcon,
-  Globe02Icon,
-  HappyIcon,
-  LaurelWreathFirst02Icon,
-  Mail01Icon,
-  MailAtSign01Icon,
-  MapsCircle01Icon,
-  Mic01Icon,
-  News01Icon,
-  Notion02Icon,
-  Rocket01Icon,
-  Ghost,
-  ShoppingBag01Icon,
-  SkullIcon,
-  SparklesIcon,
-  SpotifyIcon,
-  StarIcon,
-  ThreadsIcon,
-  TShirtIcon,
-  LocationUser03Icon,
-  UserGroupIcon,
-  YoutubeIcon,
-};
-
-const categoryDefaultIcons: Record<string, any> = {
-  milestones: Award01Icon,
-  builds: BulbIcon,
-  travel: Globe02Icon,
-  life: FavouriteIcon,
-  social: UserGroupIcon,
-};
+import type { WrappedItem } from "@/lib/wrapped-data";
+import { itemIcon } from "./item-icon";
+import { storyTheme } from "./item-theme";
 
 const DURATION_PER_SLIDE = 5000; // 5 seconds
 
@@ -136,7 +40,9 @@ export function WrappedStoryView({
 
   // Auto-advance
   useEffect(() => {
-    if (isPaused) return;
+    if (isPaused) {
+      return;
+    }
     const timer = setTimeout(handleNext, DURATION_PER_SLIDE);
     return () => clearTimeout(timer);
   }, [currentIndex, isPaused, handleNext]);
@@ -144,10 +50,18 @@ export function WrappedStoryView({
   // Keyboard navigation
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.key === "Escape") onClose();
-      if (e.key === "ArrowRight") handleNext();
-      if (e.key === "ArrowLeft") handlePrev();
-      if (e.key === " ") setIsPaused((prev) => !prev);
+      if (e.key === "Escape") {
+        onClose();
+      }
+      if (e.key === "ArrowRight") {
+        handleNext();
+      }
+      if (e.key === "ArrowLeft") {
+        handlePrev();
+      }
+      if (e.key === " ") {
+        setIsPaused((prev) => !prev);
+      }
     };
     window.addEventListener("keydown", handleKeyDown);
     return () => window.removeEventListener("keydown", handleKeyDown);
@@ -155,132 +69,17 @@ export function WrappedStoryView({
 
   const currentItem = data[currentIndex];
 
-  const Icon =
-    (currentItem.iconName
-      ? iconMap[currentItem.iconName]
-      : categoryDefaultIcons[currentItem.category]) || StarIcon;
-
-  // Dynamic color classes (copied from BentoCard logic)
-  const getThemeClasses = (color: string) => {
-    const map: Record<
-      string,
-      { bg: string; text: string; subtext: string; progress: string }
-    > = {
-      amber: {
-        bg: "bg-amber-950",
-        text: "text-amber-100",
-        subtext: "text-amber-200/60",
-        progress: "bg-amber-500",
-      },
-      rose: {
-        bg: "bg-rose-950",
-        text: "text-rose-100",
-        subtext: "text-rose-200/60",
-        progress: "bg-rose-500",
-      },
-      purple: {
-        bg: "bg-purple-950",
-        text: "text-purple-100",
-        subtext: "text-purple-200/60",
-        progress: "bg-purple-500",
-      },
-      orange: {
-        bg: "bg-orange-950",
-        text: "text-orange-100",
-        subtext: "text-orange-200/60",
-        progress: "bg-orange-500",
-      },
-      indigo: {
-        bg: "bg-indigo-950",
-        text: "text-indigo-100",
-        subtext: "text-indigo-200/60",
-        progress: "bg-indigo-500",
-      },
-      sky: {
-        bg: "bg-sky-950",
-        text: "text-sky-100",
-        subtext: "text-sky-200/60",
-        progress: "bg-sky-500",
-      },
-      emerald: {
-        bg: "bg-emerald-950",
-        text: "text-emerald-100",
-        subtext: "text-emerald-200/60",
-        progress: "bg-emerald-500",
-      },
-      slate: {
-        bg: "bg-slate-950",
-        text: "text-slate-100",
-        subtext: "text-slate-200/60",
-        progress: "bg-slate-500",
-      },
-      yellow: {
-        bg: "bg-yellow-950",
-        text: "text-yellow-100",
-        subtext: "text-yellow-200/60",
-        progress: "bg-yellow-500",
-      },
-      zinc: {
-        bg: "bg-zinc-950",
-        text: "text-zinc-100",
-        subtext: "text-zinc-200/60",
-        progress: "bg-zinc-500",
-      },
-      blue: {
-        bg: "bg-blue-950",
-        text: "text-blue-100",
-        subtext: "text-blue-200/60",
-        progress: "bg-blue-500",
-      },
-      teal: {
-        bg: "bg-teal-950",
-        text: "text-teal-100",
-        subtext: "text-teal-200/60",
-        progress: "bg-teal-500",
-      },
-      red: {
-        bg: "bg-red-950",
-        text: "text-red-100",
-        subtext: "text-red-200/60",
-        progress: "bg-red-500",
-      },
-      stone: {
-        bg: "bg-stone-950",
-        text: "text-stone-100",
-        subtext: "text-stone-200/60",
-        progress: "bg-stone-500",
-      },
-      cyan: {
-        bg: "bg-cyan-950",
-        text: "text-cyan-100",
-        subtext: "text-cyan-200/60",
-        progress: "bg-cyan-500",
-      },
-      pink: {
-        bg: "bg-pink-950",
-        text: "text-pink-100",
-        subtext: "text-pink-200/60",
-        progress: "bg-pink-500",
-      },
-      lime: {
-        bg: "bg-lime-950",
-        text: "text-lime-100",
-        subtext: "text-lime-200/60",
-        progress: "bg-lime-500",
-      },
-      violet: {
-        bg: "bg-violet-950",
-        text: "text-violet-100",
-        subtext: "text-violet-200/60",
-        progress: "bg-violet-500",
-      },
-    };
-    return map[color] || map.zinc;
-  };
-
-  const theme = getThemeClasses(currentItem.color || "zinc");
-
+  const Icon = itemIcon(currentItem);
+  const theme = storyTheme(currentItem.color);
   const hasImage = !!currentItem.backgroundImage;
+
+  // Holding either half of the story pauses it
+  const holdToPause = {
+    onMouseDown: () => setIsPaused(true),
+    onMouseUp: () => setIsPaused(false),
+    onTouchEnd: () => setIsPaused(false),
+    onTouchStart: () => setIsPaused(true),
+  };
 
   return (
     <motion.div
@@ -441,22 +240,8 @@ export function WrappedStoryView({
 
         {/* Navigation Overlay */}
         <div className="absolute inset-0 z-10 flex">
-          <div
-            className="h-full w-1/3"
-            onClick={handlePrev}
-            onMouseDown={() => setIsPaused(true)}
-            onMouseUp={() => setIsPaused(false)}
-            onTouchEnd={() => setIsPaused(false)}
-            onTouchStart={() => setIsPaused(true)}
-          />
-          <div
-            className="h-full w-2/3"
-            onClick={handleNext}
-            onMouseDown={() => setIsPaused(true)}
-            onMouseUp={() => setIsPaused(false)}
-            onTouchEnd={() => setIsPaused(false)}
-            onTouchStart={() => setIsPaused(true)}
-          />
+          <div className="h-full w-1/3" onClick={handlePrev} {...holdToPause} />
+          <div className="h-full w-2/3" onClick={handleNext} {...holdToPause} />
         </div>
 
         {/* Bottom Footer / Branding */}

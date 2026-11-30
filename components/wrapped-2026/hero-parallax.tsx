@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect } from "react";
+import { prefersReducedMotion } from "@/lib/motion";
 
 /* Moves the hero's layers with the pointer: writes --px and --py (-1 to 1)
    on the hero, which each layer multiplies by its own depth. Nothing moves
@@ -10,7 +11,7 @@ export function HeroParallax() {
     const hero = document.querySelector<HTMLElement>("[data-u26-hero]");
     if (
       !hero ||
-      window.matchMedia("(prefers-reduced-motion: reduce)").matches ||
+      prefersReducedMotion() ||
       !window.matchMedia("(pointer: fine)").matches
     ) {
       return;

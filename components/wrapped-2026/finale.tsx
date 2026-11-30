@@ -2,8 +2,11 @@
 
 import { DistortionWave, type DistortionWaveHandle } from "distortion-waves";
 import Link from "next/link";
-import { useEffect, useRef, useState } from "react";
-import { useSeen } from "./parts";
+import { useRef } from "react";
+import { prefersReducedMotion } from "@/lib/motion";
+import { useAutoSwitch, useSeen } from "./hooks";
+import { WAVE_PALETTE } from "./inks";
+import { EnterRoom } from "./parts";
 import { ShareButton } from "./share/share-button";
 
 /* The end of the Wrapped. Once it scrolls into view, a Distortion Wave rings
@@ -11,45 +14,21 @@ import { ShareButton } from "./share/share-button";
    the page opened with. The card is a toggle: pressing it again runs the
    wave back to 2026, and so on, by pointer or by Enter and Space. */
 
-const WAVE_PALETTE = {
-  colors: [
-    [255, 184, 87],
-    [255, 80, 173],
-    [224, 54, 255],
-    [115, 126, 255],
-    [62, 241, 255],
-    [105, 255, 160],
-    [210, 255, 80],
-  ] as [number, number, number][],
-  ahead: [255, 80, 173] as [number, number, number],
-  behind: [62, 241, 255] as [number, number, number],
-};
-
 export function Finale() {
   const [ref, seen] = useSeen<HTMLDivElement>(0.7);
   const year = useRef<HTMLParagraphElement>(null);
   const wave = useRef<DistortionWaveHandle>(null);
-  const [next, setNext] = useState(false);
   // Once the visitor has turned the card, it no longer turns by itself
-  const [touched, setTouched] = useState(false);
-
-  useEffect(() => {
-    if (!seen || touched) {
-      return;
-    }
-    const id = window.setTimeout(() => setNext(true), 1100);
-    return () => window.clearTimeout(id);
-  }, [seen, touched]);
+  const [next, setNext] = useAutoSwitch(seen, 1100);
 
   // The wave runs forwards to 2027 and back, eased, to 2026
-  const turn = () => {
-    setTouched(true);
-    setNext((shown) => !shown);
-  };
+  const turn = () => setNext(!next);
 
   const replay = () => {
-    const calm = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    window.scrollTo({ top: 0, behavior: calm ? "auto" : "smooth" });
+    window.scrollTo({
+      top: 0,
+      behavior: prefersReducedMotion() ? "auto" : "smooth",
+    });
   };
 
   return (
@@ -112,10 +91,7 @@ export function Finale() {
           >
             Check out Ryu <span aria-hidden="true">↗</span>
           </a>
-          <a className="u26-btn u26-btn--room" href="#room">
-            <span aria-hidden="true" className="u26-btn-gem" />
-            Enter my room
-          </a>
+          <EnterRoom />
           <ShareButton variant="button" />
           <button className="u26-btn" onClick={replay} type="button">
             Play it again

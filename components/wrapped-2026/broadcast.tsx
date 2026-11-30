@@ -1,36 +1,16 @@
 import Image from "next/image";
 import Link from "next/link";
 import type { ReactNode } from "react";
+import { compact, MONTH_NAMES, nf } from "@/lib/format";
 import { LINKEDIN, THREADS, X_STATS } from "@/lib/wrapped-2026-data";
-import { ChapterHead, CountUp, Delta, Rise, type Vars } from "./parts";
+import { MonthBars } from "./month-bars";
+import { ChapterHead, CountUp, Delta, Rise } from "./parts";
 import type { PostTitle, SocialSeries } from "./types";
 
 /* Chapter 5: going live. An old set shows the year's posts month by month
    against last year's, the channels line up on a leaderboard with their
    follower growth since the first stream, and a few post titles run past
    underneath. */
-
-const MONTHS = ["J", "F", "M", "A", "M", "J", "J", "A", "S", "O", "N", "D"];
-const MONTH_NAMES = [
-  "January",
-  "February",
-  "March",
-  "April",
-  "May",
-  "June",
-  "July",
-  "August",
-  "September",
-  "October",
-  "November",
-  "December",
-];
-
-const nf = new Intl.NumberFormat("en-US");
-const short = new Intl.NumberFormat("en-US", {
-  notation: "compact",
-  maximumFractionDigits: 1,
-});
 
 /* How far the posts went on each platform. YouTube, Instagram and TikTok go
    in here, one entry each, once their numbers are in. */
@@ -63,7 +43,7 @@ const REACH: Reach[] = [
     invert: true,
     line: (
       <>
-        <b className="u26-num">{short.format(X_STATS.impressions)}</b>{" "}
+        <b className="u26-num">{compact.format(X_STATS.impressions)}</b>{" "}
         impressions on X,{" "}
         <b className="u26-num">{nf.format(X_STATS.engagements)}</b> engagements
         and <b className="u26-num">{nf.format(X_STATS.likes)}</b> likes, over
@@ -124,26 +104,14 @@ function TvSet({
               <span>{nf.format(lastTotal)} in all of 2025</span>
             </p>
           ) : null}
-          <ol aria-label="Posts per month" className="u26-tv-bars">
-            {perMonth.map((n, i) => {
-              const vars: Vars = {
-                "--h": `${Math.max(3, (n / max) * 100)}%`,
-                "--i": i,
-              };
-              return (
-                <li
-                  aria-label={`${MONTH_NAMES[i]}: ${n}`}
-                  data-peak={i === peak}
-                  // biome-ignore lint/suspicious/noArrayIndexKey: months are positional
-                  key={i}
-                  style={vars}
-                >
-                  <i aria-hidden="true" />
-                  <span aria-hidden="true">{MONTHS[i]}</span>
-                </li>
-              );
-            })}
-          </ol>
+          <MonthBars
+            className="u26-tv-bars"
+            describe={(i, n) => `${MONTH_NAMES[i]}: ${n}`}
+            floor={3}
+            label="Posts per month"
+            max={max}
+            values={perMonth}
+          />
         </div>
         <div aria-hidden="true" className="u26-tv-side">
           <i className="u26-tv-knob" />
@@ -156,7 +124,7 @@ function TvSet({
   );
 }
 
-function Spark({ values }: { values: number[] }) {
+function Sparkline({ values }: { values: number[] }) {
   const w = 120;
   const h = 34;
   const min = Math.min(...values);
@@ -223,7 +191,7 @@ function Leaderboard({
                 />
               </span>
               <span className="u26-lead-name">{row.label}</span>
-              <Spark values={row.values} />
+              <Sparkline values={row.values} />
               <span className="u26-lead-now">
                 <b className="u26-num">{nf.format(row.last)}</b>
                 {row.gain > 0 ? (

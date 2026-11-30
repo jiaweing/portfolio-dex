@@ -1,39 +1,12 @@
 "use client";
 
-import {
-  type CSSProperties,
-  type ReactNode,
-  useEffect,
-  useRef,
-  useState,
-} from "react";
+import { type CSSProperties, type ReactNode, useRef } from "react";
+import { nf } from "@/lib/format";
+import { easeOutQuart } from "@/lib/math";
+import { useCountUp, useSeen } from "./hooks";
 import { ShareButton } from "./share/share-button";
 
 type Vars = CSSProperties & Record<`--${string}`, string | number>;
-
-/** True once the element has scrolled into view; it never goes back */
-export function useSeen<T extends Element>(amount = 0.25) {
-  const ref = useRef<T>(null);
-  const [seen, setSeen] = useState(false);
-  useEffect(() => {
-    const el = ref.current;
-    if (!el || seen) {
-      return;
-    }
-    const io = new IntersectionObserver(
-      ([entry]) => {
-        if (entry.isIntersecting) {
-          setSeen(true);
-          io.disconnect();
-        }
-      },
-      { threshold: amount }
-    );
-    io.observe(el);
-    return () => io.disconnect();
-  }, [amount, seen]);
-  return [ref, seen] as const;
-}
 
 /** Rises in once when it scrolls into view */
 export function Rise({
@@ -116,8 +89,6 @@ export function Tilt({
   );
 }
 
-const nf = new Intl.NumberFormat("en-US");
-
 /** Counts up from zero the first time it scrolls into view */
 export function CountUp({
   to,
@@ -131,29 +102,8 @@ export function CountUp({
   suffix?: string;
 }) {
   const [ref, seen] = useSeen<HTMLSpanElement>(0.4);
-  const [value, setValue] = useState(0);
-  useEffect(() => {
-    if (!seen) {
-      return;
-    }
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
-      setValue(to);
-      return;
-    }
-    let frame = 0;
-    const start = performance.now();
-    const tick = (now: number) => {
-      const t = Math.min(1, (now - start) / duration);
-      // Fast at first, then it settles
-      const eased = 1 - (1 - t) ** 4;
-      setValue(Math.round(to * eased));
-      if (t < 1) {
-        frame = requestAnimationFrame(tick);
-      }
-    };
-    frame = requestAnimationFrame(tick);
-    return () => cancelAnimationFrame(frame);
-  }, [seen, to, duration]);
+  // Fast at first, then it settles
+  const [value] = useCountUp(to, seen, duration, easeOutQuart);
   return (
     <span className={className} ref={ref}>
       <span className="sr-only">
@@ -202,6 +152,57 @@ export function Delta({
   );
 }
 
+/** One row of a scoreboard */
+export interface BoardRow {
+  label: string;
+  value: string;
+  /** This year's figure and 2025's, for a chip with the change */
+  was?: [number, number];
+  /** Small counts read better as "+16" than as "1.1x" */
+  plus?: boolean;
+  /** The value is a word, not a number */
+  word?: boolean;
+}
+
+/** A scoreboard: a title over rows of label, dotted leader and value, with
+    anything else the chapter adds underneath */
+export function Scoreboard({
+  title,
+  rows,
+  children,
+}: {
+  title: string;
+  rows: BoardRow[];
+  children?: ReactNode;
+}) {
+  return (
+    <Rise className="u26-board">
+      <p className="u26-display u26-board-title">{title}</p>
+      <dl>
+        {rows.map((row) => (
+          <div className="u26-board-row" key={row.label}>
+            <dt>
+              {row.label}
+              {row.was ? (
+                <Delta
+                  mode={row.plus ? "plus" : "times"}
+                  now={row.was[0]}
+                  then={row.was[1]}
+                />
+              ) : null}
+            </dt>
+            <i aria-hidden="true" />
+            <dd className={row.word ? "u26-board-word" : "u26-num"}>
+              {row.value}
+            </dd>
+          </div>
+        ))}
+      </dl>
+      {children}
+    </Rise>
+  );
+}
+
 /** A strip of words sliding sideways for ever */
 export function Ticker({
   words,
@@ -235,6 +236,16 @@ export function Ticker({
       {row(true)}
       {row(true)}
     </div>
+  );
+}
+
+/** The button into the 3D room, as the hero and the finale print it */
+export function EnterRoom() {
+  return (
+    <a className="u26-btn u26-btn--room" href="#room">
+      <span aria-hidden="true" className="u26-btn-gem" />
+      Enter my room
+    </a>
   );
 }
 
