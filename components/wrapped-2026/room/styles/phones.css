@@ -1,0 +1,100 @@
+/* ---------- Phones ---------- */
+
+@media (max-width: 899px) {
+  .u26-room-bar {
+    padding: 12px;
+  }
+
+  .u26-room-back {
+    font-size: 0.82rem;
+  }
+
+  .u26-room-back-more {
+    display: none;
+  }
+
+  .u26-room-count {
+    padding: 0.3em 0.8em 0.55em;
+  }
+
+  .u26-room-count .u26-num {
+    font-size: 1.05rem;
+  }
+
+  .u26-room-tray {
+    bottom: 10px;
+  }
+
+  .u26-room-tray ol {
+    grid-template-columns: repeat(7, 40px);
+    gap: 6px;
+    padding: 7px;
+    border-radius: 24px;
+  }
+
+  .u26-room-slot {
+    width: 40px;
+    height: 40px;
+    border-radius: 16px;
+  }
+
+  .u26-room-hint {
+    bottom: 132px;
+    font-size: 1.08rem;
+  }
+
+  .u26-room-card {
+    top: auto;
+    right: 10px;
+    bottom: 124px;
+    left: 10px;
+    gap: 10px;
+    width: auto;
+    max-height: 44%;
+    padding: 16px 16px 18px;
+    translate: none;
+    animation-name: u26-room-card-up;
+  }
+
+  .u26-room-card--foil {
+    padding-top: 24px;
+  }
+
+  .u26-room-pin {
+    width: 46px;
+    height: 46px;
+    border-radius: 17px;
+  }
+
+  .u26-room-pin svg {
+    width: 26px;
+    height: 26px;
+  }
+
+  .u26-room-body {
+    font-size: 0.95rem;
+    line-height: 1.4;
+  }
+
+  .u26-room-stats {
+    grid-template-columns: repeat(auto-fit, minmax(78px, 1fr));
+    gap: 8px 10px;
+    padding-top: 10px;
+  }
+
+  .u26-room-stats dd {
+    font-size: 1.15rem;
+  }
+
+  .u26-room-card-foot .u26-btn {
+    padding: 0.55em 0.85em;
+    font-size: 0.86rem;
+  }
+}
+
+@keyframes u26-room-card-up {
+  from {
+    opacity: 0;
+    transform: translateY(26px);
+  }
+}

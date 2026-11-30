@@ -1,4 +1,9 @@
-import "./u26.css";
+import "./u26/base.css";
+import "./u26/type-layout.css";
+import "./u26/pieces.css";
+import "./u26/hero.css";
+import "./u26/hero-front.css";
+import "./u26/responsive.css";
 // The chapter styles, one sheet per chapter. The order here is the cascade
 // order, so keep it.
 import "./u26-chapters/queue.css";

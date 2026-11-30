@@ -1,0 +1,327 @@
+/* ---------- Pieces ---------- */
+
+.u26-card {
+  position: relative;
+  color: var(--fg);
+  background: var(--card);
+  border: 2.5px solid var(--line);
+  border-radius: 14px;
+  box-shadow: 6px 6px 0 var(--shade);
+}
+
+.u26-btn {
+  display: inline-flex;
+  gap: 0.55em;
+  align-items: center;
+  justify-content: center;
+  padding: 0.72em 1.25em;
+  color: var(--ink);
+  font-size: 1rem;
+  font-weight: 800;
+  font-stretch: 90%;
+  line-height: 1.1;
+  letter-spacing: 0.01em;
+  white-space: nowrap;
+  cursor: pointer;
+  background: var(--paper-3);
+  border: 2.5px solid var(--ink);
+  border-radius: 12px;
+  box-shadow: 5px 5px 0 var(--btn-shade, var(--shade));
+  transition:
+    translate 140ms ease,
+    box-shadow 140ms ease;
+}
+
+.u26-btn:hover {
+  translate: -2px -2px;
+  box-shadow: 7px 7px 0 var(--btn-shade, var(--shade));
+}
+
+.u26-btn:active {
+  translate: 3px 3px;
+  box-shadow: 2px 2px 0 var(--btn-shade, var(--shade));
+}
+
+.u26-btn:focus-visible,
+.u26 a:focus-visible,
+.u26 button:focus-visible {
+  outline: 3px solid var(--cyan);
+  outline-offset: 3px;
+}
+
+/* Small foil pieces (buttons, tags, the seal, the XP bar) are too small to
+   hold all seven inks at once. They show a quarter of the gradient at a time
+   and the rest drifts slowly past. The gradient starts and ends on amber, so
+   one full pass loops without a seam. */
+.u26-btn--foil,
+.u26-tag--foil,
+.u26-seal-shape {
+  background: var(--foil);
+  background-size:
+    100% 100%,
+    400% 100%;
+  animation: u26-foil-drift 18s linear infinite;
+}
+
+.u26-tag--foil {
+  animation-delay: -7s;
+}
+
+@keyframes u26-foil-drift {
+  from {
+    background-position:
+      0 0,
+      0% 0;
+  }
+
+  to {
+    background-position:
+      0 0,
+      133.333% 0;
+  }
+}
+
+.dark .u26 .u26-btn--foil {
+  --btn-shade: var(--paper);
+}
+
+.u26-btn--accent {
+  background: var(--accent);
+}
+
+/* The way into the room: the immersive mode */
+.u26-btn--room {
+  background: var(--lime);
+}
+
+.dark .u26 .u26-btn--room {
+  --btn-shade: var(--paper);
+}
+
+.u26-btn-gem {
+  width: 0.78em;
+  height: 0.78em;
+  background: var(--foil);
+  background-size:
+    100% 100%,
+    400% 100%;
+  border: 2px solid var(--ink);
+  rotate: 45deg;
+  animation: u26-foil-drift 18s linear -4s infinite;
+}
+
+/* The room opens over the whole page. Its interface and the 3D scene load
+   on demand; only this shell and its waiting screen ship with the page. */
+.u26.u26-room-root {
+  position: fixed;
+  inset: 0;
+  /* Above the site's own floating buttons */
+  z-index: 2147483000;
+  margin: 0;
+  overflow: hidden;
+  font-size: 16px;
+}
+
+/* Walking in from the miniature: the room waits, unseen, until it is built,
+   then fades in over the miniature, which is already showing the same view.
+   On the way out it turns home first, then fades. A fade is calm enough to
+   keep for people who turn motion off. */
+.u26.u26-room-root[data-arrival] {
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 300ms ease;
+}
+
+.u26.u26-room-root[data-arrival][data-shown] {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.u26.u26-room-root[data-arrival="mini"][data-leaving] {
+  transition-delay: 420ms;
+}
+
+.u26.u26-room-root[data-arrival] .u26-room {
+  animation: none;
+}
+
+.u26-room-veil {
+  position: absolute;
+  inset: 0;
+  z-index: 6;
+  display: grid;
+  place-items: center;
+  color: var(--fg);
+  font-size: 1.7rem;
+  background: var(--bg);
+}
+
+.u26-room-veil span {
+  rotate: -2deg;
+}
+
+.dark .u26 .u26-btn--accent {
+  --btn-shade: var(--paper);
+}
+
+/* A printed label stuck on at a slight angle */
+.u26-tag {
+  display: inline-flex;
+  gap: 0.5em;
+  align-items: center;
+  padding: 0.34em 0.7em;
+  color: var(--ink);
+  font-size: 0.76rem;
+  font-weight: 800;
+  font-stretch: 90%;
+  line-height: 1.1;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  background: var(--accent);
+  border: 2px solid var(--ink);
+  border-radius: 6px;
+  rotate: var(--tilt, -2deg);
+}
+
+/* Set again here because the background of .u26-tag comes later in the file */
+.u26-tag--foil {
+  background: var(--foil);
+  background-size:
+    100% 100%,
+    400% 100%;
+}
+
+.u26-tag--paper {
+  background: var(--paper-3);
+}
+
+/* Holographic foil: the year's gradient with a sheen that follows the
+   pointer (--mx and --my are set by Tilt, 0 to 1) */
+.u26-foil {
+  position: relative;
+  background: var(--foil);
+  background-size:
+    100% 100%,
+    300% 100%;
+  background-position:
+    0 0,
+    calc(var(--mx, 0.5) * 100%) 0;
+}
+
+.u26-foil::after {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  content: "";
+  background:
+    radial-gradient(
+      60% 60% at calc(var(--mx, 0.5) * 100%) calc(var(--my, 0.2) * 100%),
+      rgba(255, 255, 255, 0.55),
+      rgba(255, 255, 255, 0) 60%
+    ),
+    repeating-linear-gradient(
+      115deg,
+      rgba(255, 255, 255, 0) 0 9px,
+      rgba(255, 255, 255, 0.16) 9px 11px
+    );
+  border-radius: inherit;
+  mix-blend-mode: soft-light;
+}
+
+/* Diagonal stripes between chapters, like tape round a build site */
+.u26-tape {
+  height: 22px;
+  background: repeating-linear-gradient(
+    -45deg,
+    var(--ink) 0 14px,
+    var(--tape, var(--amber)) 14px 28px
+  );
+  border-block: 2.5px solid var(--ink);
+}
+
+/* A strip of repeating words that slides sideways */
+.u26-ticker {
+  position: relative;
+  z-index: 3;
+  display: flex;
+  overflow: hidden;
+  color: var(--ink);
+  background: var(--tape, var(--amber));
+  border-block: 2.5px solid var(--ink);
+  user-select: none;
+}
+
+.u26-ticker-row {
+  display: flex;
+  flex: none;
+  gap: 1.6rem;
+  align-items: center;
+  padding: 0.5rem 0.8rem;
+  font-family: var(--font-u26-display), "Arial Black", sans-serif;
+  font-size: 1.02rem;
+  text-transform: uppercase;
+  white-space: nowrap;
+  animation: u26-slide var(--dur, 38s) linear infinite;
+}
+
+.u26-ticker-row i {
+  width: 10px;
+  height: 10px;
+  background: var(--ink);
+  rotate: 45deg;
+}
+
+@keyframes u26-slide {
+  to {
+    translate: -100% 0;
+  }
+}
+
+/* Chapter heading: a tilted day label, a big title and a short lede */
+.u26-chapter-head {
+  display: grid;
+  gap: 18px;
+  justify-items: start;
+  max-width: 820px;
+  margin-bottom: clamp(36px, 5vw, 64px);
+}
+
+.u26-chapter-head--center {
+  justify-items: center;
+  margin-inline: auto;
+  text-align: center;
+}
+
+.u26-chapter-title {
+  font-size: clamp(2.3rem, 6.4vw, 4.9rem);
+  text-wrap: balance;
+  text-shadow: 0.055em 0.055em 0 var(--title-shade, var(--accent));
+}
+
+.u26-chapter-lede {
+  max-width: 60ch;
+  color: var(--fg-dim);
+  font-size: clamp(1.05rem, 1.6vw, 1.25rem);
+  text-wrap: pretty;
+}
+
+/* Things rise in once when they scroll into view */
+.u26-rise {
+  opacity: 0;
+  translate: 0 26px;
+  transition:
+    opacity 600ms cubic-bezier(0.21, 0.47, 0.32, 0.98) var(--delay, 0ms),
+    translate 600ms cubic-bezier(0.21, 0.47, 0.32, 0.98) var(--delay, 0ms);
+}
+
+.u26-rise[data-in="true"] {
+  opacity: 1;
+  translate: 0 0;
+}
+
+.u26-tilt {
+  transform: perspective(900px) rotateX(calc(var(--ry, 0) * 1deg))
+    rotateY(calc(var(--rx, 0) * 1deg));
+  transition: transform 220ms ease-out;
+  will-change: transform;
+}
