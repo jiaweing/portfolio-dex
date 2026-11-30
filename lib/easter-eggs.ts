@@ -26,6 +26,7 @@ export type EggId =
   | "smitten"
   | "huat"
   | "collector"
+  | "secrets"
   | "witness";
 
 export interface Egg {
@@ -127,6 +128,12 @@ export const EGGS: Egg[] = [
     name: "Collector",
     hint: "Someone small is hiding in the room on the 2026 Wrapped. Ten times over.",
     found: "Found all ten little figures hiding in the room.",
+  },
+  {
+    id: "secrets",
+    name: "Secret Keeper",
+    hint: "The room on the 2026 Wrapped keeps seven secrets. Start by knocking on wood.",
+    found: "Found every secret the room was keeping.",
   },
   {
     id: "witness",

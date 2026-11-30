@@ -66,8 +66,10 @@ export function createLight(
     sun.intensity = lerp(DAY.sunPower, NIGHT.sunPower, st.night);
     strip.intensity = NIGHT.strip * st.night;
     desk.intensity = NIGHT.desk * st.night;
-    strip.color.copy(foilAt(time * FOIL_SPEED * 0.5 + 0.55));
-    desk.color.copy(foilAt(time * FOIL_SPEED * 0.5 + 0.1));
+    // The colours of the strips, which a secret may have pushed on
+    const along = (time * FOIL_SPEED + room.secrets.mood.rush) * 0.5;
+    strip.color.copy(foilAt(along + 0.55));
+    desk.color.copy(foilAt(along + 0.1));
     // The window follows the visitor's own clock, not the site's theme
     if (time - skyAt > 60) {
       skyAt = time;

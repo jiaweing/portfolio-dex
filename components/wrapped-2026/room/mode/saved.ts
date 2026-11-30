@@ -7,13 +7,15 @@ import {
   within,
 } from "@/lib/storage";
 import { FIGURE_IDS } from "../figure-ids";
+import { SECRET_IDS, type SecretId } from "../secrets";
 
-/* What the room keeps between visits: the finds, the little figures and
-   whether the sound effects are on */
+/* What the room keeps between visits: the finds, the little figures, the
+   secrets and whether the sound effects are on */
 
 const STORE_FOUND = "u26-room-found";
 const STORE_FIGURES = "u26-room-figures";
 const STORE_SOUND = "u26-room-sound";
+const STORE_SECRETS = "u26-room-secrets";
 
 /** The finds picked up before that are still in the room */
 export const readFound = (valid: Set<string>) =>
@@ -28,6 +30,12 @@ export const readFigures = () =>
 
 export const saveFigures = (figures: string[]) =>
   saveList(STORE_FIGURES, figures);
+
+export const readSecrets = () =>
+  loadList(STORE_SECRETS, within(new Set<string>(SECRET_IDS))) as SecretId[];
+
+export const saveSecrets = (secrets: SecretId[]) =>
+  saveList(STORE_SECRETS, secrets);
 
 /** Sound effects stay on unless they were turned off on an earlier visit */
 export const readSound = () => loadItem(STORE_SOUND) !== "off";

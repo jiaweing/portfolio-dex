@@ -12,6 +12,8 @@ export interface Toast {
   big?: boolean;
   /** News of a live event, so no little face beside it */
   live?: boolean;
+  /** A secret came out: the line over its name, such as which one it is */
+  secret?: string;
   /** How long it stays up, when not the usual */
   hold?: number;
 }

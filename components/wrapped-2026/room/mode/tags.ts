@@ -58,6 +58,9 @@ const TOYS: Record<string, string> = {
   fairy: "The fairy lights",
   fairy2: "The fairy lights",
   snowman: "The snowman",
+  shirts: "The shirts",
+  pizza: "The pizza box",
+  duck: "The rubber duck",
 };
 
 /** What the tag over the pointer says */

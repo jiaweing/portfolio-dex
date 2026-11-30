@@ -1,5 +1,6 @@
 import type { WrappedData } from "../../../types";
 import type { LiveBeat, LiveName, LiveStep } from "../../live";
+import type { SecretId } from "../../secrets";
 import type { Fonts } from "../screens/canvas";
 import type { Cue } from "../sound/types";
 
@@ -25,6 +26,12 @@ export interface RoomOptions {
   figuresReveal?: boolean;
   /** A hidden figure was picked up */
   onFigure?: (id: string) => void;
+  /** The secrets found on earlier visits: what they left is still there */
+  secrets?: string[];
+  /** One of the room's secrets came out */
+  onSecret?: (id: SecretId) => void;
+  /** A sound the room makes on its own, not as the answer to a press */
+  onCue?: (cue: Cue) => void;
   /** The live events this visitor has seen: each leaves a souvenir */
   souvenirs?: LiveName[];
   /** A live event got going, began to wind up, or is over */

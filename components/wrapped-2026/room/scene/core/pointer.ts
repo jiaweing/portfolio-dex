@@ -119,6 +119,26 @@ export function createPointer(
     setHover(over ? null : under(x, y));
   };
 
+  // Shaking the room: dragged hard one way and back again, five turns in
+  // well under two seconds. One of the secrets is listening for it.
+  let run = 0;
+  let turns: number[] = [];
+  const shaken = (dx: number) => {
+    if (dx === 0 || Math.sign(dx) === Math.sign(run)) {
+      run += dx;
+      return;
+    }
+    if (Math.abs(run) > 36) {
+      const now = performance.now();
+      turns = [...turns.filter((t) => now - t < 1700), now];
+      if (turns.length >= 5) {
+        turns = [];
+        room.secrets.shake();
+      }
+    }
+    run = dx;
+  };
+
   let finger = false;
   const onDown = (e: PointerEvent) => {
     // The room is not the visitor's to turn while an event has the camera
@@ -169,6 +189,7 @@ export function createPointer(
     } else if (moved > 6) {
       goal.az -= dx * 0.006;
       goal.el += dy * 0.004;
+      shaken(dx);
     }
     limit();
     wake();
@@ -191,6 +212,7 @@ export function createPointer(
       return;
     }
     actor.tap?.();
+    room.secrets.press(actor.id);
     if (actor.collect) {
       select(actor.id);
     } else {

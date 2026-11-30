@@ -196,12 +196,17 @@ export function createLoop(
     // A live event may take the light and the camera for a while
     const fx = st.live?.update(st.time) ?? null;
     st.liveOn = fx !== null;
-    st.night += ((fx?.night ?? (st.dark ? 1 : 0)) - st.night) * ease(3);
+    // And so may a secret, more gently
+    const mood = room.secrets.mood;
+    const night = fx?.night ?? mood.night ?? (st.dark ? 1 : 0);
+    st.night += (night - st.night) * ease(3);
     applyLight(st.time);
-    hemi.intensity *= fx?.light ?? 1;
-    sun.intensity *= fx?.light ?? 1;
-    strip.intensity += fx?.glow ?? 0;
-    desk.intensity += (fx?.glow ?? 0) * 0.7;
+    const light = (fx?.light ?? 1) * mood.light;
+    hemi.intensity *= light;
+    sun.intensity *= light;
+    const glow = (fx?.glow ?? 0) + mood.glow;
+    strip.intensity += glow;
+    desk.intensity += glow * 0.7;
 
     // The miniature goes exactly where it is put, and a live event can cut
     // straight to a new shot
@@ -223,7 +228,7 @@ export function createLoop(
 
     const map = mats.foil.map;
     if (map && !still) {
-      map.offset.x = st.time * FOIL_SPEED;
+      map.offset.x = st.time * FOIL_SPEED + mood.rush;
     }
 
     for (const actor of room.actors) {

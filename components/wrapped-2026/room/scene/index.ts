@@ -5,7 +5,7 @@ import {
   VSMShadowMap,
   WebGLRenderer,
 } from "three";
-import { nearestAngle } from "@/lib/math";
+import { DEG, nearestAngle } from "@/lib/math";
 import { FIGURE_COUNT } from "../figure-ids";
 import { buildRoom } from "./build";
 import {
@@ -68,7 +68,7 @@ export async function createRoom(o: RoomOptions): Promise<RoomHandle> {
   const screens = createScreens(o.data, o.fonts);
   // The decorations are only fetched when they are wanted
   const decorate = o.festive ? (await import("./festive")).decorate : undefined;
-  const room = buildRoom(mats, screens, logos, decorate);
+  const room = buildRoom(mats, screens, logos, decorate, o.secrets);
   const scene = new Scene();
   scene.add(room.root);
 
@@ -143,6 +143,26 @@ export async function createRoom(o: RoomOptions): Promise<RoomHandle> {
   Object.assign(c, createLiveLoader(c));
   const { loadLive, showSouvenirs } = c;
   showSouvenirs(o.souvenirs ?? []);
+
+  /* ---------- Secrets ---------- */
+
+  // Nothing plays itself out in the miniature, or with motion turned off
+  room.secrets.still = Boolean(still) || mini;
+  room.secrets.tell = {
+    found: (id) => o.onSecret?.(id),
+    cue: (cue) => o.onCue?.(cue),
+    look: (at, azDeg, size) => {
+      // Not while a card is open: the camera is holding its find in view
+      if (st.selected) {
+        return;
+      }
+      goal.az = nearestAngle(azDeg * DEG, view.az);
+      goal.el = HOME_EL;
+      goal.size = Math.min(st.fit, size);
+      goal.target.set(...at);
+      wake();
+    },
+  };
 
   /* ---------- Pointer ---------- */
 

@@ -24,6 +24,8 @@ import { dice, group, plain } from "./builders/util";
 import { buildWindowWall } from "./builders/window-wall";
 import { foilSlice, type Mats, weld } from "./kit";
 import type { Screens } from "./screens";
+import { buildSecrets } from "./secrets";
+import { createHub } from "./secrets/hub";
 
 /* The room itself. It follows the real one, wall by wall, and the gear on
    the desks follows the gear page. The window wall has both desks in one
@@ -45,13 +47,16 @@ export function buildRoom(
   screens: Screens,
   logos: Logos,
   /** Dresses the room up before it is welded: the December decorations */
-  decorate?: (k: Kit) => void
+  decorate?: (k: Kit) => void,
+  /** The secrets found on earlier visits: what they left is still here */
+  had?: readonly string[]
 ) {
   const root = new Group();
   const actors: Actor[] = [];
   const idles: ((time: number, dt: number) => void)[] = [];
   const marked = new Set<string>();
   const rand = dice(2026);
+  const secrets = createHub(had);
 
   const wall = (id: WallId, nx: number, nz: number): Wall => ({
     id,
@@ -118,6 +123,7 @@ export function buildRoom(
     idles,
     foil,
     actors,
+    secrets,
     add,
   };
   buildShell(k);
@@ -138,6 +144,7 @@ export function buildRoom(
   buildDoorWall(k);
   buildBossChair(k);
   buildSupplyCrate(k);
+  buildSecrets(k);
   decorate?.(k);
 
   weld(root, mats);
@@ -164,6 +171,7 @@ export function buildRoom(
     walls: Object.values(walls),
     glass,
     holdCurtains,
+    secrets,
     /** Things that move without being asked */
     idle: (time: number, dt: number) => {
       for (const fn of idles) {

@@ -7,11 +7,13 @@ import {
 import { prefersReducedMotion } from "@/lib/motion";
 import type { WrappedData } from "../../types";
 import { type LiveBeat, type LiveName, type LiveStep, liveSeen } from "../live";
+import { duckMusic } from "../music/bus";
 import { isDark, loadFonts, onThemeChange, pageFonts } from "../page";
 import { queryParam } from "../query";
 import type { RoomHandle } from "../scene/core/types";
 import type { Sound } from "../scene/sound";
 import { isFestive } from "../season";
+import type { SecretId } from "../secrets";
 import type { Status } from "./types";
 
 /** ?figures=all shows where every figure hides, for checking them */
@@ -28,9 +30,11 @@ export function useRoomScene({
   handle,
   audio,
   figuresRef,
+  secretsRef,
   readyRef,
   collect,
   collectFigure,
+  collectSecret,
   onLive,
   onBeat,
   setHover,
@@ -45,9 +49,11 @@ export function useRoomScene({
   handle: RefObject<RoomHandle | null>;
   audio: RefObject<Sound | null>;
   figuresRef: RefObject<string[]>;
+  secretsRef: RefObject<SecretId[]>;
   readyRef: RefObject<(() => void) | undefined>;
   collect: (id: string) => void;
   collectFigure: (id: string) => void;
+  collectSecret: (id: SecretId) => void;
   onLive: (step: LiveStep, name: LiveName) => void;
   onBeat: (beat: LiveBeat) => void;
   setHover: Dispatch<SetStateAction<string | null>>;
@@ -84,6 +90,15 @@ export function useRoomScene({
           figures: figuresRef.current,
           figuresReveal: revealFigures(),
           onFigure: collectFigure,
+          secrets: secretsRef.current,
+          onSecret: collectSecret,
+          onCue: (cue) => {
+            // The dance wants the floor: the room's music steps back for it
+            if (cue === "dance") {
+              duckMusic(0.2, 8600);
+            }
+            audio.current?.play(cue);
+          },
           souvenirs: liveSeen(),
           onLive,
           onLiveBeat: onBeat,
@@ -124,7 +139,7 @@ export function useRoomScene({
       handle.current = null;
       made?.dispose();
     };
-  }, [data, collect, collectFigure, onLive, onBeat]);
+  }, [data, collect, collectFigure, collectSecret, onLive, onBeat]);
 
   // Follow the site's light and dark switch
   // biome-ignore lint/correctness/useExhaustiveDependencies: the refs and state setters passed in from RoomMode are stable, so the list is the one it had there
