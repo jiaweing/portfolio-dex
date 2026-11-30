@@ -1,11 +1,7 @@
 import { useMemo } from "react";
 import type { BlogPost } from "@/lib/content";
-import {
-  countValues,
-  firstColors,
-  matchesSelection,
-  sortedValues,
-} from "@/lib/facets";
+import { countValues, firstColors, sortedValues } from "@/lib/facets";
+import { inCategories, inPostTags } from "./post-filters";
 
 const tagsOf = (post: BlogPost) => post.tags ?? [];
 const postTagsOf = (post: BlogPost) => post.postTags ?? [];
@@ -32,9 +28,7 @@ export function useBlogTagStats(
   const tagCounts = useMemo(
     () =>
       countValues(
-        posts.filter((post) =>
-          matchesSelection(selectedPostTags, (t) => post.postTags?.includes(t))
-        ),
+        posts.filter((post) => inPostTags(post, selectedPostTags)),
         tagsOf
       ),
     [posts, selectedPostTags]
@@ -43,9 +37,7 @@ export function useBlogTagStats(
   const postTagCounts = useMemo(
     () =>
       countValues(
-        posts.filter((post) =>
-          matchesSelection(selectedTags, (t) => post.tags?.includes(t))
-        ),
+        posts.filter((post) => inCategories(post, selectedTags)),
         postTagsOf
       ),
     [posts, selectedTags]

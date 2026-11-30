@@ -8,6 +8,10 @@ import { BlogPostCalendar } from "@/components/blog/post-list/blog-post-calendar
 import { BlogPostListFilters } from "@/components/blog/post-list/blog-post-list-filters";
 import { BlogPostListView } from "@/components/blog/post-list/blog-post-list-view";
 import { PAGE_SIZE } from "@/components/blog/post-list/constants";
+import {
+  inCategories,
+  inPostTags,
+} from "@/components/blog/post-list/post-filters";
 import { useBlogCalendarData } from "@/components/blog/post-list/use-blog-calendar-data";
 import { useBlogTagStats } from "@/components/blog/post-list/use-blog-tag-stats";
 import { RssFeedLink } from "@/components/blog/rss-feed-link";
@@ -16,7 +20,6 @@ import { SeasonalEmoji } from "@/components/SeasonalEmoji";
 import { FadeIn } from "@/components/ui/fade-in";
 import { Toggle } from "@/components/ui/toggle";
 import type { BlogPost } from "@/lib/content";
-import { matchesSelection } from "@/lib/facets";
 import {
   toggleListParam,
   useListParam,
@@ -104,12 +107,8 @@ export function BlogPostList({ allPosts, ssrGeneratedAt }: BlogPostListProps) {
         post.title.toLowerCase().includes(search) ||
         post.description.toLowerCase().includes(search) ||
         post.tags?.some((t) => t.toLowerCase().includes(search));
-      const matchesTags = matchesSelection(selectedTags, (t) =>
-        post.tags?.includes(t)
-      );
-      const matchesPostTags = matchesSelection(selectedPostTags, (t) =>
-        post.postTags?.includes(t)
-      );
+      const matchesTags = inCategories(post, selectedTags);
+      const matchesPostTags = inPostTags(post, selectedPostTags);
       return matchesSearch && matchesTags && matchesPostTags;
     });
   }, [posts, search, selectedTags, selectedPostTags]);

@@ -8,6 +8,7 @@ import {
 } from "date-fns";
 import { useMemo } from "react";
 import type { BlogPost } from "@/lib/content";
+import { inCategories, inPostTags } from "./post-filters";
 
 // Posts grouped by day and the month grid for the calendar view.
 export function useBlogCalendarData(
@@ -37,15 +38,10 @@ export function useBlogCalendarData(
       return postsByDay;
     const map = new Map<string, BlogPost[]>();
     for (const [key, dayPosts] of postsByDay) {
-      const filtered = dayPosts.filter((post) => {
-        const matchesCat =
-          selectedTags.length === 0 ||
-          selectedTags.some((tag) => post.tags?.includes(tag));
-        const matchesPostTags =
-          selectedPostTags.length === 0 ||
-          selectedPostTags.some((tag) => post.postTags?.includes(tag));
-        return matchesCat && matchesPostTags;
-      });
+      const filtered = dayPosts.filter(
+        (post) =>
+          inCategories(post, selectedTags) && inPostTags(post, selectedPostTags)
+      );
       if (filtered.length > 0) map.set(key, filtered);
     }
     return map;
