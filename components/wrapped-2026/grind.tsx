@@ -5,7 +5,14 @@ import { formatDay, nf } from "@/lib/format";
 import type { CalendarDay } from "@/lib/wrapped-2026-contributions";
 import { CODE_STATS, GITHUB_PROFILE, LAST_YEAR } from "@/lib/wrapped-2026-data";
 import { summarise } from "./days";
-import { ChapterHead, CountUp, Delta, Rise, type Vars } from "./parts";
+import {
+  type BoardRow,
+  ChapterHead,
+  CountUp,
+  Rise,
+  Scoreboard,
+  type Vars,
+} from "./parts";
 import { TileMap } from "./tile-map";
 
 /* Chapter 3: GitHub. The year's calendar is laid out like a tile map, the best
@@ -22,13 +29,7 @@ export function Grind({ days }: { days: CalendarDay[] }) {
   const times = (contributions / last).toFixed(1);
   const lastBar: Vars = { "--w": `${(last / contributions) * 100}%` };
 
-  const board: {
-    label: string;
-    value: string;
-    was?: [number, number];
-    /** Small counts read better as "+16" than as "1.1x" */
-    plus?: boolean;
-  }[] = [
+  const board: BoardRow[] = [
     {
       label: "Public pull requests",
       value: nf.format(CODE_STATS.pullRequests),
@@ -137,27 +138,7 @@ export function Grind({ days }: { days: CalendarDay[] }) {
           <TileMap best={best} days={days} />
         </Rise>
 
-        <Rise className="u26-board">
-          <p className="u26-display u26-board-title">Scoreboard</p>
-          <dl>
-            {board.map((row) => (
-              <div className="u26-board-row" key={row.label}>
-                <dt>
-                  {row.label}
-                  {row.was ? (
-                    <Delta
-                      mode={row.plus ? "plus" : "times"}
-                      now={row.was[0]}
-                      then={row.was[1]}
-                    />
-                  ) : null}
-                </dt>
-                <i aria-hidden="true" />
-                <dd className="u26-num">{row.value}</dd>
-              </div>
-            ))}
-          </dl>
-        </Rise>
+        <Scoreboard rows={board} title="Scoreboard" />
       </div>
     </section>
   );

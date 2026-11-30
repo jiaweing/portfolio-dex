@@ -1,9 +1,10 @@
 import Image from "next/image";
 import Link from "next/link";
 import type { ReactNode } from "react";
-import { compact, MONTH_INITIALS, MONTH_NAMES, nf } from "@/lib/format";
+import { compact, MONTH_NAMES, nf } from "@/lib/format";
 import { LINKEDIN, THREADS, X_STATS } from "@/lib/wrapped-2026-data";
-import { ChapterHead, CountUp, Delta, Rise, type Vars } from "./parts";
+import { MonthBars } from "./month-bars";
+import { ChapterHead, CountUp, Delta, Rise } from "./parts";
 import type { PostTitle, SocialSeries } from "./types";
 
 /* Chapter 5: going live. An old set shows the year's posts month by month
@@ -103,26 +104,14 @@ function TvSet({
               <span>{nf.format(lastTotal)} in all of 2025</span>
             </p>
           ) : null}
-          <ol aria-label="Posts per month" className="u26-tv-bars">
-            {perMonth.map((n, i) => {
-              const vars: Vars = {
-                "--h": `${Math.max(3, (n / max) * 100)}%`,
-                "--i": i,
-              };
-              return (
-                <li
-                  aria-label={`${MONTH_NAMES[i]}: ${n}`}
-                  data-peak={i === peak}
-                  // biome-ignore lint/suspicious/noArrayIndexKey: months are positional
-                  key={i}
-                  style={vars}
-                >
-                  <i aria-hidden="true" />
-                  <span aria-hidden="true">{MONTH_INITIALS[i]}</span>
-                </li>
-              );
-            })}
-          </ol>
+          <MonthBars
+            className="u26-tv-bars"
+            describe={(i, n) => `${MONTH_NAMES[i]}: ${n}`}
+            floor={3}
+            label="Posts per month"
+            max={max}
+            values={perMonth}
+          />
         </div>
         <div aria-hidden="true" className="u26-tv-side">
           <i className="u26-tv-knob" />

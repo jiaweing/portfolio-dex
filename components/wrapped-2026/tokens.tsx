@@ -1,9 +1,16 @@
 "use client";
 
-import { formatDay, MONTH_INITIALS, MONTH_SHORT, nf } from "@/lib/format";
+import { formatDay, MONTH_NAMES, MONTH_SHORT, nf } from "@/lib/format";
 import type { CalendarDay } from "@/lib/wrapped-2026-contributions";
 import { CLAUDE_CLOUD, TOKSCALE } from "@/lib/wrapped-2026-data";
-import { ChapterHead, Rise, type Vars } from "./parts";
+import { MonthBars } from "./month-bars";
+import {
+  type BoardRow,
+  ChapterHead,
+  Rise,
+  Scoreboard,
+  type Vars,
+} from "./parts";
 import { type MapUnit, TileMap } from "./tile-map";
 import { TOKEN_DAYS, TOKEN_DAYS_START } from "./token-days";
 
@@ -54,49 +61,10 @@ const DAYS: CalendarDay[] = (() => {
 })();
 const BEST = DAYS.reduce((a, b) => (b.count > a.count ? b : a));
 
-/** Billions a month: the climb */
-function Climb() {
-  const max = Math.max(...PER_MONTH);
-  const peak = PER_MONTH.indexOf(max);
-  return (
-    <ol aria-label="Tokens a month in 2026" className="u26-climb">
-      {PER_MONTH.map((b, i) => {
-        const vars: Vars = {
-          "--h": `${Math.max(2, (b / max) * 100)}%`,
-          "--i": i,
-        };
-        return (
-          <li
-            aria-label={`${MONTH_SHORT[i]}: ${b} billion tokens`}
-            data-peak={i === peak}
-            key={MONTH_SHORT[i]}
-            style={vars}
-          >
-            <i aria-hidden="true" />
-            <span aria-hidden="true">{MONTH_INITIALS[i]}</span>
-          </li>
-        );
-      })}
-    </ol>
-  );
-}
-
 export function Tokens() {
   const max = Math.max(...PER_MONTH);
-  const peakMonth = [
-    "January",
-    "February",
-    "March",
-    "April",
-    "May",
-    "June",
-    "July",
-    "August",
-    "September",
-    "October",
-    "November",
-  ][PER_MONTH.indexOf(max)];
-  const stats: { label: string; value: string; word?: boolean }[] = [
+  const peakMonth = MONTH_NAMES[PER_MONTH.indexOf(max)];
+  const stats: BoardRow[] = [
     {
       label: `Busiest day, ${formatDay(TOKSCALE.peak.date)}`,
       value: abbreviateTokens(TOKSCALE.peak.tokens),
@@ -136,7 +104,15 @@ export function Tokens() {
             <p className="u26-num u26-xp-big u26-tokens-big">
               {abbreviateTokens(TOKSCALE.tokens2026)}
             </p>
-            <Climb />
+            {/* Billions a month: the climb */}
+            <MonthBars
+              className="u26-climb"
+              describe={(i, b) => `${MONTH_SHORT[i]}: ${b} billion tokens`}
+              floor={2}
+              label="Tokens a month in 2026"
+              max={max}
+              values={PER_MONTH}
+            />
             <p className="u26-hand u26-climb-note">
               from {PER_MONTH[0]}B in January to {max.toFixed(1)}B in{" "}
               {peakMonth}
@@ -154,19 +130,7 @@ export function Tokens() {
         </Rise>
 
         <div className="u26-tokens-grid">
-          <Rise className="u26-board">
-            <p className="u26-display u26-board-title">Loadout</p>
-            <dl>
-              {stats.map((row) => (
-                <div className="u26-board-row" key={row.label}>
-                  <dt>{row.label}</dt>
-                  <i aria-hidden="true" />
-                  <dd className={row.word ? "u26-board-word" : "u26-num"}>
-                    {row.value}
-                  </dd>
-                </div>
-              ))}
-            </dl>
+          <Scoreboard rows={stats} title="Loadout">
             <ul aria-label="Tools it counted" className="u26-tokens-tools">
               {TOKSCALE.tools.map((tool) => (
                 <li className="u26-tag" key={tool}>
@@ -174,7 +138,7 @@ export function Tokens() {
                 </li>
               ))}
             </ul>
-          </Rise>
+          </Scoreboard>
 
           <Rise className="u26-card u26-mix" delay={120}>
             <p className="u26-kicker">Where the tokens went</p>

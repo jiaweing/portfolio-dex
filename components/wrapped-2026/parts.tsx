@@ -152,6 +152,57 @@ export function Delta({
   );
 }
 
+/** One row of a scoreboard */
+export interface BoardRow {
+  label: string;
+  value: string;
+  /** This year's figure and 2025's, for a chip with the change */
+  was?: [number, number];
+  /** Small counts read better as "+16" than as "1.1x" */
+  plus?: boolean;
+  /** The value is a word, not a number */
+  word?: boolean;
+}
+
+/** A scoreboard: a title over rows of label, dotted leader and value, with
+    anything else the chapter adds underneath */
+export function Scoreboard({
+  title,
+  rows,
+  children,
+}: {
+  title: string;
+  rows: BoardRow[];
+  children?: ReactNode;
+}) {
+  return (
+    <Rise className="u26-board">
+      <p className="u26-display u26-board-title">{title}</p>
+      <dl>
+        {rows.map((row) => (
+          <div className="u26-board-row" key={row.label}>
+            <dt>
+              {row.label}
+              {row.was ? (
+                <Delta
+                  mode={row.plus ? "plus" : "times"}
+                  now={row.was[0]}
+                  then={row.was[1]}
+                />
+              ) : null}
+            </dt>
+            <i aria-hidden="true" />
+            <dd className={row.word ? "u26-board-word" : "u26-num"}>
+              {row.value}
+            </dd>
+          </div>
+        ))}
+      </dl>
+      {children}
+    </Rise>
+  );
+}
+
 /** A strip of words sliding sideways for ever */
 export function Ticker({
   words,
