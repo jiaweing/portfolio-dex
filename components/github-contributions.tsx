@@ -37,7 +37,7 @@ export function GitHubContributions({
 }) {
   const data = use(contributions);
   const { solid } = useContribPalette();
-  // Seasonal colours ride on CSS variables picked up in globals.css
+  // Seasonal colours ride on CSS variables picked up in app/styles/seasonal.css
   const seasonalStyle = solid
     ? ({
         "--contrib-1": solid[0],

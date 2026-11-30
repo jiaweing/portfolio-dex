@@ -1,0 +1,97 @@
+@media (max-width: 900px) {
+  .u26-hero {
+    --mw: clamp(430px, 118vw, 700px);
+    --cx: 50%;
+  }
+
+  .u26-poster {
+    min-height: 0;
+    padding-top: 92px;
+    padding-bottom: 0;
+  }
+
+  .u26-hero-inner {
+    align-content: start;
+    padding-bottom: calc(var(--mw) * 0.86);
+  }
+
+  .u26-title {
+    font-size: clamp(2.6rem, 13.2vw, 6rem);
+  }
+
+  .u26-clouds {
+    bottom: 10px;
+    height: 300px;
+  }
+
+  .u26-cloud--a {
+    bottom: calc(var(--mw) * 0.66);
+    left: -34px;
+  }
+
+  .u26-cloud--b {
+    right: -30px;
+    bottom: calc(var(--mw) * 0.5);
+    left: auto;
+  }
+
+  .u26-cloud--front {
+    display: none;
+  }
+
+  /* Keep the planes down in the art, clear of the lockup */
+  .u26-plane {
+    margin-top: 36vh;
+  }
+
+  /* The scene is wider than a phone, so the sign is placed from the screen edge,
+     on the right where the site avatar does not sit on it */
+  .u26-sign {
+    right: calc(50% - 50vw + 16px);
+    bottom: 132px;
+    left: auto;
+    rotate: 4deg;
+  }
+
+  .u26-stubs {
+    margin-top: 0;
+    padding-top: 18px;
+    padding-bottom: 8px;
+  }
+
+  .u26-stub-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+  }
+
+  .u26-stub {
+    grid-template-columns: 1fr;
+    gap: 6px;
+  }
+
+  .u26-stub-num {
+    grid-row: auto;
+    width: 40px;
+  }
+}
+
+@media (max-width: 640px) {
+  /* Sized so the longest one-word title, MATCHMAKING, fits a phone */
+  .u26-chapter-title {
+    font-size: clamp(1.5rem, 8.2vw, 2.6rem);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .u26 *,
+  .u26 *::before,
+  .u26 *::after {
+    animation: none !important;
+    transition-duration: 1ms !important;
+  }
+
+  .u26-rise {
+    opacity: 1;
+    translate: 0 0;
+  }
+}

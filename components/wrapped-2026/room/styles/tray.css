@@ -1,0 +1,121 @@
+/* ---------- The tray of finds ---------- */
+
+.u26-room-tray {
+  position: absolute;
+  bottom: 14px;
+  left: 50%;
+  z-index: 4;
+  max-width: calc(100% - 16px);
+  translate: -50% 0;
+}
+
+.u26-room-tray ol {
+  display: grid;
+  grid-template-columns: repeat(14, 44px);
+  gap: 8px;
+  margin: 0;
+  padding: 8px;
+  list-style: none;
+  background: color-mix(in oklch, var(--bg) 82%, transparent);
+  border: 2.5px solid var(--line);
+  border-radius: 28px;
+}
+
+.u26-room-slot {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  color: var(--grey-fg);
+  font-family: var(--font-u26-display), "Arial Black", sans-serif;
+  font-size: 1.05rem;
+  cursor: pointer;
+  background: var(--grey);
+  border: 2.5px dashed var(--grey-fg);
+  border-radius: 18px;
+  transition:
+    translate 140ms ease,
+    box-shadow 140ms ease;
+}
+
+.u26-room-slot svg {
+  width: 26px;
+  height: 26px;
+}
+
+.u26-room-slot[data-have="true"] {
+  color: var(--ink);
+  background: var(--accent);
+  border: 2.5px solid var(--ink);
+  box-shadow: 2px 2px 0 var(--shade-2);
+  animation: u26-room-pop 420ms cubic-bezier(0.2, 1.5, 0.4, 1);
+}
+
+.u26-room-slot:hover,
+.u26-room-slot[aria-current="true"] {
+  translate: 0 -4px;
+}
+
+.u26-room-slot[data-have="true"]:hover,
+.u26-room-slot[data-have="true"][aria-current="true"] {
+  box-shadow: 3px 5px 0 var(--shade-2);
+}
+
+@keyframes u26-room-pop {
+  from {
+    scale: 0.4;
+    rotate: -20deg;
+  }
+}
+
+/* ---------- When the room cannot be drawn ---------- */
+
+.u26-room-plain {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  display: grid;
+  gap: 14px;
+  align-content: start;
+  justify-items: start;
+  padding: 96px max(20px, calc((100% - 920px) / 2)) 48px;
+  overflow-y: auto;
+  background: var(--bg);
+}
+
+.u26-room-plain h2 {
+  margin: 0;
+  font-size: clamp(1.8rem, 5vw, 3rem);
+}
+
+.u26-room-plain > p {
+  margin: 0;
+}
+
+.u26-room-plain ul {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 380px), 1fr));
+  gap: 18px;
+  width: 100%;
+  margin: 14px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.u26-room-plain li {
+  display: flex;
+  gap: 14px;
+  align-items: flex-start;
+  padding: 16px;
+}
+
+.u26-room-plain li p,
+.u26-room-plain li h3 {
+  margin: 0;
+}
+
+.u26-room-plain li h3 {
+  margin-block: 2px 4px;
+  font-size: 1.15rem;
+}

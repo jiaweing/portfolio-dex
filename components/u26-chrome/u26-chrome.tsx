@@ -8,13 +8,20 @@ import {
   useSeasonalEffect,
 } from "@/hooks/use-seasonal-effect";
 import { currentSeason, SEASON_EFFECT } from "@/lib/seasons";
-import "./u26-chrome.css";
+// The chrome styles, one sheet per piece. The order here is the cascade
+// order, so keep it, and keep u26-xmas.css after them.
+import "./styles/palette.css";
+import "./styles/header.css";
+import "./styles/panels.css";
+import "./styles/footer.css";
+import "./styles/bottom-bar.css";
+import "./styles/drag-and-toasts.css";
 import "./u26-xmas.css";
 
 // The header controls, the search dialog and the egg menu live in the root
 // layout and portal to <body>, outside the page's .u26 root. While the 2026
-// page is open, <body> carries a class and the page fonts, so u26-chrome.css
-// can dress them in the same print. Leaving the page takes both off again,
+// page is open, <body> carries a class and the page fonts, so the sheets in
+// styles/ can dress them in the same print. Leaving the page takes both off again,
 // so every other page keeps the normal site look.
 const CLASSES = ["u26-chrome", display.variable, body.variable, hand.variable];
 

@@ -1,0 +1,112 @@
+/* 2026 Wrapped: the year told with the art direction of a game's big launch
+   page. A screen-printed poster world: warm ink and cream paper, with the
+   seven stops of the 2026 gradient as spot inks, and the whole gradient kept
+   for holographic foil on the rarest things. Light theme is the day print,
+   dark theme the night print. Every class is prefixed u26-. */
+
+.u26 {
+  /* The seven spot inks: the stops of the 2026 gradient */
+  --amber: oklch(0.831 0.139 72);
+  --pink: oklch(0.699 0.226 351.9);
+  --magenta: oklch(0.674 0.289 320.6);
+  --indigo: oklch(0.649 0.189 276);
+  --cyan: oklch(0.878 0.138 202.9);
+  --green: oklch(0.896 0.184 152.9);
+  --lime: oklch(0.938 0.2 122.8);
+  --foil-stops:
+    var(--amber) 0%, var(--pink) 14%, var(--magenta) 29%, var(--indigo) 43%,
+    var(--cyan) 57%, var(--green) 71%, var(--lime) 86%, var(--amber) 100%;
+  /* The colour of the year, exactly as picked */
+  --foil:
+    radial-gradient(
+      120% 95% at 50% 12%,
+      rgba(255, 255, 255, 0.32) 0%,
+      rgba(255, 255, 255, 0.08) 40%,
+      rgba(255, 255, 255, 0) 58%
+    ), linear-gradient(90deg in oklch, var(--foil-stops));
+
+  /* The sunburst: one ray for each spot ink */
+  --rays: repeating-conic-gradient(
+    from 0deg,
+    var(--amber) 0deg 5.4deg,
+    transparent 5.4deg 12.857deg,
+    var(--pink) 12.857deg 18.257deg,
+    transparent 18.257deg 25.714deg,
+    var(--magenta) 25.714deg 31.114deg,
+    transparent 31.114deg 38.571deg,
+    var(--indigo) 38.571deg 43.971deg,
+    transparent 43.971deg 51.428deg,
+    var(--cyan) 51.428deg 56.828deg,
+    transparent 56.828deg 64.285deg,
+    var(--green) 64.285deg 69.685deg,
+    transparent 69.685deg 77.142deg,
+    var(--lime) 77.142deg 82.542deg,
+    transparent 82.542deg 90deg
+  );
+
+  --ink: oklch(0.2 0.02 62);
+  --ink-2: oklch(0.255 0.022 62);
+  --ink-3: oklch(0.32 0.024 62);
+  --paper: oklch(0.955 0.032 88);
+  --paper-2: oklch(0.915 0.042 86);
+  --paper-3: oklch(0.985 0.016 90);
+
+  /* Day print */
+  --bg: var(--paper);
+  --bg-2: var(--paper-2);
+  --card: var(--paper-3);
+  --fg: var(--ink);
+  --fg-dim: oklch(0.43 0.03 62);
+  --line: var(--ink);
+  --shade: var(--ink);
+  /* The shadow under things that are already a spot colour */
+  --shade-2: var(--ink);
+  --grey: oklch(0.86 0.008 250);
+  --grey-2: oklch(0.78 0.01 250);
+  --grey-fg: oklch(0.45 0.012 250);
+  --accent: var(--pink);
+  --dot: color-mix(in oklch, var(--ink) 14%, transparent);
+
+  position: relative;
+  /* The site layout pads its pages; this page starts at the very top */
+  margin-top: -104px;
+  overflow-x: clip;
+  color: var(--fg);
+  font-family: var(--font-u26-body), ui-sans-serif, system-ui, sans-serif;
+  font-size: 17px;
+  line-height: 1.55;
+  background: var(--bg);
+}
+
+.dark .u26 {
+  /* Night print */
+  --bg: var(--ink);
+  --bg-2: var(--ink-2);
+  --card: var(--ink-2);
+  --fg: var(--paper);
+  --fg-dim: oklch(0.8 0.03 86);
+  --line: var(--paper);
+  --shade: var(--accent);
+  --shade-2: var(--paper);
+  --grey: oklch(0.3 0.008 250);
+  --grey-2: oklch(0.37 0.01 250);
+  --grey-fg: oklch(0.72 0.012 250);
+  --dot: color-mix(in oklch, var(--paper) 12%, transparent);
+}
+
+/* The site fades its pages into the theme background at the top and bottom
+   edges; this page has its own backdrop */
+body:has(.u26) .site-edge-blur {
+  display: none;
+}
+
+.u26 *,
+.u26 *::before,
+.u26 *::after {
+  box-sizing: border-box;
+}
+
+.u26 ::selection {
+  color: var(--ink);
+  background: var(--lime);
+}

@@ -1,0 +1,216 @@
+/* ---------- Live events ---------- */
+
+/* While one has the room, the interface steps back and nothing can be
+   pressed but the room itself, which skips it */
+.u26-room-bar,
+.u26-room-tray,
+.u26-room-hint {
+  transition: opacity 420ms ease;
+}
+
+/* The way to ask for one: a paper pill tucked under the way out */
+.u26-room-ask {
+  position: absolute;
+  top: 70px;
+  left: 18px;
+  z-index: 4;
+  display: inline-flex;
+  gap: 0.5em;
+  align-items: center;
+  padding: 0.36em 0.85em 0.36em 0.6em;
+  color: var(--ink);
+  font-family: inherit;
+  font-size: 0.82rem;
+  font-weight: 800;
+  white-space: nowrap;
+  cursor: pointer;
+  background: var(--amber, var(--paper-3));
+  border: 2.5px solid var(--ink);
+  border-radius: 999px;
+  box-shadow: 3px 3px 0 var(--ink);
+  transition:
+    translate 140ms ease,
+    box-shadow 140ms ease,
+    opacity 420ms ease;
+}
+
+.u26-room-ask svg {
+  flex: none;
+  width: 20px;
+  height: 20px;
+  transition: rotate 320ms cubic-bezier(0.3, 1.5, 0.5, 1);
+}
+
+.u26-room-ask:hover svg {
+  rotate: 99deg;
+}
+
+.u26-room-ask:active {
+  translate: 2px 2px;
+  box-shadow: 1px 1px 0 var(--ink);
+}
+
+.u26-room[data-live] .u26-room-ask,
+.u26-room[data-live] .u26-room-bar,
+.u26-room[data-live] .u26-room-tray,
+.u26-room[data-live] .u26-room-hint,
+.u26-room[data-live] .u26-room-label {
+  pointer-events: none;
+  opacity: 0;
+}
+
+.u26-room-live-veil {
+  position: absolute;
+  inset: 0;
+  z-index: 6;
+  padding: 0;
+  cursor: default;
+  background: none;
+  border: 0;
+  outline: none;
+}
+
+.u26-room[data-live-step="body"] .u26-room-live-veil {
+  cursor: pointer;
+}
+
+.u26-room-live-dot {
+  flex: none;
+  width: 0.72em;
+  height: 0.72em;
+  background: oklch(0.66 0.23 27);
+  border: 2px solid var(--ink);
+  border-radius: 50%;
+  animation: u26-room-live-dot 1.6s ease-in-out infinite;
+}
+
+@keyframes u26-room-live-dot {
+  50% {
+    scale: 0.72;
+  }
+}
+
+.u26-room-live-cap {
+  position: absolute;
+  top: 18px;
+  left: 50%;
+  z-index: 7;
+  display: flex;
+  gap: 0.55em;
+  align-items: center;
+  margin: 0;
+  padding: 0.42em 1.05em 0.46em 0.8em;
+  font-family: var(--font-u26-display), sans-serif;
+  font-size: 1rem;
+  line-height: 1.1;
+  color: var(--ink);
+  text-transform: uppercase;
+  white-space: nowrap;
+  pointer-events: none;
+  background: var(--paper-3);
+  border: 2.5px solid var(--ink);
+  border-radius: 999px;
+  box-shadow: 4px 4px 0 var(--ink);
+  translate: -50% 0;
+  animation: u26-room-toast-in 420ms cubic-bezier(0.3, 1.5, 0.5, 1) both;
+}
+
+.u26-room-live-cap span {
+  font-size: 0.78em;
+  letter-spacing: 0.08em;
+  opacity: 0.62;
+}
+
+.u26-room-live-cap b {
+  font-weight: inherit;
+}
+
+.u26-room-live-skip {
+  position: absolute;
+  /* Clear of the site's own little pill at the bottom of the screen */
+  bottom: 62px;
+  left: 50%;
+  z-index: 7;
+  margin: 0;
+  padding: 0.2em 0.9em 0.3em;
+  font-size: 1.15rem;
+  color: var(--ink);
+  white-space: nowrap;
+  pointer-events: none;
+  background: var(--paper-3);
+  border: 2px solid var(--ink);
+  border-radius: 999px;
+  translate: -50% 0;
+  animation: u26-room-toast-in 420ms 900ms cubic-bezier(0.3, 1.5, 0.5, 1) both;
+}
+
+/* Adrift: the paper behind the room turns to night sky, printed the same
+   way: flat ink, halftone, and stars as dots of the spot colours */
+.u26-room-space {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background-color: oklch(0.2 0.06 268);
+  background-image:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='520' height='520'%3E%3Ccircle cx='62' cy='124' r='3.4' fill='%23fff7e0'/%3E%3Ccircle cx='407' cy='403' r='2.6' fill='%23f5bf6a'/%3E%3Ccircle cx='405' cy='110' r='3' fill='%2382e6f2'/%3E%3Ccircle cx='211' cy='324' r='2.2' fill='%23fff7e0'/%3E%3Ccircle cx='157' cy='460' r='3.2' fill='%23d9f56b'/%3E%3Ccircle cx='317' cy='213' r='1.9' fill='%23fff7e0'/%3E%3Ccircle cx='492' cy='262' r='2.4' fill='%23ff6fb0'/%3E%3Ccircle cx='40' cy='370' r='2' fill='%2382e6f2'/%3E%3Ccircle cx='278' cy='42' r='2.6' fill='%23fff7e0'/%3E%3C/svg%3E"),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='330' height='330'%3E%3Cg fill='%23fff7e0' fill-opacity='.7'%3E%3Ccircle cx='87' cy='212' r='1.3'/%3E%3Ccircle cx='47' cy='284' r='1.6'/%3E%3Ccircle cx='133' cy='56' r='1.2'/%3E%3Ccircle cx='213' cy='35' r='1.5'/%3E%3Ccircle cx='158' cy='224' r='1.1'/%3E%3Ccircle cx='288' cy='170' r='1.6'/%3E%3Ccircle cx='252' cy='294' r='1.2'/%3E%3Ccircle cx='22' cy='104' r='1.1'/%3E%3C/g%3E%3C/svg%3E"),
+    radial-gradient(oklch(0.34 0.09 262 / 0.9) 1.3px, transparent 1.7px),
+    radial-gradient(
+      ellipse 75% 60% at 50% 62%,
+      oklch(0.4 0.12 248) 0%,
+      oklch(0.28 0.09 258) 45%,
+      transparent 78%
+    );
+  background-size:
+    520px 520px,
+    330px 330px,
+    14px 14px,
+    100% 100%;
+  opacity: 0;
+  transition: opacity 1.6s ease;
+  animation: u26-room-space 60s linear infinite paused;
+}
+
+.u26-room[data-live="drift"][data-live-step="body"] .u26-room-space {
+  opacity: 1;
+  animation-play-state: running;
+}
+
+@keyframes u26-room-space {
+  to {
+    background-position:
+      -520px 0,
+      -660px 0,
+      0 0,
+      0 0;
+  }
+}
+
+@media (max-width: 899px) {
+  .u26-room-ask {
+    top: 60px;
+    left: 12px;
+    font-size: 0.78rem;
+  }
+
+  .u26-room-live-cap {
+    top: 14px;
+    font-size: 0.86rem;
+  }
+
+  .u26-room-live-skip {
+    bottom: 58px;
+    font-size: 1.05rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .u26-room-ask svg {
+    transition: none;
+  }
+
+  .u26-room-live-dot,
+  .u26-room-space {
+    animation: none;
+  }
+}

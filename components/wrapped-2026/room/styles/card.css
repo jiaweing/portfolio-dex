@@ -1,0 +1,203 @@
+/* ---------- The card for a find ---------- */
+
+.u26-room-card {
+  position: absolute;
+  top: 50%;
+  left: 24px;
+  z-index: 5;
+  display: grid;
+  gap: 14px;
+  width: min(400px, 36vw);
+  max-height: calc(100% - 210px);
+  padding: 22px 22px 24px;
+  overflow: visible;
+  translate: 0 -50%;
+  animation: u26-room-card-in 380ms cubic-bezier(0.2, 0.9, 0.25, 1.15) both;
+}
+
+@keyframes u26-room-card-in {
+  from {
+    opacity: 0;
+    transform: translateX(-28px) rotate(-2deg);
+  }
+}
+
+/* The rarest finds carry a band of the year's foil. It is a sheet the size
+   of the card, shown only along the top, so it follows the round corners. */
+.u26-room-card--foil::before {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  content: "";
+  background:
+    linear-gradient(
+      transparent 11px,
+      var(--line) 11px 13.5px,
+      transparent 13.5px
+    ), var(--foil);
+  background-size:
+    100% 100%,
+    100% 100%,
+    400% 100%;
+  border-radius: 23.5px;
+  mask-image: linear-gradient(#000 13.5px, transparent 13.5px);
+  animation: u26-room-foil-band 18s linear infinite;
+}
+
+@keyframes u26-room-foil-band {
+  to {
+    background-position:
+      0 0,
+      0 0,
+      133.333% 0;
+  }
+}
+
+.u26-room-card--foil {
+  padding-top: 30px;
+}
+
+.u26-room-card-top {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+}
+
+.u26-room-card-top .u26-kicker {
+  flex: 1;
+}
+
+.u26-room-x {
+  width: 36px;
+  height: 36px;
+}
+
+.u26-room-x svg {
+  width: 18px;
+  height: 18px;
+}
+
+.u26-room-card-head {
+  display: flex;
+  gap: 14px;
+  align-items: center;
+}
+
+.u26-room-pin {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 56px;
+  height: 56px;
+  color: var(--ink);
+  background: var(--accent);
+  border: 2.5px solid var(--ink);
+  border-radius: 20px;
+  box-shadow: 3px 3px 0 var(--shade-2);
+  rotate: -4deg;
+}
+
+.u26-room-pin svg {
+  width: 32px;
+  height: 32px;
+}
+
+.u26-room-thing {
+  margin: 0 0 2px;
+  color: var(--fg-dim);
+  font-size: 1.15rem;
+}
+
+.u26-room-title {
+  margin: 0;
+  font-size: clamp(1.15rem, 1.7vw, 1.42rem);
+  line-height: 1.04;
+  overflow-wrap: anywhere;
+  text-wrap: balance;
+}
+
+.u26-room-body {
+  margin: 0;
+  font-weight: 500;
+}
+
+.u26-room-stats {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(96px, 1fr));
+  gap: 10px 14px;
+  margin: 0;
+  padding: 12px 0 0;
+  border-top: 2.5px dashed var(--line);
+}
+
+.u26-room-stats div {
+  display: grid;
+  gap: 2px;
+}
+
+.u26-room-stats dd {
+  margin: 0;
+  font-size: 1.45rem;
+}
+
+.u26-room-stats dt {
+  color: var(--fg-dim);
+  font-size: 0.8rem;
+  font-weight: 700;
+  line-height: 1.2;
+}
+
+.u26-room-card-foot {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 4px;
+}
+
+.u26-room-card-foot .u26-btn {
+  padding: 0.6em 1em;
+  font-family: inherit;
+  font-size: 0.92rem;
+}
+
+.dark .u26 .u26-room-card-foot .u26-btn {
+  --btn-shade: var(--paper);
+}
+
+.u26-room-stamp {
+  position: absolute;
+  top: -16px;
+  right: 54px;
+  padding: 0.3em 0.95em;
+  color: var(--ink);
+  font-family: var(--font-u26-display), "Arial Black", sans-serif;
+  font-size: 0.86rem;
+  text-transform: uppercase;
+  background: var(--lime);
+  border: 2.5px solid var(--ink);
+  border-radius: 999px;
+  box-shadow: 3px 3px 0 var(--ink);
+  rotate: 6deg;
+  animation: u26-room-stamp 460ms 160ms cubic-bezier(0.2, 1.4, 0.4, 1) both;
+}
+
+@keyframes u26-room-stamp {
+  from {
+    opacity: 0;
+    scale: 2.4;
+    rotate: -14deg;
+  }
+}
+
+.u26-room-done h2 {
+  margin: 0;
+  font-size: 2.6rem;
+}
+
+.u26-room-done p {
+  margin: 0;
+}
+
+.u26-room-done .u26-tag {
+  justify-self: start;
+}

@@ -1,0 +1,273 @@
+/* ---------- Side quest: tokens burned ---------- */
+
+.u26-tokens-big {
+  margin-bottom: 18px;
+  font-size: clamp(3.8rem, 13vw, 9.5rem);
+}
+
+/* The climb: a bar for each month, the peak in foil */
+.u26-climb {
+  display: grid;
+  grid-template-columns: repeat(11, minmax(0, 1fr));
+  gap: 6px;
+  align-items: end;
+  max-width: 640px;
+  height: 120px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.u26-climb li {
+  display: grid;
+  grid-template-rows: 1fr auto;
+  gap: 6px;
+  height: 100%;
+}
+
+.u26-climb i {
+  align-self: end;
+  height: var(--h);
+  background: var(--card);
+  border: 2.5px solid var(--line);
+  border-radius: 8px 8px 4px 4px;
+  transform-origin: bottom;
+  animation: u26-climb-up 700ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  animation-delay: calc(var(--i) * 50ms);
+}
+
+.u26-climb li[data-peak="true"] i {
+  background: var(--foil);
+  background-size:
+    100% 100%,
+    400% 100%;
+  animation:
+    u26-climb-up 700ms cubic-bezier(0.2, 0.8, 0.2, 1) both,
+    u26-foil-drift 18s linear infinite;
+  animation-delay: calc(var(--i) * 50ms), 0s;
+}
+
+.u26-climb span {
+  color: var(--fg-dim);
+  font-size: 0.75rem;
+  font-weight: 800;
+  text-align: center;
+}
+
+@keyframes u26-climb-up {
+  from {
+    scale: 1 0;
+  }
+}
+
+.u26-climb-note {
+  margin: 10px 0 0;
+  color: var(--fg-dim);
+  font-size: 1.3rem;
+  rotate: -1deg;
+}
+
+.u26-tokens-rank .u26-times-big {
+  font-size: clamp(2.4rem, 6vw, 4.2rem);
+}
+
+.u26-tokens-grid .u26-board dl {
+  grid-template-columns: 1fr;
+}
+
+.u26-board-word {
+  font-weight: 800;
+  font-size: 1.05rem;
+  overflow-wrap: anywhere;
+}
+
+.u26-tokens-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+  gap: 24px;
+  align-items: start;
+  margin-top: 36px;
+}
+
+.u26-tokens-grid .u26-board {
+  margin-top: 0;
+}
+
+.u26-tokens-tools {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 16px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.u26-tokens-tools .u26-tag {
+  font-size: 0.78rem;
+}
+
+/* How the tokens split: one long bar, each part in an ink */
+.u26-mix {
+  padding: 22px 24px;
+}
+
+.u26-mix-head {
+  margin: 6px 0 16px;
+  font-size: 1.05rem;
+  line-height: 1.4;
+}
+
+.u26-mix-head b {
+  font-size: 1.6rem;
+}
+
+.u26-mix-bar {
+  display: flex;
+  height: 30px;
+  overflow: hidden;
+  border: 2.5px solid var(--line);
+  border-radius: 999px;
+}
+
+.u26-mix-bar i,
+.u26-mix-key i {
+  background: var(--mix);
+}
+
+.u26-mix-bar i {
+  flex: none;
+  width: var(--w);
+  border-right: 2px solid var(--line);
+}
+
+.u26-mix-bar i:last-child {
+  border-right: 0;
+}
+
+.u26-mix-bar i,
+.u26-mix-key li {
+  --mix: var(--amber);
+}
+
+.u26-mix-bar i:nth-child(2),
+.u26-mix-key li:nth-child(2) {
+  --mix: var(--pink);
+}
+
+.u26-mix-bar i:nth-child(3),
+.u26-mix-key li:nth-child(3) {
+  --mix: var(--cyan);
+}
+
+.u26-mix-bar i:nth-child(4),
+.u26-mix-key li:nth-child(4) {
+  --mix: var(--lime);
+}
+
+.u26-mix-bar i:nth-child(5),
+.u26-mix-key li:nth-child(5) {
+  --mix: var(--indigo);
+}
+
+.u26-mix-key {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 16px;
+  margin: 14px 0 0;
+  padding: 0;
+  font-size: 0.85rem;
+  list-style: none;
+}
+
+.u26-mix-key li {
+  display: inline-flex;
+  gap: 6px;
+  align-items: center;
+}
+
+.u26-mix-key i {
+  width: 12px;
+  height: 12px;
+  border: 2px solid var(--line);
+  border-radius: 4px;
+}
+
+/* Two meters side by side, never summed */
+.u26-meters {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 24px;
+  margin-top: 28px;
+}
+
+.u26-meter {
+  padding: 22px 24px 24px;
+}
+
+.u26-meter-big {
+  margin: 6px 0 4px;
+  font-size: clamp(2.6rem, 6vw, 4rem);
+  line-height: 1;
+}
+
+.u26-meter-line {
+  margin: 0;
+  font-weight: 700;
+}
+
+.u26-meter-small {
+  margin: 10px 0 0;
+  font-size: 0.85rem;
+  line-height: 1.4;
+}
+
+.u26-meter--cloud {
+  background: color-mix(in oklch, var(--card) 82%, var(--amber));
+}
+
+.u26-tokens-link {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px 16px;
+  align-items: center;
+  margin: 30px 0 0;
+}
+
+.u26-tokens-link .u26-dim {
+  font-size: 0.85rem;
+}
+
+@media (max-width: 860px) {
+  .u26-tokens-grid,
+  .u26-meters {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .u26-climb i {
+    animation: none;
+  }
+}
+
+@media (max-width: 640px) {
+  /* The token count is wider than the contributions: the sticker drops
+     below the climb instead of sitting on the number */
+  .u26-tokens-rank {
+    position: relative;
+    top: auto;
+    right: auto;
+    align-self: flex-end;
+    width: 132px;
+    margin-top: -6px;
+  }
+
+  .u26-tokens-rank .u26-times-big {
+    font-size: 1.6rem;
+  }
+
+  .u26-board-word {
+    font-size: 0.9rem;
+    white-space: nowrap;
+  }
+}

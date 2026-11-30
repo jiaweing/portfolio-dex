@@ -1,5 +1,22 @@
-import "./u26.css";
-import "./u26-chapters.css";
+import "./u26/base.css";
+import "./u26/type-layout.css";
+import "./u26/pieces.css";
+import "./u26/hero.css";
+import "./u26/hero-front.css";
+import "./u26/responsive.css";
+// The chapter styles, one sheet per chapter. The order here is the cascade
+// order, so keep it.
+import "./u26-chapters/queue.css";
+import "./u26-chapters/founder.css";
+import "./u26-chapters/grind.css";
+import "./u26-chapters/drops.css";
+import "./u26-chapters/live.css";
+import "./u26-chapters/recap-end-trail.css";
+import "./u26-chapters/narrow.css";
+import "./u26-chapters/sequel-stats-builds.css";
+import "./u26-chapters/sequel.css";
+import "./u26-chapters/room-model.css";
+import "./u26-chapters/tokens.css";
 import { CODE_STATS } from "@/lib/wrapped-2026-data";
 import { Broadcast } from "./broadcast";
 import { Drops } from "./drops";

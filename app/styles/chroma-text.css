@@ -1,0 +1,104 @@
+/* Chroma text sweep animation (ported from diabrowser.com) */
+.chroma-text {
+  /* rainbow strictly in middle third (33%–67%), outer thirds pure muted */
+  background: linear-gradient(
+    90deg,
+    var(--muted-foreground) 0%,
+    var(--muted-foreground) 33.33%,
+    #c679c4 40%,
+    #fa3d1d 45%,
+    #ffb005 50%,
+    #e1e1fe 55%,
+    #0358f7 60%,
+    var(--muted-foreground) 66.67%,
+    var(--muted-foreground) 100%
+  );
+  background-size: 300% auto;
+  background-position: right center;
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  will-change: background-position;
+}
+
+.chroma-text-animate {
+  animation: chroma-shimmer 6s ease-in-out 1.5s infinite;
+}
+
+@keyframes chroma-shimmer {
+  0% {
+    background-position: right center;
+  }
+  42% {
+    background-position: left center;
+    animation-timing-function: steps(1);
+  }
+  43% {
+    background-position: right center;
+  }
+  100% {
+    background-position: right center;
+  }
+}
+
+.chroma-text-out {
+  --chroma-base: #000000;
+  background-image:
+    linear-gradient(
+      90deg,
+      transparent 0,
+      transparent 33.33%,
+      #c679c4 40%,
+      #fa3d1d 45%,
+      #ffb005 50%,
+      #e1e1fe 55%,
+      #0358f7 60%,
+      var(--chroma-base) 66.67%,
+      var(--chroma-base)
+    ),
+    linear-gradient(
+      270deg,
+      transparent 0,
+      transparent 33.33%,
+      #c679c4 40%,
+      #fa3d1d 45%,
+      #ffb005 50%,
+      #e1e1fe 55%,
+      #0358f7 60%,
+      var(--chroma-base) 66.67%,
+      var(--chroma-base)
+    );
+  background-size:
+    300% 100%,
+    300% 100%;
+  background-position:
+    100% 0,
+    100% 0;
+  background-blend-mode: normal;
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  color: transparent;
+  will-change: background-position;
+}
+
+.dark .chroma-text-out {
+  --chroma-base: #ffffff;
+}
+
+.chroma-text-out-animate {
+  animation: chroma-expand-bidirectional 0.85s ease-in-out 0.6s forwards;
+}
+
+@keyframes chroma-expand-bidirectional {
+  0% {
+    background-position:
+      100% 0,
+      100% 0;
+  }
+  to {
+    background-position:
+      0 0,
+      0 0;
+  }
+}
