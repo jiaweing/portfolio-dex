@@ -1,5 +1,5 @@
 import type { WrappedData } from "../../../types";
-import type { LiveName, LiveStep } from "../../live";
+import type { LiveBeat, LiveName, LiveStep } from "../../live";
 import type { Fonts } from "../screens";
 import type { Cue } from "../sound";
 
@@ -30,6 +30,8 @@ export interface RoomOptions {
   souvenirs?: LiveName[];
   /** A live event got going, began to wind up, or is over */
   onLive?: (step: LiveStep, name: LiveName) => void;
+  /** A moment of a live event: a word to stamp over the room, a sound */
+  onLiveBeat?: (beat: LiveBeat, name: LiveName) => void;
 }
 
 /** Where the miniature sits on the canvas, in CSS pixels */

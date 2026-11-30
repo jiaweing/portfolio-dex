@@ -65,8 +65,16 @@ export interface LiveNow {
   asked: boolean;
 }
 
+/** A word stamped across the room as an event goes along */
+export interface LiveCall {
+  key: number;
+  text: string;
+  /** A number of the countdown, which is set bigger than a word */
+  count: boolean;
+}
+
 /** The room's music steps back for an event, a little longer than any lasts */
-export const LIVE_DUCK = { level: 0.4, ms: 34_000 };
+export const LIVE_DUCK = { level: 0.3, ms: 28_000 };
 
 /** ?figures=all shows where every figure hides, for checking them */
 export const revealFigures = () =>
