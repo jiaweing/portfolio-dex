@@ -13,9 +13,11 @@ import { currentSeason, SEASON_EFFECT } from "@/lib/seasons";
 import "./styles/palette.css";
 import "./styles/header.css";
 import "./styles/panels.css";
+import "./styles/paper-strip.css";
 import "./styles/footer.css";
 import "./styles/bottom-bar.css";
-import "./styles/drag-and-toasts.css";
+import "./styles/no-drag.css";
+import "./styles/toasts.css";
 import "./u26-xmas.css";
 
 // The header controls, the search dialog and the egg menu live in the root

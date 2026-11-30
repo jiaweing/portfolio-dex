@@ -1,19 +1,23 @@
 import "./u26/base.css";
-import "./u26/type-layout.css";
+import "./u26/type.css";
+import "./u26/layout.css";
 import "./u26/pieces.css";
 import "./u26/hero.css";
 import "./u26/hero-front.css";
 import "./u26/responsive.css";
-// The chapter styles, one sheet per chapter. The order here is the cascade
-// order, so keep it.
+// The chapter styles, one sheet per chapter or page piece. The order here is
+// the cascade order, so keep it.
 import "./u26-chapters/queue.css";
 import "./u26-chapters/founder.css";
 import "./u26-chapters/grind.css";
 import "./u26-chapters/drops.css";
 import "./u26-chapters/live.css";
-import "./u26-chapters/recap-end-trail.css";
+import "./u26-chapters/recap.css";
+import "./u26-chapters/end.css";
+import "./u26-chapters/trail.css";
 import "./u26-chapters/narrow.css";
-import "./u26-chapters/sequel-stats-builds.css";
+import "./u26-chapters/sequel-stats.css";
+import "./u26-chapters/builds.css";
 import "./u26-chapters/sequel.css";
 import "./u26-chapters/room-model.css";
 import "./u26-chapters/tokens.css";

@@ -156,16 +156,6 @@
   visibility: hidden;
 }
 
-.u26-item-frame.u26-foil {
-  background: var(--foil);
-  background-size:
-    100% 100%,
-    300% 100%;
-  background-position:
-    0 0,
-    calc(var(--mx, 0.5) * 100%) 0;
-}
-
 .u26-item-back {
   position: absolute;
   inset: 0;

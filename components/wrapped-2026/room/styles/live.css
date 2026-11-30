@@ -18,16 +18,11 @@
   gap: 0.5em;
   align-items: center;
   padding: 0.36em 0.85em 0.36em 0.6em;
-  color: var(--ink);
   font-family: inherit;
   font-size: 0.82rem;
   font-weight: 800;
-  white-space: nowrap;
   cursor: pointer;
   background: var(--amber, var(--paper-3));
-  border: 2.5px solid var(--ink);
-  border-radius: 999px;
-  box-shadow: 3px 3px 0 var(--ink);
   transition:
     translate 140ms ease,
     box-shadow 140ms ease,
@@ -103,13 +98,8 @@
   font-family: var(--font-u26-display), sans-serif;
   font-size: 1rem;
   line-height: 1.1;
-  color: var(--ink);
   text-transform: uppercase;
-  white-space: nowrap;
   pointer-events: none;
-  background: var(--paper-3);
-  border: 2.5px solid var(--ink);
-  border-radius: 999px;
   box-shadow: 4px 4px 0 var(--ink);
   translate: -50% 0;
   animation: u26-room-toast-in 420ms cubic-bezier(0.3, 1.5, 0.5, 1) both;

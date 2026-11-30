@@ -1,14 +1,6 @@
+/* The theme toggle reveal: a circle that grows from the top right corner
+   (to light) or shrinks back into it (to dark, .to-dark on <html>). */
 @layer base {
-  * {
-    @apply border-border outline-ring/50;
-  }
-  body {
-    @apply bg-background text-foreground;
-  }
-  html {
-    @apply font-sans;
-  }
-
   :root {
     --expo-out: linear(
       0 0%,

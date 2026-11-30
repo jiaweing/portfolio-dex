@@ -1,0 +1,7 @@
+/* Shiki dual-theme syntax highlighting */
+.shiki span {
+  color: var(--shiki-light);
+}
+.dark .shiki span {
+  color: var(--shiki-dark);
+}

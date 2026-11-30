@@ -1,29 +1,3 @@
-/* ---------- No dragging on the 2026 page ---------- */
-
-/* Text, pictures and links on the page cannot be picked up and dragged.
-   Fields stay selectable so search still works; the room's look-around uses
-   pointer events, which this does not touch. */
-body.u26-chrome {
-  -webkit-user-select: none;
-  user-select: none;
-  -webkit-touch-callout: none;
-}
-
-body.u26-chrome img,
-body.u26-chrome a,
-body.u26-chrome svg,
-body.u26-chrome canvas,
-body.u26-chrome video {
-  -webkit-user-drag: none;
-}
-
-body.u26-chrome input,
-body.u26-chrome textarea,
-body.u26-chrome [contenteditable="true"] {
-  -webkit-user-select: text;
-  user-select: text;
-}
-
 /* ---------- Toasts: printed stickers ---------- */
 
 /* Sileo draws each toast as a gooey SVG blob. On 2026 Wrapped the blob is

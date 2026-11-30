@@ -1,4 +1,10 @@
-@utility hit-area-debug {
+/* Hit areas: an invisible ::before that grows past the element so it is
+   easier to hit. Each hit-area utility sets some of the --hit-area-t/r/b/l
+   insets (negative spacing) and applies the shared shape below.
+
+   The shape has its own name because Tailwind reads `@apply hit-area` inside
+   `hit-area-*` as a circular dependency (both share the root hit-area). */
+@utility hit-region {
   position: relative;
   &::before {
     content: "";
@@ -8,6 +14,12 @@
     bottom: var(--hit-area-b, 0px);
     left: var(--hit-area-l, 0px);
     pointer-events: inherit;
+  }
+}
+
+@utility hit-area-debug {
+  @apply hit-region;
+  &::before {
     @apply border border-dashed border-blue-500 bg-blue-500/10;
   }
   &:hover::before {
@@ -16,20 +28,11 @@
 }
 
 @utility hit-area {
-  position: relative;
-  &::before {
-    content: "";
-    position: absolute;
-    top: var(--hit-area-t, 0px);
-    right: var(--hit-area-r, 0px);
-    bottom: var(--hit-area-b, 0px);
-    left: var(--hit-area-l, 0px);
-    pointer-events: inherit;
-  }
+  @apply hit-region;
 }
 
 @utility hit-area-* {
-  position: relative;
+  @apply hit-region;
   --hit-area-t: --spacing(--value(number) * -1);
   --hit-area-t: calc(--value([*]) * -1);
   --hit-area-b: --spacing(--value(number) * -1);
@@ -38,115 +41,44 @@
   --hit-area-l: calc(--value([*]) * -1);
   --hit-area-r: --spacing(--value(number) * -1);
   --hit-area-r: calc(--value([*]) * -1);
-  &::before {
-    content: "";
-    position: absolute;
-    top: var(--hit-area-t, 0px);
-    right: var(--hit-area-r, 0px);
-    bottom: var(--hit-area-b, 0px);
-    left: var(--hit-area-l, 0px);
-    pointer-events: inherit;
-  }
 }
 
 @utility hit-area-l-* {
-  position: relative;
+  @apply hit-region;
   --hit-area-l: --spacing(--value(number) * -1);
   --hit-area-l: calc(--value([*]) * -1);
-  &::before {
-    content: "";
-    position: absolute;
-    top: var(--hit-area-t, 0px);
-    right: var(--hit-area-r, 0px);
-    bottom: var(--hit-area-b, 0px);
-    left: var(--hit-area-l, 0px);
-    pointer-events: inherit;
-  }
 }
 
 @utility hit-area-r-* {
-  position: relative;
+  @apply hit-region;
   --hit-area-r: --spacing(--value(number) * -1);
   --hit-area-r: calc(--value([*]) * -1);
-  &::before {
-    content: "";
-    position: absolute;
-    top: var(--hit-area-t, 0px);
-    right: var(--hit-area-r, 0px);
-    bottom: var(--hit-area-b, 0px);
-    left: var(--hit-area-l, 0px);
-    pointer-events: inherit;
-  }
 }
 
 @utility hit-area-t-* {
-  position: relative;
+  @apply hit-region;
   --hit-area-t: --spacing(--value(number) * -1);
   --hit-area-t: calc(--value([*]) * -1);
-  &::before {
-    content: "";
-    position: absolute;
-    top: var(--hit-area-t, 0px);
-    right: var(--hit-area-r, 0px);
-    bottom: var(--hit-area-b, 0px);
-    left: var(--hit-area-l, 0px);
-    pointer-events: inherit;
-  }
 }
 
 @utility hit-area-b-* {
-  position: relative;
+  @apply hit-region;
   --hit-area-b: --spacing(--value(number) * -1);
   --hit-area-b: calc(--value([*]) * -1);
-  &::before {
-    content: "";
-    position: absolute;
-    top: var(--hit-area-t, 0px);
-    right: var(--hit-area-r, 0px);
-    bottom: var(--hit-area-b, 0px);
-    left: var(--hit-area-l, 0px);
-    pointer-events: inherit;
-  }
 }
 
 @utility hit-area-x-* {
-  position: relative;
+  @apply hit-region;
   --hit-area-l: --spacing(--value(number) * -1);
   --hit-area-l: calc(--value([*]) * -1);
   --hit-area-r: --spacing(--value(number) * -1);
   --hit-area-r: calc(--value([*]) * -1);
-  &::before {
-    content: "";
-    position: absolute;
-    top: var(--hit-area-t, 0px);
-    right: var(--hit-area-r, 0px);
-    bottom: var(--hit-area-b, 0px);
-    left: var(--hit-area-l, 0px);
-    pointer-events: inherit;
-  }
-}
-
-@utility no-scrollbar {
-  scrollbar-width: none;
-  -ms-overflow-style: none;
-  &::-webkit-scrollbar {
-    display: none;
-  }
 }
 
 @utility hit-area-y-* {
-  position: relative;
+  @apply hit-region;
   --hit-area-t: --spacing(--value(number) * -1);
   --hit-area-t: calc(--value([*]) * -1);
   --hit-area-b: --spacing(--value(number) * -1);
   --hit-area-b: calc(--value([*]) * -1);
-  &::before {
-    content: "";
-    position: absolute;
-    top: var(--hit-area-t, 0px);
-    right: var(--hit-area-r, 0px);
-    bottom: var(--hit-area-b, 0px);
-    left: var(--hit-area-l, 0px);
-    pointer-events: inherit;
-  }
 }

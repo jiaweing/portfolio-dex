@@ -136,7 +136,9 @@
   justify-content: space-between;
   gap: 8px;
 }
-.group {
+/* A row of toolbar controls, and the colour and weight choices inside it */
+.group,
+.choice {
   display: flex;
   align-items: center;
   gap: 2px;
@@ -148,13 +150,10 @@
   background: var(--border);
 }
 
-.choice {
-  display: flex;
-  align-items: center;
-  gap: 2px;
-}
-.option {
-  position: relative;
+/* The round 36px toolbar buttons: a colour or weight option, and the
+   icon buttons */
+.option,
+.iconButton {
   display: grid;
   place-items: center;
   width: 36px;
@@ -163,9 +162,12 @@
   border: 0;
   border-radius: var(--radius-pill);
   background: transparent;
-  color: var(--foreground);
   cursor: pointer;
   -webkit-tap-highlight-color: transparent;
+}
+.option {
+  position: relative;
+  color: var(--foreground);
 }
 .selected {
   position: absolute;
@@ -194,17 +196,7 @@
 }
 
 .iconButton {
-  display: grid;
-  place-items: center;
-  width: 36px;
-  height: 36px;
-  padding: 0;
-  border: 0;
-  border-radius: var(--radius-pill);
-  background: transparent;
   color: var(--text-secondary);
-  cursor: pointer;
-  -webkit-tap-highlight-color: transparent;
   transition:
     background-color var(--duration-fast) var(--ease-standard),
     color var(--duration-fast) var(--ease-standard),
