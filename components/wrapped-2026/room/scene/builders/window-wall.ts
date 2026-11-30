@@ -1,5 +1,6 @@
 import { type Object3D, PlaneGeometry } from "three";
 import { lerp } from "@/lib/math";
+import { loadItem, saveItem } from "../../storage";
 import { ball, box, cyl, INK, oklch, shape } from "../kit";
 import { approach } from "../motion";
 import { C, type Kit, TURN, WINDOW } from "./base";
@@ -41,12 +42,8 @@ const STORE_CURTAINS = "u26-room-curtains";
 
 /** The visitor's own choice, open or shut, from an earlier visit */
 function savedCurtains() {
-  try {
-    const saved = window.localStorage.getItem(STORE_CURTAINS);
-    return saved === "open" || saved === "shut" ? saved === "open" : undefined;
-  } catch {
-    return undefined;
-  }
+  const saved = loadItem(STORE_CURTAINS);
+  return saved === "open" || saved === "shut" ? saved === "open" : undefined;
 }
 
 /* The window wall: the curtained window behind the second desk, the air
@@ -118,11 +115,7 @@ export function buildWindowWall(k: Kit) {
     dur: 0.4,
     tap: () => {
       open = !open;
-      try {
-        window.localStorage.setItem(STORE_CURTAINS, open ? "open" : "shut");
-      } catch {
-        // Private windows may refuse; it still works for this visit
-      }
+      saveItem(STORE_CURTAINS, open ? "open" : "shut");
     },
     cue: () => (open ? "curtainsOpen" : "curtainsShut"),
   });

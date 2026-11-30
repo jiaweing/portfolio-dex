@@ -1,5 +1,5 @@
 import { FIGURE_IDS } from "../figure-ids";
-import { loadList, removeItem, saveItem, saveList } from "../storage";
+import { loadItem, loadList, removeItem, saveItem, saveList } from "../storage";
 
 /* What the room keeps between visits: the finds, the little figures and
    whether the sound effects are on */
@@ -29,8 +29,7 @@ export const saveFigures = (figures: string[]) =>
   saveList(STORE_FIGURES, figures);
 
 /** Sound effects stay on unless they were turned off on an earlier visit */
-export const readSound = () =>
-  window.localStorage.getItem(STORE_SOUND) !== "off";
+export const readSound = () => loadItem(STORE_SOUND) !== "off";
 
 export const saveSound = (on: boolean) =>
   saveItem(STORE_SOUND, on ? "on" : "off");

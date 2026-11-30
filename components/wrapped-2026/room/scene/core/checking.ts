@@ -1,4 +1,5 @@
 import { DEG } from "@/lib/math";
+import { queryParam } from "../../query";
 import type { Figure } from "../figures/hides";
 import type { Core } from "./context";
 
@@ -8,9 +9,7 @@ export function createChecking(c: Core): Pick<Core, "claimHandles"> {
 
   /* ---------- Checking ---------- */
 
-  const debugging = new URLSearchParams(window.location.search).has(
-    "room-debug"
-  );
+  const debugging = queryParam("room-debug") !== null;
 
   /** Swings the camera to `azDeg` round and `elDeg` up, at `size`, and
       hands back its target to be put where it should look */

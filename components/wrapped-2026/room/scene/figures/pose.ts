@@ -1,13 +1,12 @@
 import type { Rnd } from "@/lib/random";
+import { queryParam } from "../../query";
 import type { Way } from "./hides";
 
 /** The seed for this visit, a whole number from 1: ?figures=<n> pins it, so
     the same poses show every time, otherwise it is new each load */
 export function visitSeed() {
   if (typeof window !== "undefined") {
-    const pinned = Number(
-      new URLSearchParams(window.location.search).get("figures")
-    );
+    const pinned = Number(queryParam("figures"));
     if (Number.isFinite(pinned) && pinned > 0) {
       // biome-ignore lint/suspicious/noBitwiseOperators: as a 32 bit seed, never 0
       return pinned >>> 0 || 1;

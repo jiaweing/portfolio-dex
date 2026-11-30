@@ -5,6 +5,7 @@
    on played backwards, and a little quieter. Everything stays soft, so it
    sits under the room music rather than over it. */
 
+import { newAudioContext } from "@/lib/audio";
 import { deviceCues } from "./sound/cues-devices";
 import { gadgetCues } from "./sound/cues-gadgets";
 import { createFans } from "./sound/fans";
@@ -21,14 +22,10 @@ export function createSound() {
       return null;
     }
     if (!ctx) {
-      const Ctor =
-        window.AudioContext ??
-        (window as unknown as { webkitAudioContext?: typeof AudioContext })
-          .webkitAudioContext;
-      if (!Ctor) {
+      ctx = newAudioContext();
+      if (!ctx) {
         return null;
       }
-      ctx = new Ctor();
     }
     if (ctx.state === "suspended") {
       ctx.resume().catch(() => undefined);
