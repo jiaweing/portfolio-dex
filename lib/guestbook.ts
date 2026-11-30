@@ -105,7 +105,7 @@ export type GuestbookEntry = Omit<SignatureInput, "name"> & {
   createdAt: string;
 };
 
-interface Row {
+interface EntryRow {
   id: string;
   name: string;
   paths: SignatureInput["paths"];
@@ -121,7 +121,7 @@ const PUBLIC_COLUMNS = "id, name, paths, view_box, x, y, rotation, created_at";
 const hashToken = (token: string) =>
   createHash("sha256").update(token).digest("hex");
 
-const toPublic = (row: Row): GuestbookEntry => ({
+const toPublic = (row: EntryRow): GuestbookEntry => ({
   id: row.id,
   name: row.name,
   paths: row.paths,
@@ -133,7 +133,7 @@ const toPublic = (row: Row): GuestbookEntry => ({
 });
 
 export async function listEntries(db: Pool): Promise<GuestbookEntry[]> {
-  const { rows } = await db.query<Row>(
+  const { rows } = await db.query<EntryRow>(
     `SELECT ${PUBLIC_COLUMNS} FROM guestbook_entries ORDER BY created_at`
   );
   return rows.map(toPublic);
@@ -180,7 +180,7 @@ export async function createEntry(
   }
 
   const token = randomBytes(24).toString("base64url");
-  const { rows } = await db.query<Row>(
+  const { rows } = await db.query<EntryRow>(
     `INSERT INTO guestbook_entries
        (id, name, paths, view_box, x, y, rotation, token_hash, signer_hash)
      VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9)
@@ -222,7 +222,7 @@ export async function moveEntry(
   if (!UUID.test(id)) {
     return { error: "not_found" as const };
   }
-  const { rows } = await db.query<Row>(
+  const { rows } = await db.query<EntryRow>(
     `UPDATE guestbook_entries SET x = $3, y = $4
      WHERE id = $1 AND token_hash = $2
      RETURNING ${PUBLIC_COLUMNS}`,

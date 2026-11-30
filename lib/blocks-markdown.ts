@@ -1,6 +1,6 @@
 // The markdown to block parser used by the renderer.
 
-import type { Block } from "@/lib/blocks";
+import type { Block, TextBlockType } from "@/lib/blocks";
 import { makeRichText, parseInlineRichText } from "@/lib/blocks-inline";
 import {
   normalizeMarkdownContent,
@@ -34,15 +34,15 @@ function tableBlock(rows: string[][], index: number) {
   };
 }
 
-type TextBlockType =
-  | "numbered_list_item"
-  | "bulleted_list_item"
-  | "quote"
-  | "paragraph";
+// Text blocks other than headings: lists, quotes and paragraphs
+type BodyBlockType = Exclude<
+  TextBlockType,
+  "heading_1" | "heading_2" | "heading_3"
+>;
 
 // A block of inline markdown `text` with id `md-<idPrefix>-<index>`.
 function textBlock(
-  type: TextBlockType,
+  type: BodyBlockType,
   idPrefix: string,
   index: number,
   text: string
@@ -63,7 +63,7 @@ function textBlock(
 // One-line blocks, tried in this order; the first group is the text.
 const LINE_BLOCKS: {
   pattern: RegExp;
-  type: TextBlockType;
+  type: BodyBlockType;
   idPrefix: string;
 }[] = [
   { pattern: /^\d+\.\s+(.+)$/, type: "numbered_list_item", idPrefix: "ol" },

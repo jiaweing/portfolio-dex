@@ -30,7 +30,7 @@ type TextPayload = {
   children?: Block[];
 };
 
-type TextBlockType =
+export type TextBlockType =
   | "paragraph"
   | "heading_1"
   | "heading_2"

@@ -23,225 +23,211 @@ const HANDLES = {
 };
 
 type Browser = Awaited<ReturnType<typeof puppeteerExtra.launch>>;
+type BrowserPage = Awaited<ReturnType<Browser["newPage"]>>;
 
-async function scrapeYouTube(
+// Opens `url` in a new tab, waits `settleMs` for the page to fill in, then
+// reads the count with `read`. Any failure is logged and counts as null.
+async function scrapeCount(
   browser: Browser,
-  handle: string
+  name: string,
+  url: string,
+  {
+    waitUntil = "domcontentloaded",
+    timeout = 30_000,
+    settleMs = 0,
+  }: {
+    waitUntil?: "domcontentloaded" | "networkidle2";
+    timeout?: number;
+    settleMs?: number;
+  },
+  read: (page: BrowserPage) => Promise<number | null>
 ): Promise<number | null> {
   const page = await browser.newPage();
   try {
-    await page.goto(`https://www.youtube.com/@${handle}`, {
-      waitUntil: "networkidle2",
-      timeout: 45_000,
-    });
-    await new Promise((r) => setTimeout(r, 4000));
-    const debug = await page.evaluate(() => {
-      const data = (window as any).ytInitialData;
-      const headerKeys = data?.header ? Object.keys(data.header) : [];
-      // c4TabbedHeaderRenderer (older layout)
-      const c4 = data?.header?.c4TabbedHeaderRenderer;
-      const c4Sub =
-        c4?.subscriberCountText?.simpleText ??
-        c4?.subscriberCountText?.runs?.[0]?.text ??
-        null;
-      // pageHeaderRenderer (newer layout ~2023+)
-      const ph = data?.header?.pageHeaderRenderer;
-      const metadata =
-        ph?.content?.pageHeaderViewModel?.metadata?.contentMetadataViewModel;
-      let phSub: string | null = null;
-      for (const row of metadata?.metadataRows ?? []) {
-        for (const part of row?.metadataParts ?? []) {
-          const t = part?.text?.content ?? "";
-          if (/subscriber/i.test(t)) {
-            phSub = t;
-            break;
+    await page.goto(url, { waitUntil, timeout });
+    if (settleMs) {
+      await new Promise((r) => setTimeout(r, settleMs));
+    }
+    return await read(page);
+  } catch (e) {
+    console.warn(`${name} scrape failed:`, e);
+    return null;
+  } finally {
+    await page.close();
+  }
+}
+
+function scrapeYouTube(browser: Browser, handle: string) {
+  return scrapeCount(
+    browser,
+    "YouTube",
+    `https://www.youtube.com/@${handle}`,
+    { waitUntil: "networkidle2", timeout: 45_000, settleMs: 4000 },
+    async (page) => {
+      const debug = await page.evaluate(() => {
+        const data = (window as any).ytInitialData;
+        const headerKeys = data?.header ? Object.keys(data.header) : [];
+        // c4TabbedHeaderRenderer (older layout)
+        const c4 = data?.header?.c4TabbedHeaderRenderer;
+        const c4Sub =
+          c4?.subscriberCountText?.simpleText ??
+          c4?.subscriberCountText?.runs?.[0]?.text ??
+          null;
+        // pageHeaderRenderer (newer layout ~2023+)
+        const ph = data?.header?.pageHeaderRenderer;
+        const metadata =
+          ph?.content?.pageHeaderViewModel?.metadata?.contentMetadataViewModel;
+        let phSub: string | null = null;
+        for (const row of metadata?.metadataRows ?? []) {
+          for (const part of row?.metadataParts ?? []) {
+            const t = part?.text?.content ?? "";
+            if (/subscriber/i.test(t)) {
+              phSub = t;
+              break;
+            }
+          }
+          if (phSub) break;
+        }
+        // DOM fallback
+        const domSub =
+          document.querySelector("#subscriber-count")?.textContent?.trim() ??
+          document
+            .querySelector("yt-formatted-string#subscriber-count")
+            ?.textContent?.trim() ??
+          null;
+        return { headerKeys, c4Sub, phSub, domSub, title: document.title };
+      });
+      console.log("[YouTube debug]", JSON.stringify(debug));
+      const raw = debug.c4Sub ?? debug.phSub ?? debug.domSub;
+      if (!raw) return null;
+      // Subscriber text may be "44 subscribers" or "1.5K subscribers": extract leading count
+      const match = raw.match(/^([\d,.]+[KkMmBb]?)/i);
+      return match ? parseCount(match[1]) : null;
+    }
+  );
+}
+
+function scrapeTwitch(browser: Browser, handle: string) {
+  // The about page surfaces the follower count in the stats panel
+  return scrapeCount(
+    browser,
+    "Twitch",
+    `https://www.twitch.tv/${handle}/about`,
+    { settleMs: 6000 },
+    async (page) => {
+      const text = await page.evaluate(() => {
+        // Search the full page text for a "N followers" pattern
+        const bodyText = document.body.innerText;
+        const match = bodyText.match(/([\d,.]+[KkMm]?)\s*[Ff]ollowers/);
+        return match?.[1] ?? null;
+      });
+      return text ? parseCount(text) : null;
+    }
+  );
+}
+
+function scrapeTikTok(browser: Browser, handle: string) {
+  return scrapeCount(
+    browser,
+    "TikTok",
+    `https://www.tiktok.com/@${handle}`,
+    { settleMs: 4000 },
+    async (page) => {
+      const result = await page.evaluate(() => {
+        const pageText = document.body.innerText;
+        if (
+          /couldn.?t find this account/i.test(`${document.title}\n${pageText}`)
+        ) {
+          return { unavailable: true, text: null };
+        }
+        const el = document.querySelector('[data-e2e="followers-count"]');
+        return { unavailable: false, text: el?.textContent?.trim() ?? null };
+      });
+      if (result.unavailable) return 0;
+      return result.text ? parseCount(result.text) : null;
+    }
+  );
+}
+
+function scrapeInstagram(browser: Browser, handle: string) {
+  return scrapeCount(
+    browser,
+    "Instagram",
+    `https://www.instagram.com/${handle}/`,
+    { settleMs: 4000 },
+    async (page) => {
+      const text = await page.evaluate(() => {
+        for (const m of document.querySelectorAll("meta")) {
+          const content = m.getAttribute("content") ?? "";
+          const match = content.match(/([\d,.KkMm]+)\s*Followers/);
+          if (match) return match[1];
+        }
+        return null;
+      });
+      return text ? parseCount(text) : null;
+    }
+  );
+}
+
+function scrapeThreads(browser: Browser, handle: string) {
+  return scrapeCount(
+    browser,
+    "Threads",
+    `https://www.threads.net/@${handle}`,
+    { settleMs: 5000 },
+    async (page) => {
+      const text = await page.evaluate(() => {
+        // Meta tags are populated before the login gate renders
+        for (const m of document.querySelectorAll("meta")) {
+          const content = m.getAttribute("content") ?? "";
+          const match = content.match(/([\d,.KkMm]+)\s*[Ff]ollowers/);
+          if (match) return match[1];
+        }
+        // DOM fallback: span adjacent to a "followers" label
+        for (const span of document.querySelectorAll("span")) {
+          if (/followers/i.test(span.textContent ?? "")) {
+            const prev = span.previousElementSibling;
+            if (prev) return prev.textContent?.trim() ?? null;
           }
         }
-        if (phSub) break;
-      }
-      // DOM fallback
-      const domSub =
-        document.querySelector("#subscriber-count")?.textContent?.trim() ??
-        document
-          .querySelector("yt-formatted-string#subscriber-count")
-          ?.textContent?.trim() ??
-        null;
-      return { headerKeys, c4Sub, phSub, domSub, title: document.title };
-    });
-    console.log("[YouTube debug]", JSON.stringify(debug));
-    const raw = debug.c4Sub ?? debug.phSub ?? debug.domSub;
-    if (!raw) return null;
-    // Subscriber text may be "44 subscribers" or "1.5K subscribers" — extract leading count
-    const match = raw.match(/^([\d,.]+[KkMmBb]?)/i);
-    return match ? parseCount(match[1]) : null;
-  } catch (e) {
-    console.warn("YouTube scrape failed:", e);
-    return null;
-  } finally {
-    await page.close();
-  }
+        return null;
+      });
+      return text ? parseCount(text) : null;
+    }
+  );
 }
 
-async function scrapeTwitch(
-  browser: Browser,
-  handle: string
-): Promise<number | null> {
-  const page = await browser.newPage();
-  try {
-    // Use the about page which surfaces follower count in the stats panel
-    await page.goto(`https://www.twitch.tv/${handle}/about`, {
-      waitUntil: "domcontentloaded",
-      timeout: 30_000,
-    });
-    await new Promise((r) => setTimeout(r, 6000));
-    const text = await page.evaluate(() => {
-      // Search the full page text for a "N followers" pattern
-      const bodyText = document.body.innerText;
-      const match = bodyText.match(/([\d,.]+[KkMm]?)\s*[Ff]ollowers/);
-      return match?.[1] ?? null;
-    });
-    return text ? parseCount(text) : null;
-  } catch (e) {
-    console.warn("Twitch scrape failed:", e);
-    return null;
-  } finally {
-    await page.close();
-  }
-}
-
-async function scrapeTikTok(
-  browser: Browser,
-  handle: string
-): Promise<number | null> {
-  const page = await browser.newPage();
-  try {
-    await page.goto(`https://www.tiktok.com/@${handle}`, {
-      waitUntil: "domcontentloaded",
-      timeout: 30_000,
-    });
-    await new Promise((r) => setTimeout(r, 4000));
-    const result = await page.evaluate(() => {
-      const pageText = document.body.innerText;
-      if (
-        /couldn.?t find this account/i.test(`${document.title}\n${pageText}`)
-      ) {
-        return { unavailable: true, text: null };
-      }
-      const el = document.querySelector('[data-e2e="followers-count"]');
-      return { unavailable: false, text: el?.textContent?.trim() ?? null };
-    });
-    if (result.unavailable) return 0;
-    return result.text ? parseCount(result.text) : null;
-  } catch (e) {
-    console.warn("TikTok scrape failed:", e);
-    return null;
-  } finally {
-    await page.close();
-  }
-}
-
-async function scrapeInstagram(
-  browser: Browser,
-  handle: string
-): Promise<number | null> {
-  const page = await browser.newPage();
-  try {
-    await page.goto(`https://www.instagram.com/${handle}/`, {
-      waitUntil: "domcontentloaded",
-      timeout: 30_000,
-    });
-    await new Promise((r) => setTimeout(r, 4000));
-    const text = await page.evaluate(() => {
-      for (const m of document.querySelectorAll("meta")) {
-        const content = m.getAttribute("content") ?? "";
-        const match = content.match(/([\d,.KkMm]+)\s*Followers/);
-        if (match) return match[1];
-      }
-      return null;
-    });
-    return text ? parseCount(text) : null;
-  } catch (e) {
-    console.warn("Instagram scrape failed:", e);
-    return null;
-  } finally {
-    await page.close();
-  }
-}
-
-async function scrapeThreads(
-  browser: Browser,
-  handle: string
-): Promise<number | null> {
-  const page = await browser.newPage();
-  try {
-    await page.goto(`https://www.threads.net/@${handle}`, {
-      waitUntil: "domcontentloaded",
-      timeout: 30_000,
-    });
-    await new Promise((r) => setTimeout(r, 5000));
-    const text = await page.evaluate(() => {
-      // Meta tags are populated before the login gate renders
-      for (const m of document.querySelectorAll("meta")) {
-        const content = m.getAttribute("content") ?? "";
-        const match = content.match(/([\d,.KkMm]+)\s*[Ff]ollowers/);
-        if (match) return match[1];
-      }
-      // DOM fallback: span adjacent to a "followers" label
-      for (const span of document.querySelectorAll("span")) {
-        if (/followers/i.test(span.textContent ?? "")) {
-          const prev = span.previousElementSibling;
-          if (prev) return prev.textContent?.trim() ?? null;
+function scrapeX(browser: Browser, handle: string) {
+  return scrapeCount(
+    browser,
+    "X",
+    `https://x.com/${handle}`,
+    {},
+    async (page) => {
+      // Wait for the followers link to appear (href ends in /followers or /verified_followers)
+      await page
+        .waitForSelector(
+          `a[href*="/${handle}/verified_followers"], a[href*="/${handle}/followers"]`,
+          {
+            timeout: 15_000,
+          }
+        )
+        .catch(() => null);
+      const text = await page.evaluate((handle) => {
+        for (const link of document.querySelectorAll(
+          `a[href*="/${handle}/verified_followers"], a[href*="/${handle}/followers"]`
+        )) {
+          for (const span of link.querySelectorAll("span")) {
+            const t = span.textContent?.trim() ?? "";
+            if (/^[\d,.KkMm]+$/.test(t)) return t;
+          }
         }
-      }
-      return null;
-    });
-    return text ? parseCount(text) : null;
-  } catch (e) {
-    console.warn("Threads scrape failed:", e);
-    return null;
-  } finally {
-    await page.close();
-  }
-}
-
-async function scrapeX(
-  browser: Browser,
-  handle: string
-): Promise<number | null> {
-  const page = await browser.newPage();
-  try {
-    await page.goto(`https://x.com/${handle}`, {
-      waitUntil: "domcontentloaded",
-      timeout: 30_000,
-    });
-    // Wait for the followers link to appear (href ends in /followers or /verified_followers)
-    await page
-      .waitForSelector(
-        `a[href*="/${handle}/verified_followers"], a[href*="/${handle}/followers"]`,
-        {
-          timeout: 15_000,
-        }
-      )
-      .catch(() => null);
-    const text = await page.evaluate((handle) => {
-      for (const link of document.querySelectorAll(
-        `a[href*="/${handle}/verified_followers"], a[href*="/${handle}/followers"]`
-      )) {
-        for (const span of link.querySelectorAll("span")) {
-          const t = span.textContent?.trim() ?? "";
-          if (/^[\d,.KkMm]+$/.test(t)) return t;
-        }
-      }
-      return null;
-    }, handle);
-    console.log("[X] followers text:", text);
-    return text ? parseCount(text) : null;
-  } catch (e) {
-    console.warn("X scrape failed:", e);
-    return null;
-  } finally {
-    await page.close();
-  }
+        return null;
+      }, handle);
+      console.log("[X] followers text:", text);
+      return text ? parseCount(text) : null;
+    }
+  );
 }
 
 function parseCount(raw: string): number | null {

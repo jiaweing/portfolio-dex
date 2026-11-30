@@ -3,6 +3,7 @@ import fs from "fs";
 import path from "path";
 import puppeteer from "puppeteer";
 import { getBlogPosts, getPages, getProjects } from "@/lib/content";
+import { ogImageName } from "@/lib/metadata";
 
 const PORT = 3456;
 const BASE_URL = process.env.NEXT_PUBLIC_BASE_URL || `http://localhost:${PORT}`;
@@ -106,9 +107,7 @@ async function main() {
     // 3. Screenshot
     for (const route of routes) {
       const url = `${BASE_URL}${route}`;
-      // Clean filename: remove leading slash, replace others with dash
-      const fileName =
-        route === "/" ? "index" : route.replace(/^\//, "").replace(/\//g, "-"); // e.g. "projects/foo" -> "projects-foo"
+      const fileName = ogImageName(route);
 
       const filePath = path.join(ogDir, `${fileName}.png`);
 
