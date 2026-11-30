@@ -1,4 +1,9 @@
-import "./u26.css";
+import "./u26/base.css";
+import "./u26/type-layout.css";
+import "./u26/pieces.css";
+import "./u26/hero.css";
+import "./u26/hero-front.css";
+import "./u26/responsive.css";
 import "./u26-chapters.css";
 import { CODE_STATS } from "@/lib/wrapped-2026-data";
 import { Broadcast } from "./broadcast";

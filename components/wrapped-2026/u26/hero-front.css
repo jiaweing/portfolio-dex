@@ -1,0 +1,335 @@
+/* The ground the page stands on: it is the colour of the band below, so the
+   poster runs straight into the page */
+.u26-ground {
+  position: absolute;
+  right: 0;
+  bottom: -2px;
+  left: 0;
+  width: 100%;
+  height: 120px;
+  /* Its path carries on 80px below the box: the nearest layer lifts up to
+     27px when the pointer is at the bottom of the screen, and the hero clips
+     whatever hangs below */
+  overflow: visible;
+  fill: var(--bg);
+}
+
+/* Paper planes glide across in soft waves. Three animations run together:
+   u26-fly carries the plane across at a steady pace, u26-bob lifts and drops
+   it, and u26-pitch tilts the nose a quarter wave ahead of the bob, so the
+   nose rises on the climb, levels at the crest and dips on the way down.
+   The drawing points about 15deg up, so 15deg is level flight. */
+.u26-plane {
+  --wave: 3.6s;
+  position: absolute;
+  width: 46px;
+  height: auto;
+  overflow: visible;
+  animation:
+    u26-fly var(--fly, 26s) linear var(--delay, 0s) infinite,
+    u26-bob var(--wave) ease-in-out var(--delay, 0s) infinite alternate,
+    u26-pitch var(--wave) ease-in-out calc(var(--delay, 0s) - var(--wave) / 2)
+    infinite alternate;
+}
+
+.u26-plane path {
+  stroke: var(--ink);
+  stroke-width: 2;
+  stroke-linejoin: round;
+}
+
+@keyframes u26-fly {
+  0% {
+    opacity: 0;
+    translate: 0 0;
+  }
+  6%,
+  94% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    translate: calc(100vw + 120px) -40px;
+  }
+}
+
+@keyframes u26-bob {
+  from {
+    transform: translateY(0);
+  }
+  to {
+    transform: translateY(-46px);
+  }
+}
+
+@keyframes u26-pitch {
+  from {
+    rotate: 24deg;
+  }
+  to {
+    rotate: 6deg;
+  }
+}
+
+.u26-sign {
+  position: absolute;
+  bottom: 16%;
+  left: calc(var(--cx) - clamp(250px, 25vw, 380px));
+  z-index: 2;
+  padding: 0.5em 0.8em 0.55em;
+  color: var(--ink);
+  font-size: clamp(1rem, 1.45vw, 1.3rem);
+  line-height: 1.05;
+  text-align: center;
+  background: var(--paper-3);
+  border: 2.5px solid var(--ink);
+  border-radius: 8px;
+  box-shadow: 4px 4px 0 var(--ink);
+  rotate: -5deg;
+}
+
+.u26-sign::after {
+  position: absolute;
+  top: 100%;
+  left: 50%;
+  width: 7px;
+  height: 46px;
+  margin-left: -3.5px;
+  content: "";
+  background: var(--ink);
+}
+
+.u26-sign b {
+  display: block;
+  font-family: var(--font-u26-display), sans-serif;
+  font-size: 1.5em;
+  font-weight: 400;
+}
+
+/* The lockup */
+.u26-hero-inner {
+  position: relative;
+  z-index: 2;
+  display: grid;
+  flex: 1;
+  align-content: center;
+  padding-bottom: 28px;
+}
+
+.u26-lockup {
+  display: grid;
+  gap: 18px;
+  justify-items: start;
+  max-width: min(100%, 700px);
+}
+
+.u26-title {
+  display: grid;
+  gap: 0.06em;
+  font-size: clamp(2.6rem, 7.1vw, 6.7rem);
+  white-space: nowrap;
+}
+
+.u26-title-line {
+  position: relative;
+  display: block;
+  width: fit-content;
+  color: var(--paper-3);
+  -webkit-text-stroke: 0.03em var(--ink);
+  paint-order: stroke fill;
+  text-shadow:
+    0.035em 0.035em 0 var(--ink),
+    0.07em 0.07em 0 var(--ink),
+    0.11em 0.11em 0 var(--line-shade, var(--pink));
+  animation: u26-drop 700ms cubic-bezier(0.2, 1.3, 0.4, 1) both;
+  animation-delay: var(--delay, 0ms);
+}
+
+.u26-title-line--b {
+  --line-shade: var(--cyan);
+  color: var(--lime);
+}
+
+@keyframes u26-drop {
+  from {
+    opacity: 0;
+    transform: translateY(-40px) rotate(-3deg);
+  }
+}
+
+.u26-billing {
+  display: flex;
+  gap: 18px;
+  align-items: center;
+  margin-top: 6px;
+}
+
+/* The year seal: a starburst sticker in foil */
+.u26-seal {
+  position: relative;
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: clamp(96px, 10vw, 124px);
+  aspect-ratio: 1;
+  color: var(--ink);
+  text-align: center;
+  rotate: -9deg;
+  filter: drop-shadow(4px 4px 0 var(--ink));
+}
+
+.u26-seal-shape {
+  position: absolute;
+  inset: 0;
+  clip-path: polygon(
+    50% 0%,
+    58.6% 9.5%,
+    70.2% 4.3%,
+    74.5% 16.2%,
+    87.2% 16.6%,
+    86.6% 29.3%,
+    98% 34.8%,
+    92.5% 46.3%,
+    100% 56.5%,
+    90% 64.5%,
+    93% 77%,
+    80.7% 80.2%,
+    78.3% 92.7%,
+    65.8% 90.4%,
+    58.3% 100.6%,
+    48% 93%,
+    36.7% 99%,
+    30.7% 87.8%,
+    18% 88.4%,
+    17.4% 75.7%,
+    5.5% 71%,
+    10.2% 59.2%,
+    1.5% 49.9%,
+    10.6% 41%,
+    6.4% 29%,
+    18.4% 24.8%,
+    19.7% 12.1%,
+    32.3% 13.6%,
+    38.7% 2.6%
+  );
+  animation:
+    u26-spin 40s linear infinite,
+    u26-foil-drift 18s linear -12s infinite;
+}
+
+.u26-seal-text {
+  position: relative;
+  display: grid;
+  gap: 2px;
+  line-height: 1;
+}
+
+.u26-seal small {
+  font-size: 0.6rem;
+  font-weight: 800;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+}
+
+.u26-seal b {
+  font-family: var(--font-u26-display), sans-serif;
+  font-size: clamp(1.7rem, 2.6vw, 2.2rem);
+  font-weight: 400;
+}
+
+.u26-billtext {
+  display: grid;
+  gap: 6px;
+}
+
+.u26-tagline {
+  font-size: clamp(1.55rem, 2.7vw, 2.15rem);
+}
+
+.u26-hook {
+  max-width: 34ch;
+  font-size: clamp(1rem, 1.35vw, 1.12rem);
+  font-weight: 600;
+}
+
+.u26-ctas {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14px;
+  align-items: center;
+  margin-top: 10px;
+}
+
+/* "In this Wrapped": four stubs along the foot of the poster */
+.u26-stubs {
+  position: relative;
+  z-index: 2;
+  margin-top: -128px;
+  padding-bottom: 34px;
+}
+
+.u26-stubs-label {
+  margin-bottom: 12px;
+  font-size: 1.5rem;
+  rotate: -1.5deg;
+  transform-origin: left;
+}
+
+.u26-stub-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 14px;
+}
+
+.u26-stub {
+  --stub: var(--amber);
+  position: relative;
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 2px 12px;
+  align-items: center;
+  padding: 12px 14px 12px 12px;
+  color: var(--ink);
+  background: var(--paper-3);
+  border: 2.5px solid var(--ink);
+  border-radius: 10px;
+  box-shadow: 5px 5px 0 var(--stub);
+  transition:
+    translate 160ms ease,
+    box-shadow 160ms ease;
+}
+
+.dark .u26 .u26-stub {
+  box-shadow: 5px 5px 0 var(--stub);
+}
+
+.u26-stub:hover {
+  translate: -2px -3px;
+  box-shadow: 8px 9px 0 var(--stub);
+}
+
+.u26-stub-num {
+  display: grid;
+  grid-row: span 2;
+  place-items: center;
+  width: 46px;
+  aspect-ratio: 1;
+  font-family: var(--font-u26-display), sans-serif;
+  font-size: 1.25rem;
+  background: var(--stub);
+  border: 2.5px solid var(--ink);
+  border-radius: 8px;
+}
+
+.u26-stub b {
+  font-size: 1.02rem;
+  font-weight: 800;
+  font-stretch: 85%;
+  line-height: 1.1;
+}
+
+.u26-stub span:last-child {
+  color: oklch(0.4 0.03 62);
+  font-size: 0.82rem;
+  line-height: 1.2;
+}
