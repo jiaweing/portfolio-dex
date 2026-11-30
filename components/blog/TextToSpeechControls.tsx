@@ -1,31 +1,22 @@
 "use client";
 
 import { AnimatePresence, motion } from "framer-motion";
-import {
-  AlignLeft,
-  Minus,
-  Pause,
-  Play,
-  Plus,
-  Settings2,
-  Square,
-  Volume2,
-  VolumeX,
-} from "lucide-react";
+import { AlignLeft } from "lucide-react";
 import * as React from "react";
-import ElasticSlider from "@/components/ElasticSlider";
-import { Button } from "@/components/ui/button";
 import { Frame } from "@/components/ui/frame";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
 import { Switch } from "@/components/ui/switch";
 import { TextToSpeechFloatingControls } from "./text-to-speech-floating-controls";
-import { formatTime } from "./text-to-speech-format";
+import {
+  SeekSlider,
+  SettingLabel,
+  SettingsToggle,
+  type SpeechSettings,
+  type SpeechTransport,
+  SpeedSlider,
+  TransportButtons,
+  VoiceSelect,
+  VolumeSlider,
+} from "./text-to-speech-parts";
 
 interface TextToSpeechControlsProps {
   text: string;
@@ -89,6 +80,27 @@ export function TextToSpeechControls({
   const displayVoices = englishVoices.length > 0 ? englishVoices : voices;
 
   const isActive = speaking || progress > 0;
+  const transport: SpeechTransport = {
+    playing: speaking && !paused,
+    isActive,
+    onPlayPause: handlePlayPause,
+    cancel,
+    seek,
+    progress,
+    totalSeconds,
+  };
+  const settings: SpeechSettings = {
+    voices,
+    displayVoices,
+    selectedVoice,
+    setSelectedVoice,
+    rate,
+    setRate,
+    volume,
+    setVolume,
+    autoScroll,
+    setAutoScroll,
+  };
   const shouldShowFloatingTrigger = isMobile && !isPlayerVisible;
 
   React.useEffect(() => {
@@ -157,59 +169,20 @@ export function TextToSpeechControls({
           <div className="flex items-center gap-2 px-2 py-1.5">
             {/* Play / Stop */}
             <div className="flex items-center gap-1 self-center">
-              <Button
-                className="size-9 rounded-full"
-                onClick={handlePlayPause}
-                size="icon"
-                variant="default"
-              >
-                {speaking && !paused ? (
-                  <Pause className="size-4" />
-                ) : (
-                  <Play className="size-4" />
-                )}
-              </Button>
-              <Button
-                className="size-8"
-                disabled={!isActive}
-                onClick={cancel}
-                size="icon"
-                variant="ghost"
-              >
-                <Square className="size-3.5" />
-              </Button>
+              <TransportButtons transport={transport} />
             </div>
 
-            {/* Seek slider — time shown on top via renderValue */}
+            {/* Seek slider: time shown on top via renderValue */}
             <div className="min-w-0 flex-1 self-center">
-              <ElasticSlider
-                defaultValue={progress}
-                isStepped={false}
-                leftIcon={null}
-                maxValue={100}
-                onChange={(v) => seek(v)}
-                onCommit={(v) => seek(v)}
-                renderValue={(v) => (
-                  <span>
-                    {formatTime((v / 100) * totalSeconds)} /{" "}
-                    {formatTime(totalSeconds)}
-                  </span>
-                )}
-                rightIcon={null}
-                startingValue={0}
-                stepSize={0.1}
-              />
+              <SeekSlider transport={transport} />
             </div>
 
             {/* Settings toggle */}
-            <Button
-              className={`size-8 self-center transition-colors ${showSettings ? "bg-accent text-accent-foreground" : ""}`}
-              onClick={() => setShowSettings((s) => !s)}
-              size="icon"
-              variant="ghost"
-            >
-              <Settings2 className="size-4" />
-            </Button>
+            <SettingsToggle
+              className="size-8 self-center"
+              onToggle={() => setShowSettings((s) => !s)}
+              open={showSettings}
+            />
           </div>
 
           {/* ── Settings panel ── */}
@@ -225,71 +198,20 @@ export function TextToSpeechControls({
               >
                 {/* Voice */}
                 <div className="space-y-1.5">
-                  <p className="font-medium text-muted-foreground text-xs uppercase tracking-wide">
-                    Voice
-                  </p>
-                  <Select
-                    onValueChange={(value) => {
-                      const voice = voices.find((v) => v.name === value);
-                      if (voice) setSelectedVoice(voice);
-                    }}
-                    value={selectedVoice?.name ?? ""}
-                  >
-                    <SelectTrigger className="w-full">
-                      <SelectValue placeholder="Select voice" />
-                    </SelectTrigger>
-                    <SelectContent>
-                      {displayVoices.map((voice) => (
-                        <SelectItem key={voice.name} value={voice.name}>
-                          {voice.name} ({voice.lang})
-                        </SelectItem>
-                      ))}
-                    </SelectContent>
-                  </Select>
+                  <SettingLabel>Voice</SettingLabel>
+                  <VoiceSelect settings={settings} />
                 </div>
 
                 {/* Volume + Speed */}
                 <div className="grid grid-cols-2 gap-4">
                   <div className="space-y-0.5">
-                    <p className="font-medium text-muted-foreground text-xs uppercase tracking-wide">
-                      Volume
-                    </p>
-                    <ElasticSlider
-                      defaultValue={volume * 100}
-                      isStepped={false}
-                      leftIcon={
-                        <VolumeX className="size-3.5 text-muted-foreground" />
-                      }
-                      maxValue={100}
-                      onCommit={(v) => setVolume(v / 100)}
-                      renderValue={(v) => <span>{Math.round(v)}%</span>}
-                      rightIcon={
-                        <Volume2 className="size-3.5 text-muted-foreground" />
-                      }
-                      startingValue={0}
-                      stepSize={1}
-                    />
+                    <SettingLabel>Volume</SettingLabel>
+                    <VolumeSlider settings={settings} />
                   </div>
 
                   <div className="space-y-0.5">
-                    <p className="font-medium text-muted-foreground text-xs uppercase tracking-wide">
-                      Speed
-                    </p>
-                    <ElasticSlider
-                      defaultValue={rate}
-                      isStepped={true}
-                      leftIcon={
-                        <Minus className="size-3.5 text-muted-foreground" />
-                      }
-                      maxValue={2}
-                      onCommit={(v) => setRate(v)}
-                      renderValue={(v) => <span>{v.toFixed(1)}×</span>}
-                      rightIcon={
-                        <Plus className="size-3.5 text-muted-foreground" />
-                      }
-                      startingValue={0.5}
-                      stepSize={0.1}
-                    />
+                    <SettingLabel>Speed</SettingLabel>
+                    <SpeedSlider settings={settings} />
                   </div>
                 </div>
 
@@ -319,31 +241,15 @@ export function TextToSpeechControls({
 
       {shouldShowFloatingTrigger && (
         <TextToSpeechFloatingControls
-          autoScroll={autoScroll}
           beginHoldToOpen={beginHoldToOpen}
-          cancel={cancel}
           cancelHoldToOpen={cancelHoldToOpen}
           closeFloatingPanel={closeFloatingPanel}
-          displayVoices={displayVoices}
-          handlePlayPause={handlePlayPause}
-          isActive={isActive}
           openFloatingPanel={openFloatingPanel}
-          paused={paused}
-          progress={progress}
-          rate={rate}
-          seek={seek}
-          selectedVoice={selectedVoice}
-          setAutoScroll={setAutoScroll}
-          setRate={setRate}
-          setSelectedVoice={setSelectedVoice}
           setShowSettings={setShowSettings}
-          setVolume={setVolume}
+          settings={settings}
           showFloatingPanel={showFloatingPanel}
           showSettings={showSettings}
-          speaking={speaking}
-          totalSeconds={totalSeconds}
-          voices={voices}
-          volume={volume}
+          transport={transport}
         />
       )}
     </>
