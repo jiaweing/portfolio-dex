@@ -1,13 +1,43 @@
-import { Mesh, Plane, Program, type Renderer } from "ogl";
-import { autoBind, createTextTexture, type GL } from "./utils";
+import { Mesh, Plane, Program, type Renderer, Texture } from "ogl";
+import { autoBind, type GL } from "./utils";
 
-export interface TitleProps {
-  gl: GL;
-  plane: Mesh;
-  renderer: Renderer;
-  text: string;
-  textColor?: string;
-  font?: string;
+export type TitleProps = Pick<Title, "gl" | "plane" | "renderer" | "text"> &
+  Partial<Pick<Title, "textColor" | "font">>;
+
+function getFontSize(font: string): number {
+  const match = font.match(/(\d+)px/);
+  return match ? Number.parseInt(match[1], 10) : 30;
+}
+
+function createTextTexture(
+  gl: GL,
+  text: string,
+  font = "bold 30px monospace",
+  color = "black"
+): { texture: Texture; width: number; height: number } {
+  const canvas = document.createElement("canvas");
+  const context = canvas.getContext("2d");
+  if (!context) throw new Error("Could not get 2d context");
+
+  context.font = font;
+  const metrics = context.measureText(text);
+  const textWidth = Math.ceil(metrics.width);
+  const fontSize = getFontSize(font);
+  const textHeight = Math.ceil(fontSize * 1.2);
+
+  canvas.width = textWidth + 20;
+  canvas.height = textHeight + 20;
+
+  context.font = font;
+  context.fillStyle = color;
+  context.textBaseline = "middle";
+  context.textAlign = "center";
+  context.clearRect(0, 0, canvas.width, canvas.height);
+  context.fillText(text, canvas.width / 2, canvas.height / 2);
+
+  const texture = new Texture(gl, { generateMipmaps: false });
+  texture.image = canvas;
+  return { texture, width: canvas.width, height: canvas.height };
 }
 
 export class Title {

@@ -4,8 +4,8 @@ import { useMotionValue, useSpring } from "framer-motion";
 import { useEffect, useState } from "react";
 import { SlidingNumber } from "@/components/motion-primitives/sliding-number";
 
-/** How each digit slides once the count has moved on */
-const DIGIT_SPRING = {
+/** How each digit of a SlidingNumber slides to its new value */
+export const DIGIT_SPRING = {
   type: "spring" as const,
   stiffness: 120,
   damping: 20,

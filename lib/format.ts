@@ -36,3 +36,6 @@ export function formatDay(date: string) {
   const [, m, d] = date.split("-").map(Number);
   return `${MONTH_SHORT[m - 1]} ${d}`;
 }
+
+/** Sun, Mon, Tue */
+export const WEEKDAY_SHORT = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];

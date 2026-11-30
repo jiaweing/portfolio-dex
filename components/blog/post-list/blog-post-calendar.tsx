@@ -12,11 +12,10 @@ import type * as React from "react";
 import { FadeIn } from "@/components/ui/fade-in";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import type { BlogPost } from "@/lib/content";
+import { WEEKDAY_SHORT } from "@/lib/format";
 import { getTagColorClass } from "@/lib/tag-colors";
 import { cn } from "@/lib/utils";
 import { PostRow } from "./post-row";
-
-const DAY_LABELS = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
 
 interface BlogPostCalendarProps {
   calendarDate: Date;
@@ -200,7 +199,7 @@ export function BlogPostCalendar({
 
         {/* Day-of-week headers */}
         <div className="grid grid-cols-7 text-center">
-          {DAY_LABELS.map((label) => (
+          {WEEKDAY_SHORT.map((label) => (
             <div
               className="py-1 font-medium text-muted-foreground text-xs"
               key={label}

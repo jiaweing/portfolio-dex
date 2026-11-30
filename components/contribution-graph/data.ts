@@ -9,7 +9,7 @@ import {
   parseISO,
   subWeeks,
 } from "date-fns";
-import { DEFAULT_MONTH_LABELS } from "./constants";
+import { MONTH_SHORT } from "@/lib/format";
 import type { Activity, MonthLabel, Week } from "./types";
 
 const fillHoles = (activities: Activity[]): Activity[] => {
@@ -84,7 +84,7 @@ export const groupByWeeks = (
 
 export const getMonthLabels = (
   weeks: Week[],
-  monthNames: string[] = DEFAULT_MONTH_LABELS
+  monthNames: string[] = MONTH_SHORT
 ): MonthLabel[] => {
   return weeks
     .reduce<MonthLabel[]>((labels, week, weekIndex) => {

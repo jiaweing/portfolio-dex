@@ -7,7 +7,7 @@ import {
   parseISO,
   subWeeks,
 } from "date-fns";
-import type { Activity } from "@/components/contribution-graph";
+import type { Activity } from "@/components/contribution-graph/types";
 
 export const BLOCK = 13;
 export const GAP = 4;

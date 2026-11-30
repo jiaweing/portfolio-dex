@@ -9,7 +9,7 @@ import {
 } from "framer-motion";
 import { useRouter } from "next/navigation";
 import { Suspense, useCallback, useEffect, useState } from "react";
-import type { Activity } from "@/components/contribution-graph";
+import type { Activity } from "@/components/contribution-graph/types";
 import {
   type HoverState,
   REVEAL_DURATION,
