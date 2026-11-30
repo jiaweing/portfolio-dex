@@ -1,6 +1,14 @@
 import { nf } from "@/lib/format";
 import type { WrappedData } from "../../../types";
-import { fillDisc, INKS, P, round, screen, type Type } from "./canvas";
+import {
+  type Ctx,
+  fillDisc,
+  INKS,
+  P,
+  round,
+  screen,
+  type Type,
+} from "./canvas";
 
 /* The other screens on the desks and the wall: the TV's channels, the blog's
    posts, the code, the hills and the phone. */
@@ -132,19 +140,78 @@ export function createPanels(data: WrappedData, type: Type) {
     band("oklch(0.56 0.13 152)", 500, 16, 4);
   });
 
-  /* The phone: a job well finished */
-  const phone = screen(170, 340, (ctx) => {
-    ctx.fillStyle = P.green;
-    ctx.fillRect(0, 0, 170, 340);
+  /* The phone. At rest it is a lock screen: the island, the day, the time
+     and one notification. While it is picked up (`p` part way) it is
+     unlocked on a job well finished. */
+  const PW = 260;
+  const PH = 562;
+  const now = new Date();
+  const day = now.toLocaleDateString("en-GB", {
+    weekday: "long",
+    day: "numeric",
+    month: "long",
+  });
+  const clock = `${now.getHours()}:${String(now.getMinutes()).padStart(2, "0")}`;
+  const tick = (ctx: Ctx, x: number, y: number, size: number) => {
     ctx.strokeStyle = P.ink;
-    ctx.lineWidth = 20;
+    ctx.lineWidth = size * 0.2;
     ctx.lineCap = "round";
     ctx.lineJoin = "round";
     ctx.beginPath();
-    ctx.moveTo(46, 176);
-    ctx.lineTo(76, 208);
-    ctx.lineTo(128, 142);
+    ctx.moveTo(x - size * 0.42, y + size * 0.04);
+    ctx.lineTo(x - size * 0.12, y + size * 0.34);
+    ctx.lineTo(x + size * 0.44, y - size * 0.34);
     ctx.stroke();
+  };
+  const phone = screen(PW, PH, (ctx, p) => {
+    const unlocked = p > 0.14 && p < 0.86;
+    if (unlocked) {
+      ctx.fillStyle = P.green;
+      ctx.fillRect(0, 0, PW, PH);
+      tick(ctx, PW / 2, PH / 2, 150);
+    } else {
+      // The wallpaper: three flat inks, like the rest of the page
+      ctx.fillStyle = "oklch(0.27 0.1 292)";
+      ctx.fillRect(0, 0, PW, PH);
+      ctx.fillStyle = P.indigo;
+      fillDisc(ctx, 40, 470, 210);
+      ctx.fillStyle = P.magenta;
+      fillDisc(ctx, 250, 560, 170);
+      ctx.fillStyle = P.cyan;
+      fillDisc(ctx, 236, 330, 52);
+      ctx.textAlign = "center";
+      ctx.textBaseline = "alphabetic";
+      ctx.fillStyle = P.paper3;
+      ctx.font = body(21, 700);
+      ctx.fillText(day, PW / 2, 96);
+      ctx.font = display(84);
+      ctx.fillText(clock, PW / 2, 178);
+      // One notification: done
+      ctx.fillStyle = P.paper3;
+      round(ctx, 14, 236, PW - 28, 70, 20);
+      ctx.fill();
+      ctx.fillStyle = P.green;
+      round(ctx, 26, 249, 44, 44, 12);
+      ctx.fill();
+      tick(ctx, 48, 271, 30);
+      ctx.fillStyle = P.ink;
+      round(ctx, 84, 256, 112, 12, 6);
+      ctx.fill();
+      ctx.fillStyle = "oklch(0.62 0.02 62)";
+      round(ctx, 84, 276, 148, 10, 5);
+      ctx.fill();
+      // The torch and the camera, bottom left and right
+      ctx.fillStyle = "oklch(0.2 0.04 292 / 0.7)";
+      fillDisc(ctx, 44, PH - 64, 23);
+      fillDisc(ctx, PW - 44, PH - 64, 23);
+    }
+    // The Dynamic Island, and the bar along the bottom
+    ctx.fillStyle = "#000";
+    round(ctx, PW / 2 - 40, 16, 80, 25, 12.5);
+    ctx.fill();
+    ctx.fillStyle = unlocked ? P.ink : P.paper3;
+    round(ctx, PW / 2 - 46, PH - 16, 92, 6, 3);
+    ctx.fill();
   });
 
   return { tv, posts, code, hills, phone };

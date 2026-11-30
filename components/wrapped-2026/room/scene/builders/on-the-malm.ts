@@ -1,6 +1,6 @@
 import type { Color, Object3D } from "three";
 import { easeInOutCubic } from "@/lib/math";
-import { ball, box, cyl, oklch, type V3 } from "../kit";
+import { ball, box, cyl, INK, oklch, type V3 } from "../kit";
 import { arc } from "../motion";
 import { C, type Kit, TURN } from "./base";
 import { ALEX, MALM, MALM_Z, STORE_Z } from "./cabinets";
@@ -65,26 +65,81 @@ export function buildOnTheMalm(k: Kit) {
     cue: () => (hubOn ? "hubOn" : "hubOff"),
   });
 
-  // The Switch OLED standing in its dock, long side to the room, and the two
-  // white Joy-Con lying in front of it
+  // The Switch OLED in its white dock, long side to the room: the console
+  // stands in the cradle with a game on its screen and a white Joy-Con
+  // clipped to each end, sticks and buttons where they are on the real one
   const dock = turned(root, [0.14, top, along(0.62)], TURN);
-  box(dock, chalk, [0.175, 0.105, 0.054], [0, 0, 0], {
-    r: 0.012,
-    corner: 0.018,
+  box(dock, chalk, [0.178, 0.03, 0.062], [0, 0, 0], {
+    r: 0.008,
+    corner: 0.016,
   });
-  box(dock, C.black, [0.242, 0.1, 0.014], [0, 0.035, 0.032], { corner: 0.01 });
-  const consoleSwitch = lightUp(
-    dock,
-    [0.2, 0.082, 0.001],
-    [0, 0.044, 0.0395],
-    oklch(0.22, 0.02, 270)
+  box(dock, chalk, [0.178, 0.094, 0.014], [0, 0, -0.022], {
+    r: 0.006,
+    corner: 0.012,
+  });
+  box(dock, chalk, [0.178, 0.042, 0.01], [0, 0, 0.022], {
+    r: 0.004,
+    corner: 0.01,
+  });
+  const SW = { y: 0.024, z: 0.004, w: 0.172, h: 0.102, t: 0.014 };
+  box(dock, C.black, [SW.w, SW.h, SW.t], [0, SW.y, SW.z], { corner: 0.006 });
+  // The game: sky, a hill, the sun and someone small in red
+  const face = SW.z + SW.t / 2 + 0.0006;
+  const lit = group(dock, [0, 0, 0], true);
+  box(lit, INK.cyan, [0.156, 0.088, 0.001], [0, SW.y + 0.007, face], {
+    glow: true,
+  });
+  box(lit, INK.green, [0.156, 0.03, 0.001], [0, SW.y + 0.007, face + 0.0003], {
+    glow: true,
+  });
+  box(
+    lit,
+    INK.amber,
+    [0.016, 0.016, 0.001],
+    [0.05, SW.y + 0.066, face + 0.0003],
+    {
+      glow: true,
+      corner: 0.008,
+    }
   );
-  box(dock, C.red, [0.02, 0.012, 0.001], [-0.06, 0.07, 0.0275]);
-  for (const dx of [-0.05, 0.05]) {
-    box(dock, chalk, [0.036, 0.014, 0.102], [dx, 0, 0.13], {
-      r: 0.006,
-      corner: 0.014,
+  box(lit, C.red, [0.012, 0.016, 0.001], [-0.03, SW.y + 0.037, face + 0.0006], {
+    glow: true,
+    corner: 0.004,
+  });
+  const dark = group(dock, [0, 0, 0], true);
+  box(
+    dark,
+    oklch(0.2, 0.012, 265),
+    [0.156, 0.088, 0.001],
+    [0, SW.y + 0.007, face]
+  );
+  dark.visible = false;
+  const consoleSwitch = () => {
+    lit.visible = !lit.visible;
+    dark.visible = !lit.visible;
+    return lit.visible;
+  };
+  for (const side of [-1, 1]) {
+    const x = side * (SW.w / 2 + 0.018);
+    box(dock, chalk, [0.036, SW.h, SW.t], [x, SW.y, SW.z], {
+      r: 0.005,
+      corner: 0.016,
     });
+    // The left one has its stick on top and its buttons under; the right
+    // one the other way up
+    const stickY = SW.y + (side < 0 ? 0.072 : 0.04);
+    const padY = SW.y + (side < 0 ? 0.04 : 0.072);
+    cyl(dock, C.coal, [0.0075, 0.0075, 0.007], [0, 0, 0], {
+      rot: [TURN, 0, 0],
+    }).position.set(x, stickY, SW.z + SW.t / 2 + 0.003);
+    for (const [dx, dy] of [
+      [0, 0.009],
+      [0, -0.009],
+      [0.009, 0],
+      [-0.009, 0],
+    ]) {
+      ball(dock, C.coal, 0.0034, [x + dx, padY + dy, SW.z + SW.t / 2 + 0.0008]);
+    }
   }
   let consoleOn = true;
   k.add("console", dock, {
