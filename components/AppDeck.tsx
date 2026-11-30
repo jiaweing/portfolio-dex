@@ -4,15 +4,13 @@ import Image from "next/image";
 import Link from "next/link";
 import { useState } from "react";
 import { GenerativeGradient } from "@/components/GenerativeGradient";
+import { faviconUrl } from "@/components/projects/project-fallback-icon";
+import type { ProjectListProps } from "@/components/projects/project-list";
 import type { Project } from "@/lib/content";
-
-interface AppDeckProps {
-  projects: Project[];
-}
 
 const HOME_PROJECT_LIMIT = 32;
 
-export function AppDeck({ projects }: AppDeckProps) {
+export function AppDeck({ projects }: ProjectListProps) {
   const mainProjects = projects.filter(
     (p) => p.status?.toLowerCase() !== "open source"
   );
@@ -52,7 +50,7 @@ export function AppDeck({ projects }: AppDeckProps) {
   );
 }
 
-function AppGrid({ projects }: { projects: Project[] }) {
+function AppGrid({ projects }: ProjectListProps) {
   return (
     <div className="grid grid-cols-4 gap-x-3 gap-y-5 sm:grid-cols-5 md:grid-cols-6 lg:grid-cols-8">
       {projects.map((project, index) => (
@@ -143,7 +141,7 @@ function FaviconIcon({
           fill
           onError={onError}
           sizes="48px"
-          src={`https://unavatar.io/${hostname}?fallback=false`}
+          src={faviconUrl(hostname)}
         />
       </div>
     </div>
