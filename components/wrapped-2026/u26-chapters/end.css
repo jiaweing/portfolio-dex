@@ -1,0 +1,115 @@
+/* ---------- The end ---------- */
+
+.u26-finale {
+  --accent: var(--lime);
+  padding-bottom: clamp(110px, 12vw, 170px);
+  text-align: center;
+}
+
+.u26-finale-kicker {
+  margin-bottom: 18px;
+  font-size: clamp(1.7rem, 3.6vw, 2.5rem);
+  rotate: -2deg;
+}
+
+.u26-year {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 100%;
+  height: 100%;
+  min-height: clamp(330px, 44vw, 480px);
+  overflow: hidden;
+  color: var(--paper);
+  background:
+    radial-gradient(var(--ink-3) 1.4px, transparent 1.8px) 0 0 / 14px 14px,
+    var(--ink);
+}
+
+/* The wave draws its warp from a picture of this card. The picture leaves out
+   zero border widths but keeps the reset's solid border style, so every plain
+   box in it gained a 3px border: stray outlines, and words about 10px lower
+   than on the card, which jumped into place as a second warp when the wave
+   handed back. No border style, no border in the picture. */
+.u26-stage--year [data-dw-layer],
+.u26-year,
+.u26-year::before,
+.u26-year::after,
+.u26-founded-rays,
+.u26-year-inner,
+.u26-year-big,
+.u26-year:not(.u26-year--next) .u26-year-note {
+  border-style: none;
+}
+
+.u26-year--next {
+  color: var(--ink);
+  background: var(--paper-3);
+}
+
+.u26-year--next .u26-founded-rays {
+  top: 50%;
+  bottom: auto;
+  translate: -50% -50%;
+}
+
+.u26-year-inner {
+  position: relative;
+  display: grid;
+  gap: 4px;
+  justify-items: center;
+}
+
+.u26-year-big {
+  font-size: clamp(5.4rem, 23vw, 16rem);
+  text-shadow:
+    0.035em 0.035em 0 var(--pink),
+    0.07em 0.07em 0 var(--cyan);
+}
+
+.u26-year--next .u26-year-big {
+  -webkit-text-stroke: 0.09em var(--paper-3);
+  paint-order: stroke fill;
+  text-shadow:
+    0.04em 0.04em 0 var(--paper-3),
+    0.075em 0.075em 0 var(--ink);
+}
+
+.u26-year-note {
+  font-size: clamp(1.4rem, 3vw, 2rem);
+}
+
+.u26-year--next .u26-year-note {
+  padding: 0 0.5em;
+  background: var(--paper-3);
+  border: 2.5px solid var(--ink);
+  border-radius: 10px;
+  rotate: -2deg;
+}
+
+/* The card turns between 2026 and 2027: the whole card is one button over
+   the wave. Its ring sits inside the card, which clips anything outside its
+   rounded edge. */
+.u26 .u26-year-toggle {
+  position: absolute;
+  inset: 0;
+  padding: 0;
+  cursor: pointer;
+  background: none;
+  border: 0;
+  border-radius: 21px;
+}
+
+.u26 .u26-year-toggle:focus-visible {
+  outline: 3px solid var(--cyan);
+  outline-offset: -9px;
+  box-shadow: inset 0 0 0 3px var(--ink);
+}
+
+.u26-finale-ctas {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14px;
+  justify-content: center;
+  margin-top: 44px;
+}

@@ -2,8 +2,10 @@
 
 import "./styles/stage.css";
 import "./styles/bar.css";
+import "./styles/hint.css";
 import "./styles/card.css";
 import "./styles/tray.css";
+import "./styles/fallback.css";
 import "./styles/phones.css";
 import "./styles/figures.css";
 import "./styles/live.css";
