@@ -1,4 +1,5 @@
 import {
+  Box3,
   BufferGeometry,
   type Color,
   DoubleSide,
@@ -916,12 +917,23 @@ export function createLive(s: LiveStage) {
       mini.scale.setScalar(0.048);
       mini.position.set(1.66, top + 0.052, 0.1);
       mini.rotation.y = -0.55;
-      const gem = new Mesh(new OctahedronGeometry(0.04, 0), s.mats.foil);
-      gem.scale.set(0.72, 1, 0.72);
-      gem.position.set(1.95, top + 0.09, 0.1);
+      // Lying on one face on top of the air conditioner, quite still: it is
+      // there to be spotted, not pointed out
+      const gem = new Mesh(new OctahedronGeometry(0.034, 0), s.mats.foil);
+      gem.quaternion.setFromUnitVectors(
+        new Vector3(-1, -1, -1).normalize(),
+        new Vector3(0, -1, 0)
+      );
+      gem.rotateOnWorldAxis(new Vector3(0, 1, 0), 0.4);
+      gem.position.set(1.95, top + 0.034 / Math.sqrt(3), 0.1);
       const world = buildPlanet(paper);
       world.planet.scale.setScalar(0.05);
       world.planet.position.set(2.21, top + 0.07, 0.1);
+      // Each one rests on the top of the air conditioner, none in the air
+      for (const keep of [mini, gem, world.planet]) {
+        keep.updateMatrixWorld(true);
+        keep.position.y += top - new Box3().setFromObject(keep, true).min.y;
+      }
       s.north.add(mini, gem, world.planet);
       shelf = { whale: mini, float: gem, drift: world.planet, spin: gem };
     }
@@ -1023,11 +1035,8 @@ export function createLive(s: LiveStage) {
     },
     setSouvenirs,
     /** Called every frame, event or not */
-    idle(time: number) {
-      if (shelf?.float.visible) {
-        shelf.spin.rotation.y = time * 1.2;
-        shelf.spin.position.y = 2.51 + Math.sin(time * 1.8) * 0.012;
-      }
+    idle(_time: number) {
+      // The keepsakes sit still, so nothing to do between events
     },
     /** Moves the event on. Null when nothing is happening. */
     update(time: number): LiveFx | null {
