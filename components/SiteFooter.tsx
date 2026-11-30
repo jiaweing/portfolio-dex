@@ -4,7 +4,7 @@ import { Mail } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
 import { Suspense } from "react";
-import type { Activity } from "@/components/contribution-graph";
+import type { Activity } from "@/components/contribution-graph/types";
 import { EffectPicker } from "@/components/EffectPicker";
 import {
   GitHubContributions,

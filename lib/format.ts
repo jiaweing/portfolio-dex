@@ -36,3 +36,13 @@ export function formatDay(date: string) {
   const [, m, d] = date.split("-").map(Number);
   return `${MONTH_SHORT[m - 1]} ${d}`;
 }
+
+/** Sun, Mon, Tue */
+export const WEEKDAY_SHORT = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
+
+/** 75 seconds as "1:15" */
+export function formatClock(seconds: number) {
+  const mins = Math.floor(seconds / 60);
+  const secs = Math.floor(seconds % 60);
+  return `${mins}:${secs.toString().padStart(2, "0")}`;
+}

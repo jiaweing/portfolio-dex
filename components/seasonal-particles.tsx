@@ -2,6 +2,7 @@
 
 import { useEffect, useRef } from "react";
 import { type EggId, findSeasonalEgg } from "@/lib/easter-eggs";
+import { lerp } from "@/lib/math";
 import type { Season } from "@/lib/seasons";
 
 type Shape = "dot" | "ghost" | "egg" | "heart" | "petal" | "packet";
@@ -154,7 +155,7 @@ type Particle = {
   drawnX: number;
 };
 
-const between = ([min, max]: Range) => min + Math.random() * (max - min);
+const between = ([min, max]: Range) => lerp(min, max, Math.random());
 
 // Floaty sheet ghost: round head, sides that flare out and a hem that ripples
 function drawGhost(ctx: CanvasRenderingContext2D, size: number, phase: number) {

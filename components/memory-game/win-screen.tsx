@@ -2,6 +2,7 @@
 
 import { motion } from "framer-motion";
 import { Clock, MousePointerClick, RotateCcw, Trophy } from "lucide-react";
+import { formatClock } from "@/lib/format";
 
 // Win screen component
 export function WinScreen({
@@ -56,7 +57,7 @@ export function WinScreen({
         <div className="mt-4 flex justify-center gap-6 text-muted-foreground text-sm">
           <div>
             <Clock className="mx-auto mb-1 h-4 w-4" />
-            {Math.floor(time / 60)}:{(time % 60).toString().padStart(2, "0")}
+            {formatClock(time)}
           </div>
           <div>
             <MousePointerClick className="mx-auto mb-1 h-4 w-4" />

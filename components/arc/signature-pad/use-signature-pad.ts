@@ -13,15 +13,11 @@ import {
   useState,
   useSyncExternalStore,
 } from "react";
-import { motionTokens } from "../lib/motion-tokens";
+import { motionTokens } from "../motion-tokens";
 import type { InkColor, InkStroke, InkWidth } from "./ink";
 import { PAD_HEIGHT, PAD_WIDTH } from "./ink";
 import { download, signatureToPng, signatureToSvg } from "./signature-export";
-import {
-  getStrokeOutline,
-  outlineToPath,
-  strokeOptions,
-} from "./stroke-outline";
+import { strokeOutlinePath } from "./stroke-outline";
 
 /** `fresh` is the stroke just drawn: it is already on screen from the live path, so it appears without a fade. */
 interface History {
@@ -199,12 +195,7 @@ export function useSignaturePad({
     if (!(current && liveRef.current)) return;
     liveRef.current.setAttribute(
       "d",
-      outlineToPath(
-        getStrokeOutline(
-          current.stroke.points,
-          strokeOptions(current.stroke, false)
-        )
-      )
+      strokeOutlinePath(current.stroke, current.stroke.points, false)
     );
   }
 

@@ -5,10 +5,12 @@ import { Clock, Gamepad2, MousePointerClick } from "lucide-react";
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { Project } from "@/lib/content";
 import { findEgg } from "@/lib/easter-eggs";
+import { formatClock } from "@/lib/format";
 import { cn } from "@/lib/utils";
 import { GameConfetti } from "./memory-game/game-confetti";
 import {
   calculateScore,
+  patchCards,
   saveHighScore,
   shuffleArray,
 } from "./memory-game/game-logic";
@@ -121,21 +123,21 @@ export function MemoryGame({ projects }: MemoryGameProps) {
         if (matchTimerRef.current) clearTimeout(matchTimerRef.current);
 
         setCards((prev) =>
-          prev.map((c) =>
-            flippedIds.includes(c.id) ? { ...c, isFlipped: false } : c
-          )
+          patchCards(prev, (c) => flippedIds.includes(c.id), {
+            isFlipped: false,
+          })
         );
         setFlippedIds([]);
 
         setCards((prev) =>
-          prev.map((c) => (c.id === cardId ? { ...c, isFlipped: true } : c))
+          patchCards(prev, (c) => c.id === cardId, { isFlipped: true })
         );
         setFlippedIds([cardId]);
         return;
       }
 
       setCards((prev) =>
-        prev.map((c) => (c.id === cardId ? { ...c, isFlipped: true } : c))
+        patchCards(prev, (c) => c.id === cardId, { isFlipped: true })
       );
 
       const newFlipped = [...flippedIds, cardId];
@@ -151,20 +153,19 @@ export function MemoryGame({ projects }: MemoryGameProps) {
         if (card1.projectId === card2.projectId) {
           matchTimerRef.current = setTimeout(() => {
             setCards((prev) =>
-              prev.map((c) =>
-                c.projectId === card1.projectId
-                  ? { ...c, isMatched: true, isFlipped: false }
-                  : c
-              )
+              patchCards(prev, (c) => c.projectId === card1.projectId, {
+                isMatched: true,
+                isFlipped: false,
+              })
             );
             setFlippedIds([]);
           }, 300);
         } else {
           matchTimerRef.current = setTimeout(() => {
             setCards((prev) =>
-              prev.map((c) =>
-                newFlipped.includes(c.id) ? { ...c, isFlipped: false } : c
-              )
+              patchCards(prev, (c) => newFlipped.includes(c.id), {
+                isFlipped: false,
+              })
             );
             setFlippedIds([]);
           }, 1000);
@@ -245,13 +246,11 @@ export function MemoryGame({ projects }: MemoryGameProps) {
             key="playing"
           >
             {/* Game Stats Bar */}
-            {/* Game Stats Bar */}
             <div className="mx-auto mb-6 flex w-full max-w-5xl items-center justify-between rounded-xl bg-secondary/50 px-4 py-3">
               <div className="flex items-center gap-4 text-sm">
                 <div className="flex items-center gap-2 text-muted-foreground">
                   <Clock className="h-4 w-4" />
-                  {Math.floor(elapsedTime / 60)}:
-                  {(elapsedTime % 60).toString().padStart(2, "0")}
+                  {formatClock(elapsedTime)}
                 </div>
                 <div className="flex items-center gap-2 text-muted-foreground">
                   <MousePointerClick className="h-4 w-4" />

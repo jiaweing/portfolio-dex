@@ -2,27 +2,20 @@
 
 import { useReducedMotion } from "framer-motion";
 import dynamic from "next/dynamic";
-import { useEffect, useState } from "react";
+import {
+  CONFETTI_COLORS,
+  Confetti,
+  useWindowSize,
+} from "@/components/confetti";
 import { SeasonalParticles } from "@/components/seasonal-particles";
 import { useSeasonalEffect } from "@/hooks/use-seasonal-effect";
 
-export { SEASONAL_EVENT } from "@/hooks/use-seasonal-effect";
-
-const Confetti = dynamic(() => import("react-confetti"), { ssr: false });
 const Snowfall = dynamic(() => import("react-snowfall"), { ssr: false });
 
 export function SeasonalEffects() {
   const effect = useSeasonalEffect();
   const still = useReducedMotion();
-  const [windowSize, setWindowSize] = useState({ width: 0, height: 0 });
-
-  useEffect(() => {
-    const handleResize = () =>
-      setWindowSize({ width: window.innerWidth, height: window.innerHeight });
-    handleResize();
-    window.addEventListener("resize", handleResize);
-    return () => window.removeEventListener("resize", handleResize);
-  }, []);
+  const windowSize = useWindowSize();
 
   if (
     effect === "embers" ||
@@ -62,7 +55,7 @@ export function SeasonalEffects() {
         }}
       >
         <Confetti
-          colors={["#a864fd", "#29cdff", "#78ff44", "#ff718d", "#fdff6a"]}
+          colors={CONFETTI_COLORS}
           height={windowSize.height}
           numberOfPieces={50}
           recycle={true}

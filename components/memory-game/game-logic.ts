@@ -1,5 +1,6 @@
 import type {
   Difficulty,
+  GameCard,
   HighScoreEntry,
   HighScores,
   ScoreMode,
@@ -61,6 +62,15 @@ export function getHighScore(
 ): HighScoreEntry | null {
   const scores = getHighScores();
   return scores[difficulty]?.[mode] || null;
+}
+
+/** `cards` with `patch` applied to every card that `match` picks */
+export function patchCards(
+  cards: GameCard[],
+  match: (card: GameCard) => boolean,
+  patch: Partial<GameCard>
+) {
+  return cards.map((c) => (match(c) ? { ...c, ...patch } : c));
 }
 
 // Shuffle array using Fisher-Yates

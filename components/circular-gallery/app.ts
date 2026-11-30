@@ -1,6 +1,7 @@
 import { Camera, Plane, Renderer, Transform } from "ogl";
+import { lerp } from "@/lib/math";
 import { Media } from "./media";
-import { debounce, type GL, lerp } from "./utils";
+import { debounce, type GL, type Size } from "./utils";
 
 export interface AppConfig {
   items?: { image: string; text: string }[];
@@ -30,8 +31,8 @@ export class App {
   planeGeometry!: Plane;
   medias: Media[] = [];
   mediasImages: { image: string; text: string }[] = [];
-  screen!: { width: number; height: number };
-  viewport!: { width: number; height: number };
+  screen!: Size;
+  viewport!: Size;
   raf = 0;
 
   boundOnResize!: () => void;

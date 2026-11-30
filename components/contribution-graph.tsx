@@ -22,8 +22,6 @@ import {
 import { getMonthLabels, groupByWeeks } from "./contribution-graph/data";
 import type { Activity, Labels } from "./contribution-graph/types";
 
-export type { Activity, Labels } from "./contribution-graph/types";
-
 export type ContributionGraphProps = HTMLAttributes<HTMLDivElement> & {
   data: Activity[];
   blockMargin?: number;

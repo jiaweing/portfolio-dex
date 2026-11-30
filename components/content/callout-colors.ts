@@ -1,8 +1,4 @@
-"use client";
-
-import { Link2 } from "lucide-react";
-import { sileo } from "sileo";
-
+// Notion callout background names mapped to the panel colours a callout is drawn with
 export const CALLOUT_COLORS: Record<string, { frame: string; panel: string }> =
   {
     gray_background: {
@@ -42,18 +38,3 @@ export const CALLOUT_COLORS: Record<string, { frame: string; panel: string }> =
       panel: "bg-red-50 dark:bg-red-950/60",
     },
   };
-
-export function HeadingAnchor({ id }: { id: string }) {
-  return (
-    <Link2 className="h-4 w-4 shrink-0 text-muted-foreground opacity-0 transition-opacity group-hover/heading:opacity-100" />
-  );
-}
-
-export function handleCopyHeadingLink(id: string) {
-  const url = `${window.location.origin}${window.location.pathname}#${id}`;
-  navigator.clipboard.writeText(url);
-  sileo.success({
-    title: "Copied to clipboard",
-    description: "Share this link to skip to this point on the page",
-  });
-}

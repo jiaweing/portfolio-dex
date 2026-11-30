@@ -3,7 +3,6 @@
 import { format } from "date-fns";
 import { LoaderIcon } from "lucide-react";
 import { use } from "react";
-import type { Activity } from "@/components/contribution-graph";
 import {
   ContributionGraph,
   ContributionGraphBlock,
@@ -12,6 +11,7 @@ import {
   ContributionGraphLegend,
   ContributionGraphTotalCount,
 } from "@/components/contribution-graph";
+import type { Activity } from "@/components/contribution-graph/types";
 import {
   Tooltip,
   TooltipContent,

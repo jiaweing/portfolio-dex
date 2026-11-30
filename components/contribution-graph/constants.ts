@@ -1,24 +1,10 @@
+import { MONTH_SHORT, WEEKDAY_SHORT } from "@/lib/format";
 import { cn } from "@/lib/utils";
 import type { Labels } from "./types";
 
-export const DEFAULT_MONTH_LABELS = [
-  "Jan",
-  "Feb",
-  "Mar",
-  "Apr",
-  "May",
-  "Jun",
-  "Jul",
-  "Aug",
-  "Sep",
-  "Oct",
-  "Nov",
-  "Dec",
-];
-
 export const DEFAULT_LABELS: Labels = {
-  months: DEFAULT_MONTH_LABELS,
-  weekdays: ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"],
+  months: MONTH_SHORT,
+  weekdays: WEEKDAY_SHORT,
   totalCount: "{{count}} activities in {{year}}",
   legend: {
     less: "Less",

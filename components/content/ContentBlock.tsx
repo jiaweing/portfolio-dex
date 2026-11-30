@@ -11,13 +11,10 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import type { Block } from "@/lib/blocks";
+import { BlockHeading } from "./block-heading";
 import { getBlockTextLength, useBlockCharOffset } from "./block-text-length";
+import { CALLOUT_COLORS } from "./callout-colors";
 import { CodeBlock } from "./code-block";
-import {
-  CALLOUT_COLORS,
-  HeadingAnchor,
-  handleCopyHeadingLink,
-} from "./content-block-helpers";
 import { type HighlightTracker, renderRichText } from "./content-rich-text";
 import { ImageLightbox } from "./ImageLightbox";
 import { useSpeechHighlight } from "./SpeechHighlightContext";
@@ -53,117 +50,54 @@ export function ContentBlock({
 
   // Create a tracker for this block's rendering
   const tracker: HighlightTracker = { currentOffset: 0 };
+  const rich = (rt: any[]) =>
+    renderRichText(rt, tracker, localHighlightIndex, blockOffset, onWordClick);
+  const childBlocks = (blocks: any[]) =>
+    blocks.map((child: any) => (
+      <ContentBlock
+        block={child}
+        highlightedCodeMap={highlightedCodeMap}
+        key={child.id}
+      />
+    ));
 
   switch (block.type) {
     case "paragraph": {
       const rt = block.paragraph.rich_text;
-      return (
-        <p className="mb-4 text-muted-foreground leading-7">
-          {renderRichText(
-            rt,
-            tracker,
-            localHighlightIndex,
-            blockOffset,
-            onWordClick
-          )}
-        </p>
-      );
+      return <p className="mb-4 text-muted-foreground leading-7">{rich(rt)}</p>;
     }
 
-    case "heading_1": {
-      const rt = block.heading_1.rich_text;
+    case "heading_1":
       return (
-        <h1
-          className="group/heading mt-8 mb-4 flex cursor-pointer scroll-mt-44 items-start gap-2 font-medium text-2xl"
-          id={block.id}
-          onClick={() => handleCopyHeadingLink(block.id)}
-        >
-          <span className="min-w-0 whitespace-normal break-words">
-            {renderRichText(
-              rt,
-              tracker,
-              localHighlightIndex,
-              blockOffset,
-              onWordClick
-            )}
-          </span>
-          <HeadingAnchor id={block.id} />
-        </h1>
+        <BlockHeading id={block.id} level={1}>
+          {rich(block.heading_1.rich_text)}
+        </BlockHeading>
       );
-    }
 
-    case "heading_2": {
-      const rt = block.heading_2.rich_text;
+    case "heading_2":
       return (
-        <h2
-          className="group/heading mt-6 mb-3 flex cursor-pointer scroll-mt-44 items-start gap-2 font-medium text-xl"
-          id={block.id}
-          onClick={() => handleCopyHeadingLink(block.id)}
-        >
-          <span className="min-w-0 whitespace-normal break-words">
-            {renderRichText(
-              rt,
-              tracker,
-              localHighlightIndex,
-              blockOffset,
-              onWordClick
-            )}
-          </span>
-          <HeadingAnchor id={block.id} />
-        </h2>
+        <BlockHeading id={block.id} level={2}>
+          {rich(block.heading_2.rich_text)}
+        </BlockHeading>
       );
-    }
 
-    case "heading_3": {
-      const rt = block.heading_3.rich_text;
+    case "heading_3":
       return (
-        <h3
-          className="group/heading mt-4 mb-2 flex cursor-pointer scroll-mt-44 items-start gap-2 font-medium text-lg"
-          id={block.id}
-          onClick={() => handleCopyHeadingLink(block.id)}
-        >
-          <span className="min-w-0 whitespace-normal break-words">
-            {renderRichText(
-              rt,
-              tracker,
-              localHighlightIndex,
-              blockOffset,
-              onWordClick
-            )}
-          </span>
-          <HeadingAnchor id={block.id} />
-        </h3>
+        <BlockHeading id={block.id} level={3}>
+          {rich(block.heading_3.rich_text)}
+        </BlockHeading>
       );
-    }
 
     case "bulleted_list_item": {
       const rt = block.bulleted_list_item.rich_text;
       tracker.currentOffset = 2; // skip "- " prefix in extracted text
-      return (
-        <li className="mt-2 text-muted-foreground">
-          {renderRichText(
-            rt,
-            tracker,
-            localHighlightIndex,
-            blockOffset,
-            onWordClick
-          )}
-        </li>
-      );
+      return <li className="mt-2 text-muted-foreground">{rich(rt)}</li>;
     }
 
     case "numbered_list_item": {
       const rt = block.numbered_list_item.rich_text;
       return (
-        <li className="mt-2 list-decimal text-muted-foreground">
-          {renderRichText(
-            rt,
-            tracker,
-            localHighlightIndex,
-            blockOffset,
-            onWordClick
-          )}
-        </li>
+        <li className="mt-2 list-decimal text-muted-foreground">{rich(rt)}</li>
       );
     }
 
@@ -172,13 +106,7 @@ export function ContentBlock({
       tracker.currentOffset = 1; // skip opening `"` in extracted text
       return (
         <blockquote className="my-4 border-primary border-l-4 pl-4 italic">
-          {renderRichText(
-            rt,
-            tracker,
-            localHighlightIndex,
-            blockOffset,
-            onWordClick
-          )}
+          {rich(rt)}
         </blockquote>
       );
     }
@@ -198,26 +126,10 @@ export function ContentBlock({
             <span className="text-base">{block.callout.icon.emoji}</span>
           )}
           <div className="flex-1 text-muted-foreground">
-            {rt.length > 0 && (
-              <div>
-                {renderRichText(
-                  rt,
-                  tracker,
-                  localHighlightIndex,
-                  blockOffset,
-                  onWordClick
-                )}
-              </div>
-            )}
+            {rt.length > 0 && <div>{rich(rt)}</div>}
             {children.length > 0 && (
               <div className="[counter-reset:list-item] [&_li]:ml-5">
-                {children.map((child: any) => (
-                  <ContentBlock
-                    block={child}
-                    highlightedCodeMap={highlightedCodeMap}
-                    key={child.id}
-                  />
-                ))}
+                {childBlocks(children)}
               </div>
             )}
           </div>
@@ -274,13 +186,7 @@ export function ContentBlock({
             type="checkbox"
           />
           <span className={checked ? "text-muted-foreground line-through" : ""}>
-            {renderRichText(
-              rt,
-              tracker,
-              localHighlightIndex,
-              blockOffset,
-              onWordClick
-            )}
+            {rich(rt)}
           </span>
         </div>
       );
@@ -371,15 +277,7 @@ export function ContentBlock({
           }}
         >
           {columns.map((col: any) => (
-            <div key={col.id}>
-              {(col.children || []).map((child: any) => (
-                <ContentBlock
-                  block={child}
-                  highlightedCodeMap={highlightedCodeMap}
-                  key={child.id}
-                />
-              ))}
-            </div>
+            <div key={col.id}>{childBlocks(col.children || [])}</div>
           ))}
         </div>
       );
@@ -387,17 +285,7 @@ export function ContentBlock({
 
     case "column": {
       const children: any[] = (block as any).children || [];
-      return (
-        <div>
-          {children.map((child: any) => (
-            <ContentBlock
-              block={child}
-              highlightedCodeMap={highlightedCodeMap}
-              key={child.id}
-            />
-          ))}
-        </div>
-      );
+      return <div>{childBlocks(children)}</div>;
     }
 
     default:

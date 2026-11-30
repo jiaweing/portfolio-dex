@@ -10,6 +10,7 @@ import {
   PLATFORMS,
   socialGrowthData,
 } from "@/data/social-growth";
+import { REVEAL_EASE } from "@/lib/reveal-variants";
 
 const TOTAL_DAYS = 365;
 
@@ -32,7 +33,7 @@ export function BuiltInPublicBanner() {
         className="space-y-4 rounded-2xl border border-border/60 bg-muted/20 p-5 backdrop-blur-md transition-colors group-hover:border-border group-hover:bg-muted/30"
         initial={{ opacity: 0, y: 12 }}
         ref={ref}
-        transition={{ duration: 0.5, ease: [0.21, 0.47, 0.32, 0.98] }}
+        transition={{ duration: 0.5, ease: REVEAL_EASE }}
       >
         {/* Header row */}
         <div className="flex items-center justify-between">

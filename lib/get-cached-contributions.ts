@@ -1,6 +1,6 @@
 import { unstable_cache } from "next/cache";
 
-import type { Activity } from "@/components/contribution-graph";
+import type { Activity } from "@/components/contribution-graph/types";
 
 interface GitHubContributionsResponse {
   contributions: Activity[];

@@ -1,13 +1,13 @@
 "use client";
 
-import { formatDate } from "date-fns";
-import { Clock } from "lucide-react";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { Skeleton } from "@/components/ui/skeleton";
 import type { BlogPost } from "@/lib/content";
 import { getTagColorClass } from "@/lib/tag-colors";
 import { cn } from "@/lib/utils";
+import { PostDate } from "./PostDate";
+import { ReadingTime } from "./ReadingTime";
 
 interface PreviewData {
   description: string | null;
@@ -123,20 +123,8 @@ export function BlogPostHoverCard({ post, children }: BlogPostHoverCardProps) {
               </div>
 
               <div className="flex flex-wrap items-center gap-1.5 text-muted-foreground text-xs">
-                {post.date && (
-                  <time dateTime={post.date}>
-                    {formatDate(new Date(post.date), "MMMM d, yyyy")}
-                  </time>
-                )}
-                {preview && preview.readingTime > 0 && (
-                  <span className="inline-flex items-center gap-1">
-                    <Clock aria-hidden="true" className="size-3" />
-                    <span>
-                      {preview.readingTime}{" "}
-                      {preview.readingTime === 1 ? "min" : "mins"} read
-                    </span>
-                  </span>
-                )}
+                <PostDate date={post.date} />
+                {preview && <ReadingTime minutes={preview.readingTime} />}
               </div>
 
               {loading ? (

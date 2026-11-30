@@ -3,7 +3,7 @@
 import { motion } from "motion/react";
 import type { KeyboardEvent as ReactKeyboardEvent, ReactNode } from "react";
 import { useRef } from "react";
-import { motionTokens } from "../lib/motion-tokens";
+import { motionTokens } from "../motion-tokens";
 import styles from "./signature-pad.module.css";
 
 const { spring } = motionTokens;

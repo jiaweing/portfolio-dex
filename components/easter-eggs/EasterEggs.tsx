@@ -1,9 +1,9 @@
 "use client";
 
 import { useReducedMotion } from "framer-motion";
-import dynamic from "next/dynamic";
 import { usePathname } from "next/navigation";
 import { useCallback, useEffect, useState } from "react";
+import { CONFETTI_COLORS, Confetti } from "@/components/confetti";
 import {
   EGG_FOUND_EVENT,
   type EggId,
@@ -13,8 +13,6 @@ import {
 } from "@/lib/easter-eggs";
 import { RewardDialog } from "./EggReward";
 import { EggUnlock, type Unlock } from "./EggUnlock";
-
-const Confetti = dynamic(() => import("react-confetti"), { ssr: false });
 
 const KEY_SEQUENCE = [
   "up",
@@ -205,7 +203,7 @@ export function EasterEggs() {
       {celebrate && !reducedMotion && (
         <div className="pointer-events-none fixed inset-0 z-[220]">
           <Confetti
-            colors={["#a864fd", "#29cdff", "#78ff44", "#ff718d", "#fdff6a"]}
+            colors={CONFETTI_COLORS}
             confettiSource={small ? source : undefined}
             gravity={small ? 0.3 : 0.1}
             height={size.height}
