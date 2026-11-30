@@ -31,8 +31,8 @@ import {
 import { C, group, MALM, MALM_Z, type V3 } from "./build";
 import { box, INK, type Mats, oklch, shape, weld } from "./kit";
 
-/* Five little vinyl figures of Jia Wei, hidden round the room, and a gold
-   one for whoever finds all five. They are his own character, the one on
+/* Ten little vinyl figures of Jia Wei, hidden all round the room, and a gold
+   one for whoever finds them all. They are his own character, the one on
    his stream background, made as a soft chibi collectible: a big smooth
    head about as tall as the body, glossy black hair swept from a side
    parting into big locks over the forehead, thick charcoal glasses with
@@ -46,8 +46,8 @@ import { box, INK, type Mats, oklch, shape, weld } from "./kit";
    pop and vanish when found. */
 
 /** How a figure stands, and what it holds */
-type Pose = "stand" | "sit";
-type Prop = "none" | "cup" | "laptop" | "wave" | "light";
+type Pose = "stand" | "sit" | "perch";
+type Prop = "none" | "cup" | "laptop" | "wave" | "light" | "pad";
 
 interface Look {
   skin: Color;
@@ -834,14 +834,50 @@ function shoe(parent: Object3D, look: Look, at: V3, tilt = 0) {
   return g;
 }
 
+/** The thigh pocket of a perched figure, lying along the thigh */
+function thighPocket(g: Object3D, look: Look, x: number, side: number) {
+  const y = 0.0112;
+  box(
+    g,
+    look.legs,
+    [0.0046, 0.0105, 0.0128],
+    [x + side * 0.0104, y - 0.0052, 0.012],
+    {
+      r: 0.0018,
+    }
+  );
+  box(
+    g,
+    look.pocket,
+    [0.0052, 0.0032, 0.0136],
+    [x + side * 0.0106, y + 0.0036, 0.012],
+    {
+      r: 0.0014,
+    }
+  );
+}
+
 /** Roomy khaki cargo trousers with a flapped pocket on each thigh, and the
-    trainers: standing, or sat with the legs out in front */
-function legs(g: Object3D, look: Look, sit: boolean) {
-  const hip = sit ? SIT_HIP : HIP;
+    trainers: standing, sat with the legs out in front, or perched on an
+    edge with the shins hanging over it */
+function legs(g: Object3D, look: Look, pose: Pose) {
+  const sit = pose === "sit";
+  const hip = pose === "stand" ? HIP : SIT_HIP;
   orb(g, look.legs, 0.0205, [0, hip, 0], [1.06, 0.62, 0.92]);
   for (const side of [-1, 1]) {
     const x = side * 0.0112;
-    if (sit) {
+    if (pose === "perch") {
+      // Thighs on the seat, knees at its edge, and the shins and trainers
+      // hanging just in front of it. The seat's edge has to be about 8 mm
+      // in front of the hips, with nothing under it for 2 cm.
+      const y = 0.0112;
+      tube(g, look.legs, 0.0115, 0.0102, [x, y, -0.002], [x, y, 0.022]);
+      orb(g, look.legs, 0.0102, [x, y, 0.022]);
+      tube(g, look.legs, 0.009, 0.0099, [x, -0.0062, 0.0245], [x, y, 0.0235]);
+      ring(g, look.legs, 0.0091, 0.0012, [x, -0.0048, 0.0245]);
+      thighPocket(g, look, x, side);
+      shoe(g, look, [x, -0.017, 0.027]);
+    } else if (sit) {
       const y = 0.0112;
       tube(g, look.legs, 0.0115, 0.0092, [x, y, -0.002], [x, y, 0.034]);
       ring(g, look.legs, 0.0092, 0.0012, [x, y, 0.0335]).rotation.x = 0;
@@ -929,7 +965,8 @@ function arms(g: Object3D, look: Look, shoulder: number, prop: Prop) {
     const right = side === 1;
     const arm = group(g, [side * 0.0198, shoulder, 0]);
     const up = prop === "wave" && right;
-    const reach = prop === "laptop" || (prop === "cup" && right);
+    const reach =
+      prop === "laptop" || prop === "pad" || (prop === "cup" && right);
     arm.rotation.z = up ? side * 2.45 : side * 0.26;
     arm.rotation.x = reach ? -0.95 : 0;
     orb(arm, look.shirt, 0.0088, [0, 0, 0]);
@@ -941,6 +978,20 @@ function arms(g: Object3D, look: Look, shoulder: number, prop: Prop) {
       held(arm, prop);
     }
   }
+}
+
+/** A game pad held out in both hands: a dark bar with round grips, a stick
+    and two bright buttons. `shoulder` is how high the arms start. */
+function pad(up: Object3D, shoulder: number) {
+  const g = group(up, [0, shoulder - 0.0178, 0.0265]);
+  g.rotation.x = -0.5;
+  box(g, C.coal, [0.03, 0.009, 0.007], [0, -0.0045, 0], { r: 0.003 });
+  for (const side of [-1, 1]) {
+    orb(g, C.coal, 0.0066, [side * 0.0162, -0.0012, 0], [1, 1.15, 0.7]);
+  }
+  orb(g, C.grey, 0.0019, [-0.0085, 0.001, 0.0036]);
+  orb(g, INK.pink, 0.0014, [0.0075, 0.0018, 0.0036]);
+  orb(g, INK.cyan, 0.0014, [0.0108, -0.0004, 0.0036]);
 }
 
 /** A laptop open on the lap, its lid leaning away so the face still shows */
@@ -971,8 +1022,8 @@ function figure(
   lax?: Slouch
 ) {
   const g = group(parent, [0, 0, 0], true);
-  const sit = pose === "sit";
-  legs(g, look, sit);
+  const sit = pose !== "stand";
+  legs(g, look, pose);
 
   // Everything above the hips drops to the seat when sitting, and leans
   // from the hips when it slouches
@@ -1005,6 +1056,9 @@ function figure(
   ring(up, look.collar, 0.0066, 0.0015, [0, 0.0716, 0], 0.88);
   tube(up, look.skin, 0.0058, 0.0058, [0, 0.068, 0], [0, 0.078, 0]);
   arms(up, look, 0.0632, prop);
+  if (prop === "pad") {
+    pad(up, 0.0632);
+  }
   // The head tips from the neck
   const neck = group(up, [0, 0.074, 0]);
   if (lax) {
@@ -1043,8 +1097,9 @@ interface Way {
 interface Hide {
   id: string;
   spot: string;
-  /** "wall" hangs it on the window wall, so it moves with that wall */
-  on: "room" | "wall";
+  /** A wall's letter hangs it on that wall, so it drops with the wall when
+      the camera comes round behind it: n is the window wall, s the door's */
+  on: "room" | "n" | "e" | "s" | "w";
   at: V3;
   turn: number;
   /** How far it may turn either way from `turn` and still fit its spot */
@@ -1077,7 +1132,7 @@ const HIDES: Hide[] = [
   {
     id: "rod",
     spot: "Sitting on the curtain rod, at its right end",
-    on: "wall",
+    on: "n",
     at: [3.84, 2.452, 0.13],
     turn: 0.3,
     swing: 0.3,
@@ -1108,6 +1163,60 @@ const HIDES: Hide[] = [
       { pose: "stand", lie: -1 },
       { pose: "stand", peek: 1 },
     ],
+  },
+  {
+    id: "bed",
+    spot: "On the bed, in the gap between the pillow and the plush toys, sat up or dozing",
+    on: "room",
+    at: [4.12, 0.46, 2.93],
+    turn: -Math.PI / 2,
+    swing: 0.25,
+    prop: "none",
+    ways: [
+      { pose: "sit" },
+      { pose: "stand", lie: 1 },
+      { pose: "stand", lie: -1 },
+    ],
+  },
+  {
+    id: "door",
+    spot: "Perched on the end of the shelf over the door, beside the name, waving",
+    on: "s",
+    at: [0.7, 2.16, 3.288],
+    turn: Math.PI,
+    swing: 0.18,
+    prop: "wave",
+    ways: [{ pose: "perch" }],
+  },
+  {
+    id: "tv",
+    spot: "Perched on the drawers under the TV, with a game pad",
+    on: "room",
+    at: [2.17, 0.76, 2.928],
+    turn: Math.PI,
+    swing: 0.18,
+    prop: "pad",
+    ways: [{ pose: "perch" }],
+  },
+  {
+    id: "shelf",
+    spot: "Perched on the front edge of the high shelf on the left wall, between the leaning book and the lava lamp, legs dangling",
+    on: "w",
+    at: [0.272, 2.24, 0.885],
+    turn: Math.PI / 2,
+    swing: 0.15,
+    prop: "none",
+    ways: [{ pose: "perch" }],
+  },
+  {
+    id: "cabinet",
+    spot: "Perched on the far end of the last cabinet by the door, with a coffee",
+    on: "room",
+    at: [0.34, 0.76, 2.657],
+    turn: 0,
+    swing: 0.18,
+    prop: "cup",
+    ways: [{ pose: "perch" }],
   },
 ];
 
@@ -1160,6 +1269,12 @@ function slouch(way: Way, rand: () => number, swing: number): Slouch {
   if (way.pose === "sit") {
     // Leaning back a little, head up
     s.body[0] = -0.06 - rand() * 0.12;
+  }
+  if (way.pose === "perch") {
+    // Upright on its edge, so the feet stay clear of what it sits on
+    s.roll = 0;
+    s.pitch = 0;
+    s.body[0] = -0.02 - rand() * 0.07;
   }
   if (way.peek) {
     // Leans out from the feet, so the head and shoulders come round the edge
@@ -1216,7 +1331,8 @@ function repaint(node: Object3D, mats: Mats, paint: Paint) {
 
 export function buildFigures(
   root: Object3D,
-  windowWall: Object3D,
+  /** The walls by letter, for the figures that hang on one */
+  walls: Partial<Record<string, Object3D>>,
   mats: Mats,
   reveal: boolean
 ) {
@@ -1226,8 +1342,8 @@ export function buildFigures(
   const figures: Figure[] = HIDES.map((h) => {
     const way = h.ways[Math.floor(rand() * h.ways.length)];
     const lax = slouch(way, rand, h.swing);
-    const sit = way.pose === "sit";
-    const holder = group(h.on === "wall" ? windowWall : root, h.at, true);
+    const sit = way.pose !== "stand";
+    const holder = group(walls[h.on] ?? root, h.at, true);
     holder.rotation.y = h.turn + lax.yaw;
     const body = figure(holder, LOOK, way.pose, h.prop, lax);
     body.rotation.set(lax.pitch, 0, lax.roll);
@@ -1259,7 +1375,7 @@ export function buildFigures(
   });
 
   // The prize: a gold one on a little plinth, on the front corner of the
-  // MALM, looking into the room. Hidden until all five are found.
+  // MALM, looking into the room. Hidden until every figure is found.
   const gold = group(root, [0.37, MALM.h, MALM_Z - 0.28], true);
   gold.rotation.y = 0.9 + (rand() * 2 - 1) * 0.45;
   lathe(

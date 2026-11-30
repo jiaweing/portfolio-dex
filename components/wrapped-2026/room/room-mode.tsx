@@ -730,7 +730,7 @@ export function RoomMode({
         key: Date.now(),
         big: true,
         title: "Collector",
-        body: "All five little figures found. The gold one is waiting on the drawers.",
+        body: `All ${FIGURE_COUNT} little figures found. The gold one is waiting on the drawers.`,
       });
     } else {
       audio.current?.unlock();

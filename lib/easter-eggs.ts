@@ -125,8 +125,8 @@ export const EGGS: Egg[] = [
   {
     id: "collector",
     name: "Collector",
-    hint: "Someone small is hiding in the room on the 2026 Wrapped. Five times over.",
-    found: "Found all five little figures hiding in the room.",
+    hint: "Someone small is hiding in the room on the 2026 Wrapped. Ten times over.",
+    found: "Found all ten little figures hiding in the room.",
   },
   {
     id: "ghostbuster",
