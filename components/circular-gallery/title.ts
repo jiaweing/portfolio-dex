@@ -4,8 +4,10 @@ import { autoBind, type GL } from "./utils";
 export type TitleProps = Pick<Title, "gl" | "plane" | "renderer" | "text"> &
   Partial<Pick<Title, "textColor" | "font">>;
 
+const FONT_SIZE_RE = /(\d+)px/;
+
 function getFontSize(font: string): number {
-  const match = font.match(/(\d+)px/);
+  const match = font.match(FONT_SIZE_RE);
   return match ? Number.parseInt(match[1], 10) : 30;
 }
 
@@ -17,7 +19,9 @@ function createTextTexture(
 ): { texture: Texture; width: number; height: number } {
   const canvas = document.createElement("canvas");
   const context = canvas.getContext("2d");
-  if (!context) throw new Error("Could not get 2d context");
+  if (!context) {
+    throw new Error("Could not get 2d context");
+  }
 
   context.font = font;
   const metrics = context.measureText(text);

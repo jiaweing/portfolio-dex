@@ -17,9 +17,11 @@ import {
 /** A random pop-in delay of up to 0.18 s for every cell, keyed "week-day" */
 export function cellJitter(weeks: Week[]) {
   const map = new Map<string, number>();
-  weeks.forEach((week, wi) =>
-    week.forEach((_, di) => map.set(`${wi}-${di}`, Math.random() * 0.18))
-  );
+  for (const [wi, week] of weeks.entries()) {
+    for (const di of week.keys()) {
+      map.set(`${wi}-${di}`, Math.random() * 0.18);
+    }
+  }
   return map;
 }
 
@@ -86,6 +88,8 @@ export function BandSvg({
   };
 
   return (
+    // biome-ignore lint/a11y/noSvgWithoutTitle: decorative grid, the hover tooltip carries the numbers
+    // biome-ignore lint/a11y/noNoninteractiveElementInteractions: mouse hover only drives the tooltip
     <svg
       className="cursor-crosshair"
       onMouseLeave={() => onHoverChange(null)}
@@ -98,12 +102,15 @@ export function BandSvg({
       {weeks.map((week, wi) => {
         const base = reduced ? 0 : sweepDelay(wi, centerWi, halfSpan);
         return week.map((activity, di) => {
-          if (!activity) return null;
+          if (!activity) {
+            return null;
+          }
           const isHovered =
             hovered?.ti === ti && hovered?.wi === wi && hovered?.di === di;
           const delay = base + (jitter.get(`${wi}-${di}`) ?? 0);
           return (
             <g
+              // biome-ignore lint/suspicious/noArrayIndexKey: a cell is identified by its week and day
               key={`${wi}-${di}`}
               style={
                 reduced
