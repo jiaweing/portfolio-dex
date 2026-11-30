@@ -3,26 +3,43 @@
 import { motion } from "framer-motion";
 import { Menu01Icon as Menu } from "hugeicons-react";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
 import { useTheme } from "next-themes";
-import * as React from "react";
-import { useIsMobile } from "@/hooks/use-mobile"; // Fixed import path
+import { type ComponentProps, type ReactNode, useState } from "react";
+import { shimmer } from "@/components/wrapped/shimmer";
+import { WRAPPED_COLORS } from "@/components/wrapped/wrapped-colors";
+import { useIsMobile } from "@/hooks/use-mobile";
 import { cn } from "@/lib/utils";
 import { Button } from "./ui/button";
 import { Drawer, DrawerContent, DrawerTrigger } from "./ui/drawer";
 import { ProgressiveBlur } from "./ui/skiper-ui/progressive-blur";
+
+const MENU_LINKS = [
+  { href: "/", label: "Home" },
+  { href: "/about", label: "About" },
+  { href: "/blog", label: "Writing" },
+  { href: "/projects", label: "Projects" },
+  { href: "/setup", label: "Setup" },
+  { href: "/books", label: "Books" },
+];
+
+const THEMES = [
+  { theme: "light", label: "Light" },
+  { theme: "dark", label: "Dark" },
+  { theme: "system", label: "System" },
+];
 
 interface MobileNavProps {
   className?: string;
 }
 
 export function MobileNav({ className }: MobileNavProps) {
-  const [open, setOpen] = React.useState(false);
+  const [open, setOpen] = useState(false);
   const isMobile = useIsMobile();
-  const router = useRouter();
   const { setTheme } = useTheme();
 
-  if (!isMobile) return null;
+  if (!isMobile) {
+    return null;
+  }
 
   return (
     <>
@@ -47,85 +64,33 @@ export function MobileNav({ className }: MobileNavProps) {
               useThemeBackground
             />
             <div className="flex flex-col gap-12 overflow-auto px-6 py-6 pb-20">
-              <div className="flex flex-col gap-4">
-                <div className="font-medium text-muted-foreground text-sm">
-                  Menu
-                </div>
-                <div className="flex flex-col gap-3">
-                  <MobileLink href="/2026" onOpenChange={setOpen}>
-                    <span className="flex items-center gap-3">
-                      <motion.span
-                        animate={{
-                          backgroundPosition: ["0% center", "200% center"],
-                        }}
-                        style={{
-                          backgroundImage:
-                            "linear-gradient(120deg, rgb(59, 130, 246) 0%, rgb(168, 85, 247) 25%, rgb(239, 68, 68) 50%, rgb(249, 115, 22) 75%, rgb(59, 130, 246) 100%)",
-                          backgroundSize: "200% auto",
-                          backgroundClip: "text",
-                          WebkitBackgroundClip: "text",
-                          color: "transparent",
-                        }}
-                        transition={{
-                          duration: 4,
-                          ease: "linear",
-                          repeat: Number.POSITIVE_INFINITY,
-                        }}
-                      >
-                        2026 Wrapped!
-                      </motion.span>
-                    </span>
+              <MenuSection title="Menu">
+                <MobileLink href="/2026" onOpenChange={setOpen}>
+                  <span className="flex items-center gap-3">
+                    <motion.span {...shimmer(WRAPPED_COLORS)}>
+                      2026 Wrapped!
+                    </motion.span>
+                  </span>
+                </MobileLink>
+                {MENU_LINKS.map(({ href, label }) => (
+                  <MobileLink href={href} key={href} onOpenChange={setOpen}>
+                    {label}
                   </MobileLink>
-                  <MobileLink href="/" onOpenChange={setOpen}>
-                    Home
-                  </MobileLink>
-                  <MobileLink href={"/about" as any} onOpenChange={setOpen}>
-                    About
-                  </MobileLink>
-                  <MobileLink href="/blog" onOpenChange={setOpen}>
-                    Writing
-                  </MobileLink>
-                  <MobileLink href="/projects" onOpenChange={setOpen}>
-                    Projects
-                  </MobileLink>
+                ))}
+              </MenuSection>
 
-                  <MobileLink href="/setup" onOpenChange={setOpen}>
-                    Setup
-                  </MobileLink>
-                  <MobileLink href="/books" onOpenChange={setOpen}>
-                    Books
-                  </MobileLink>
-                </div>
-              </div>
-
-              <div className="flex flex-col gap-4">
-                <div className="font-medium text-muted-foreground text-sm">
-                  Theme
-                </div>
-                <div className="flex flex-col gap-3">
+              <MenuSection title="Theme">
+                {THEMES.map(({ theme, label }) => (
                   <MobileLink
                     href="#"
-                    onClick={() => setTheme("light")}
+                    key={theme}
+                    onClick={() => setTheme(theme)}
                     onOpenChange={setOpen}
                   >
-                    Light
+                    {label}
                   </MobileLink>
-                  <MobileLink
-                    href="#"
-                    onClick={() => setTheme("dark")}
-                    onOpenChange={setOpen}
-                  >
-                    Dark
-                  </MobileLink>
-                  <MobileLink
-                    href="#"
-                    onClick={() => setTheme("system")}
-                    onOpenChange={setOpen}
-                  >
-                    System
-                  </MobileLink>
-                </div>
-              </div>
+                ))}
+              </MenuSection>
             </div>
             <ProgressiveBlur
               blurAmount="50px"
@@ -141,30 +106,38 @@ export function MobileNav({ className }: MobileNavProps) {
   );
 }
 
+function MenuSection({
+  title,
+  children,
+}: {
+  title: string;
+  children: ReactNode;
+}) {
+  return (
+    <div className="flex flex-col gap-4">
+      <div className="font-medium text-muted-foreground text-sm">{title}</div>
+      <div className="flex flex-col gap-3">{children}</div>
+    </div>
+  );
+}
+
+// Closes the drawer on click; a caller's own onClick replaces that
 function MobileLink({
   href,
   onOpenChange,
   className,
   children,
   ...props
-}: React.ComponentProps<typeof Link> & {
+}: ComponentProps<typeof Link> & {
   onOpenChange?: (open: boolean) => void;
-  children: React.ReactNode;
+  children: ReactNode;
   className?: string;
 }) {
-  const router = useRouter();
   return (
     <Link
       className={cn("font-medium text-2xl", className)}
       href={href}
-      onClick={(e) => {
-        // Only prevent default and control navigation if it's not a simple anchor
-        if (href.toString().startsWith("#")) {
-          // allow default?
-        }
-        // Actually, just let Link handle it unless we need to close drawer
-        onOpenChange?.(false);
-      }}
+      onClick={() => onOpenChange?.(false)}
       {...props}
     >
       {children}
