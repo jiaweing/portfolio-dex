@@ -1,52 +1,33 @@
 "use client";
 
-import { motion, useInView, useMotionValue, useSpring } from "framer-motion";
+import { motion, useInView } from "framer-motion";
 import Image from "next/image";
 import Link from "next/link";
 import { Suspense, useEffect, useRef, useState } from "react";
 import profileData from "@/data/profile.json";
 import { useSeasonalEffect } from "@/hooks/use-seasonal-effect";
+import { fadeUpVariants, staggerVariants } from "@/lib/reveal-variants";
 import { SEASONAL_EMOJI } from "@/lib/seasonal-assets";
 import { Quotes } from "./core/quotes";
 import { HoldEgg, TapEgg } from "./easter-eggs/EggTriggers";
-import { SlidingNumber } from "./motion-primitives/sliding-number";
 import { TextShimmer } from "./motion-primitives/text-shimmer";
-import { containerVariants, getAge, itemVariants } from "./profile-bio/shared";
+import { getAge } from "./profile-bio/age";
 import { StackedFavicons } from "./profile-bio/stacked-favicons";
 import { SantaAvatar } from "./SantaAvatar";
+import { SpringNumber } from "./spring-number";
 import { YouTubeLiveBanner } from "./YouTubeLiveBanner";
+
+const containerVariants = staggerVariants(0.12, 0.1);
+const itemVariants = fadeUpVariants(15, 0.6);
 
 export function ProfileBio() {
   const ref = useRef(null);
   const isInView = useInView(ref, { once: true, margin: "-10% 0px" });
 
-  const [currentAge, setCurrentAge] = useState(0);
-  const [players, setPlayers] = useState(0);
-  const [mau, setMau] = useState(0);
-
-  const ageMotion = useMotionValue(0);
-  const ageSpring = useSpring(ageMotion, {
-    stiffness: 20,
-    damping: 10,
-    mass: 1.5,
-  });
-  const [ageDisplay, setAgeDisplay] = useState(0);
-
-  const playersMotion = useMotionValue(0);
-  const playersSpring = useSpring(playersMotion, {
-    stiffness: 15,
-    damping: 10,
-    mass: 1.5,
-  });
-  const [playersDisplay, setPlayersDisplay] = useState(0);
-
-  const mauMotion = useMotionValue(0);
-  const mauSpring = useSpring(mauMotion, {
-    stiffness: 20,
-    damping: 10,
-    mass: 1.5,
-  });
-  const [mauDisplay, setMauDisplay] = useState(0);
+  // The numbers count up once the bio scrolls into view
+  const age = isInView ? getAge("2000-08-11") : 0;
+  const players = isInView ? 470 : 0;
+  const mau = isInView ? 10 : 0;
   // Follows the active seasonal effect, so switching it from the footer updates this too
   const effect = useSeasonalEffect();
   const [isSunny, setIsSunny] = useState(true);
@@ -67,28 +48,6 @@ export function ProfileBio() {
     : isSunny
       ? "sunny"
       : "rainy";
-
-  useEffect(() => {
-    return ageSpring.on("change", (v) => setAgeDisplay(Math.round(v)));
-  }, [ageSpring]);
-  useEffect(() => {
-    return playersSpring.on("change", (v) => setPlayersDisplay(Math.round(v)));
-  }, [playersSpring]);
-  useEffect(() => {
-    return mauSpring.on("change", (v) => setMauDisplay(Math.round(v)));
-  }, [mauSpring]);
-
-  useEffect(() => {
-    if (isInView) {
-      const age = getAge("2000-08-11");
-      setCurrentAge(age);
-      setPlayers(470);
-      setMau(10);
-      ageMotion.set(age);
-      playersMotion.set(470);
-      mauMotion.set(10);
-    }
-  }, [isInView]);
 
   return (
     <motion.div
@@ -119,17 +78,8 @@ export function ProfileBio() {
           </TextShimmer>
         </HoldEgg>{" "}
         <span className="whitespace-nowrap text-lg text-muted-foreground">
-          (Jay,{" "}
-          <SlidingNumber
-            transition={{
-              type: "spring",
-              stiffness: 120,
-              damping: 20,
-              mass: 0.8,
-            }}
-            value={ageDisplay}
-          />
-          , from {weatherAdjective}
+          (Jay, <SpringNumber stiffness={20} value={age} />, from{" "}
+          {weatherAdjective}
           <Image
             alt="Singapore Weather Icon"
             className="corner-squircle mx-1 inline-block align-text-bottom transition-transform duration-300 hover:scale-110"
@@ -253,27 +203,17 @@ export function ProfileBio() {
           ]}
         />
         to{" "}
-        <SlidingNumber
+        <SpringNumber
           className="text-black text-foreground dark:text-white"
-          transition={{
-            type: "spring",
-            stiffness: 120,
-            damping: 20,
-            mass: 0.8,
-          }}
-          value={playersDisplay}
+          stiffness={15}
+          value={players}
         />
         <span className="text-black text-foreground dark:text-white">k</span>{" "}
         unique players and{" "}
-        <SlidingNumber
+        <SpringNumber
           className="text-black text-foreground dark:text-white"
-          transition={{
-            type: "spring",
-            stiffness: 120,
-            damping: 20,
-            mass: 0.8,
-          }}
-          value={mauDisplay}
+          stiffness={20}
+          value={mau}
         />
         <span className="text-black text-foreground dark:text-white">k</span>{" "}
         monthly active users.

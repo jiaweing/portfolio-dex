@@ -1,32 +1,16 @@
 "use client";
 
-import { motion, useInView, useMotionValue, useSpring } from "framer-motion";
+import { motion, useInView } from "framer-motion";
 import { Briefcase, Trophy } from "lucide-react";
 import Image from "next/image";
 import { useEffect, useRef, useState } from "react";
-import { SlidingNumber } from "@/components/motion-primitives/sliding-number";
 import { SeasonalCardAccent } from "@/components/SeasonalCardAccent";
+import { SpringNumber } from "@/components/spring-number";
+import { fadeUpVariants, staggerVariants } from "@/lib/reveal-variants";
 import { cn } from "@/lib/utils";
 
-const containerVariants = {
-  hidden: { opacity: 0 },
-  show: {
-    opacity: 1,
-    transition: { staggerChildren: 0.04, delayChildren: 0.05 },
-  },
-};
-
-const itemVariants = {
-  hidden: { opacity: 0, y: 10 },
-  show: {
-    opacity: 1,
-    y: 0,
-    transition: {
-      duration: 0.5,
-      ease: [0.21, 0.47, 0.32, 0.98] as [number, number, number, number],
-    },
-  },
-};
+const containerVariants = staggerVariants(0.04, 0.05);
+const itemVariants = fadeUpVariants(10, 0.5);
 
 type StatDef = {
   target: number;
@@ -41,69 +25,26 @@ type StatDef = {
   href?: string;
 };
 
-const YTIcon = (
-  <Image
-    alt="YouTube"
-    className="h-4 w-4"
-    height={16}
-    src="/logos/youtube.svg"
-    width={16}
-  />
-);
-const LinkedInIcon = (
-  <Image
-    alt="LinkedIn"
-    className="h-4 w-4"
-    height={16}
-    src="/logos/linkedin.svg"
-    width={16}
-  />
-);
-const ThreadsIcon = (
-  <Image
-    alt="Threads"
-    className="h-4 w-4 dark:invert"
-    height={16}
-    src="/logos/threads.svg"
-    width={16}
-  />
-);
-const TitanIcon = (
-  <Image
-    alt="titan.tf"
-    className="h-4 w-4"
-    height={16}
-    src="/logos/titan.png"
-    width={16}
-  />
-);
-const GoogleIcon = (
-  <Image
-    alt="Google"
-    className="h-4 w-4"
-    height={16}
-    src="/logos/google.svg"
-    width={16}
-  />
-);
-const InstagramIcon = (
-  <Image
-    alt="Instagram"
-    className="h-4 w-4 dark:invert"
-    height={16}
-    src="/logos/instagram.svg"
-    width={16}
-  />
-);
-const UnsplashIcon = (
-  <Image
-    alt="Unsplash"
-    className="h-4 w-4 dark:invert"
-    height={16}
-    src="/logos/unsplash.svg"
-    width={16}
-  />
-);
+/** A 16px brand logo; `invert` flips dark marks for the dark theme */
+function logo(src: string, alt: string, invert = false) {
+  return (
+    <Image
+      alt={alt}
+      className={invert ? "h-4 w-4 dark:invert" : "h-4 w-4"}
+      height={16}
+      src={src}
+      width={16}
+    />
+  );
+}
+
+const YTIcon = logo("/logos/youtube.svg", "YouTube");
+const LinkedInIcon = logo("/logos/linkedin.svg", "LinkedIn");
+const ThreadsIcon = logo("/logos/threads.svg", "Threads", true);
+const TitanIcon = logo("/logos/titan.png", "titan.tf");
+const GoogleIcon = logo("/logos/google.svg", "Google");
+const InstagramIcon = logo("/logos/instagram.svg", "Instagram", true);
+const UnsplashIcon = logo("/logos/unsplash.svg", "Unsplash", true);
 
 // Layout (3-col, grid-flow-dense):
 // Row 1: [18 ventures 2×2] [2 companies]
@@ -139,20 +80,8 @@ const STATS: StatDef[] = [
     sublabel: "in Singapore",
     icon: (
       <span className="flex items-center gap-1">
-        <Image
-          alt="Base7"
-          className="h-4 w-4 dark:invert"
-          height={16}
-          src="/logos/base7-submark.svg"
-          width={16}
-        />
-        <Image
-          alt="Amajor"
-          className="h-4 w-4 dark:invert"
-          height={16}
-          src="/logos/amajor.svg"
-          width={16}
-        />
+        {logo("/logos/base7-submark.svg", "Base7", true)}
+        {logo("/logos/amajor.svg", "Amajor", true)}
       </span>
     ),
     href: "https://amajor.ai",
@@ -265,25 +194,6 @@ function StatCard({ stat, value }: { stat: StatDef; value: number }) {
   const { wide, tall } = stat;
   const hero = wide && tall;
 
-  const motionVal = useMotionValue(0);
-  const springVal = useSpring(motionVal, {
-    stiffness: hero ? 12 : wide || tall ? 15 : 20,
-    damping: 10,
-    mass: 1.5,
-  });
-  const factor = 10 ** (stat.decimals ?? 0);
-  const [display, setDisplay] = useState(0);
-
-  useEffect(() => {
-    motionVal.set(value);
-  }, [value, motionVal]);
-
-  useEffect(() => {
-    return springVal.on("change", (v) =>
-      setDisplay(Math.round(v * factor) / factor)
-    );
-  }, [springVal, factor]);
-
   const isExternal = stat.href?.startsWith("http");
 
   const inner = (
@@ -305,14 +215,10 @@ function StatCard({ stat, value }: { stat: StatDef; value: number }) {
           )}
         >
           {stat.prefix && <span>{stat.prefix}</span>}
-          <SlidingNumber
-            transition={{
-              type: "spring",
-              stiffness: 120,
-              damping: 20,
-              mass: 0.8,
-            }}
-            value={display}
+          <SpringNumber
+            decimals={stat.decimals}
+            stiffness={hero ? 12 : wide || tall ? 15 : 20}
+            value={value}
           />
           {stat.suffix && (
             <span className="ml-0.5 text-[0.6em]">{stat.suffix}</span>
