@@ -1,40 +1,39 @@
 import profileData from "@/data/profile.json";
-import { getBlogPosts, getProjects } from "@/lib/content";
+import {
+  MCP_SERVER,
+  PROFILE_TOOL_DESCRIPTION,
+  postSummaries,
+  projectSummaries,
+} from "@/lib/mcp";
 
 export const dynamic = "force-dynamic";
+
+// A list tool's input: an optional cap on how many `noun` to return
+const limitSchema = (noun: string) => ({
+  type: "object",
+  properties: {
+    limit: {
+      type: "number",
+      description: `Max number of ${noun} to return (default 20)`,
+    },
+  },
+});
 
 const TOOLS = [
   {
     name: "get_profile",
-    description:
-      "Get Jia Wei Ng's profile: name, bio, current roles, and social links",
+    description: PROFILE_TOOL_DESCRIPTION,
     inputSchema: { type: "object", properties: {} },
   },
   {
     name: "list_projects",
     description: "List projects from Jia Wei Ng's portfolio",
-    inputSchema: {
-      type: "object",
-      properties: {
-        limit: {
-          type: "number",
-          description: "Max number of projects to return (default 20)",
-        },
-      },
-    },
+    inputSchema: limitSchema("projects"),
   },
   {
     name: "list_blog_posts",
     description: "List published blog posts from Jia Wei Ng's blog",
-    inputSchema: {
-      type: "object",
-      properties: {
-        limit: {
-          type: "number",
-          description: "Max number of posts to return (default 20)",
-        },
-      },
-    },
+    inputSchema: limitSchema("posts"),
   },
 ];
 
@@ -56,61 +55,46 @@ async function executeTool(name: string, args: Record<string, unknown>) {
     };
   }
 
+  const limit = (args.limit as number) ?? 20;
   if (name === "list_projects") {
-    const limit = (args.limit as number) ?? 20;
-    const projects = await getProjects().catch(() => []);
-    return projects.slice(0, limit).map((p) => ({
-      title: p.title,
-      description: p.description,
-      year: p.year,
-      techStack: p.techStack,
-      url: p.url || undefined,
-      github: p.github || undefined,
-      status: p.status,
-    }));
+    return (await projectSummaries()).slice(0, limit);
   }
-
   if (name === "list_blog_posts") {
-    const limit = (args.limit as number) ?? 20;
-    const posts = await getBlogPosts().catch(() => []);
-    return posts.slice(0, limit).map((p) => ({
-      title: p.title,
-      slug: p.slug,
-      date: p.date,
-      description: p.description,
-      tags: p.tags,
-      url: `https://jiaweing.com/blog/${p.slug}`,
-    }));
+    return (await postSummaries()).slice(0, limit);
   }
 
   throw new Error(`Unknown tool: ${name}`);
 }
 
+const rpcResult = (id: unknown, result: unknown) => ({
+  jsonrpc: "2.0",
+  id,
+  result,
+});
+
+const rpcError = (id: unknown, code: number, message: string) => ({
+  jsonrpc: "2.0",
+  id,
+  error: { code, message },
+});
+
 async function handleJsonRpc(body: any) {
   const { jsonrpc, id, method, params } = body;
 
   if (jsonrpc !== "2.0") {
-    return {
-      jsonrpc: "2.0",
-      id: null,
-      error: { code: -32_600, message: "Invalid Request" },
-    };
+    return rpcError(null, -32_600, "Invalid Request");
   }
 
   if (method === "initialize") {
-    return {
-      jsonrpc: "2.0",
-      id,
-      result: {
-        protocolVersion: "2024-11-05",
-        serverInfo: { name: "jiaweing-portfolio", version: "1.0.0" },
-        capabilities: { tools: {} },
-      },
-    };
+    return rpcResult(id, {
+      protocolVersion: "2024-11-05",
+      serverInfo: MCP_SERVER,
+      capabilities: { tools: {} },
+    });
   }
 
   if (method === "tools/list") {
-    return { jsonrpc: "2.0", id, result: { tools: TOOLS } };
+    return rpcResult(id, { tools: TOOLS });
   }
 
   if (method === "tools/call") {
@@ -118,27 +102,15 @@ async function handleJsonRpc(body: any) {
     const toolArgs = (params?.arguments as Record<string, unknown>) || {};
     try {
       const result = await executeTool(toolName, toolArgs);
-      return {
-        jsonrpc: "2.0",
-        id,
-        result: {
-          content: [{ type: "text", text: JSON.stringify(result, null, 2) }],
-        },
-      };
+      return rpcResult(id, {
+        content: [{ type: "text", text: JSON.stringify(result, null, 2) }],
+      });
     } catch (err: any) {
-      return {
-        jsonrpc: "2.0",
-        id,
-        error: { code: -32_603, message: err.message || "Internal error" },
-      };
+      return rpcError(id, -32_603, err.message || "Internal error");
     }
   }
 
-  return {
-    jsonrpc: "2.0",
-    id,
-    error: { code: -32_601, message: "Method not found" },
-  };
+  return rpcError(id, -32_601, "Method not found");
 }
 
 export async function POST(request: Request) {
@@ -147,22 +119,17 @@ export async function POST(request: Request) {
     const response = await handleJsonRpc(body);
     return Response.json(response);
   } catch {
-    return Response.json(
-      {
-        jsonrpc: "2.0",
-        id: null,
-        error: { code: -32_700, message: "Parse error" },
-      },
-      { status: 400 }
-    );
+    return Response.json(rpcError(null, -32_700, "Parse error"), {
+      status: 400,
+    });
   }
 }
 
 export async function GET() {
   return Response.json(
     {
-      name: "jiaweing-portfolio MCP server",
-      version: "1.0.0",
+      name: `${MCP_SERVER.name} MCP server`,
+      version: MCP_SERVER.version,
       protocol: "JSON-RPC 2.0",
       endpoint: "POST /mcp",
       tools: TOOLS.map((t) => t.name),

@@ -59,6 +59,12 @@ export async function getDb() {
 const PATH_DATA = /^[MmLlQqCcZz0-9.,\s-]+$/;
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
+// Where a signature sits on the wall, as fractions of its width and height
+const WALL_POSITION = {
+  x: z.number().min(0).max(1),
+  y: z.number().min(0).max(1),
+};
+
 export const signatureInput = z.object({
   name: z.string().trim().max(40).optional().default(""),
   // A long cursive stroke outlines to tens of thousands of characters, so cap
@@ -82,14 +88,12 @@ export const signatureInput = z.object({
     z.number().positive().max(2000),
     z.number().positive().max(2000),
   ]),
-  x: z.number().min(0).max(1),
-  y: z.number().min(0).max(1),
+  ...WALL_POSITION,
 });
 
 export const moveInput = z.object({
   token: z.string().min(16).max(128),
-  x: z.number().min(0).max(1),
-  y: z.number().min(0).max(1),
+  ...WALL_POSITION,
 });
 
 export type SignatureInput = z.infer<typeof signatureInput>;

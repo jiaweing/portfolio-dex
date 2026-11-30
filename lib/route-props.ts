@@ -1,4 +1,4 @@
-/** Props Next.js passes a dynamic route's page and generateMetadata */
+/** Props of a dynamic route's page and generateMetadata, and the context a route handler gets */
 export interface RouteProps<Param extends string = "slug"> {
   params: Promise<Record<Param, string>>;
 }
