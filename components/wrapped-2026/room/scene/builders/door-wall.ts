@@ -1,0 +1,64 @@
+import { arc, ball, box, easeOut } from "../kit";
+import { C, D, DOOR_X, type Kit, TURN, TV_X } from "./base";
+import { group, part, picture, turned } from "./util";
+
+/* The door wall: the TV on its arm by the foot of the bed, then the door,
+   with the name on the shelf over it */
+export function buildDoorWall(k: Kit) {
+  const { screens, add, walls } = k;
+  const s = walls.s.node;
+
+  box(s, C.trim, [1.02, 2.08, 0.03], [DOOR_X, 0, D - 0.015]);
+  box(s, C.white, [0.86, 2.0, 0.05], [DOOR_X, 0, D - 0.04]);
+  box(s, C.cream, [0.6, 0.7, 0.012], [DOOR_X, 1.1, D - 0.068]);
+  box(s, C.cream, [0.6, 0.7, 0.012], [DOOR_X, 0.22, D - 0.068]);
+  box(s, C.grey, [0.12, 0.03, 0.05], [DOOR_X + 0.32, 1.0, D - 0.09]);
+  // The shelf over the door, and the name
+  box(s, C.trim, [1.02, 0.04, 0.22], [DOOR_X, 2.12, D - 0.11]);
+  box(s, C.trim, [0.86, 0.22, 0.03], [DOOR_X, 2.16, D - 0.13]);
+  picture(
+    s,
+    screens.sign.tex,
+    0.8,
+    0.19,
+    [DOOR_X, 2.27, D - 0.1465],
+    Math.PI,
+    false,
+    0.03
+  );
+
+  box(s, C.black, [0.06, 0.06, 0.2], [TV_X, 1.4, D - 0.1]);
+  const tv = group(
+    turned(s, [TV_X, 1.12, D - 0.22], TURN - 0.12),
+    [0, 0, 0],
+    true
+  );
+  // The PRISM+ Q43-QE, the old 43 inch desk screen, now the TV: next to no
+  // bezel, and the small logo dot under the screen
+  box(tv, C.black, [0.032, 0.552, 0.967], [0, 0.02, 0], { corner: 0.012 });
+  picture(
+    tv,
+    screens.tv.tex,
+    0.955,
+    0.537,
+    [0.0175, 0.2905, 0],
+    TURN,
+    false,
+    0.008
+  );
+  ball(tv, C.grey, 0.005, [0.017, 0.024, 0]);
+  add("tv", tv, {
+    hit: [0.2, 0.7, 1.14],
+    hitAt: [0.03, 0.31, 0],
+    top: 0.8,
+    zoom: 2.6,
+    az: -150,
+    wall: "s",
+    dur: 1.5,
+    cue: "tv",
+    react: (p) => {
+      screens.tv.draw(easeOut(p));
+      tv.scale.setScalar(1 + 0.05 * arc(part(p, 0, 0.3)));
+    },
+  });
+}
