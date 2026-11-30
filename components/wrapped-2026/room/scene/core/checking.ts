@@ -52,6 +52,21 @@ export function createChecking(c: Core): Pick<Core, "claimHandles"> {
           ) {
             pointAt(x, y, z, azDeg, elDeg, size);
           },
+          /** Hold a thing `p` of the way through its move, 0 to 1, for a
+              still. `press` presses it first, for a thing that opens and
+              shuts. */
+          pose(id: string, p: number, press = false) {
+            const actor = c.byId.get(id);
+            if (press) {
+              actor?.tap?.();
+            }
+            actor?.react?.(p, p * (actor?.dur ?? 0));
+            wake();
+          },
+          /** Where a thing's name tag sits, to point the camera at it */
+          where(id: string) {
+            return c.byId.get(id)?.anchor.toArray();
+          },
           /** Jump to a moment of the live event that is playing, in seconds */
           liveSeek(seconds: number) {
             st.live?.seek(seconds, st.time);

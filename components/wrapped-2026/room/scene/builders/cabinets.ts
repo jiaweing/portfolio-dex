@@ -1,7 +1,8 @@
 import { CircleGeometry, type Object3D } from "three";
 import { box, cyl, shape, type V3 } from "../kit";
-import { C, DESK_FRONT, TURN } from "./base";
-import { group } from "./util";
+import { arc } from "../motion";
+import { C, DESK_FRONT, type Kit, TURN } from "./base";
+import { group, part } from "./util";
 
 /* The IKEA pieces along the left wall, at the sizes on their product pages,
    all white and flush to the wall, facing into the room. From the desk
@@ -94,21 +95,46 @@ export const ALEX_OPEN = {
 export const ALEX_FACE = ALEX.d / 2 + 0.0115;
 
 /** An ALEX drawer unit on castors: three deep drawers under two shallow
-    ones. It stands with its back on x = 0 of `parent`, facing +x. */
-export function alexDrawers(parent: Object3D, z: number) {
+    ones. It stands with its back on x = 0 of `parent`, facing +x. A press
+    pulls its drawers out one after another, from the bottom up, and they
+    run back in. */
+export function alexDrawers(k: Kit, id: string, parent: Object3D, z: number) {
   const alex = alexUnit(parent, z);
+  alex.userData.own = true;
   const gap = 0.004;
+  const shut = ALEX.d / 2 + 0.004;
   let y = ALEX_OPEN.y + 0.002;
-  for (const h of [0.15, 0.15, 0.15, 0.097, 0.097]) {
+  const fronts = [0.15, 0.15, 0.15, 0.097, 0.097].map((h) => {
+    const front = group(alex, [shut, y, 0], true);
+    box(front, C.trim, [0.012, h, ALEX_OPEN.w - 0.004], [0, 0, 0], {
+      r: 0.004,
+    });
+    // The drawer behind its front, out of sight until it is pulled
     box(
-      alex,
-      C.trim,
-      [0.012, h, ALEX_OPEN.w - 0.004],
-      [ALEX.d / 2 + 0.004, y, 0],
-      { r: 0.004 }
+      front,
+      C.white,
+      [0.2, h * 0.72, ALEX_OPEN.w - 0.03],
+      [-0.106, 0.006, 0]
     );
-    scoop(alex, [ALEX_FACE, y + h - 0.003, 0], 0.085, 0.026, Math.PI);
+    scoop(front, [ALEX_FACE - shut, h - 0.003, 0], 0.085, 0.026, Math.PI);
     y += h + gap;
-  }
+    return front;
+  });
+  k.add(id, alex, {
+    collect: false,
+    fixed: true,
+    hit: [ALEX.d + 0.04, ALEX.h, ALEX.w + 0.02],
+    hitAt: [0.01, ALEX.h / 2, 0],
+    top: ALEX.h + 0.14,
+    zoom: 2.4,
+    dur: 1.1,
+    cue: "slide",
+    react: (p) => {
+      fronts.forEach((front, i) => {
+        const wait = i * 0.08;
+        front.position.x = shut + 0.17 * arc(part(p, wait, wait + 0.62));
+      });
+    },
+  });
   return alex;
 }

@@ -1,8 +1,8 @@
 import { easeOutCubic } from "@/lib/math";
-import { ball, box } from "../kit";
+import { ball, box, type V3 } from "../kit";
 import { arc } from "../motion";
 import { C, D, DOOR_X, type Kit, TURN, TV_X } from "./base";
-import { swinger } from "./toys";
+import { swinger, top, toy } from "./toys";
 import { group, part, picture, turnedPart } from "./util";
 
 /* The door wall: the TV on its arm by the foot of the bed, then the door,
@@ -20,6 +20,7 @@ export function buildDoorWall(k: Kit) {
   box(door, C.cream, [0.6, 0.7, 0.012], [0.43, 1.1, -0.028]);
   box(door, C.cream, [0.6, 0.7, 0.012], [0.43, 0.22, -0.028]);
   box(door, C.grey, [0.12, 0.03, 0.05], [0.75, 1.0, -0.05]);
+  k.refs.door = door;
   add("door", door, {
     collect: false,
     hit: [0.9, 2.04, 0.12],
@@ -38,18 +39,35 @@ export function buildDoorWall(k: Kit) {
     ),
   });
   // The shelf over the door, and the name
-  box(s, C.trim, [1.02, 0.04, 0.22], [DOOR_X, 2.12, D - 0.11]);
-  box(s, C.trim, [0.86, 0.22, 0.03], [DOOR_X, 2.16, D - 0.13]);
+  const board: V3 = [1.02, 0.04, 0.22];
+  box(
+    top(k, "shelfDoor", s, board, [DOOR_X, 2.12, D - 0.11], "s"),
+    C.trim,
+    board,
+    [0, 0, 0]
+  );
+  const sign = group(s, [DOOR_X, 2.16, D - 0.13]);
+  box(sign, C.trim, [0.86, 0.22, 0.03], [0, 0, 0]);
   picture(
-    s,
+    sign,
     screens.sign.tex,
     0.8,
     0.19,
-    [DOOR_X, 2.27, D - 0.1465],
+    [0, 0.11, -0.0165],
     Math.PI,
     false,
     0.03
   );
+  toy(k, "sign", sign, {
+    hit: [0.9, 0.26, 0.1],
+    hitAt: [0, 0.11, 0],
+    move: "rock",
+    much: 0.3,
+    cue: "knob",
+    wall: "s",
+    az: -150,
+    zoom: 2.2,
+  });
 
   box(s, C.black, [0.06, 0.06, 0.2], [TV_X, 1.4, D - 0.1]);
   const tv = turnedPart(s, [TV_X, 1.12, D - 0.22], TURN - 0.12);

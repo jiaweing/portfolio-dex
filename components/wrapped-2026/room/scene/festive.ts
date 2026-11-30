@@ -16,6 +16,7 @@ import {
 import { lerp } from "@/lib/math";
 import { C, DOOR_X, type Kit, ROOM } from "./builders/base";
 import { ALEX_TOP } from "./builders/cabinets";
+import { toy } from "./builders/toys";
 import { group, spun } from "./builders/util";
 import { ball, box, cyl, INK, INK_LIST, oklch, shape, type V3 } from "./kit";
 import { arc } from "./motion";
@@ -225,21 +226,45 @@ function buildTree(k: Kit) {
 /* Fairy lights: over the window, and along the high shelf */
 function buildLights(k: Kit) {
   const n = k.walls.n.node;
-  const glows = [
-    strand(n, [2.34, 2.43, 0.2], [3.94, 2.43, 0.2], 3, 0.13, 5),
-    strand(n, [0.03, 2.19, 0.3], [1.42, 2.19, 0.3], 3, 0.1, 4),
+  // id, from, to, loops, sag, lamps a loop
+  const runs: [string, V3, V3, number, number, number][] = [
+    ["fairy", [2.34, 2.43, 0.2], [3.94, 2.43, 0.2], 3, 0.13, 5],
+    ["fairy2", [0.03, 2.19, 0.3], [1.42, 2.19, 0.3], 3, 0.1, 4],
   ];
-  k.idles.push((time) => {
-    glows.forEach((glow, i) => {
-      glow(time + i * 0.7);
+  runs.forEach(([id, from, to, loops, sag, perLoop], i) => {
+    const run = group(n, [0, 0, 0], true);
+    const glow = strand(run, from, to, loops, sag, perLoop);
+    // A press sets them racing, and they settle again
+    let rush = 1;
+    k.idles.push((time, dt) => {
+      rush += (1 - rush) * Math.min(1, dt * 1.2);
+      glow(time + i * 0.7, rush);
+    });
+    k.add(id, run, {
+      collect: false,
+      fixed: true,
+      hit: [to[0] - from[0], sag + 0.1, 0.1],
+      hitAt: [(from[0] + to[0]) / 2, from[1] - sag / 2, from[2]],
+      top: from[1] + 0.12,
+      zoom: 1.8,
+      wall: "n",
+      dur: 0.5,
+      cue: "clink",
+      react: () => {
+        rush = 7;
+      },
     });
   });
 }
 
 /* The wreath on the door */
 function buildWreath(k: Kit) {
-  const s = k.walls.s.node;
-  const wreath = group(s, [DOOR_X, 1.6, ROOM.d - 0.12]);
+  // On the door itself, so it swings with it. The door hangs on its left
+  // edge, 43 cm from its middle.
+  const door = k.refs.door;
+  const wreath = door
+    ? group(door, [0.43, 1.6, -0.08])
+    : group(k.walls.s.node, [DOOR_X, 1.6, ROOM.d - 0.12]);
   shape(wreath, new TorusGeometry(0.17, 0.056, 10, 28), X.pine, [0, 0, 0]);
   for (let i = 0; i < 7; i++) {
     const a = (i / 7) * Math.PI * 2 + 0.5;
@@ -282,6 +307,12 @@ function buildHatsAndSnowman(k: Kit) {
   }
   box(man, X.red, [0.1, 0.02, 0.1], [0, 0.098, 0]);
   hat(man, [0, 0.178, 0], 0.036, [0, 0, 0.1]);
+  toy(k, "snowman", man, {
+    hit: [0.15, 0.26, 0.15],
+    hitAt: [0, 0.11, 0],
+    move: "hop",
+    cue: "puff",
+  });
 }
 
 /** Dresses the finished room, before it is welded */

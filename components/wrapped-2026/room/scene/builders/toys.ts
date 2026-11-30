@@ -3,8 +3,8 @@ import { easeInOutCubic } from "@/lib/math";
 import type { V3 } from "../kit";
 import { arc } from "../motion";
 import type { Cue } from "../sound/types";
-import type { Kit, WallId } from "./base";
-import { part } from "./util";
+import type { Actor, Kit, WallId } from "./base";
+import { group, part } from "./util";
 
 /* Everything in the room answers a press. The finds have their own little
    shows; the rest are toys, and most of them move in one of a few plain
@@ -41,6 +41,8 @@ export interface Toy {
   dur?: number;
   zoom?: number;
   wall?: WallId;
+  /** Degrees round the room, if the home view shows its back */
+  az?: number;
 }
 
 /** Makes `node` a toy: something that can be pressed and moves when it is.
@@ -97,10 +99,60 @@ export function toy(k: Kit, id: string, node: Object3D, o: Toy) {
     top: o.hitAt[1] + o.hit[1] / 2 + 0.08,
     zoom: o.zoom ?? 1.5,
     wall: o.wall,
+    az: o.az,
     dur: o.dur ?? 0.6,
     cue: o.cue,
     react: moves[o.move],
   });
+}
+
+/** A top that things stand on: a desk, a shelf. A press knocks it, and
+    whatever stands on it jumps, the nearest to its middle first. `size` and
+    `at` are the top's own, in the room; it comes back to be built into. */
+export function top(
+  k: Kit,
+  id: string,
+  parent: Object3D,
+  size: V3,
+  at: V3,
+  wall?: WallId
+) {
+  const node = group(parent, at, true);
+  const [wide, thick, deep] = size;
+  let riders: { actor: Actor; wait: number }[] | undefined;
+  /** What stands on it: found on the first knock, when the room is built */
+  const standing = () =>
+    k.actors
+      .filter(
+        ({ id: other, focus }) =>
+          other !== id &&
+          Math.abs(focus.x - at[0]) < wide / 2 &&
+          Math.abs(focus.z - at[2]) < deep / 2 + 0.06 &&
+          focus.y > at[1] &&
+          focus.y < at[1] + 0.9
+      )
+      .map((actor) => ({
+        actor,
+        wait: (0.6 * Math.abs(actor.focus.x - at[0])) / wide,
+      }));
+  k.add(id, node, {
+    collect: false,
+    fixed: true,
+    hit: size,
+    hitAt: [0, thick / 2, 0],
+    top: thick + 0.3,
+    zoom: 1.4,
+    wall,
+    dur: 0.9,
+    cue: "thud",
+    react: (p) => {
+      riders ??= standing();
+      for (const { actor, wait } of riders) {
+        actor.bump = 0.045 * arc(part(p, wait, wait + 0.5));
+      }
+    },
+  });
+  return node;
 }
 
 /** Something that a press opens and the next press shuts: a door, a lid.

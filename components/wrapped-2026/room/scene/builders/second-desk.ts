@@ -20,6 +20,7 @@ export function buildSecondDesk(k: Kit) {
   const legs: [number, number] = [2.63, right - 0.08];
   standingDesk(
     k,
+    "desk2",
     [right - 2.52, 0.05, 0.72],
     [(right + 2.52) / 2, 0.72, 0.43],
     legs
@@ -29,7 +30,7 @@ export function buildSecondDesk(k: Kit) {
   // little short so it fits under the top.
   const under = turned(root, [legs[1] - 0.06, 0, 0.43], Math.PI);
   under.scale.y = 0.66 / ALEX.h;
-  alexDrawers(under, 0);
+  alexDrawers(k, "alexDesk", under, 0);
 
   // The second PC, a smaller tower under the left end, one fan lit
   const tower = group(root, [2.74, 0.03, 0.36]);

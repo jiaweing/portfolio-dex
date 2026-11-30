@@ -84,6 +84,7 @@ export function buildRoom(
     actors.push({
       id,
       collect: o.collect ?? true,
+      lift: o.fixed ? 0 : 0.05,
       root: node,
       baseY: node.position.y,
       hit,
@@ -99,6 +100,7 @@ export function buildRoom(
       react: o.react,
       tap: o.tap,
       cue: typeof cue === "string" ? () => cue : cue,
+      bump: 0,
       hover: 0,
       clickedAt: -1,
     });
@@ -115,6 +117,7 @@ export function buildRoom(
     rand,
     idles,
     foil,
+    actors,
     add,
   };
   buildShell(k);

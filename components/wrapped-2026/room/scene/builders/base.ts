@@ -62,6 +62,11 @@ export interface Actor {
   /** What the press sounds like, asked after `tap`, so a switch can sound
       different going on and going off */
   cue?: () => Cue;
+  /** How far it lifts under the pointer: nothing, if it carries other
+      things */
+  lift: number;
+  /** How far the top it stands on has thrown it up */
+  bump: number;
   hover: number;
   clickedAt: number;
 }
@@ -94,7 +99,7 @@ export interface Kit {
   /** True in December, when the room is dressed up */
   festive: boolean;
   /** Things a later builder may want to dress up */
-  refs: { bigPlush?: Group; monitor?: Group };
+  refs: { bigPlush?: Group; monitor?: Group; door?: Group };
   mats: Mats;
   screens: Screens;
   logos: Logos;
@@ -110,6 +115,8 @@ export interface Kit {
     to: number,
     rot?: V3
   ) => Mesh;
+  /** Everything that can be pressed, as far as the room is built */
+  actors: Actor[];
   /** Makes a thing in the room something you can press */
   add: (id: string, node: Object3D, o: Press) => void;
 }
@@ -127,6 +134,8 @@ export interface Press {
   /** Degrees round the room, if the home view shows its back */
   az?: number;
   wall?: WallId;
+  /** Furniture with things on it: it does not lift under the pointer */
+  fixed?: boolean;
   dur?: number;
   react?: Actor["react"];
   tap?: Actor["tap"];

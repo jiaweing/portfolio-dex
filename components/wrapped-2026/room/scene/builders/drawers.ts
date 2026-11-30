@@ -1,10 +1,14 @@
-import { type Mesh, MeshBasicMaterial, OctahedronGeometry } from "three";
+import {
+  type Color,
+  type Mesh,
+  MeshBasicMaterial,
+  OctahedronGeometry,
+} from "three";
 import { box, INK } from "../kit";
 import { arc, easeBack } from "../motion";
 import { C, type Kit, TURN } from "./base";
 import {
   ALEX,
-  ALEX_FACE,
   ALEX_OPEN,
   ALEX_Z,
   alexDrawers,
@@ -17,7 +21,7 @@ import {
 } from "./cabinets";
 import { flowers } from "./flowers";
 import { fan, switchedFan } from "./props";
-import { toy } from "./toys";
+import { swinger, toy } from "./toys";
 import { group, part, plain, turned } from "./util";
 
 export function buildDrawersAndTheFan(k: Kit) {
@@ -27,23 +31,52 @@ export function buildDrawersAndTheFan(k: Kit) {
   // its opening edge a little over half way up
   const store = alexUnit(root, STORE_Z);
   const door = { h: ALEX_OPEN.h - 0.004, w: ALEX_OPEN.w - 0.004 };
-  box(
+  // What is on its shelves, seen when the door is open: two shelves and a
+  // few boxes
+  const inside = ALEX.d / 2 + 0.0025;
+  for (const y of [0.3, 0.52]) {
+    box(store, C.trim, [0.002, 0.012, ALEX_OPEN.w - 0.01], [inside, y, 0]);
+  }
+  const boxes: [Color, number, number, number, number][] = [
+    // colour, how high it sits, along the shelf, tall, wide
+    [INK.amber, 0.09, -0.11, 0.17, 0.14],
+    [C.teal, 0.09, 0.08, 0.12, 0.2],
+    [INK.pink, 0.312, -0.06, 0.15, 0.26],
+    [C.black, 0.532, 0.1, 0.13, 0.16],
+    [INK.cyan, 0.532, -0.12, 0.1, 0.14],
+  ];
+  for (const [ink, y, z, tall, wide] of boxes) {
+    box(store, ink, [0.002, tall, wide], [inside + 0.0012, y, z], { r: 0.001 });
+  }
+  // The door hangs on its far edge and swings out into the room
+  const leaf = group(
     store,
-    C.trim,
-    [0.012, door.h, door.w],
-    [ALEX.d / 2 + 0.004, ALEX_OPEN.y + 0.002, 0],
-    { r: 0.004 }
+    [ALEX.d / 2 + 0.004, ALEX_OPEN.y + 0.002, door.w / 2],
+    true
   );
-  scoop(
-    store,
-    [ALEX_FACE, ALEX_OPEN.y + door.h * 0.56, -door.w / 2],
-    0.03,
-    0.085,
-    TURN
-  );
+  box(leaf, C.trim, [0.012, door.h, door.w], [0, 0, -door.w / 2], {
+    r: 0.004,
+  });
+  scoop(leaf, [0.0075, door.h * 0.56 - 0.002, -door.w], 0.03, 0.085, TURN);
+  add("cupboard", leaf, {
+    collect: false,
+    fixed: true,
+    hit: [0.06, door.h, door.w],
+    hitAt: [0.01, door.h / 2, -door.w / 2],
+    top: door.h + 0.2,
+    zoom: 2.4,
+    dur: 0.7,
+    ...swinger(
+      (open) => {
+        leaf.rotation.y = -1.25 * open;
+      },
+      "thud",
+      "creak"
+    ),
+  });
 
   // ALEX drawer unit on castors
-  alexDrawers(root, ALEX_Z);
+  alexDrawers(k, "alex", root, ALEX_Z);
 
   // MALM chest of 3 drawers, nearer the desk, carrying the drawers find and
   // the flowers. The body stops short of the front so the top sits over the

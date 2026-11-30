@@ -45,6 +45,19 @@ const TOYS: Record<string, string> = {
   pillow: "The pillow",
   frame: "The little frame",
   door: "The door",
+  cupboard: "The ALEX cupboard",
+  alex: "The ALEX drawers",
+  alexBed: "The ALEX by the bed",
+  alexDesk: "The ALEX under the desk",
+  sign: "The name over the door",
+  desk: "The standing desk",
+  desk2: "The other standing desk",
+  shelf: "The high shelf",
+  shelfSide: "The high shelf",
+  shelfDoor: "The shelf over the door",
+  fairy: "The fairy lights",
+  fairy2: "The fairy lights",
+  snowman: "The snowman",
 };
 
 /** What the tag over the pointer says */
