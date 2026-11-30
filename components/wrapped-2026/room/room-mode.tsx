@@ -497,7 +497,7 @@ function Hint() {
       <span className="u26-room-hint-touch">
         drag to look around, pinch to zoom
       </span>
-      <b>then pick up anything with a gem over it</b>
+      <b>then pick things up and see what you find</b>
     </p>
   );
 }

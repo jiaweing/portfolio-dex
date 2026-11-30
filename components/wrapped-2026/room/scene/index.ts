@@ -59,7 +59,7 @@ export interface RoomOptions {
   /** December: the room is dressed up and it snows outside */
   festive: boolean;
   found: string[];
-  /** The miniature on the page: nothing to touch, no gems, and the camera
+  /** The miniature on the page: nothing to touch, and the camera
       is placed by `setPose` instead of by the visitor */
   mini?: boolean;
   onHover?: (id: string | null) => void;
@@ -244,20 +244,10 @@ export async function createRoom(o: RoomOptions): Promise<RoomHandle> {
     paint.set(actor.id, list);
   }
 
-  /* ---------- Markers: a small foil gem over everything not yet found ---------- */
+  /* Nothing floats over the things that can be found: spotting them is the
+     game, and the only cue is the glow when the pointer is already on one */
 
   let found = new Set(o.found);
-  const markers = room.actors
-    .filter((a) => a.collect)
-    .map((actor, i) => {
-      const gem = new Mesh(
-        foilSlice(new OctahedronGeometry(1, 0), i * 0.07, i * 0.07 + 0.14),
-        mats.foil
-      );
-      gem.scale.setScalar(0.001);
-      scene.add(gem);
-      return { actor, gem, size: found.has(actor.id) ? 0 : 1 };
-    });
 
   /* ---------- Light ---------- */
 
@@ -519,33 +509,6 @@ export async function createRoom(o: RoomOptions): Promise<RoomHandle> {
     }
   };
 
-  const moveMarkers = (ease: Ease) => {
-    if (mini) {
-      for (const m of markers) {
-        m.gem.visible = false;
-      }
-      return;
-    }
-    // Gems keep their size on screen however far the camera is
-    const gemSize = (clamp(width / 90, 7, 11) * view.size) / height;
-    markers.forEach((m, i) => {
-      const want = found.has(m.actor.id) || !shown(m.actor) ? 0 : 1;
-      m.size += (want - m.size) * ease(8);
-      const big = m.actor.id === hovered ? 1.5 : 1;
-      const bob = still ? 0 : Math.sin(time * 2.2 + i) * gemSize * 0.35;
-      m.gem.visible = m.size > 0.02;
-      m.gem.scale.set(
-        gemSize * 0.72 * m.size * big,
-        gemSize * m.size * big,
-        gemSize * 0.72 * m.size * big
-      );
-      m.gem.position
-        .copy(m.actor.anchor)
-        .setY(m.actor.anchor.y + gemSize * 1.6 + m.actor.hover * 0.05 + bob);
-      m.gem.rotation.y = still ? 0.6 : time * 1.4 + i;
-    });
-  };
-
   const moveConfetti = () => {
     if (partyAt < 0) {
       return;
@@ -682,7 +645,6 @@ export async function createRoom(o: RoomOptions): Promise<RoomHandle> {
       snowAt = time;
       screens.snow(time, sky);
     }
-    moveMarkers(ease);
     moveFigures();
     moveConfetti();
     claimHandles();

@@ -111,7 +111,7 @@
 }
 
 /* The tag that follows whatever is under the pointer. The scene sets its
-   place with `translate`; the transform lifts it clear of the gem. */
+   place with `translate`; the transform lifts it clear of the thing. */
 .u26-room-label {
   position: absolute;
   top: 0;

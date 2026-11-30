@@ -88,7 +88,7 @@ export interface Actor {
   root: Object3D;
   baseY: number;
   hit: Mesh;
-  /** Where its marker floats, in the room */
+  /** Where its name tag sits, in the room */
   anchor: Vector3;
   /** Where the camera looks when it is picked, and how close it gets */
   focus: Vector3;
@@ -362,9 +362,9 @@ interface Press {
   /** Size and centre of the part you can press, in its own space */
   hit: V3;
   hitAt: V3;
-  /** Height of its marker, in its own space */
+  /** Height of its name tag, in its own space */
   top: number;
-  /** Where the marker floats, if not straight above */
+  /** Where the name tag sits, if not straight above */
   markAt?: V3;
   zoom: number;
   /** Degrees round the room, if the home view shows its back */
@@ -1355,7 +1355,7 @@ function buildMainDesk(k: Kit) {
       monB.head.scale.setScalar(s);
     },
   });
-  // The screens lift with their marker's group
+  // The screens lift with their own group
   monitors.attach(monA.g);
   monitors.attach(monB.g);
   armedMonitor(k, [2.29, 0.77, 0.36], 0.36, 0.62, screens.code.tex, -0.5, 0.16);
@@ -3302,7 +3302,7 @@ export function buildRoom(
 
   weld(root, mats);
 
-  /* Work out where each marker floats and where the camera should look */
+  /* Work out where each name tag sits and where the camera should look */
   root.updateMatrixWorld(true);
   for (const actor of actors) {
     actor.root.localToWorld(actor.focus);
