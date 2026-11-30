@@ -10,6 +10,7 @@ import { box, cyl, INK, oklch } from "../kit";
 import { arc, easeBack, squash } from "../motion";
 import { dozy, elephant, nibble, rabbit, redPanda } from "../plushies";
 import { C, D, HOME_AZ, type Kit, TURN, W } from "./base";
+import { toy } from "./toys";
 import { group, part, picture, spun, turned, turnedPart } from "./util";
 
 /* The bed along the far wall, head to the wardrobe side, with its row of
@@ -38,7 +39,8 @@ export function buildBed(k: Kit, dream: Mesh) {
     corner: 0.18,
   });
   const bed = group(root, [bx, 0.46, bz], true);
-  box(bed, C.white, [0.38, 0.14, 0.64], [0.7, -0.02, -0.28], {
+  const pillow = group(bed, [0.7, -0.02, -0.28]);
+  box(pillow, C.white, [0.38, 0.14, 0.64], [0, 0, 0], {
     r: 0.066,
     corner: 0.15,
   });
@@ -93,6 +95,24 @@ export function buildBed(k: Kit, dream: Mesh) {
         (z.material as MeshBasicMaterial).opacity = 1 - part(q, 0.7, 1);
       });
     },
+  });
+  // The pillow and the Kindle are their own toys, named after the bed so
+  // the glow under the pointer is theirs
+  toy(k, "pillow", pillow, {
+    hit: [0.42, 0.2, 0.68],
+    hitAt: [0, 0.07, 0],
+    move: "press",
+    much: 1.3,
+    cue: "puff",
+    zoom: 2,
+  });
+  toy(k, "kindle", kindle, {
+    hit: [0.15, 0.06, 0.2],
+    hitAt: [0, 0.01, 0],
+    move: "spin",
+    much: 0.7,
+    cue: "page",
+    dur: 0.7,
   });
 
   // The plush toys along the wall side of the bed, each sat on the bare
@@ -224,6 +244,17 @@ export function buildOverTheBed(k: Kit, dream: Mesh, bz: number) {
     },
   });
   // The small frame beside it
-  box(e, C.black, [0.025, 0.2, 0.24], [W - 0.02, 1.34, bz + 0.34]);
-  box(e, INK.cyan, [0.006, 0.15, 0.19], [W - 0.035, 1.365, bz + 0.34]);
+  // It hangs from the middle of its top edge, and swings when pressed
+  const frame = group(e, [W - 0.02, 1.54, bz + 0.34]);
+  box(frame, C.black, [0.025, 0.2, 0.24], [0, -0.2, 0]);
+  box(frame, INK.cyan, [0.006, 0.15, 0.19], [-0.015, -0.175, 0]);
+  toy(k, "frame", frame, {
+    hit: [0.08, 0.24, 0.28],
+    hitAt: [-0.01, -0.1, 0],
+    move: "swing",
+    cue: "knob",
+    dur: 0.9,
+    wall: "e",
+    zoom: 1.7,
+  });
 }

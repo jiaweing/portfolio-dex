@@ -20,6 +20,7 @@ import {
 import { approach, arc } from "../motion";
 import { C, type Kit, TURN } from "./base";
 import { STEM } from "./flowers";
+import { toy } from "./toys";
 import { group, part, turnedPart } from "./util";
 import { breathe, wash } from "./wash";
 
@@ -106,12 +107,19 @@ export function buildShelfCorner(k: Kit) {
   ];
   const front = 0.21;
   let z = 0.6;
+  const row = group(w, [0, 0, 0]);
   for (const [cover, thick, tall, deep] of books) {
-    box(w, cover, [deep, tall, thick], [front - deep / 2, top, z + thick / 2], {
-      r: 0.003,
-    });
     box(
-      w,
+      row,
+      cover,
+      [deep, tall, thick],
+      [front - deep / 2, top, z + thick / 2],
+      {
+        r: 0.003,
+      }
+    );
+    box(
+      row,
       cover === C.cream ? C.woodDark : C.cream,
       [0.002, 0.034, thick * 0.66],
       [front + 0.0006, top + tall * 0.6, z + thick / 2]
@@ -119,7 +127,7 @@ export function buildShelfCorner(k: Kit) {
     z += thick + 0.002;
   }
   box(
-    w,
+    row,
     INK.green,
     [0.14, 0.19, 0.026],
     [front - 0.07, top + 0.002, z + 0.04],
@@ -128,6 +136,14 @@ export function buildShelfCorner(k: Kit) {
       rot: [-0.28, 0, 0],
     }
   );
+  toy(k, "books", row, {
+    hit: [0.17, 0.24, 0.27],
+    hitAt: [front - 0.075, top + 0.1, 0.71],
+    move: "jump",
+    cue: "thud",
+    wall: "w",
+    zoom: 1.7,
+  });
 
   // The lava lamp: a black foot and cap, and the glass between them in one
   // colour of the gradient, which washes up the wall behind. A press

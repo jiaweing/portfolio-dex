@@ -17,6 +17,7 @@ import {
 } from "./cabinets";
 import { flowers } from "./flowers";
 import { fan, switchedFan } from "./props";
+import { toy } from "./toys";
 import { group, part, plain, turned } from "./util";
 
 export function buildDrawersAndTheFan(k: Kit) {
@@ -87,7 +88,7 @@ export function buildDrawersAndTheFan(k: Kit) {
     star.visible = false;
     stars.push(star);
   }
-  flowers(drawers, [-0.04, MALM.h, -0.22]);
+  const bunch = flowers(drawers, [-0.04, MALM.h, -0.22]);
   add("drawers", drawers, {
     hit: [0.58, 0.82, 0.84],
     hitAt: [0.03, 0.4, 0],
@@ -115,6 +116,14 @@ export function buildDrawersAndTheFan(k: Kit) {
         star.scale.setScalar(0.6 + arc(q) * 0.7);
       });
     },
+  });
+  toy(k, "flowers", bunch, {
+    hit: [0.26, 0.5, 0.26],
+    hitAt: [0, 0.28, 0],
+    move: "sway",
+    cue: "rustle",
+    dur: 0.9,
+    zoom: 1.8,
   });
 
   // The desk fan, at the back of the desk by the wall
