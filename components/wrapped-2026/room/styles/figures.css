@@ -1,0 +1,119 @@
+/* ---------- The little figures hidden round the room ---------- */
+
+.u26-room-figface {
+  --skin: oklch(0.86 0.05 65);
+  flex: none;
+  width: 1.4em;
+  height: 1.4em;
+  color: var(--ink);
+}
+
+/* How many are found: only shown once the first one is */
+.u26-room-figs {
+  display: flex;
+  gap: 0.4em;
+  align-items: center;
+  margin: 0;
+  padding: 0.38em 0.85em 0.42em 0.6em;
+  white-space: nowrap;
+  color: var(--ink);
+  background: var(--paper-3);
+  border: 2.5px solid var(--ink);
+  border-radius: 999px;
+  box-shadow: 3px 3px 0 var(--ink);
+  animation: u26-room-pop 420ms cubic-bezier(0.3, 1.6, 0.5, 1) both;
+}
+
+.u26-room-figs .u26-num {
+  font-size: 1.1rem;
+}
+
+.u26-room-figs small {
+  font-size: 0.78em;
+  opacity: 0.6;
+}
+
+.u26-room-figs--all {
+  --skin: oklch(0.9 0.12 88);
+  background: oklch(0.86 0.14 86);
+}
+
+/* "Figure 2 of 10 found", and the Collector achievement at the end */
+.u26-room-toast {
+  position: absolute;
+  top: 78px;
+  left: 50%;
+  z-index: 5;
+  display: flex;
+  gap: 0.55em;
+  align-items: center;
+  max-width: min(92vw, 420px);
+  padding: 0.55em 1.1em 0.55em 0.75em;
+  color: var(--ink);
+  background: var(--paper-3);
+  border: 2.5px solid var(--ink);
+  border-radius: 18px;
+  box-shadow: 4px 4px 0 var(--ink);
+  translate: -50% 0;
+  pointer-events: none;
+  animation: u26-room-toast-in 380ms cubic-bezier(0.3, 1.5, 0.5, 1) both;
+}
+
+.u26-room-toast-title {
+  margin: 0;
+  font-family: var(--font-u26-display), sans-serif;
+  font-size: 1.05rem;
+  line-height: 1.1;
+  text-transform: uppercase;
+}
+
+.u26-room-toast--big {
+  flex-direction: column;
+  gap: 0.35em;
+  padding: 0.9em 1.4em 1em;
+  text-align: center;
+  background: oklch(0.88 0.13 88);
+  border-radius: 22px;
+  box-shadow: 6px 6px 0 var(--ink);
+}
+
+.u26-room-toast--big .u26-room-toast-title {
+  font-size: 1.9rem;
+}
+
+.u26-room-toast-tag {
+  background: var(--paper-3);
+  rotate: -2deg;
+}
+
+.u26-room-toast-body {
+  margin: 0;
+  font-size: 0.95rem;
+  line-height: 1.35;
+}
+
+@keyframes u26-room-toast-in {
+  from {
+    scale: 0.6;
+    opacity: 0;
+    translate: -50% -14px;
+  }
+}
+
+@media (max-width: 899px) {
+  .u26-room-toast {
+    top: 70px;
+  }
+
+  .u26-room-figs {
+    padding: 0.3em 0.7em 0.34em 0.5em;
+  }
+
+  .u26-room-figs .u26-num {
+    font-size: 0.95rem;
+  }
+
+  .u26-room-toast--big .u26-room-toast-title {
+    font-size: 1.5rem;
+  }
+}
