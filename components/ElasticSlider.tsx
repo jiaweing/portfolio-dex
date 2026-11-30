@@ -1,5 +1,6 @@
 import {
   animate,
+  type MotionValue,
   motion,
   useMotionValue,
   useMotionValueEvent,
@@ -40,53 +41,10 @@ const ElasticSlider: React.FC<ElasticSliderProps> = ({
   onCommit,
   renderValue,
 }) => {
-  return (
-    <div className={`slider-container ${className}`}>
-      <Slider
-        defaultValue={defaultValue}
-        isStepped={isStepped}
-        leftIcon={leftIcon}
-        maxValue={maxValue}
-        onChange={onChange}
-        onCommit={onCommit}
-        renderValue={renderValue}
-        rightIcon={rightIcon}
-        startingValue={startingValue}
-        stepSize={stepSize}
-      />
-    </div>
-  );
-};
-
-interface SliderProps {
-  defaultValue: number;
-  startingValue: number;
-  maxValue: number;
-  isStepped: boolean;
-  stepSize: number;
-  leftIcon: React.ReactNode;
-  rightIcon: React.ReactNode;
-  onChange?: (value: number) => void;
-  onCommit?: (value: number) => void;
-  renderValue?: (value: number) => React.ReactNode;
-}
-
-const Slider: React.FC<SliderProps> = ({
-  defaultValue,
-  startingValue,
-  maxValue,
-  isStepped,
-  stepSize,
-  leftIcon,
-  rightIcon,
-  onChange,
-  onCommit,
-  renderValue,
-}) => {
   const [value, setValue] = useState<number>(defaultValue);
   const sliderRef = useRef<HTMLDivElement>(null);
   const isDragging = useRef(false);
-  const [region, setRegion] = useState<"left" | "middle" | "right">("middle");
+  const [region, setRegion] = useState<Region>("middle");
   const clientX = useMotionValue(0);
   const overflow = useMotionValue(0);
 
@@ -144,80 +102,103 @@ const Slider: React.FC<SliderProps> = ({
 
   const getRangePercentage = (): number => {
     const totalRange = maxValue - startingValue;
-    if (totalRange === 0) return 0;
+    if (totalRange === 0) {
+      return 0;
+    }
     return ((value - startingValue) / totalRange) * 100;
   };
 
   return (
-    <div className="slider-with-value">
-      {renderValue && (
-        <div className="slider-value-display">{renderValue(value)}</div>
-      )}
-      <motion.div className="slider-wrapper">
-        <motion.div
-          animate={{
-            scale: region === "left" ? [1, 1.4, 1] : 1,
-            transition: { duration: 0.25 },
-          }}
-          style={{
-            x: useTransform(() => (region === "left" ? -overflow.get() : 0)),
-          }}
-        >
-          {leftIcon}
-        </motion.div>
+    <div className={`slider-container ${className}`}>
+      <div className="slider-with-value">
+        {renderValue && (
+          <div className="slider-value-display">{renderValue(value)}</div>
+        )}
+        <motion.div className="slider-wrapper">
+          <EdgeIcon overflow={overflow} region={region} side="left">
+            {leftIcon}
+          </EdgeIcon>
 
-        <div
-          className="slider-root"
-          onPointerDown={handlePointerDown}
-          onPointerMove={handlePointerMove}
-          onPointerUp={handlePointerUp}
-          ref={sliderRef}
-        >
-          <motion.div
-            className="slider-track-wrapper"
-            style={{
-              scaleX: useTransform(() => {
-                if (sliderRef.current) {
-                  const { width } = sliderRef.current.getBoundingClientRect();
-                  return 1 + overflow.get() / width;
-                }
-                return 1;
-              }),
-              scaleY: useTransform(overflow, [0, MAX_OVERFLOW], [1, 0.8]),
-              transformOrigin: useTransform(() => {
-                if (sliderRef.current) {
-                  const { left, width } =
-                    sliderRef.current.getBoundingClientRect();
-                  return clientX.get() < left + width / 2 ? "right" : "left";
-                }
-                return "center";
-              }),
-            }}
+          <div
+            className="slider-root"
+            onPointerDown={handlePointerDown}
+            onPointerMove={handlePointerMove}
+            onPointerUp={handlePointerUp}
+            ref={sliderRef}
           >
-            <div className="slider-track">
-              <div
-                className="slider-range"
-                style={{ width: `${getRangePercentage()}%` }}
-              />
-            </div>
-          </motion.div>
-        </div>
+            <motion.div
+              className="slider-track-wrapper"
+              style={{
+                scaleX: useTransform(() => {
+                  if (sliderRef.current) {
+                    const { width } = sliderRef.current.getBoundingClientRect();
+                    return 1 + overflow.get() / width;
+                  }
+                  return 1;
+                }),
+                scaleY: useTransform(overflow, [0, MAX_OVERFLOW], [1, 0.8]),
+                transformOrigin: useTransform(() => {
+                  if (sliderRef.current) {
+                    const { left, width } =
+                      sliderRef.current.getBoundingClientRect();
+                    return clientX.get() < left + width / 2 ? "right" : "left";
+                  }
+                  return "center";
+                }),
+              }}
+            >
+              <div className="slider-track">
+                <div
+                  className="slider-range"
+                  style={{ width: `${getRangePercentage()}%` }}
+                />
+              </div>
+            </motion.div>
+          </div>
 
-        <motion.div
-          animate={{
-            scale: region === "right" ? [1, 1.4, 1] : 1,
-            transition: { duration: 0.25 },
-          }}
-          style={{
-            x: useTransform(() => (region === "right" ? overflow.get() : 0)),
-          }}
-        >
-          {rightIcon}
+          <EdgeIcon overflow={overflow} region={region} side="right">
+            {rightIcon}
+          </EdgeIcon>
         </motion.div>
-      </motion.div>
+      </div>
     </div>
   );
 };
+
+type Region = "left" | "middle" | "right";
+
+// Icon at one end of the track: pops when the drag overshoots past it and
+// follows the overshoot outward
+function EdgeIcon({
+  side,
+  region,
+  overflow,
+  children,
+}: {
+  side: Exclude<Region, "middle">;
+  region: Region;
+  overflow: MotionValue<number>;
+  children: React.ReactNode;
+}) {
+  return (
+    <motion.div
+      animate={{
+        scale: region === side ? [1, 1.4, 1] : 1,
+        transition: { duration: 0.25 },
+      }}
+      style={{
+        x: useTransform(() => {
+          if (region !== side) {
+            return 0;
+          }
+          return side === "left" ? -overflow.get() : overflow.get();
+        }),
+      }}
+    >
+      {children}
+    </motion.div>
+  );
+}
 
 function decay(value: number, max: number): number {
   if (max === 0) {

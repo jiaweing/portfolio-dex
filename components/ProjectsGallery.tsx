@@ -3,46 +3,29 @@
 import { motion, useMotionValue, useSpring, useTransform } from "framer-motion";
 import Image from "next/image";
 import Link from "next/link";
-import { useState } from "react";
 import { GenerativeGradient } from "@/components/GenerativeGradient";
+import { ProjectFallbackIcon } from "@/components/projects/project-fallback-icon";
+import {
+  type ProjectListProps,
+  type ProjectWithBlocks,
+  sortByYearDesc,
+} from "@/components/projects/project-list";
 import { SeasonalCardAccent } from "@/components/SeasonalCardAccent";
 import { FadeIn } from "@/components/ui/fade-in";
-import type { Block } from "@/lib/blocks";
-import type { Project } from "@/lib/content";
 
-interface ProjectsGalleryProps {
-  projects: (Project & { blocks: Block[] })[];
-}
+// Sections in display order; projects with any other status go under "Other"
+const STATUS_ORDER = ["Active", "Paused", "Past", "Cancelled", "Open Source"];
 
-export function ProjectsGallery({ projects }: ProjectsGalleryProps) {
-  // Sort projects by year descending
-  const sortedProjects = [...projects].sort((a, b) => {
-    return Number.parseInt(b.year || "0") - Number.parseInt(a.year || "0");
-  });
-
-  // Define status order
-  const STATUS_ORDER = ["Active", "Paused", "Past", "Cancelled", "Open Source"];
+export function ProjectsGallery({
+  projects,
+}: ProjectListProps<ProjectWithBlocks>) {
+  const sortedProjects = sortByYearDesc(projects);
 
   console.log(
     "ProjectsGallery received projects:",
     projects.map((p) => ({ title: p.title, status: p.status }))
   );
 
-  // Group projects by status
-  const groupedProjects = STATUS_ORDER.reduce(
-    (acc, status) => {
-      const projectsInStatus = sortedProjects.filter(
-        (p) => p.status?.toLowerCase() === status.toLowerCase()
-      );
-      if (projectsInStatus.length > 0) {
-        acc[status] = projectsInStatus;
-      }
-      return acc;
-    },
-    {} as Record<string, typeof projects>
-  );
-
-  // Handle unmatched projects
   const otherProjects = sortedProjects.filter(
     (p) =>
       !STATUS_ORDER.some(
@@ -52,36 +35,41 @@ export function ProjectsGallery({ projects }: ProjectsGalleryProps) {
 
   return (
     <div className="flex flex-col gap-12">
-      {STATUS_ORDER.map((status) => {
-        const projectsInGroup = groupedProjects[status];
-        if (!projectsInGroup) return null;
+      {STATUS_ORDER.map((status) => (
+        <ProjectGroup
+          key={status}
+          projects={sortedProjects.filter(
+            (p) => p.status?.toLowerCase() === status.toLowerCase()
+          )}
+          title={status}
+        />
+      ))}
+      <ProjectGroup projects={otherProjects} title="Other" />
+    </div>
+  );
+}
 
-        return (
-          <div className="flex flex-col gap-6" key={status}>
-            <h2 className="px-1 pl-4 font-medium text-2xl text-muted-foreground">
-              {status}
-            </h2>
-            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
-              {projectsInGroup.map((project, index) => (
-                <ProjectCard index={index} key={project.id} project={project} />
-              ))}
-            </div>
-          </div>
-        );
-      })}
+function ProjectGroup({
+  title,
+  projects,
+}: {
+  title: string;
+  projects: ProjectWithBlocks[];
+}) {
+  if (projects.length === 0) {
+    return null;
+  }
 
-      {otherProjects.length > 0 && (
-        <div className="flex flex-col gap-6">
-          <h2 className="px-1 pl-4 font-medium text-2xl text-muted-foreground">
-            Other
-          </h2>
-          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
-            {otherProjects.map((project, index) => (
-              <ProjectCard index={index} key={project.id} project={project} />
-            ))}
-          </div>
-        </div>
-      )}
+  return (
+    <div className="flex flex-col gap-6">
+      <h2 className="px-1 pl-4 font-medium text-2xl text-muted-foreground">
+        {title}
+      </h2>
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+        {projects.map((project, index) => (
+          <ProjectCard index={index} key={project.id} project={project} />
+        ))}
+      </div>
     </div>
   );
 }
@@ -90,15 +78,12 @@ function ProjectCard({
   project,
   index,
 }: {
-  project: Project & { blocks: Block[] };
+  project: ProjectWithBlocks;
   index: number;
 }) {
   // Motion values for 3D tilt
   const x = useMotionValue(0);
   const y = useMotionValue(0);
-
-  // Favicon error state
-  const [faviconError, setFaviconError] = useState(false);
 
   // Spring configuration for smooth animation
   const springConfig = { stiffness: 300, damping: 30 };
@@ -175,29 +160,9 @@ function ProjectCard({
                       unoptimized
                     />
                   </div>
-                ) : project.github ? (
-                  <div className="relative flex h-10 w-10 items-center justify-center overflow-hidden rounded-lg bg-black/20 backdrop-blur-sm">
-                    <Image
-                      alt="GitHub"
-                      height={24}
-                      src="/logos/github_white.svg"
-                      width={24}
-                    />
-                  </div>
-                ) : project.url && !faviconError ? (
-                  <div className="relative flex h-10 w-10 items-center justify-center overflow-hidden rounded-lg bg-black/20 backdrop-blur-sm">
-                    <div className="relative h-6 w-6">
-                      <Image
-                        alt={`${project.title} favicon`}
-                        className="object-cover"
-                        fill
-                        onError={() => setFaviconError(true)}
-                        sizes="24px"
-                        src={`https://unavatar.io/${new URL(project.url).hostname}?fallback=false`}
-                      />
-                    </div>
-                  </div>
-                ) : null}
+                ) : (
+                  <ProjectFallbackIcon project={project} size="md" />
+                )}
                 <div className="flex flex-col">
                   <h3 className="font-medium text-lg text-white leading-tight">
                     {project.title}

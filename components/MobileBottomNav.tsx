@@ -1,15 +1,27 @@
 "use client";
 
-import { BookOpen, FolderGit2, Home, User } from "lucide-react";
+import {
+  BookOpen,
+  FolderGit2,
+  Home,
+  type LucideIcon,
+  User,
+} from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 
-const LEFT_ITEMS = [
+interface NavItem {
+  name: string;
+  href: string;
+  icon: LucideIcon;
+}
+
+const LEFT_ITEMS: NavItem[] = [
   { name: "Writing", href: "/blog", icon: BookOpen },
   { name: "Projects", href: "/projects", icon: FolderGit2 },
 ];
 
-const RIGHT_ITEMS = [
+const RIGHT_ITEMS: NavItem[] = [
   { name: "Books", href: "/books", icon: BookOpen },
   { name: "About", href: "/about", icon: User },
 ];
@@ -21,8 +33,21 @@ export function MobileBottomNav() {
     return pathname === href || pathname.startsWith(`${href}/`);
   }
 
-  function navCls(href: string) {
-    return `flex flex-col items-center gap-1 duration-150 hover:text-accent-foreground ${isActive(href) ? "text-foreground" : "text-muted-foreground"}`;
+  function navLink(item: NavItem) {
+    const Icon = item.icon;
+    const active = isActive(item.href);
+    return (
+      <Link
+        aria-current={active ? "page" : undefined}
+        className={`flex flex-col items-center gap-1 duration-150 hover:text-accent-foreground ${active ? "text-foreground" : "text-muted-foreground"}`}
+        data-site-chrome="mobile-nav-item"
+        href={item.href}
+        key={item.name}
+      >
+        <Icon className="h-5 w-5" />
+        <span className="text-[10px]">{item.name}</span>
+      </Link>
+    );
   }
 
   return (
@@ -38,40 +63,12 @@ export function MobileBottomNav() {
             gridTemplateColumns: `repeat(${LEFT_ITEMS.length + RIGHT_ITEMS.length + 1}, minmax(0, 1fr))`,
           }}
         >
-          {LEFT_ITEMS.map((item) => {
-            const Icon = item.icon;
-            return (
-              <Link
-                aria-current={isActive(item.href) ? "page" : undefined}
-                className={navCls(item.href)}
-                data-site-chrome="mobile-nav-item"
-                href={item.href}
-                key={item.name}
-              >
-                <Icon className="h-5 w-5" />
-                <span className="text-[10px]">{item.name}</span>
-              </Link>
-            );
-          })}
+          {LEFT_ITEMS.map(navLink)}
 
           {/* Center placeholder */}
           <div aria-hidden="true" />
 
-          {RIGHT_ITEMS.map((item) => {
-            const Icon = item.icon;
-            return (
-              <Link
-                aria-current={isActive(item.href) ? "page" : undefined}
-                className={navCls(item.href)}
-                data-site-chrome="mobile-nav-item"
-                href={item.href}
-                key={item.name}
-              >
-                <Icon className="h-5 w-5" />
-                <span className="text-[10px]">{item.name}</span>
-              </Link>
-            );
-          })}
+          {RIGHT_ITEMS.map(navLink)}
 
           {/* Floating center home button */}
           <Link

@@ -2,6 +2,7 @@
 
 import Image from "next/image";
 import Link from "next/link";
+import type { ProjectListProps } from "@/components/projects/project-list";
 import {
   Carousel,
   CarouselContent,
@@ -11,11 +12,7 @@ import {
 } from "@/components/ui/carousel";
 import type { Project } from "@/lib/content";
 
-interface ProjectsShowcaseProps {
-  projects: Project[];
-}
-
-export default function ProjectsShowcase({ projects }: ProjectsShowcaseProps) {
+export default function ProjectsShowcase({ projects }: ProjectListProps) {
   if (!projects || projects.length === 0) {
     return null;
   }
@@ -45,7 +42,7 @@ export default function ProjectsShowcase({ projects }: ProjectsShowcaseProps) {
                     className="block h-full"
                     href={`/projects/${project.slug}`}
                   >
-                    <ProjectCard project={project} />
+                    <ShowcaseCard project={project} />
                   </Link>
                 </div>
               </CarouselItem>
@@ -61,7 +58,7 @@ export default function ProjectsShowcase({ projects }: ProjectsShowcaseProps) {
   );
 }
 
-export function ProjectCard({ project }: { project: Project }) {
+function ShowcaseCard({ project }: { project: Project }) {
   const year = project.year || "";
 
   return (

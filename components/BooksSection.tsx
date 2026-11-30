@@ -1,8 +1,9 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useRef } from "react";
+import { type ComponentProps, useEffect, useRef } from "react";
 import { Book } from "@/components/ui/book";
+import type { Favicon } from "@/components/ui/Favicon";
 import profileData from "@/data/profile.json";
 
 type BookItem = {
@@ -12,7 +13,7 @@ type BookItem = {
   highlights?: number;
   status: string;
   url: string;
-  invertFavicon?: boolean | "light" | "dark" | "always";
+  invertFavicon?: ComponentProps<typeof Favicon>["invert"];
   hideFavicon?: boolean;
   color?: string;
   coverImage?: string;
@@ -183,58 +184,55 @@ export function BooksSection({ books }: BooksSectionProps) {
           paddingTop: PADDING_TOP,
         }}
       >
-        {displayed.map((book, index) => (
-          <div
-            key={index}
-            ref={(el) => {
-              itemRefs.current[index] = el;
-            }}
-            style={{ width: BOOK_WIDTH, flexShrink: 0 }}
-          >
-            {book.url && book.url !== "#" ? (
-              <Link
-                className="group block no-underline"
-                draggable={false}
-                href={book.url as any}
-                onClick={(e) => {
-                  if (hasDragged.current) e.preventDefault();
-                }}
-                target="_blank"
-              >
-                <Book
-                  author={book.author}
-                  color={book.color}
-                  coverImage={book.coverImage}
-                  textured
-                  title={book.title}
-                  variant="stripe"
-                  width={BOOK_WIDTH}
-                />
-              </Link>
-            ) : (
-              <Book
-                author={book.author}
-                color={book.color}
-                coverImage={book.coverImage}
-                textured
-                title={book.title}
-                variant="stripe"
-                width={BOOK_WIDTH}
-              />
-            )}
-            <div className="mt-3 text-center" style={{ width: BOOK_WIDTH }}>
-              <p className="truncate font-semibold text-sm leading-tight">
-                {book.title}
-              </p>
-              <p className="text-xs opacity-50">{book.author}</p>
-              {book.status === "in-progress" && (
-                <span className="mt-1.5 inline-block rounded-full bg-sky-500 px-2 py-0.5 font-semibold text-[10px] text-white">
-                  reading
-                </span>
+        {displayed.map((book, index) => {
+          const cover = (
+            <Book
+              author={book.author}
+              color={book.color}
+              coverImage={book.coverImage}
+              textured
+              title={book.title}
+              variant="stripe"
+              width={BOOK_WIDTH}
+            />
+          );
+          return (
+            <div
+              key={index}
+              ref={(el) => {
+                itemRefs.current[index] = el;
+              }}
+              style={{ width: BOOK_WIDTH, flexShrink: 0 }}
+            >
+              {book.url && book.url !== "#" ? (
+                <Link
+                  className="group block no-underline"
+                  draggable={false}
+                  href={book.url as any}
+                  onClick={(e) => {
+                    if (hasDragged.current) e.preventDefault();
+                  }}
+                  target="_blank"
+                >
+                  {cover}
+                </Link>
+              ) : (
+                cover
               )}
+              <div className="mt-3 text-center" style={{ width: BOOK_WIDTH }}>
+                <p className="truncate font-semibold text-sm leading-tight">
+                  {book.title}
+                </p>
+                <p className="text-xs opacity-50">{book.author}</p>
+                {book.status === "in-progress" && (
+                  <span className="mt-1.5 inline-block rounded-full bg-sky-500 px-2 py-0.5 font-semibold text-[10px] text-white">
+                    reading
+                  </span>
+                )}
+              </div>
             </div>
-          </div>
-        ))}
+          );
+        })}
       </div>
     </div>
   );
