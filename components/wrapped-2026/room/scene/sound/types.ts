@@ -5,6 +5,18 @@ export type Wave = OscillatorType;
 
 /** What a press on a gadget sounds like */
 export type Cue =
+  | "keys"
+  | "mouseClick"
+  | "chime"
+  | "rustle"
+  | "clink"
+  | "page"
+  | "slide"
+  | "creak"
+  | "blip"
+  | "thud"
+  | "knob"
+  | "puff"
   | "deskFanOn"
   | "deskFanOff"
   | "bigFanOn"

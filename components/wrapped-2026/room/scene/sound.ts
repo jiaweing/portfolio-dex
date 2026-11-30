@@ -11,6 +11,7 @@ import type { LiveSfx } from "../live";
 import { deviceCues } from "./sound/cues-devices";
 import { gadgetCues } from "./sound/cues-gadgets";
 import { liveCues } from "./sound/cues-live";
+import { thingCues } from "./sound/cues-things";
 import { createFans } from "./sound/fans";
 import type { Cue, CuePlay, Wave } from "./sound/types";
 import { createVoice } from "./sound/voice";
@@ -57,6 +58,7 @@ export function createSound() {
   const cues: Record<Cue, CuePlay> = {
     ...gadgetCues(voice, fans),
     ...deviceCues(voice, fans),
+    ...thingCues(voice),
   };
 
   const live = liveCues(voice);

@@ -6,6 +6,7 @@ import { softBox } from "../soft";
 import { C, DESK_FRONT, DESK_LEFT, type Kit, TURN } from "./base";
 import { g502, keyboard, ROWS_75, scarlett, standingDesk, xm5 } from "./gear";
 import { armedMonitor } from "./props";
+import { toy } from "./toys";
 import { group, part, picture, plain, rod, spun } from "./util";
 import { breathe, wash } from "./wash";
 
@@ -48,13 +49,43 @@ export function buildMainDesk(k: Kit) {
     backlight.color.copy(INK.cyan).multiplyScalar(0.55 + 0.45 * b);
     under.opacity = 0.12 + 0.16 * b;
   });
+  toy(k, "keyboard", yunzii, {
+    hit: [0.34, 0.07, 0.17],
+    hitAt: [0, 0.02, 0],
+    move: "press",
+    much: 0.6,
+    cue: "keys",
+  });
   // The desk mat, the G502 and a cup
   box(root, C.coal, [0.3, 0.006, 0.27], [1.86, 0.77, 0.68]);
-  g502(root, [1.86, 0.776, 0.68], -0.1);
-  cyl(root, C.cream, [0.04, 0.032, 0.11], [2.1, 0.77, 0.56]);
+  toy(k, "mouse", g502(root, [1.86, 0.776, 0.68], -0.1), {
+    hit: [0.1, 0.08, 0.15],
+    hitAt: [0, 0.02, 0],
+    move: "scoot",
+    cue: "mouseClick",
+  });
+  const mug = group(root, [2.1, 0.77, 0.56]);
+  cyl(mug, C.cream, [0.04, 0.032, 0.11], [0, 0, 0]);
+  toy(k, "mug", mug, {
+    hit: [0.11, 0.15, 0.11],
+    hitAt: [0, 0.055, 0],
+    move: "rock",
+    cue: "clink",
+  });
   // The Scarlett 2i2 for the SM7B, and the XM5s put down beside it
-  scarlett(root, [0.5, 0.77, 0.66], 0.35);
-  xm5(root, [0.33, 0.77, 0.7], 0.5);
+  toy(k, "scarlett", scarlett(root, [0.5, 0.77, 0.66], 0.35), {
+    hit: [0.2, 0.08, 0.13],
+    hitAt: [0, 0.025, 0],
+    move: "hop",
+    much: 0.5,
+    cue: "knob",
+  });
+  toy(k, "headphones", xm5(root, [0.33, 0.77, 0.7], 0.5), {
+    hit: [0.25, 0.09, 0.13],
+    hitAt: [0, 0.03, 0],
+    move: "hop",
+    cue: "thud",
+  });
 
   // Three screens, as they stood before the PRISM+ went to the wall: two
   // side by side, angled in a little, and a third stood on its end at the
@@ -96,7 +127,28 @@ export function buildMainDesk(k: Kit) {
   // The screens lift with their own group
   monitors.attach(monA.g);
   monitors.attach(monB.g);
-  armedMonitor(k, [2.29, 0.77, 0.36], 0.36, 0.62, screens.code.tex, -0.5, 0.16);
+  // The third screen, stood on end with the code on it: a press wakes it
+  const monC = armedMonitor(
+    k,
+    [2.29, 0.77, 0.36],
+    0.36,
+    0.62,
+    screens.code.tex,
+    -0.5,
+    0.16
+  );
+  add("code", monC.g, {
+    collect: false,
+    hit: [0.42, 0.72, 0.2],
+    hitAt: [0, 0.5, 0.03],
+    top: 0.94,
+    zoom: 2,
+    dur: 0.6,
+    cue: "screen",
+    react: (p) => {
+      monC.head.scale.setScalar(1 + 0.07 * arc(part(p, 0, 0.4)));
+    },
+  });
 
   // The 13-inch iPad Air, stood on end with the hills on, held up over the
   // right corner of the desk by a boom arm. The arm clamps over the right
@@ -136,6 +188,14 @@ export function buildMainDesk(k: Kit) {
   const head = slate
     .localToWorld(new Vector3(0, PAD.h / 2, -0.04))
     .toArray() as V3;
+  toy(k, "ipad", pad, {
+    hit: [0.25, 0.32, 0.12],
+    hitAt: [0, 0.14, -0.02],
+    move: "rock",
+    much: 0.45,
+    cue: "screen",
+    zoom: 1.7,
+  });
   const clampX = 2.405;
   const clampZ = 0.6;
   // The clamp: a plate on the desk, a jaw under it and the spine that joins

@@ -1,5 +1,5 @@
 import { CylinderGeometry } from "three";
-import { easeInOutCubic, easeOutCubic } from "@/lib/math";
+import { easeInOutCubic, easeOutCubic, lerp } from "@/lib/math";
 import { ball, box, cyl, INK_LIST, oklch } from "../kit";
 import { arc } from "../motion";
 import { C, type Kit, TURN, W } from "./base";
@@ -7,6 +7,7 @@ import { ALEX, alexDrawers } from "./cabinets";
 import { flowers } from "./flowers";
 import { keyboard, mxMaster, ROWS_60, standingDesk } from "./gear";
 import { chair, fan, switchedFan } from "./props";
+import { swinger, toy } from "./toys";
 import { group, part, picture, spun, turned } from "./util";
 import { breathe, wash } from "./wash";
 
@@ -31,18 +32,27 @@ export function buildSecondDesk(k: Kit) {
   alexDrawers(under, 0);
 
   // The second PC, a smaller tower under the left end, one fan lit
-  box(root, C.black, [0.2, 0.42, 0.42], [2.74, 0.03, 0.36], {
+  const tower = group(root, [2.74, 0.03, 0.36]);
+  box(tower, C.black, [0.2, 0.42, 0.42], [0, 0, 0], {
     r: 0.025,
     corner: 0.04,
   });
   foil(
-    root,
+    tower,
     new CylinderGeometry(0.055, 0.055, 0.01, 20),
-    [2.74, 0.3, 0.575],
+    [0, 0.27, 0.215],
     0.55,
     0.8,
     [TURN, 0, 0]
   );
+  toy(k, "pc2", tower, {
+    hit: [0.24, 0.46, 0.46],
+    hitAt: [0, 0.21, 0],
+    move: "rock",
+    much: 0.25,
+    cue: "pc",
+    zoom: 2,
+  });
 
   // The Dell S2721DS, the second desk's main screen: a flat silver foot, a
   // slim silver column and a silver back. It shows the posts on the blog.
@@ -131,6 +141,18 @@ export function buildSecondDesk(k: Kit) {
   );
   // It shows the hills from its bottom edge up
   acerHead.children.at(-1)?.position.setY(0.0125 + 0.275);
+  add("acer", acer, {
+    collect: false,
+    hit: [0.38, 0.66, 0.2],
+    hitAt: [0, 0.4, 0],
+    top: 0.8,
+    zoom: 2,
+    dur: 0.6,
+    cue: "screen",
+    react: (p) => {
+      acerHead.scale.setScalar(1 + 0.07 * arc(part(p, 0, 0.4)));
+    },
+  });
 
   // The M2 MacBook Air in Midnight, open on the right of the screens, with
   // the desk clear all round it: the mail tray stands past its right edge
@@ -142,7 +164,7 @@ export function buildSecondDesk(k: Kit) {
   });
   box(mac, C.black, [0.27, 0.002, 0.1], [0, 0.011, -0.03]);
   box(mac, oklch(0.26, 0.02, 265), [0.11, 0.001, 0.065], [0, 0.011, 0.065]);
-  const lid = group(mac, [0, 0.011, -0.104]);
+  const lid = group(mac, [0, 0.011, -0.104], true);
   lid.rotation.x = -0.26;
   box(lid, midnight, [0.304, 0.2, 0.006], [0, 0, 0], {
     r: 0.003,
@@ -152,11 +174,28 @@ export function buildSecondDesk(k: Kit) {
     glow: true,
   });
   box(lid, C.black, [0.03, 0.008, 0.001], [0, 0.183, 0.0042]);
+  // A press shuts the lid, and the next opens it again
+  mac.userData.own = true;
+  add("macbook", mac, {
+    collect: false,
+    hit: [0.32, 0.22, 0.24],
+    hitAt: [0, 0.1, 0],
+    top: 0.3,
+    zoom: 1.7,
+    dur: 0.55,
+    ...swinger(
+      (shut) => {
+        lid.rotation.x = lerp(-0.26, TURN - 0.03, shut);
+      },
+      "chime",
+      "thud"
+    ),
+  });
 
   // The Ducky One 2 Mini, white on white with its lights showing between the
   // keys, on its wooden rest, and the MX Master 3 beside it
   box(root, C.woodDark, [0.46, 0.015, 0.2], [3.1, 0.77, 0.64]);
-  keyboard(k, root, [3.1, 0.785, 0.64], 0, {
+  const ducky = keyboard(k, root, [3.1, 0.785, 0.64], 0, {
     w: 0.302,
     d: 0.108,
     h: 0.024,
@@ -165,13 +204,50 @@ export function buildSecondDesk(k: Kit) {
     rows: ROWS_60,
     glow: true,
   });
-  mxMaster(root, [3.42, 0.77, 0.66], -0.15);
-  // A row of small toys, one in each ink of the year
-  box(root, C.woodDark, [0.52, 0.035, 0.08], [3.1, 0.77, 0.48]);
-  INK_LIST.forEach((ink, i) => {
-    ball(root, ink, 0.03, [2.88 + i * 0.073, 0.835, 0.48]);
+  toy(k, "ducky", ducky, {
+    hit: [0.32, 0.07, 0.13],
+    hitAt: [0, 0.02, 0],
+    move: "press",
+    much: 0.6,
+    cue: "keys",
   });
-  flowers(root, [2.64, 0.77, 0.2]);
+  toy(k, "mouse2", mxMaster(root, [3.42, 0.77, 0.66], -0.15), {
+    hit: [0.1, 0.09, 0.15],
+    hitAt: [0, 0.025, 0],
+    move: "scoot",
+    cue: "mouseClick",
+  });
+  // A row of small toys, one in each ink of the year. A press sends a wave
+  // along the row.
+  box(root, C.woodDark, [0.52, 0.035, 0.08], [3.1, 0.77, 0.48]);
+  const row = group(root, [3.1, 0.835, 0.48], true);
+  const beads = INK_LIST.map((ink, i) => {
+    const bead = group(row, [-0.22 + i * 0.073, 0, 0], true);
+    ball(bead, ink, 0.03, [0, 0, 0]);
+    return bead;
+  });
+  add("toys", row, {
+    collect: false,
+    hit: [0.54, 0.1, 0.1],
+    hitAt: [0, 0, 0],
+    top: 0.14,
+    zoom: 1.6,
+    dur: 1,
+    cue: "arcade",
+    react: (p) => {
+      beads.forEach((bead, i) => {
+        bead.position.y = 0.09 * arc(part(p, i * 0.09, i * 0.09 + 0.4));
+      });
+    },
+  });
+  toy(k, "flowers2", flowers(root, [2.64, 0.77, 0.2]), {
+    hit: [0.26, 0.5, 0.26],
+    hitAt: [0, 0.28, 0],
+    move: "sway",
+    cue: "rustle",
+    dur: 0.9,
+    zoom: 1.8,
+  });
   // The small fan, switched on and off with a press like the others. It
   // stands at the front left corner, blowing along the desk at the chair.
   const small = fan(
@@ -202,6 +278,13 @@ export function buildSecondDesk(k: Kit) {
   });
   box(mini, oklch(0.8, 0.008, 250), [0.004, 0.014, 0.05], [0.086, 0.025, 0.03]);
   ball(mini, C.white, 0.0045, [0.087, 0.03, -0.055], { glow: true });
+  toy(k, "macmini", mini, {
+    hit: [0.2, 0.1, 0.2],
+    hitAt: [0, 0.035, 0],
+    move: "hop",
+    much: 0.7,
+    cue: "chime",
+  });
 
   // The white chair, turned to the desk, with its blanket and blue cushion
   const spin = Math.PI + 0.6;

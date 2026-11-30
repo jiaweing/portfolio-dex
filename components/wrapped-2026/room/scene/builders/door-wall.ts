@@ -2,7 +2,8 @@ import { easeOutCubic } from "@/lib/math";
 import { ball, box } from "../kit";
 import { arc } from "../motion";
 import { C, D, DOOR_X, type Kit, TURN, TV_X } from "./base";
-import { part, picture, turnedPart } from "./util";
+import { swinger } from "./toys";
+import { group, part, picture, turnedPart } from "./util";
 
 /* The door wall: the TV on its arm by the foot of the bed, then the door,
    with the name on the shelf over it */
@@ -11,10 +12,31 @@ export function buildDoorWall(k: Kit) {
   const s = walls.s.node;
 
   box(s, C.trim, [1.02, 2.08, 0.03], [DOOR_X, 0, D - 0.015]);
-  box(s, C.white, [0.86, 2.0, 0.05], [DOOR_X, 0, D - 0.04]);
-  box(s, C.cream, [0.6, 0.7, 0.012], [DOOR_X, 1.1, D - 0.068]);
-  box(s, C.cream, [0.6, 0.7, 0.012], [DOOR_X, 0.22, D - 0.068]);
-  box(s, C.grey, [0.12, 0.03, 0.05], [DOOR_X + 0.32, 1.0, D - 0.09]);
+  // The dark of the hall behind it, and the door itself, hung on its left
+  // edge. A press opens it into the room, and the next shuts it.
+  box(s, C.coal, [0.86, 2.0, 0.004], [DOOR_X, 0, D - 0.012]);
+  const door = group(s, [DOOR_X - 0.43, 0, D - 0.04], true);
+  box(door, C.white, [0.86, 2.0, 0.05], [0.43, 0, 0]);
+  box(door, C.cream, [0.6, 0.7, 0.012], [0.43, 1.1, -0.028]);
+  box(door, C.cream, [0.6, 0.7, 0.012], [0.43, 0.22, -0.028]);
+  box(door, C.grey, [0.12, 0.03, 0.05], [0.75, 1.0, -0.05]);
+  add("door", door, {
+    collect: false,
+    hit: [0.9, 2.04, 0.12],
+    hitAt: [0.43, 1.02, -0.02],
+    top: 2.2,
+    zoom: 3,
+    az: -150,
+    wall: "s",
+    dur: 0.8,
+    ...swinger(
+      (open) => {
+        door.rotation.y = 1.15 * open;
+      },
+      "thud",
+      "creak"
+    ),
+  });
   // The shelf over the door, and the name
   box(s, C.trim, [1.02, 0.04, 0.22], [DOOR_X, 2.12, D - 0.11]);
   box(s, C.trim, [0.86, 0.22, 0.03], [DOOR_X, 2.16, D - 0.13]);

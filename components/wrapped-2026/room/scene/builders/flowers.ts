@@ -86,9 +86,10 @@ const BLOOMS: Record<Bloom, (g: Object3D, petal: Color, heart: Color) => void> =
 
 /** A white vase of CJ Hendry plush flowers, standing on `at` */
 export function flowers(parent: Object3D, at: V3) {
-  const [x, y, z] = at;
-  cyl(parent, C.trim, [0.048, 0.04, 0.17], [x, y, z]);
-  cyl(parent, C.cream, [0.05, 0.05, 0.02], [x, y + 0.16, z]);
+  // The whole bunch is one piece, on its own foot, so it can be pressed
+  const vase = group(parent, at, true);
+  cyl(vase, C.trim, [0.048, 0.04, 0.17], [0, 0, 0]);
+  cyl(vase, C.cream, [0.05, 0.05, 0.02], [0, 0.16, 0]);
   const heads: [Bloom, Color, Color, number, number, number][] = [
     // kind, petal, heart, angle round the vase, lean, height
     ["mum", C.red, INK.amber, 0.3, 0.32, 0.36],
@@ -97,7 +98,7 @@ export function flowers(parent: Object3D, at: V3) {
     ["rose", oklch(0.58, 0.2, 18), oklch(0.5, 0.19, 18), 5.3, 0.12, 0.4],
   ];
   for (const [kind, petal, heart, a, lean, tall] of heads) {
-    const g = group(parent, [x, y + 0.08, z], false);
+    const g = group(vase, [0, 0.08, 0], false);
     g.rotation.set(Math.sin(a) * lean, 0, -Math.cos(a) * lean);
     cyl(g, STEM, [0.009, 0.011, tall], [0, 0, 0]);
     const leaf = ball(g, STEM, 0.03, [0.024, tall * 0.5, 0], {
@@ -107,4 +108,5 @@ export function flowers(parent: Object3D, at: V3) {
     const head = group(g, [0, tall, 0], false);
     BLOOMS[kind](head, petal, heart);
   }
+  return vase;
 }

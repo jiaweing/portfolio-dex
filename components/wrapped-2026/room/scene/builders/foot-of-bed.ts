@@ -2,6 +2,7 @@ import { ball, box, cyl, INK, oklch } from "../kit";
 import { arc, squash } from "../motion";
 import { C, D, type Kit, TURN } from "./base";
 import { ALEX, alexDrawers } from "./cabinets";
+import { toy } from "./toys";
 import { group, part, spun, turned } from "./util";
 
 /* The third ALEX drawer unit, at the foot of the bed against the door wall,
@@ -35,6 +36,13 @@ export function buildFootOfTheBed(k: Kit) {
   }
   cyl(rg, INK.cyan, [0.01, 0.01, 0.003], [-0.024, 0.022, 0.053], {
     glow: true,
+  });
+  toy(k, "gameboy", rg, {
+    hit: [0.12, 0.07, 0.16],
+    hitAt: [0, 0.015, 0],
+    move: "spin",
+    cue: "blip",
+    dur: 0.7,
   });
 
   // The Nest Mini in Chalk, at the back. A press makes it thump.
