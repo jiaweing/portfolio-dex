@@ -2,6 +2,7 @@
 
 import "./music/music.css";
 import { useCallback, useEffect, useRef, useState } from "react";
+import { newAudioContext } from "@/lib/audio";
 import {
   initialMusicSeason,
   type MusicSeason,
@@ -9,26 +10,21 @@ import {
   STORE_MUSIC,
 } from "./music/bus";
 import type { Music } from "./music/engine";
+import { loadItem, saveItem } from "./storage";
 
 /* The music note beside the speaker. Music is off until the visitor turns
    it on, the choice is remembered, and the synth is only fetched then, so
    the room costs nothing extra to open. It follows the site's season,
    including one picked by hand in the effect picker or with ?season=. */
 
-const line = {
+/** The note's stroke: heavier than the glyphs' and with plain joins, so it
+    is not the same as GLYPH_STROKE in mode/glyphs */
+const NOTE_STROKE = {
   fill: "none",
   stroke: "currentColor",
   strokeLinecap: "round",
   strokeWidth: 2.4,
 } as const;
-
-function newContext() {
-  const Ctor =
-    window.AudioContext ??
-    (window as unknown as { webkitAudioContext?: typeof AudioContext })
-      .webkitAudioContext;
-  return Ctor ? new Ctor() : null;
-}
 
 export function MusicToggle() {
   const [on, setOn] = useState(false);
@@ -43,7 +39,7 @@ export function MusicToggle() {
       fetch the synth the first time */
   const ensure = useCallback(() => {
     if (!ctx.current) {
-      ctx.current = newContext();
+      ctx.current = newAudioContext();
     }
     const a = ctx.current;
     if (!a) {
@@ -88,14 +84,10 @@ export function MusicToggle() {
       music.current?.setSeason(s);
     });
 
-    let saved = false;
-    try {
-      saved = window.localStorage.getItem(STORE_MUSIC) === "on";
-    } catch {
-      // No storage: music simply starts off
-    }
+    // Off unless it was turned on before (and so off with no storage).
     // Remembered as on: start now if the browser allows it, else on the
     // visitor's first press or key in the room
+    const saved = loadItem(STORE_MUSIC) === "on";
     const wake = () => {
       if (onRef.current && ctx.current?.state !== "running") {
         ctx.current?.resume().catch(() => undefined);
@@ -124,11 +116,7 @@ export function MusicToggle() {
     const next = !onRef.current;
     apply(next);
     setOn(next);
-    try {
-      window.localStorage.setItem(STORE_MUSIC, next ? "on" : "off");
-    } catch {
-      // The switch still works for this visit
-    }
+    saveItem(STORE_MUSIC, next ? "on" : "off");
   };
 
   return (
@@ -143,19 +131,19 @@ export function MusicToggle() {
     >
       <svg aria-hidden="true" viewBox="0 0 24 24">
         <g className="u26-room-music-note">
-          <path {...line} d="M9.5 17.5 V5.5 L19 3.5 V15.5" />
+          <path {...NOTE_STROKE} d="M9.5 17.5 V5.5 L19 3.5 V15.5" />
           <ellipse cx="7" cy="17.6" fill="currentColor" rx="3" ry="2.4" />
           <ellipse cx="16.5" cy="15.6" fill="currentColor" rx="3" ry="2.4" />
         </g>
         {on ? null : (
           <>
             <path
-              {...line}
+              {...NOTE_STROKE}
               d="M4 4 L20 20"
               stroke="var(--grey)"
               strokeWidth={6}
             />
-            <path {...line} d="M4 4 L20 20" />
+            <path {...NOTE_STROKE} d="M4 4 L20 20" />
           </>
         )}
       </svg>

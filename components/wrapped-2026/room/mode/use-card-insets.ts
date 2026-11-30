@@ -31,17 +31,3 @@ export function useCardInsets(
     return () => window.removeEventListener("resize", measure);
   }, [handle, card, selected, ready]);
 }
-
-/** Escape puts the card back first, then leaves the room */
-export function useEscape(act: () => void) {
-  useEffect(() => {
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") {
-        e.preventDefault();
-        act();
-      }
-    };
-    window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
-  }, [act]);
-}

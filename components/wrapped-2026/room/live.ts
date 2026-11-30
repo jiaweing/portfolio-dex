@@ -4,6 +4,9 @@
    cards say, and when one may happen.
    No three.js in here, so the interface can use it before the scene loads. */
 
+import { isOff, queryParam } from "./query";
+import { loadItem, loadList, saveItem, saveList } from "./storage";
+
 export const LIVE_NAMES = ["whale", "float", "drift"] as const;
 export type LiveName = (typeof LIVE_NAMES)[number];
 /** What the scene tells the interface as an event goes along */
@@ -69,47 +72,27 @@ const isName = (value: unknown): value is LiveName =>
 export function liveForced(
   search: string = window.location.search
 ): LiveName | "any" | null {
-  const value = new URLSearchParams(search).get("event");
-  if (value === null || ["0", "off", "false"].includes(value)) {
+  const value = queryParam("event", search);
+  if (value === null || isOff(value)) {
     return null;
   }
   return isName(value) ? value : "any";
 }
 
 export function liveRested(now: number = Date.now()) {
-  try {
-    const at = Number(window.localStorage.getItem(STORE_AT) ?? 0);
-    return !(at > 0) || now - at >= COOLDOWN_MS;
-  } catch {
-    return true;
-  }
+  const at = Number(loadItem(STORE_AT) ?? 0);
+  return !(at > 0) || now - at >= COOLDOWN_MS;
 }
 
-export function liveMarkPlayed(now: number = Date.now()) {
-  try {
-    window.localStorage.setItem(STORE_AT, String(now));
-  } catch {
-    // Private windows may refuse; it still only happens once this visit
-  }
-}
+export const liveMarkPlayed = (now: number = Date.now()) =>
+  saveItem(STORE_AT, String(now));
 
 /** The events this visitor was there for, which leave a souvenir each */
-export function liveSeen(): LiveName[] {
-  try {
-    const saved = JSON.parse(window.localStorage.getItem(STORE_SEEN) ?? "[]");
-    return Array.isArray(saved) ? saved.filter(isName) : [];
-  } catch {
-    return [];
-  }
-}
+export const liveSeen = (): LiveName[] => loadList(STORE_SEEN, isName);
 
 export function liveMarkSeen(name: LiveName) {
   const next = [...new Set([...liveSeen(), name])];
-  try {
-    window.localStorage.setItem(STORE_SEEN, JSON.stringify(next));
-  } catch {
-    // The souvenir still shows for this visit
-  }
+  saveList(STORE_SEEN, next);
   return next;
 }
 
