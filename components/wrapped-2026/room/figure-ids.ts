@@ -12,7 +12,7 @@ export const FIGURE_IDS = [
   "bed",
   "door",
   "tv",
-  "toys",
+  "shelf",
   "cabinet",
 ] as const;
 export type FigureId = (typeof FIGURE_IDS)[number];
