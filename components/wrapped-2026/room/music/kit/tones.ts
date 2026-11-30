@@ -1,8 +1,14 @@
-/* The kit's keys, strings and winds. */
+/* The kit's pitched instruments: keys, strings and winds, pads and synths. */
 
 import { type EnvOptions, KitCore, mtof } from "./core";
 
-export class KitVoices extends KitCore {
+/** Options for a note that can slide in from another note */
+type GlideOptions = EnvOptions & {
+  /** The MIDI note it slides in from */
+  from?: number;
+};
+
+export class KitTones extends KitCore {
   /* ---------- Keys ---------- */
 
   /** Electric piano: a sine bent by its own twin, warm and bell-edged */
@@ -131,7 +137,7 @@ export class KitVoices extends KitCore {
     t: number,
     m: number,
     len: number,
-    o: EnvOptions & { from?: number } = {}
+    o: GlideOptions = {}
   ) {
     const f = mtof(m);
     const peak = o.gain ?? 0.045;
@@ -146,11 +152,13 @@ export class KitVoices extends KitCore {
       s.frequency.setValueAtTime(mtof(o.from), t);
       s.frequency.setTargetAtTime(f, t + 0.04, 0.05);
     }
-    const lfo = this.osc("sine", 5.4 + this.rnd() * 0.6, t, stop);
-    const vib = this.ctx.createGain();
-    vib.gain.setValueAtTime(0, t);
-    vib.gain.linearRampToValueAtTime(f * 0.014, t + Math.min(0.6, len));
-    lfo.connect(vib).connect(s.frequency);
+    this.lateVibrato(
+      5.4 + this.rnd() * 0.6,
+      f * 0.014,
+      t,
+      t + Math.min(0.6, len),
+      stop
+    ).connect(s.frequency);
     const body = this.filter("peaking", 1250, 1.2);
     body.gain.value = 7;
     s.connect(this.filter("highpass", 280, 0.6))
@@ -165,16 +173,19 @@ export class KitVoices extends KitCore {
     t: number,
     m: number,
     len: number,
-    o: EnvOptions & { from?: number } = {}
+    o: GlideOptions = {}
   ) {
     const f = mtof(m);
     const peak = o.gain ?? 0.05;
     const g = this.amp(ch, o.pan);
     const stop = this.hold(g.gain, t, peak, 0.07, 0.85, 0.2, len, 0.18);
-    const lfo = this.osc("sine", 4.8, t, stop);
-    const vib = this.ctx.createGain();
-    vib.gain.setValueAtTime(0, t);
-    vib.gain.linearRampToValueAtTime(f * 0.007, t + Math.min(0.5, len));
+    const vib = this.lateVibrato(
+      4.8,
+      f * 0.007,
+      t,
+      t + Math.min(0.5, len),
+      stop
+    );
     for (const [type, mult, level] of [
       ["sine", 1, 1],
       ["triangle", 1, 0.25],
@@ -185,7 +196,7 @@ export class KitVoices extends KitCore {
         s.frequency.setValueAtTime(mtof(o.from) * mult, t);
         s.frequency.setTargetAtTime(f * mult, t + 0.01, 0.035);
       }
-      lfo.connect(vib).connect(s.frequency);
+      vib.connect(s.frequency);
       const lg = this.ctx.createGain();
       lg.gain.value = level;
       s.connect(lg).connect(g);
@@ -197,5 +208,103 @@ export class KitVoices extends KitCore {
       .connect(this.filter("bandpass", f * 1.5, 2))
       .connect(bg)
       .connect(g);
+  }
+
+  /* ---------- Pads and synths ---------- */
+
+  /** Soft held chord: detuned pairs under a gentle low-pass */
+  pad(
+    ch: AudioNode,
+    t: number,
+    notes: number[],
+    len: number,
+    o: EnvOptions & {
+      attack?: number;
+      release?: number;
+      cutoff?: number;
+      type?: OscillatorType;
+      cents?: number;
+    } = {}
+  ) {
+    const peak = o.gain ?? 0.02;
+    const cents = o.cents ?? 7;
+    for (const m of notes) {
+      const f = mtof(m);
+      const g = this.amp(ch, o.pan);
+      const stop = this.hold(
+        g.gain,
+        t,
+        peak,
+        o.attack ?? 1.2,
+        1,
+        0.1,
+        len,
+        o.release ?? 1.8
+      );
+      const lp = this.filter("lowpass", o.cutoff ?? 1100, 0.5);
+      lp.connect(g);
+      for (const d of [-cents, cents]) {
+        const s = this.osc(o.type ?? "sawtooth", f, t, stop);
+        s.detune.value = d;
+        s.connect(lp);
+      }
+    }
+  }
+
+  bass(ch: AudioNode, t: number, m: number, len: number, vel = 0.8) {
+    const f = mtof(m);
+    const g = this.amp(ch);
+    const stop = this.hold(g.gain, t, 0.16 * vel, 0.01, 0.55, 0.6, len, 0.09);
+    const lp = this.filter("lowpass", 520, 0.6);
+    lp.connect(g);
+    this.osc("sine", f, t, stop).connect(lp);
+    const tri = this.osc("triangle", f, t, stop);
+    const tg = this.ctx.createGain();
+    tg.gain.value = 0.35;
+    tri.connect(tg).connect(lp);
+  }
+
+  /** A short bright note for arpeggios */
+  arp(
+    ch: AudioNode,
+    t: number,
+    m: number,
+    vel = 0.7,
+    o: EnvOptions & { cutoff?: number } = {}
+  ) {
+    const f = mtof(m);
+    const g = this.amp(ch, o.pan);
+    const stop = this.strike(g.gain, t, (o.gain ?? 0.045) * vel, 0.003, 0.32);
+    const cut = o.cutoff ?? 2600;
+    const lp = this.filter("lowpass", cut * 1.8, 1.4);
+    lp.frequency.setValueAtTime(cut * 1.8, t);
+    lp.frequency.setTargetAtTime(cut * 0.45, t, 0.07);
+    lp.connect(g);
+    this.osc("square", f, t, stop).connect(lp);
+  }
+
+  /** A thin sine that glides between two notes, for spooky air */
+  whistle(
+    ch: AudioNode,
+    t: number,
+    m1: number,
+    m2: number,
+    len: number,
+    o: EnvOptions = {}
+  ) {
+    const g = this.amp(ch, o.pan);
+    const peak = o.gain ?? 0.018;
+    g.gain.setValueAtTime(0, t);
+    g.gain.linearRampToValueAtTime(peak, t + len * 0.35);
+    g.gain.setTargetAtTime(0, t + len * 0.7, len * 0.06);
+    const stop = t + len * 1.1;
+    const s = this.osc("sine", mtof(m1), t, stop);
+    s.frequency.setValueAtTime(mtof(m1), t + len * 0.1);
+    s.frequency.exponentialRampToValueAtTime(mtof(m2), t + len * 0.75);
+    const lfo = this.osc("sine", 5.2, t, stop);
+    const vib = this.ctx.createGain();
+    vib.gain.value = mtof(m1) * 0.012;
+    lfo.connect(vib).connect(s.frequency);
+    s.connect(g);
   }
 }

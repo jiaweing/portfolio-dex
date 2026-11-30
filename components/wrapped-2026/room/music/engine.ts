@@ -3,9 +3,11 @@
    clock, crossfades when the season changes, rests while the tab is hidden,
    and dips for a moment when a live event asks it to (see duckMusic). */
 
+import { mulberry32 } from "@/lib/random";
 import { MUSIC_DUCK_EVENT, type MusicDuck, type MusicSeason } from "./bus";
-import { Kit, rng } from "./kit";
-import { PIECES, type Piece } from "./pieces";
+import { Kit } from "./kit";
+import { PIECES } from "./pieces";
+import type { Piece } from "./pieces/theory";
 
 /** Overall loudness: kept low, this is background for a room */
 const VOLUME = 0.55;
@@ -115,7 +117,7 @@ export function createMusic(ctx: BaseAudioContext, opts: MusicOptions = {}) {
       retire(current, at);
     }
     seed = (seed * 1_103_515_245 + 12_345) >>> 0;
-    const kit = new Kit(ctx, level, rng(seed));
+    const kit = new Kit(ctx, level, mulberry32(seed));
     const piece = PIECES[season](kit, at);
     const first = !current;
     kit.fade.gain.setValueAtTime(0, at);

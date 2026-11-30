@@ -1,7 +1,9 @@
-/* The shared theory behind every season's piece: scales, chords, and the
-   seeded walks that grow melodies and figures bar by bar. */
+/* What a season's piece is, and the shared theory behind every one: scales,
+   chords, and the seeded walks that grow melodies and figures bar by bar. */
 
-import type { Kit, Rnd } from "../kit";
+import { clamp } from "@/lib/math";
+import type { Rnd } from "@/lib/random";
+import type { Kit } from "../kit";
 
 export type Piece = {
   bpm: number;
@@ -36,14 +38,18 @@ export const chord = (bass: number, ...notes: number[]): Chord => ({
   bass,
   notes,
 });
-export const pcs = (c: Chord) =>
-  new Set([c.bass, ...c.notes].map((n) => n % 12));
+const pcs = (c: Chord) => new Set([c.bass, ...c.notes].map((n) => n % 12));
 
 export const pick = <T>(r: Rnd, list: readonly T[]): T =>
   list[Math.floor(r() * list.length)] as T;
 export const chance = (r: Rnd, p: number) => r() < p;
-export const clamp = (v: number, lo: number, hi: number) =>
-  Math.min(hi, Math.max(lo, v));
+
+/** Step `i` of a list that goes round and round, such as a bar's chord */
+export const cycle = <T>(list: readonly T[], i: number): T =>
+  list[i % list.length] as T;
+
+/** The second of each pair of 8-bar sections, where the melody comes in */
+export const oddSection = (bar: number) => Math.floor(bar / 8) % 2 === 1;
 
 /** Shift an off-beat later, for a lazy swing. `at` is in beats. */
 export function swing(at: number, amount: number) {
@@ -98,7 +104,7 @@ function vary(r: Rnd, notes: Note[], amount: number, size: number): Note[] {
 }
 
 /** Move a scale index to the nearest chord tone, when there is one close */
-export function snap(sc: number[], idx: number, tones: Set<number>) {
+function snap(sc: number[], idx: number, tones: Set<number>) {
   for (const d of [0, 1, -1, 2, -2]) {
     const m = sc[idx + d];
     if (m !== undefined && tones.has(m % 12)) {
@@ -120,6 +126,26 @@ export function figure(r: Rnd, len: number, tones: number, rest: number) {
     out.push(i);
     i = clamp(i + pick(r, [1, 1, 2, -1, -2, 1]), 0, tones - 1);
   }
+  return out;
+}
+
+/** The notes a figure plays: each step that is not a rest, with its MIDI
+    note from `tones` (counted from `offset`), skipping any past the end */
+export function figureNotes(
+  fig: (number | null)[],
+  tones: readonly number[],
+  offset = 0
+) {
+  const out: { p: number; m: number }[] = [];
+  fig.forEach((ix, p) => {
+    if (ix === null) {
+      return;
+    }
+    const m = tones[offset + ix];
+    if (m !== undefined) {
+      out.push({ p, m });
+    }
+  });
   return out;
 }
 
@@ -156,6 +182,23 @@ export function sectionMelody(
       .filter((n) => n.at >= half * beats && n.at < (half + 1) * beats)
       .map((n) => ({ ...n, at: n.at - half * beats }));
   };
+}
+
+/**
+ * A bar of melody as MIDI notes on the scale `sc`. Given a chord, each note
+ * on a beat moves to the nearest chord tone. Notes off the scale are dropped.
+ */
+export function melodyNotes(notes: Note[], sc: number[], c?: Chord) {
+  const tones = c ? pcs(c) : null;
+  const out: { at: number; len: number; m: number }[] = [];
+  for (const n of notes) {
+    const idx = tones && n.at % 1 === 0 ? snap(sc, n.idx, tones) : n.idx;
+    const m = sc[idx];
+    if (m !== undefined) {
+      out.push({ at: n.at, len: n.len, m });
+    }
+  }
+  return out;
 }
 
 export const jitter = (r: Rnd, s = 0.008) => (r() - 0.5) * s;

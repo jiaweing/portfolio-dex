@@ -7,6 +7,7 @@ import {
   SEASONAL_EVENT,
   type SeasonalEffect,
 } from "@/hooks/use-seasonal-effect";
+import { clamp } from "@/lib/math";
 import { currentSeason, type Season, seasonForEffect } from "@/lib/seasons";
 
 export type MusicSeason = Season | "default";
@@ -46,7 +47,7 @@ export function duckMusic(level: number, ms: number) {
   }
   window.dispatchEvent(
     new CustomEvent<MusicDuck>(MUSIC_DUCK_EVENT, {
-      detail: { level: Math.min(1, Math.max(0, level)), ms: Math.max(0, ms) },
+      detail: { level: clamp(level), ms: Math.max(0, ms) },
     })
   );
 }
