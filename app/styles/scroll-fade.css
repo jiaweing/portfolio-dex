@@ -1,18 +1,5 @@
-.dark [data-sileo-icon] {
-  --sileo-tone: #171717;
-  --sileo-tone-bg: transparent;
-}
-
-:root {
-  --sileo-mobile-bottom-offset: 0px;
-}
-
-@media (max-width: 1023px) {
-  :root {
-    --sileo-mobile-bottom-offset: calc(6rem + env(safe-area-inset-bottom, 0px));
-  }
-}
-
+/* Scroll fade: masks the top and bottom (or left and right) edges of a
+   scroller, driven by its own scroll timeline. */
 @property --top-mask-height {
   syntax: "<length>";
   inherits: true;
@@ -32,17 +19,6 @@
   syntax: "<length>";
   inherits: true;
   initial-value: 64px;
-}
-
-@keyframes cellPop {
-  from {
-    transform: scale(0);
-    opacity: 0;
-  }
-  to {
-    transform: scale(1);
-    opacity: 1;
-  }
 }
 
 @keyframes show-top-mask {

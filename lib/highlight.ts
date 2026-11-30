@@ -2,7 +2,7 @@ import { codeToHtml } from "shiki";
 
 // Server-side highlighting for the component docs. Same dual theme as the
 // blog's code blocks (lib/shiki.ts), so the colours follow light and dark
-// through the .shiki rules in app/styles/scrollbar-shiki-book.css.
+// through the .shiki rules in app/styles/shiki.css.
 export async function highlight(
   code: string,
   lang: "tsx" | "ts" | "bash" | "json"

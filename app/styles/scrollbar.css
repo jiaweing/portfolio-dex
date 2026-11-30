@@ -27,14 +27,6 @@
   background: var(--border);
 }
 
-/* Shiki dual-theme syntax highlighting */
-.shiki span {
-  color: var(--shiki-light);
-}
-.dark .shiki span {
-  color: var(--shiki-dark);
-}
-
 * {
   scrollbar-width: thin; /* Keep scrollbar track for Firefox */
   scrollbar-color: transparent transparent;
@@ -45,11 +37,10 @@
   scrollbar-color: var(--border) transparent;
 }
 
-.book-rotate {
-  transition: transform 250ms ease;
-}
-
-.book-rotate:hover,
-.group:hover .book-rotate {
-  transform: rotateY(-30deg) translateX(-10px);
+@utility no-scrollbar {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+  &::-webkit-scrollbar {
+    display: none;
+  }
 }

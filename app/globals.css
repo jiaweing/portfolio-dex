@@ -5,11 +5,16 @@
    these in place, so the order here is the cascade order: keep it. The
    plugins and custom variants come first, as they did in this file. */
 @import "./styles/plugins-variants.css";
-@import "./styles/sileo-scroll-fade.css";
+@import "./styles/sileo.css";
+@import "./styles/scroll-fade.css";
+@import "./styles/contributions.css";
 @import "./styles/theme.css";
 @import "./styles/colors.css";
-@import "./styles/base-layer.css";
+@import "./styles/base.css";
+@import "./styles/theme-transition.css";
 @import "./styles/chroma-text.css";
-@import "./styles/scrollbar-shiki-book.css";
+@import "./styles/scrollbar.css";
+@import "./styles/shiki.css";
+@import "./styles/book.css";
 @import "./styles/hit-area.css";
 @import "./styles/seasonal.css";

@@ -1,0 +1,9 @@
+/* Book cover tilt on hover (components/ui/book). */
+.book-rotate {
+  transition: transform 250ms ease;
+}
+
+.book-rotate:hover,
+.group:hover .book-rotate {
+  transform: rotateY(-30deg) translateX(-10px);
+}
