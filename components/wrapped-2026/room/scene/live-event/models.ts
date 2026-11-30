@@ -6,9 +6,9 @@ import {
   SphereGeometry,
   Vector3,
 } from "three";
+import { clamp } from "@/lib/math";
 import { INK, oklch } from "../kit";
 import { folded, type Paper, sheet } from "./paper";
-import { clamp } from "./util";
 
 export const WHALE = {
   back: oklch(0.6, 0.12, 245),

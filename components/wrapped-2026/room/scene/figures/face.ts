@@ -11,7 +11,9 @@ import {
   Vector2,
   Vector3,
 } from "three";
+import { clamp, lerp, smoothstep } from "@/lib/math";
 import { shape } from "../kit";
+import { roundRect, traced } from "../soft";
 import {
   DZ,
   decal,
@@ -20,7 +22,6 @@ import {
   headNormal,
   onFace,
   onHead,
-  roundRect,
 } from "./head-shape";
 import { GOLD_LOOK, type Look } from "./look";
 import { orb } from "./parts";
@@ -88,32 +89,25 @@ export function mouth(head: Object3D, look: Look) {
     const y = 0.0012 + 0.0012 * (2 * s - 1) ** 2 + 0.0008 * s;
     return new Vector2(x, y);
   };
-  const lip = new Shape();
   const n = 16;
-  for (let i = 0; i <= n; i++) {
-    const p = top(i / n);
-    if (i === 0) {
-      lip.moveTo(p.x, p.y);
-    } else {
-      lip.lineTo(p.x, p.y);
-    }
-  }
+  const lip = traced(
+    new Shape(),
+    Array.from({ length: n + 1 }, (_, i) => top(i / n))
+  );
   lip.bezierCurveTo(hw * 0.75, -0.0088, -hw * 0.75, -0.0088, -hw, top(0).y);
   const at: [number, number] = [0.0028, -0.0158];
   const turn = 0.1;
   decal(head, new ShapeGeometry(lip, 12), look.mouth, at, 0.0005, { turn });
 
-  const teeth = new Shape();
   const from = 0.12;
   const to = 0.9;
-  for (let i = 0; i <= n; i++) {
-    const p = top(from + ((to - from) * i) / n);
-    if (i === 0) {
-      teeth.moveTo(p.x, p.y - 0.0003);
-    } else {
-      teeth.lineTo(p.x, p.y - 0.0003);
-    }
-  }
+  const teeth = traced(
+    new Shape(),
+    Array.from({ length: n + 1 }, (_, i) => {
+      const p = top(from + ((to - from) * i) / n);
+      return new Vector2(p.x, p.y - 0.0003);
+    })
+  );
   for (let i = n; i >= 0; i--) {
     const s = from + ((to - from) * i) / n;
     const p = top(s);
@@ -174,13 +168,13 @@ export function glasses(head: Object3D, look: Look) {
     const nrm = new Vector3();
     for (let k = 0; k <= steps; k++) {
       const t = k / steps;
-      const theta = from + (to - from) * t;
-      // Up over the ear in the last stretch
-      const rise = Math.min(1, Math.max(0, (t - 0.3) / 0.45));
+      const theta = lerp(from, to, t);
+      // Up over the ear in the last stretch, on a smoothstep written out so
+      // every point lands exactly where it always has
+      const rise = clamp((t - 0.3) / 0.45);
       const y = ey + (0.0046 - ey) * rise * rise * (3 - 2 * rise);
       // Off the face at the rim, onto the skin within the first third
-      const s = Math.min(1, t / 0.32);
-      const off = 0.0008 + (lift - 0.0014) * (1 - s * s * (3 - 2 * s));
+      const off = 0.0008 + (lift - 0.0014) * (1 - smoothstep(t / 0.32));
       const p = onHead(side * theta, y);
       p.addScaledVector(headNormal(side * theta, y, nrm), off);
       pts.push(p);

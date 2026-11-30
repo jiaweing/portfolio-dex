@@ -9,7 +9,7 @@ import type { WrappedData } from "../../types";
 import { type LiveName, type LiveStep, liveSeen } from "../live";
 import { isDark, loadFonts, onThemeChange, pageFonts } from "../page";
 import { queryParam } from "../query";
-import type { RoomHandle } from "../scene";
+import type { RoomHandle } from "../scene/core/types";
 import type { Sound } from "../scene/sound";
 import { isFestive } from "../season";
 import type { Status } from "./types";
@@ -27,7 +27,6 @@ export function useRoomScene({
   stage,
   handle,
   audio,
-  foundRef,
   figuresRef,
   readyRef,
   collect,
@@ -44,7 +43,6 @@ export function useRoomScene({
   stage: RefObject<HTMLDivElement | null>;
   handle: RefObject<RoomHandle | null>;
   audio: RefObject<Sound | null>;
-  foundRef: RefObject<string[]>;
   figuresRef: RefObject<string[]>;
   readyRef: RefObject<(() => void) | undefined>;
   collect: (id: string) => void;
@@ -81,7 +79,6 @@ export function useRoomScene({
           dark: isDark(),
           still,
           festive: dressed,
-          found: foundRef.current,
           figures: figuresRef.current,
           figuresReveal: revealFigures(),
           onFigure: collectFigure,

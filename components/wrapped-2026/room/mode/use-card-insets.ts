@@ -1,5 +1,5 @@
 import { type RefObject, useEffect } from "react";
-import type { RoomHandle } from "../scene";
+import type { RoomHandle } from "../scene/core/types";
 
 /** Tell the camera how much of the screen the card covers */
 export function useCardInsets(

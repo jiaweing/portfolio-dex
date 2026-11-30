@@ -1,4 +1,6 @@
+import { hash } from "@/lib/math";
 import type { SkyPhase } from "../season";
+import { type Ctx, fillDisc } from "./screens/canvas";
 
 /* The sky behind everything outside the window, in the room's print style:
    three bands of colour, the sun or the moon, puffy clouds drifting past,
@@ -10,8 +12,6 @@ import type { SkyPhase } from "../season";
    part depends on where the camera is, so the sky turns with the room. The
    picture is bigger than the glass on every side to leave room for that. */
 
-type Ctx = CanvasRenderingContext2D;
-
 /** The whole picture */
 export const SKY_W = 540;
 export const SKY_H = 392;
@@ -21,7 +21,7 @@ const FX = SKY_FRAME.x;
 const FY = SKY_FRAME.y;
 const HORIZON = FY + 252;
 
-interface Look {
+interface SkyLook {
   sky: [string, string, string];
   cloud: string;
   cloudShade: string;
@@ -29,7 +29,7 @@ interface Look {
   land: string;
 }
 
-const LOOKS: Record<SkyPhase, Look> = {
+const SKY_LOOKS: Record<SkyPhase, SkyLook> = {
   dawn: {
     sky: ["oklch(0.56 0.12 292)", "oklch(0.76 0.13 345)", "oklch(0.91 0.1 65)"],
     cloud: "oklch(0.9 0.08 25)",
@@ -60,19 +60,7 @@ const LOOKS: Record<SkyPhase, Look> = {
   },
 };
 
-/** The same scatter every time */
-const hash = (n: number) => {
-  const v = Math.sin(n * 127.1 + 311.7) * 43_758.5453;
-  return v - Math.floor(v);
-};
-
-function disc(ctx: Ctx, x: number, y: number, r: number) {
-  ctx.beginPath();
-  ctx.arc(x, y, r, 0, Math.PI * 2);
-  ctx.fill();
-}
-
-function skyBands(ctx: Ctx, look: Look) {
+function skyBands(ctx: Ctx, look: SkyLook) {
   const g = ctx.createLinearGradient(0, 0, 0, HORIZON);
   g.addColorStop(0, look.sky[0]);
   g.addColorStop(0.55, look.sky[1]);
@@ -85,11 +73,11 @@ function skyBands(ctx: Ctx, look: Look) {
 function glowDisc(ctx: Ctx, x: number, y: number, r: number, colour: string) {
   ctx.fillStyle = colour;
   ctx.globalAlpha = 0.14;
-  disc(ctx, x, y, r * 2.3);
+  fillDisc(ctx, x, y, r * 2.3);
   ctx.globalAlpha = 0.24;
-  disc(ctx, x, y, r * 1.55);
+  fillDisc(ctx, x, y, r * 1.55);
   ctx.globalAlpha = 1;
-  disc(ctx, x, y, r);
+  fillDisc(ctx, x, y, r);
 }
 
 function sunOrMoon(ctx: Ctx, phase: SkyPhase) {
@@ -106,15 +94,15 @@ function sunOrMoon(ctx: Ctx, phase: SkyPhase) {
     const moon = "oklch(0.95 0.04 95)";
     ctx.fillStyle = moon;
     ctx.globalAlpha = 0.12;
-    disc(ctx, 222, 62, 44);
+    fillDisc(ctx, 222, 62, 44);
     ctx.globalAlpha = 0.2;
-    disc(ctx, 222, 62, 30);
+    fillDisc(ctx, 222, 62, 30);
     ctx.globalAlpha = 1;
     ctx.beginPath();
     ctx.rect(-FX, -FY, SKY_W, SKY_H);
     ctx.arc(231, 55, 17, 0, Math.PI * 2);
     ctx.clip("evenodd");
-    disc(ctx, 222, 62, 19);
+    fillDisc(ctx, 222, 62, 19);
   }
   ctx.restore();
 }
@@ -142,12 +130,12 @@ function stars(ctx: Ctx, time: number) {
   ctx.fillRect(px, py, 2, 2);
   if (Math.sin(time * 6) > 0.3) {
     ctx.fillStyle = "oklch(0.7 0.22 25)";
-    disc(ctx, px + 4, py + 1, 1.6);
+    fillDisc(ctx, px + 4, py + 1, 1.6);
   }
 }
 
 /** One cumulus: round on top, flat underneath, shaded along its foot */
-function cloud(ctx: Ctx, x: number, y: number, s: number, look: Look) {
+function cloud(ctx: Ctx, x: number, y: number, s: number, look: SkyLook) {
   const puffs: [number, number, number][] = [
     [-26, 2, 13],
     [-10, -8, 17],
@@ -157,17 +145,17 @@ function cloud(ctx: Ctx, x: number, y: number, s: number, look: Look) {
   ];
   ctx.fillStyle = look.cloudShade;
   for (const [dx, dy, r] of puffs) {
-    disc(ctx, x + dx * s, y + (dy + 4) * s, r * s);
+    fillDisc(ctx, x + dx * s, y + (dy + 4) * s, r * s);
   }
   ctx.fillRect(x - 36 * s, y + 2 * s, 80 * s, 12 * s);
   ctx.fillStyle = look.cloud;
   for (const [dx, dy, r] of puffs) {
-    disc(ctx, x + dx * s, y + dy * s, r * s);
+    fillDisc(ctx, x + dx * s, y + dy * s, r * s);
   }
   ctx.fillRect(x - 36 * s, y - 2 * s, 80 * s, 10 * s);
 }
 
-function clouds(ctx: Ctx, look: Look, time: number) {
+function clouds(ctx: Ctx, look: SkyLook, time: number) {
   const span = SKY_W + 140;
   const set: [number, number, number, number][] = [
     [30, 52, 0.95, 2.2],
@@ -184,7 +172,7 @@ function clouds(ctx: Ctx, look: Look, time: number) {
 }
 
 /** Far towers in the haze, along the horizon */
-function farCity(ctx: Ctx, look: Look) {
+function farCity(ctx: Ctx, look: SkyLook) {
   ctx.fillStyle = look.far;
   let x = -4;
   let i = 0;
@@ -221,7 +209,7 @@ function birds(ctx: Ctx, time: number, colour: string) {
 
 /** The land under the horizon, fading into the haze: it shows between the
     blocks, and under them when the camera comes down low */
-function land(ctx: Ctx, look: Look) {
+function land(ctx: Ctx, look: SkyLook) {
   const g = ctx.createLinearGradient(0, HORIZON, 0, SKY_H);
   g.addColorStop(0, look.far);
   g.addColorStop(1, look.land);
@@ -230,7 +218,7 @@ function land(ctx: Ctx, look: Look) {
 }
 
 export function paintSky(ctx: Ctx, phase: SkyPhase, time: number) {
-  const look = LOOKS[phase];
+  const look = SKY_LOOKS[phase];
   skyBands(ctx, look);
   if (phase === "night") {
     stars(ctx, time);

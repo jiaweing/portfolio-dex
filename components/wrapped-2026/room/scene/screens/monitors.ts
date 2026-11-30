@@ -1,16 +1,9 @@
+import { nf } from "@/lib/format";
+import { clamp, hash } from "@/lib/math";
 import { CODE_STATS } from "@/lib/wrapped-2026-data";
 import { summarise } from "../../../days";
 import type { WrappedData } from "../../../types";
-import {
-  canvas,
-  INKS,
-  LEVELS,
-  nf,
-  P,
-  round,
-  type Type,
-  texture,
-} from "./canvas";
+import { canvas, INKS, LEVELS, P, round, type Type, texture } from "./canvas";
 
 /* The two desk monitors: the year's contributions and its calendar, drawn
    once on a wide picture and cut down the middle, one half each. */
@@ -76,7 +69,7 @@ export function createMonitors(data: WrappedData, type: Type) {
         ctx.fillStyle =
           best && day.date === best.date && day.count > 0
             ? P.pink
-            : LEVELS[Math.min(4, Math.max(0, day.level))];
+            : LEVELS[clamp(day.level, 0, 4)];
         round(ctx, x0 + c * pitch, y0 + r * pitch, size, size, 4);
         ctx.fill();
       }
@@ -94,10 +87,7 @@ export function createMonitors(data: WrappedData, type: Type) {
     lctx.drawImage(master, 0, 0);
     rctx.drawImage(master, -MW / 2, 0);
     if (amount > 0) {
-      const dice = (n: number) => {
-        const v = Math.sin((seed + n) * 127.1 + 311.7) * 43_758.5453;
-        return v - Math.floor(v);
-      };
+      const dice = (n: number) => hash(seed + n);
       [lctx, rctx].forEach((ctx, side) => {
         const bands = 3 + Math.round(amount * 5);
         for (let i = 0; i < bands; i++) {

@@ -4,8 +4,9 @@ import {
   type Mesh,
   MeshBasicMaterial,
 } from "three";
-import { arc, ball, box, cyl, FOIL_SPEED, foilAt } from "../kit";
-import { C, DESK_LEFT, type Kit, TURN, type V3 } from "./base";
+import { ball, box, cyl, FOIL_SPEED, foilAt, type V3 } from "../kit";
+import { arc } from "../motion";
+import { C, DESK_LEFT, type Kit, TURN } from "./base";
 import { bar, group, part, plain } from "./util";
 import { breathe, wash } from "./wash";
 

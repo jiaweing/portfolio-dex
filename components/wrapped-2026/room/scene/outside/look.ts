@@ -6,7 +6,7 @@ import { oklch } from "../kit";
 
 /* ---------- Colour ---------- */
 
-export type Tone =
+export type EstateTone =
   | "block"
   | "shade"
   | "roof"
@@ -19,8 +19,8 @@ export type Tone =
   | "snow"
   | "panel";
 
-export interface Look {
-  tones: Record<Tone, Color>;
+export interface EstateLook {
+  tones: Record<EstateTone, Color>;
   /** What everything fades toward with distance */
   haze: Color;
   lit: Color;
@@ -30,7 +30,7 @@ export interface Look {
   dim: number;
 }
 
-export const LOOKS: Record<SkyPhase, Look> = {
+export const ESTATE_LOOKS: Record<SkyPhase, EstateLook> = {
   dawn: {
     tones: {
       block: oklch(0.8, 0.06, 35),

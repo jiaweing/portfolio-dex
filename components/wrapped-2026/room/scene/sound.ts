@@ -11,8 +11,6 @@ import { createFans } from "./sound/fans";
 import type { Cue, CuePlay, Wave } from "./sound/types";
 import { createVoice } from "./sound/voice";
 
-export type { Cue } from "./sound/types";
-
 export function createSound() {
   let ctx: AudioContext | null = null;
   let noiseLoop: AudioBuffer | null = null;

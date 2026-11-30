@@ -33,7 +33,7 @@ import { useCardInsets } from "./mode/use-card-insets";
 import { useEscape } from "./mode/use-escape";
 import { useLiveEvents } from "./mode/use-live-events";
 import { useRoomScene } from "./mode/use-room-scene";
-import type { RoomHandle } from "./scene";
+import type { RoomHandle } from "./scene/core/types";
 import { createSound, type Sound } from "./scene/sound";
 
 /* The room's interface: the way out, the counter, the tray of finds, the
@@ -196,7 +196,6 @@ export function RoomMode({
     stage,
     handle,
     audio,
-    foundRef,
     figuresRef,
     readyRef,
     collect,

@@ -6,6 +6,7 @@ import {
   Vector2,
   Vector3,
 } from "three";
+import { lerp, smoothstep } from "@/lib/math";
 import { shape } from "../kit";
 import { _d, DZ, H, onHead, R } from "./head-shape";
 import type { Look } from "./look";
@@ -18,8 +19,7 @@ const PART = -0.78;
     forehead (the fringe covers it), just over the ears, low at the nape */
 function hairline(theta: number) {
   const c = Math.cos(theta);
-  const base =
-    c > 0 ? 1.54 + (1.0 - 1.54) * c ** 0.7 : 1.54 + (2.5 - 1.54) * (-c) ** 0.9;
+  const base = c > 0 ? lerp(1.54, 1.0, c ** 0.7) : lerp(1.54, 2.5, (-c) ** 0.9);
   // Short sideburns in front of each ear
   const burn = Math.exp(-(((Math.abs(theta) - 1.2) / 0.11) ** 2));
   return base + 0.22 * burn;
@@ -60,6 +60,15 @@ function hairPoint(
   return out.addScaledVector(outward(out, _d), off);
 }
 
+/** A piece of hair from its points and triangles, shaded smooth */
+function hairMesh(head: Object3D, look: Look, pos: number[], idx: number[]) {
+  const geo = new BufferGeometry();
+  geo.setAttribute("position", new Float32BufferAttribute(pos, 3));
+  geo.setIndex(idx);
+  geo.computeVertexNormals();
+  shape(head, geo, look.hair, [0, 0, 0]);
+}
+
 /** The cap: the head's own shape grown outward, rolled in under the skin
     at its edge so it has no paper edge */
 export function hairCap(head: Object3D, look: Look) {
@@ -73,9 +82,8 @@ export function hairCap(head: Object3D, look: Look) {
       const theta = (i / cols) * Math.PI * 2;
       const max = hairline(theta);
       const v = j / rows;
-      const phi = 0.02 + (max - 0.02) * v;
-      const s = Math.min(1, (max - phi) / 0.3);
-      const ease = s * s * (3 - 2 * s);
+      const phi = lerp(0.02, max, v);
+      const ease = smoothstep((max - phi) / 0.3);
       const off = hairRaw(theta, phi) * ease - 0.0007 * (1 - ease);
       hairPoint(theta, phi, off, p);
       pos.push(p.x, p.y, p.z);
@@ -97,11 +105,7 @@ export function hairCap(head: Object3D, look: Look) {
   for (let i = 0; i < cols; i++) {
     idx.push(pole, i, (i + 1) % cols);
   }
-  const geo = new BufferGeometry();
-  geo.setAttribute("position", new Float32BufferAttribute(pos, 3));
-  geo.setIndex(idx);
-  geo.computeVertexNormals();
-  shape(head, geo, look.hair, [0, 0, 0]);
+  hairMesh(head, look, pos, idx);
 }
 
 interface Lock {
@@ -178,11 +182,7 @@ export function lock(head: Object3D, look: Look, l: Lock) {
     idx.push(first, j, i);
     idx.push(first + 1, steps * around + i, steps * around + j);
   }
-  const geo = new BufferGeometry();
-  geo.setAttribute("position", new Float32BufferAttribute(pos, 3));
-  geo.setIndex(idx);
-  geo.computeVertexNormals();
-  shape(head, geo, look.hair, [0, 0, 0]);
+  hairMesh(head, look, pos, idx);
 }
 
 /** The fringe, swept from the parting across the forehead in big, chunky

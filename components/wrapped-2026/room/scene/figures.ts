@@ -1,11 +1,13 @@
-import { BoxGeometry, type Object3D, Mesh as ThreeMesh, Vector3 } from "three";
-import { group, MALM, MALM_Z } from "./build";
+import { BoxGeometry, Mesh, type Object3D, Vector3 } from "three";
+import { mulberry32 } from "@/lib/random";
+import { MALM, MALM_Z } from "./builders/cabinets";
+import { turned } from "./builders/util";
 import { figure } from "./figures/body";
 import { type Figure, HIDES } from "./figures/hides";
 import { GOLD, GOLD_DEEP, GOLD_LOOK, LOOK } from "./figures/look";
 import { beacon, repaint, vinyl } from "./figures/paint";
 import { lathe } from "./figures/parts";
-import { seeded, slouch, visitSeed } from "./figures/pose";
+import { slouch, visitSeed } from "./figures/pose";
 import { type Mats, weld } from "./kit";
 
 /* Ten little vinyl figures of Jia Wei, hidden all round the room, and a gold
@@ -22,8 +24,6 @@ import { type Mats, weld } from "./kit";
    they read as a toy sat in the room. Each is welded on its own, so it can
    pop and vanish when found. */
 
-export type { Figure } from "./figures/hides";
-
 export function buildFigures(
   root: Object3D,
   /** The walls by letter, for the figures that hang on one */
@@ -33,13 +33,12 @@ export function buildFigures(
 ) {
   const paint = vinyl(false);
   // Each visit they are found in new, relaxed poses
-  const rand = seeded(visitSeed());
+  const rand = mulberry32(visitSeed());
   const figures: Figure[] = HIDES.map((h) => {
     const way = h.ways[Math.floor(rand() * h.ways.length)];
     const lax = slouch(way, rand, h.swing);
     const sit = way.pose !== "stand";
-    const holder = group(walls[h.on] ?? root, h.at, true);
-    holder.rotation.y = h.turn + lax.yaw;
+    const holder = turned(walls[h.on] ?? root, h.at, h.turn + lax.yaw);
     const body = figure(holder, LOOK, way.pose, h.prop, lax);
     body.rotation.set(lax.pitch, 0, lax.roll);
     body.position.y = lax.lift;
@@ -48,7 +47,7 @@ export function buildFigures(
     body.updateMatrix();
     // A press only needs to land near it: a box a good deal bigger than it,
     // leaning or lying with it
-    const hit = new ThreeMesh(new BoxGeometry(0.11, 0.17, 0.11));
+    const hit = new Mesh(new BoxGeometry(0.11, 0.17, 0.11));
     hit.position.set(0, 0.07, 0);
     hit.layers.set(2);
     hit.userData.figure = h.id;
@@ -71,8 +70,11 @@ export function buildFigures(
 
   // The prize: a gold one on a little plinth, on the front corner of the
   // MALM, looking into the room. Hidden until every figure is found.
-  const gold = group(root, [0.37, MALM.h, MALM_Z - 0.28], true);
-  gold.rotation.y = 0.9 + (rand() * 2 - 1) * 0.45;
+  const gold = turned(
+    root,
+    [0.37, MALM.h, MALM_Z - 0.28],
+    0.9 + (rand() * 2 - 1) * 0.45
+  );
   lathe(
     gold,
     GOLD_DEEP,

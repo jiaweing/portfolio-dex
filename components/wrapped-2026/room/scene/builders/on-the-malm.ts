@@ -1,8 +1,10 @@
 import type { Color, Object3D } from "three";
-import { arc, ball, box, cyl, easeInOut, oklch } from "../kit";
-import { C, type Kit, TURN, type V3 } from "./base";
+import { easeInOutCubic } from "@/lib/math";
+import { ball, box, cyl, oklch, type V3 } from "../kit";
+import { arc } from "../motion";
+import { C, type Kit, TURN } from "./base";
 import { ALEX, MALM, MALM_Z, STORE_Z } from "./cabinets";
-import { group } from "./util";
+import { group, turned } from "./util";
 
 /* On the cabinet tops by the main desk, spread out so no top is crowded. The
    MALM keeps the flowers, the Nest Hub in Chalk and the Switch OLED in its
@@ -17,13 +19,9 @@ export function buildOnTheMalm(k: Kit) {
   /** Along the top, from its desk end */
   const along = (d: number) => MALM_Z - MALM.w / 2 + d;
 
-  // Each of these can be pressed: the Hub and the Switch turn their screens
-  // off and on, the cameras take a picture
-  const gadget = (at: V3, rotY: number) => {
-    const g = group(root, at, true);
-    g.rotation.y = rotY;
-    return g;
-  };
+  // Each of these can be pressed (each stands in its own `turned` holder):
+  // the Hub and the Switch turn their screens off and on, the cameras take
+  // a picture
   /** A screen that a press turns off and on */
   const lightUp = (parent: Object3D, size: V3, at: V3, ink: Color) => {
     const lit = group(parent, [0, 0, 0], true);
@@ -39,7 +37,7 @@ export function buildOnTheMalm(k: Kit) {
   };
 
   // Nest Hub: the screen floats over a fabric speaker
-  const hub = gadget([0.15, top, along(0.36)], TURN);
+  const hub = turned(root, [0.15, top, along(0.36)], TURN);
   box(hub, chalk, [0.165, 0.065, 0.07], [0, 0, -0.012], {
     r: 0.022,
     corner: 0.03,
@@ -69,7 +67,7 @@ export function buildOnTheMalm(k: Kit) {
 
   // The Switch OLED standing in its dock, long side to the room, and the two
   // white Joy-Con lying in front of it
-  const dock = gadget([0.14, top, along(0.62)], TURN);
+  const dock = turned(root, [0.14, top, along(0.62)], TURN);
   box(dock, chalk, [0.175, 0.105, 0.054], [0, 0, 0], {
     r: 0.012,
     corner: 0.018,
@@ -114,7 +112,8 @@ export function buildOnTheMalm(k: Kit) {
   // button under it, and on top the gimbal: a round motor, an arm up one
   // side, and the square camera head with its big lens. A press swings the
   // head round and back.
-  const pocket = gadget(
+  const pocket = turned(
+    root,
     festive ? [0.15, ALEX.h, STORE_Z - 0.17] : [0.17, ALEX.h, STORE_Z - 0.12],
     TURN
   );
@@ -175,14 +174,15 @@ export function buildOnTheMalm(k: Kit) {
     dur: 0.6,
     cue: "gimbal",
     react: (p) => {
-      gimbal.rotation.y = Math.sin(easeInOut(p) * Math.PI * 2) * 0.9;
+      gimbal.rotation.y = Math.sin(easeInOutCubic(p) * Math.PI * 2) * 0.9;
     },
   });
 
   // Fujifilm X-T50 with the Sigma 18-50mm: silver top plate over black, the
   // hump in the middle, dials on the top, and the black zoom on the front.
   // A press takes a picture: it ducks a little as the shutter goes.
-  const cam = gadget(
+  const cam = turned(
+    root,
     festive ? [0.4, ALEX.h, STORE_Z - 0.1] : [0.37, ALEX.h, STORE_Z + 0.05],
     TURN - 0.3
   );

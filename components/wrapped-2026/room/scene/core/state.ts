@@ -1,8 +1,8 @@
 import { FIGURE_COUNT } from "../../figure-ids";
 import { type SkyPhase, skyPhase } from "../../season";
+import { HOME_AZ } from "../builders/base";
 import type { Live } from "../live-event";
 import type { Pose, RoomOptions } from "./types";
-import { AZ } from "./util";
 
 /** The room's changing values that more than one of its parts reads or
     writes. They were `let`s inside createRoom; they live here so the parts in
@@ -51,7 +51,7 @@ export function createState(o: RoomOptions): RoomState {
     width: 1,
     height: 1,
     selected: null,
-    backAz: AZ,
+    backAz: HOME_AZ,
     raf: 0,
     time: 0,
     dead: false,

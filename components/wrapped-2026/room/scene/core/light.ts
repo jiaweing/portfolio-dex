@@ -4,8 +4,9 @@ import {
   type MeshBasicMaterial,
   PointLight,
 } from "three";
+import { lerp } from "@/lib/math";
 import { skyPhase } from "../../season";
-import { ROOM } from "../build";
+import { ROOM } from "../builders/base";
 import { FOIL_SPEED, foilAt, oklch } from "../kit";
 import type { Core } from "./context";
 
@@ -60,9 +61,9 @@ export function createLight(
   const applyLight = (time: number) => {
     hemi.color.copy(DAY.sky).lerp(NIGHT.sky, st.night);
     hemi.groundColor.copy(DAY.ground).lerp(NIGHT.ground, st.night);
-    hemi.intensity = DAY.hemi + (NIGHT.hemi - DAY.hemi) * st.night;
+    hemi.intensity = lerp(DAY.hemi, NIGHT.hemi, st.night);
     sun.color.copy(DAY.sun).lerp(NIGHT.sun, st.night);
-    sun.intensity = DAY.sunPower + (NIGHT.sunPower - DAY.sunPower) * st.night;
+    sun.intensity = lerp(DAY.sunPower, NIGHT.sunPower, st.night);
     strip.intensity = NIGHT.strip * st.night;
     desk.intensity = NIGHT.desk * st.night;
     strip.color.copy(foilAt(time * FOIL_SPEED * 0.5 + 0.55));

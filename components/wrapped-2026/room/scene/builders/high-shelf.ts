@@ -1,8 +1,10 @@
-import { arc, box, cyl, easeInOut, INK } from "../kit";
+import { easeInOutCubic } from "@/lib/math";
+import { box, cyl, INK } from "../kit";
+import { arc, squash } from "../motion";
 import { redPanda } from "../plushies";
 import { C, type Kit, TURN } from "./base";
 import { buildShelfCorner } from "./shelf-corner";
-import { group, part, picture, turned } from "./util";
+import { group, part, picture, turnedPart } from "./util";
 
 /* The high shelf in the corner over the main desk, and its trophies */
 export function buildHighShelfAndItsTrophies(k: Kit) {
@@ -29,12 +31,12 @@ export function buildHighShelfAndItsTrophies(k: Kit) {
     wall: "n",
     dur: 0.7,
     react: (p) => {
-      yellow.scale.set(1 + 0.2 * arc(p), 1 - 0.25 * arc(p), 1 + 0.2 * arc(p));
+      squash(yellow, arc(p), 0.2, 0.25);
     },
   });
 
   // BLOCK71: the cup
-  const cup = group(turned(n, [0.52, 2.24, 0.15], -TURN), [0, 0, 0], true);
+  const cup = turnedPart(n, [0.52, 2.24, 0.15], -TURN);
   box(cup, C.black, [0.13, 0.035, 0.13], [0, 0, 0]);
   cyl(cup, INK.lime, [0.025, 0.04, 0.08], [0, 0.035, 0]);
   cyl(cup, INK.lime, [0.085, 0.04, 0.13], [0, 0.115, 0]);
@@ -51,12 +53,12 @@ export function buildHighShelfAndItsTrophies(k: Kit) {
     wall: "n",
     react: (p) => {
       cup.position.y += arc(p) * 0.26;
-      cup.rotation.y = easeInOut(p) * Math.PI * 4;
+      cup.rotation.y = easeInOutCubic(p) * Math.PI * 4;
     },
   });
 
   // Anthropic partner: the plaque
-  const plaque = group(turned(n, [0.86, 2.24, 0.15], -TURN), [0, 0, 0], true);
+  const plaque = turnedPart(n, [0.86, 2.24, 0.15], -TURN);
   box(plaque, C.woodDark, [0.1, 0.03, 0.26], [0, 0, 0]);
   const slab = group(plaque, [-0.01, 0.03, 0], true);
   slab.rotation.z = 0.16;
@@ -78,7 +80,7 @@ export function buildHighShelfAndItsTrophies(k: Kit) {
   });
 
   // Comebck mentor: the medal on its hook
-  const medal = group(turned(n, [1.2, 2.24, 0.15], -TURN), [0, 0, 0], true);
+  const medal = turnedPart(n, [1.2, 2.24, 0.15], -TURN);
   box(medal, C.black, [0.12, 0.03, 0.12], [0, 0, 0]);
   box(medal, C.black, [0.02, 0.3, 0.02], [-0.03, 0.03, 0]);
   box(medal, C.black, [0.09, 0.02, 0.02], [0.005, 0.31, 0]);

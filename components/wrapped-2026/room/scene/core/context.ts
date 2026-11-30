@@ -10,14 +10,16 @@ import type {
   WebGLRenderer,
 } from "three";
 import type { LiveName } from "../../live";
-import type { Actor, Room } from "../build";
-import type { buildFigures, Figure } from "../figures";
+import type { Room } from "../build";
+import type { Actor } from "../builders/base";
+import type { buildFigures } from "../figures";
+import type { Figure } from "../figures/hides";
 import type { Mats } from "../kit";
 import type { Live } from "../live-event";
 import type { Screens } from "../screens";
+import type { Ease } from "./loop";
 import type { RoomState } from "./state";
 import type { Pose, RoomOptions } from "./types";
-import type { Ease } from "./util";
 
 /** Where the camera is, or is heading */
 export interface View {
@@ -109,6 +111,8 @@ export interface Core {
   spot: Vector3;
   aim: Vector3;
   inSight: (f: Figure) => boolean;
+  /** Where a figure's face is on the page. `box` is the canvas. */
+  sightOnPage: (f: Figure, box: DOMRect) => { x: number; y: number };
   figureAt: (x: number, y: number, reach: number) => Figure | undefined;
   pickFigure: (f: Figure) => void;
 

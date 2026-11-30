@@ -1,5 +1,6 @@
+import { nf } from "@/lib/format";
 import type { WrappedData } from "../../../types";
-import { INKS, nf, P, round, screen, type Type } from "./canvas";
+import { fillDisc, INKS, P, round, screen, type Type } from "./canvas";
 
 /* The other screens on the desks and the wall: the TV's channels, the blog's
    posts, the code, the hills and the phone. */
@@ -115,9 +116,7 @@ export function createPanels(data: WrappedData, type: Type) {
     ctx.fillStyle = P.cyan;
     ctx.fillRect(0, 0, 340, 600);
     ctx.fillStyle = P.paper3;
-    ctx.beginPath();
-    ctx.arc(236, 132, 44, 0, Math.PI * 2);
-    ctx.fill();
+    fillDisc(ctx, 236, 132, 44);
     const band = (fill: string, y: number, amp: number, shift: number) => {
       ctx.fillStyle = fill;
       ctx.beginPath();

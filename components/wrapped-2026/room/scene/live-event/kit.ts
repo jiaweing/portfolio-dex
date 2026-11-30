@@ -1,4 +1,11 @@
-import type { Euler, Matrix4, Quaternion, Vector3 } from "three";
+import {
+  type Euler,
+  InstancedMesh,
+  type Matrix4,
+  OctahedronGeometry,
+  type Quaternion,
+  type Vector3,
+} from "three";
 import type { LiveName } from "../../live";
 import type { Paper } from "./paper";
 import type { LiveFx, LiveStage } from "./types";
@@ -19,7 +26,7 @@ export interface LiveState {
   clean: boolean;
 }
 
-/** What createLive makes once and every event uses */
+/** What createLiveEvents makes once and every event uses */
 export interface LiveKit {
   s: LiveStage;
   paper: Paper;
@@ -33,6 +40,8 @@ export interface LiveKit {
   along: Vector3;
   FORWARD: Vector3;
   st: LiveState;
+  /** Sends the camera round to `az` (by the shorter way), `elDeg` up, at
+      `size`, looking at (x, y, z) */
   aim: (
     az: number,
     elDeg: number,
@@ -41,4 +50,17 @@ export interface LiveKit {
     y: number,
     z: number
   ) => void;
+}
+
+/** Many small foil diamonds in one draw call, placed each frame by the
+    event that owns them, so never culled */
+export function foilSwarm(s: LiveStage, count: number) {
+  const swarm = new InstancedMesh(
+    new OctahedronGeometry(1, 0),
+    s.mats.foil,
+    count
+  );
+  swarm.frustumCulled = false;
+  s.scene.add(swarm);
+  return swarm;
 }

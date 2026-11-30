@@ -1,4 +1,5 @@
-import { arc, ball, box, cyl, INK, oklch } from "../kit";
+import { ball, box, cyl, INK, oklch } from "../kit";
+import { arc, squash } from "../motion";
 import { C, D, type Kit, TURN } from "./base";
 import { ALEX, alexDrawers } from "./cabinets";
 import { group, part, spun, turned } from "./util";
@@ -49,7 +50,7 @@ export function buildFootOfTheBed(k: Kit) {
     cue: "speaker",
     react: (p) => {
       const q = arc(part(p, 0, 0.6));
-      nest.scale.set(1 + 0.14 * q, 1 - 0.2 * q, 1 + 0.14 * q);
+      squash(nest, q, 0.14, 0.2);
     },
   });
 }

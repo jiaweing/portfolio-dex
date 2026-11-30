@@ -6,9 +6,10 @@ import type {
   Texture,
   Vector3,
 } from "three";
-import { type Mats, oklch } from "../kit";
+import { DEG } from "@/lib/math";
+import { type Mats, oklch, type V3 } from "../kit";
 import type { Screens } from "../screens";
-import type { Cue } from "../sound";
+import type { Cue } from "../sound/types";
 
 /* The room's shared shapes: its size, its walls, its colours, the kit every
    builder is handed, and where the big pieces stand. */
@@ -16,6 +17,8 @@ import type { Cue } from "../sound";
 export const ROOM = { w: 4.4, d: 3.5, h: 2.7 };
 /** Where the camera rests: on the window wall, a little from the left */
 export const HOME_AZ = (-26 * Math.PI) / 180;
+/** How far the camera looks down from there */
+export const HOME_EL = 31 * DEG;
 /** The window, on the window wall: its centre and the size of the glass */
 export const WINDOW = { x: 3.14, y: 1.6, w: 1.14, h: 1.24 };
 
@@ -33,8 +36,6 @@ export interface Wall {
   /** 1 when it stands, 0 when it has dropped out of the camera's way */
   up: number;
 }
-
-export type V3 = [number, number, number];
 
 export interface Actor {
   id: string;

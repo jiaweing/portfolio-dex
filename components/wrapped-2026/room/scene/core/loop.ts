@@ -1,8 +1,13 @@
 import { Matrix4, Object3D, Quaternion, Vector3 } from "three";
-import { type Actor, ROOM } from "../build";
-import { easeBack, easeOut, FOIL_SPEED } from "../kit";
+import { clamp, easeOutCubic } from "@/lib/math";
+import { type Actor, ROOM } from "../builders/base";
+import { FOIL_SPEED } from "../kit";
+import { easeBack } from "../motion";
 import type { Core } from "./context";
-import { clamp, type Ease } from "./util";
+
+/** How far to close a gap this frame, for a rate of closing: all of it when
+    motion is turned off */
+export type Ease = (rate: number) => number;
 
 /** The loop: everything that moves each frame, and the frame itself */
 export function createLoop(
@@ -120,7 +125,7 @@ export function createLoop(
     if (p >= 1) {
       st.sparkAt = -1;
     }
-    const reach = 0.2 * easeOut(p);
+    const reach = 0.2 * easeOutCubic(p);
     sparkWays.forEach((way, i) => {
       pos.copy(sparkFrom).addScaledVector(way, reach);
       pos.y -= 0.12 * p * p;

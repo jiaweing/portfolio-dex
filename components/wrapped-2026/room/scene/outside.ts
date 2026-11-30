@@ -15,23 +15,25 @@ import {
   type Texture,
   Vector3,
 } from "three";
+import { clamp, hash, lerp } from "@/lib/math";
 import type { SkyPhase } from "../season";
+import type { V3 } from "./kit";
 import { buildRows } from "./outside/blocks";
 import {
   type Estate,
   HOME_A_SOFT,
   HOME_K,
-  hash,
   K_LOW,
   K_MAX,
   LIFT,
   type Piece,
+  type Place,
   SKY_RISE,
   SKY_TURN,
   soft,
 } from "./outside/common";
 import { buildGround, buildOpening, makeTree } from "./outside/estate";
-import { LOOKS, type Look, type Tone } from "./outside/look";
+import { ESTATE_LOOKS, type EstateLook, type EstateTone } from "./outside/look";
 import { BALL_SHADE, BOX_SHADE, shaded } from "./outside/shaded";
 import { SKY_FRAME, SKY_H, SKY_W } from "./sky";
 
@@ -92,9 +94,9 @@ export function buildOutside(glass: Mesh, o: OutsideOptions) {
   const place = new Vector3();
   const put = (
     list: Piece[],
-    at: [number, number, number],
-    dims: [number, number, number],
-    tone: Tone,
+    at: V3,
+    dims: V3,
+    tone: EstateTone,
     haze = 0,
     more: Partial<Piece> = {}
   ) => {
@@ -112,21 +114,9 @@ export function buildOutside(glass: Mesh, o: OutsideOptions) {
     return piece;
   };
   /** A box by its middle */
-  const box = (
-    at: [number, number, number],
-    dims: [number, number, number],
-    tone: Tone,
-    haze = 0,
-    more?: Partial<Piece>
-  ) => put(boxes, at, dims, tone, haze, more);
+  const box: Place = (...args) => put(boxes, ...args);
   /** A ball by its middle and its three radii */
-  const ball = (
-    at: [number, number, number],
-    radii: [number, number, number],
-    tone: Tone,
-    haze = 0,
-    more?: Partial<Piece>
-  ) => put(balls, at, radii, tone, haze, more);
+  const ball: Place = (...args) => put(balls, ...args);
 
   const e: Estate = {
     festive,
@@ -150,7 +140,8 @@ export function buildOutside(glass: Mesh, o: OutsideOptions) {
 
   /* ---------- Snow, in December ---------- */
 
-  const FLAKES = festive ? (lite ? 60 : 110) : 0;
+  const snowfall = lite ? 60 : 110;
+  const FLAKES = festive ? snowfall : 0;
   const flakes = Array.from({ length: FLAKES }, (_, i) => {
     const d = 0.12 + hash(i + 500) ** 1.5 * 2.6;
     return {
@@ -261,7 +252,7 @@ export function buildOutside(glass: Mesh, o: OutsideOptions) {
   /** Windows that have been switched since the sky last changed */
   const flipped = new Set<number>();
   const colour = new Color();
-  const paint = (piece: Piece, look: Look, i: number) => {
+  const paint = (piece: Piece, look: EstateLook, i: number) => {
     if (piece.win !== undefined) {
       const on =
         look.lights > 0 && hash(piece.win) < look.lights !== flipped.has(i);
@@ -282,9 +273,13 @@ export function buildOutside(glass: Mesh, o: OutsideOptions) {
   const repaint = (next: SkyPhase) => {
     phase = next;
     flipped.clear();
-    const look = LOOKS[next];
-    boxes.forEach((piece, i) => boxMesh.setColorAt(i, paint(piece, look, i)));
-    balls.forEach((piece, i) => ballMesh.setColorAt(i, paint(piece, look, i)));
+    const look = ESTATE_LOOKS[next];
+    boxes.forEach((piece, i) => {
+      boxMesh.setColorAt(i, paint(piece, look, i));
+    });
+    balls.forEach((piece, i) => {
+      ballMesh.setColorAt(i, paint(piece, look, i));
+    });
     for (const mesh of [boxMesh, ballMesh]) {
       if (mesh.instanceColor) {
         mesh.instanceColor.needsUpdate = true;
@@ -302,7 +297,7 @@ export function buildOutside(glass: Mesh, o: OutsideOptions) {
     if (next !== phase) {
       repaint(next);
     }
-    const look = LOOKS[next];
+    const look = ESTATE_LOOKS[next];
     // After dark a window goes on or off every so often
     if (look.lights > 0 && lights.length > 0 && time - flickAt > 0.9) {
       flickAt = time;
@@ -348,7 +343,7 @@ export function buildOutside(glass: Mesh, o: OutsideOptions) {
     const a = look.x / out;
     const k = -look.y / out;
     const aSoft = soft(a);
-    const kSoft = HOME_K + (Math.min(k, K_MAX) - HOME_K) * LIFT;
+    const kSoft = lerp(HOME_K, Math.min(k, K_MAX), LIFT);
     lean.identity();
     // x and y each shift by a measure of z
     lean.elements[8] = aSoft - a;
@@ -358,9 +353,8 @@ export function buildOutside(glass: Mesh, o: OutsideOptions) {
       const x = SKY_FRAME.x + SKY_TURN * (aSoft - HOME_A_SOFT);
       const y = SKY_FRAME.y + SKY_RISE * (kSoft - HOME_K);
       tex.offset.set(
-        Math.min(Math.max(x, 0), SKY_W - SKY_FRAME.w) / SKY_W,
-        1 -
-          (Math.min(Math.max(y, 0), SKY_H - SKY_FRAME.h) + SKY_FRAME.h) / SKY_H
+        clamp(x, 0, SKY_W - SKY_FRAME.w) / SKY_W,
+        1 - (clamp(y, 0, SKY_H - SKY_FRAME.h) + SKY_FRAME.h) / SKY_H
       );
     }
   };

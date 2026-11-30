@@ -1,12 +1,13 @@
 import { Euler, Matrix4, Quaternion, Vector3 } from "three";
+import { clamp, DEG, nearestAngle } from "@/lib/math";
 import type { LiveName } from "../live";
 import { createDrift } from "./live-event/drift";
 import { createFloat } from "./live-event/float";
 import type { LiveKit, LiveState } from "./live-event/kit";
 import { createPaper } from "./live-event/paper";
 import { createSouvenirs } from "./live-event/souvenirs";
+import { DIPS, DUR, OUTRO, WARN } from "./live-event/timing";
 import type { LiveFx, LiveStage } from "./live-event/types";
-import { clamp, DEG, DIPS, DUR, nearest, OUTRO, WARN } from "./live-event/util";
 import { createWhale } from "./live-event/whale";
 
 /* The live events: now and then, for someone who has left the room open a
@@ -24,11 +25,9 @@ import { createWhale } from "./live-event/whale";
    with everything exactly where it was. Nothing here is made until the first
    event plays or a souvenir has to be shown. */
 
-export type { LiveFx, LiveStage } from "./live-event/types";
-
 /* ---------- Running them ---------- */
 
-export function createLive(s: LiveStage) {
+export function createLiveEvents(s: LiveStage) {
   const paper = createPaper(s.mats);
   const fx: LiveFx = { light: 1, night: null, glow: 0, pace: 1.4 };
   const saved = { az: 0, el: 0, size: 0, target: new Vector3() };
@@ -42,15 +41,8 @@ export function createLive(s: LiveStage) {
 
   const st: LiveState = { run: null, glitchAt: 0, clean: true };
 
-  const aim = (
-    az: number,
-    elDeg: number,
-    size: number,
-    x: number,
-    y: number,
-    z: number
-  ) => {
-    s.goal.az = nearest(az, s.goal.az);
+  const aim: LiveKit["aim"] = (az, elDeg, size, x, y, z) => {
+    s.goal.az = nearestAngle(az, s.goal.az);
     s.goal.el = elDeg * DEG;
     s.goal.size = size;
     s.goal.target.set(x, y, z);
@@ -214,4 +206,4 @@ export function createLive(s: LiveStage) {
   };
 }
 
-export type Live = ReturnType<typeof createLive>;
+export type Live = ReturnType<typeof createLiveEvents>;

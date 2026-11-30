@@ -1,7 +1,7 @@
 import type { Object3D, Scene, Vector3 } from "three";
 import type { LiveName, LiveStep } from "../../live";
 import type { SkyPhase } from "../../season";
-import type { Actor } from "../build";
+import type { Actor } from "../builders/base";
 import type { Mats } from "../kit";
 import type { Screens } from "../screens";
 

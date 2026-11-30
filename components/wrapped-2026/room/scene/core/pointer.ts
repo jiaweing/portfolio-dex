@@ -1,7 +1,8 @@
 import { Raycaster, Vector2 } from "three";
-import { ROOM } from "../build";
+import { clamp, DEG, nearestAngle } from "@/lib/math";
+import { HOME_EL, ROOM } from "../builders/base";
 import type { Core } from "./context";
-import { clamp, DEG, EL, nearest } from "./util";
+import { pageToCamera } from "./projection";
 
 /** The pointer: hover, press, drag to turn, pinch and scroll */
 export function createPointer(
@@ -45,11 +46,7 @@ export function createPointer(
   const ndc = new Vector2();
   const under = (clientX: number, clientY: number) => {
     const box = canvas.getBoundingClientRect();
-    ndc.set(
-      ((clientX - box.left) / box.width) * 2 - 1,
-      -((clientY - box.top) / box.height) * 2 + 1
-    );
-    ray.setFromCamera(ndc, camera);
+    ray.setFromCamera(pageToCamera(ndc, box, clientX, clientY), camera);
     const hits = room.actors.filter(shown).map((a) => a.hit);
     const hit = ray.intersectObjects(hits, false)[0];
     return (hit?.object.userData.actor as string | undefined) ?? null;
@@ -76,11 +73,11 @@ export function createPointer(
         st.backAz = goal.az;
       }
       actor.clickedAt = st.time;
-      goal.az = nearest(actor.az, goal.az);
+      goal.az = nearestAngle(actor.az, goal.az);
     } else {
       goal.az = st.backAz;
     }
-    goal.el = EL;
+    goal.el = HOME_EL;
     frame();
     wake();
   };

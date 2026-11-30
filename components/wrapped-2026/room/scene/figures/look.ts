@@ -2,7 +2,7 @@ import type { Color } from "three";
 import { oklch } from "../kit";
 
 /** How a figure stands, and what it holds */
-export type Pose = "stand" | "sit" | "perch";
+export type Stance = "stand" | "sit" | "perch";
 export type Prop = "none" | "cup" | "laptop" | "wave" | "light" | "pad";
 
 export interface Look {
