@@ -1,8 +1,9 @@
 import type { Object3D } from "three";
 import { easeInOutCubic } from "@/lib/math";
+import type { V3 } from "../kit";
 import { arc } from "../motion";
-import type { Cue } from "../sound";
-import type { Kit, V3, WallId } from "./base";
+import type { Cue } from "../sound/types";
+import type { Kit, WallId } from "./base";
 import { part } from "./util";
 
 /* Everything in the room answers a press. The finds have their own little
