@@ -24,7 +24,7 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { Switch } from "@/components/ui/switch";
-import { TextToSpeechFloatingControls } from "./TextToSpeechFloatingControls";
+import { TextToSpeechFloatingControls } from "./text-to-speech-floating-controls";
 import { formatTime } from "./text-to-speech-format";
 
 interface TextToSpeechControlsProps {
