@@ -1,10 +1,10 @@
 import { Vector3 } from "three";
-import { HOME_AZ } from "../build";
+import { hash } from "@/lib/math";
+import { HOME_AZ } from "../builders/base";
 import { INK, oklch } from "../kit";
 import type { Burst, Shock } from "./fx";
 import type { Cue } from "./kit";
 import { FIRE, ROCK, SHIELD } from "./models";
-import { hash } from "./util";
 
 /* The meteor storm on paper: when everything happens, where each rock lands,
    and what goes off when it does. strike.ts plays it. */

@@ -14,28 +14,26 @@ import { Wrapped2026View } from "../wrapped-2026-view";
 export const revalidate = 86_400;
 export const dynamicParams = false;
 
+interface SectionProps {
+  params: Promise<{ section: string }>;
+}
+
 export function generateStaticParams() {
   return SHARE_CARDS.map((card) => ({ section: card.slug }));
 }
 
 export async function generateMetadata({
   params,
-}: {
-  params: Promise<{ section: string }>;
-}): Promise<Metadata> {
+}: SectionProps): Promise<Metadata> {
   const { section } = await params;
   const card = findCard(section);
   return card ? wrappedMetadata(card) : {};
 }
 
-export default async function Wrapped2026SectionPage({
-  params,
-}: {
-  params: Promise<{ section: string }>;
-}) {
+export default async function Wrapped2026SectionPage({ params }: SectionProps) {
   const { section } = await params;
   const card = findCard(section);
-  if (!(card && card.anchor)) {
+  if (!card?.anchor) {
     notFound();
   }
   return (

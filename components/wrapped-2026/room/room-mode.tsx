@@ -2,8 +2,10 @@
 
 import "./styles/stage.css";
 import "./styles/bar.css";
+import "./styles/hint.css";
 import "./styles/card.css";
 import "./styles/tray.css";
+import "./styles/fallback.css";
 import "./styles/phones.css";
 import "./styles/figures.css";
 import "./styles/live.css";
@@ -15,24 +17,25 @@ import { roomItems } from "./items";
 import { livePick } from "./live";
 import type { Arrival } from "./mini-bridge";
 import { Card, Done } from "./mode/card";
-import { useCardInsets, useEscape } from "./mode/hooks";
 import { LiveAsk, LiveCover, ToastNote } from "./mode/live-ui";
 import { Meter } from "./mode/meter";
 import { Hint, Standby, Tray } from "./mode/panels";
 import {
-  type LiveNow,
+  clearFound,
   readFigures,
   readFound,
-  STORE,
-  STORE_FIGURES,
-  STORE_SOUND,
-  type Status,
-  type Toast,
-  tagFor,
-} from "./mode/state";
+  readSound,
+  saveFigures,
+  saveFound,
+  saveSound,
+} from "./mode/saved";
+import { tagFor } from "./mode/tags";
+import type { LiveNow, Status, Toast } from "./mode/types";
+import { useCardInsets } from "./mode/use-card-insets";
+import { useEscape } from "./mode/use-escape";
 import { useLiveEvents } from "./mode/use-live-events";
 import { useRoomScene } from "./mode/use-room-scene";
-import type { RoomHandle } from "./scene";
+import type { RoomHandle } from "./scene/core/types";
 import { createSound, type Sound } from "./scene/sound";
 
 /* The room's interface: the way out, the counter, the tray of finds, the
@@ -94,7 +97,7 @@ export function RoomMode({
     const figs = readFigures();
     figuresRef.current = figs;
     setFigures(figs);
-    setSound(window.localStorage.getItem(STORE_SOUND) !== "off");
+    setSound(readSound());
     audio.current = createSound();
     stage.current?.focus({ preventScroll: true });
     return () => audio.current?.dispose();
@@ -119,12 +122,8 @@ export function RoomMode({
       foundRef.current = next;
       setFound(next);
       setFresh(id);
-      try {
-        window.localStorage.setItem(STORE, JSON.stringify(next));
-      } catch {
-        // Private windows may refuse; the count still works for this visit
-      }
-      handle.current?.setFound(next);
+      saveFound(next);
+      handle.current?.redraw();
       if (next.length === ids.size) {
         setDone(true);
         audio.current?.fanfare();
@@ -147,11 +146,7 @@ export function RoomMode({
     figuresRef.current = next;
     setFigures(next);
     setTouched(true);
-    try {
-      window.localStorage.setItem(STORE_FIGURES, JSON.stringify(next));
-    } catch {
-      // Private windows may refuse; the count still works for this visit
-    }
+    saveFigures(next);
     handle.current?.setFigures(next, true);
     if (next.length >= FIGURE_COUNT) {
       audio.current?.fanfare();
@@ -203,7 +198,6 @@ export function RoomMode({
     stage,
     handle,
     audio,
-    foundRef,
     figuresRef,
     readyRef,
     collect,
@@ -264,21 +258,13 @@ export function RoomMode({
     setFound([]);
     setDone(false);
     putBack();
-    handle.current?.setFound([]);
-    try {
-      window.localStorage.removeItem(STORE);
-    } catch {
-      // Nothing was saved, so there is nothing to clear
-    }
+    handle.current?.redraw();
+    clearFound();
   };
 
   const toggleSound = () => {
     setSound((on) => {
-      try {
-        window.localStorage.setItem(STORE_SOUND, on ? "off" : "on");
-      } catch {
-        // The switch still works for this visit
-      }
+      saveSound(!on);
       return !on;
     });
   };

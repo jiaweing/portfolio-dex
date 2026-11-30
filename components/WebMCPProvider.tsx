@@ -3,6 +3,25 @@
 import { useEffect } from "react";
 import profileData from "@/data/profile.json";
 
+// A tool that lists up to `limit` (default 20) items from an /api/mcp route
+function listTool(name: string, description: string, endpoint: string) {
+  return {
+    name,
+    description,
+    inputSchema: {
+      type: "object",
+      properties: {
+        limit: { type: "number", description: "Max results" },
+      },
+    },
+    execute: async ({ limit = 20 }: { limit?: number }) => {
+      const res = await fetch(endpoint);
+      const data = await res.json();
+      return data.slice(0, limit);
+    },
+  };
+}
+
 export function WebMCPProvider() {
   useEffect(() => {
     if (!("modelContext" in navigator)) return;
@@ -26,37 +45,21 @@ export function WebMCPProvider() {
       },
     });
 
-    mc.registerTool({
-      name: "list_projects",
-      description: "List projects from Jia Wei Ng's portfolio",
-      inputSchema: {
-        type: "object",
-        properties: {
-          limit: { type: "number", description: "Max results" },
-        },
-      },
-      execute: async ({ limit = 20 }: { limit?: number }) => {
-        const res = await fetch("/api/mcp/projects");
-        const data = await res.json();
-        return data.slice(0, limit);
-      },
-    });
+    mc.registerTool(
+      listTool(
+        "list_projects",
+        "List projects from Jia Wei Ng's portfolio",
+        "/api/mcp/projects"
+      )
+    );
 
-    mc.registerTool({
-      name: "list_blog_posts",
-      description: "List recent blog posts from Jia Wei Ng's blog",
-      inputSchema: {
-        type: "object",
-        properties: {
-          limit: { type: "number", description: "Max results" },
-        },
-      },
-      execute: async ({ limit = 20 }: { limit?: number }) => {
-        const res = await fetch("/api/mcp/blog");
-        const data = await res.json();
-        return data.slice(0, limit);
-      },
-    });
+    mc.registerTool(
+      listTool(
+        "list_blog_posts",
+        "List recent blog posts from Jia Wei Ng's blog",
+        "/api/mcp/blog"
+      )
+    );
   }, []);
 
   return null;

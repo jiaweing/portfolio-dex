@@ -14,7 +14,7 @@ import {
   type Scene,
   Vector3,
 } from "three";
-import { hash, TAU } from "./util";
+import { hash, TAU } from "@/lib/math";
 
 /* ---------- The loud parts ---------- */
 

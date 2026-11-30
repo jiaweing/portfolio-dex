@@ -1,14 +1,14 @@
 import { getBlogPosts } from "@/lib/content";
+import { publicBaseUrl } from "@/lib/metadata";
 
 export const revalidate = 3600;
 
 export async function GET() {
-  const baseUrl = process.env.NEXT_PUBLIC_BASE_URL || "https://jiaweing.com";
   const posts = await getBlogPosts();
 
   const items = posts
     .map((post) => {
-      const postUrl = `${baseUrl}/blog/${post.slug}`;
+      const postUrl = `${publicBaseUrl}/blog/${post.slug}`;
       const pubDate = post.date ? new Date(post.date).toUTCString() : "";
       const description = post.description
         ? `<![CDATA[${post.description}]]>`
@@ -33,10 +33,10 @@ export async function GET() {
 <rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
   <channel>
     <title>Blog</title>
-    <link>${baseUrl}/blog</link>
+    <link>${publicBaseUrl}/blog</link>
     <description>Thoughts on software engineering, design, and technology.</description>
     <language>en-us</language>
-    <atom:link href="${baseUrl}/feed.xml" rel="self" type="application/rss+xml"/>
+    <atom:link href="${publicBaseUrl}/feed.xml" rel="self" type="application/rss+xml"/>
     <lastBuildDate>${new Date().toUTCString()}</lastBuildDate>
     ${items}
   </channel>

@@ -1,0 +1,16 @@
+/* Sileo toast tokens: the dark icon tone and the bottom offset that keeps
+   mobile toasts above the bottom bar. */
+.dark [data-sileo-icon] {
+  --sileo-tone: #171717;
+  --sileo-tone-bg: transparent;
+}
+
+:root {
+  --sileo-mobile-bottom-offset: 0px;
+}
+
+@media (max-width: 1023px) {
+  :root {
+    --sileo-mobile-bottom-offset: calc(6rem + env(safe-area-inset-bottom, 0px));
+  }
+}

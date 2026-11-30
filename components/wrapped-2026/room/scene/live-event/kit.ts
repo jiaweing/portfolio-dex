@@ -38,7 +38,7 @@ export interface Cue extends LiveBeat {
   at: number;
 }
 
-/** One event: what createLive needs to run it */
+/** One event: what createLiveEvents needs to run it */
 export interface LiveShow {
   /** What is called out and heard, in order */
   cues: Cue[];
@@ -52,7 +52,7 @@ export interface LiveShow {
   end: (time: number) => void;
 }
 
-/** What createLive makes once and every event uses */
+/** What createLiveEvents makes once and every event uses */
 export interface LiveKit {
   s: LiveStage;
   paper: Paper;

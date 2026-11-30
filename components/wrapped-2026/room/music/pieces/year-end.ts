@@ -1,20 +1,21 @@
 /* The pieces for the end of the year: Christmas, Halloween and New Year. */
 
 import {
-  type Chord,
+  barClock,
   type Composer,
   chance,
   chord,
+  cycle,
   figure,
+  figureNotes,
   HARMONIC_MINOR,
-  jitter,
   LYDIAN,
   MAJOR,
-  pcs,
+  melodyNotes,
+  oddSection,
   pick,
   scale,
   sectionMelody,
-  snap,
   spread,
 } from "./theory";
 
@@ -52,8 +53,8 @@ export const christmas: Composer = (k) => {
     level: 1.15,
     beats: 3,
     bar(i, t) {
-      const c = prog[i % prog.length] as Chord;
-      const at = (beat: number) => t + beat * b + jitter(r);
+      const c = cycle(prog, i);
+      const at = barClock(r, t, b);
       if (i % 8 === 0) {
         melody = sectionMelody(r, 3, 2, 0.3, major.length);
         fig = figure(r, 6, 8, 0.15);
@@ -78,20 +79,14 @@ export const christmas: Composer = (k) => {
       }
 
       const tones = spread(c, 12, 24);
-      fig.forEach((ix, p) => {
-        if (ix === null) {
-          return;
-        }
-        const m = tones[ix];
-        if (m !== undefined) {
-          k.bell(cel, at(p / 2), m, {
-            ratio: 4,
-            index: 1.1,
-            decay: 1.3,
-            gain: p === 0 ? 0.036 : 0.026,
-          });
-        }
-      });
+      for (const { p, m } of figureNotes(fig, tones)) {
+        k.bell(cel, at(p / 2), m, {
+          ratio: 4,
+          index: 1.1,
+          decay: 1.3,
+          gain: p === 0 ? 0.036 : 0.026,
+        });
+      }
 
       for (let beat = 0; beat < 3; beat++) {
         k.jingle(bells, at(beat), beat === 0 ? 0.32 : 0.16 + r() * 0.08);
@@ -104,20 +99,15 @@ export const christmas: Composer = (k) => {
         }
       }
 
-      if (Math.floor(i / 8) % 2 === 1) {
+      if (oddSection(i)) {
         const sc = i % 8 === 0 || i % 8 === 2 ? lydian : major;
-        const set = pcs(c);
-        for (const n of melody(i % 8)) {
-          const idx = n.at % 1 === 0 ? snap(sc, n.idx, set) : n.idx;
-          const m = sc[idx];
-          if (m !== undefined) {
-            k.bell(lead, at(n.at), m, {
-              ratio: 4,
-              index: 0.9,
-              decay: 1.9,
-              gain: 0.05,
-            });
-          }
+        for (const n of melodyNotes(melody(i % 8), sc, c)) {
+          k.bell(lead, at(n.at), n.m, {
+            ratio: 4,
+            index: 0.9,
+            decay: 1.9,
+            gain: 0.05,
+          });
         }
       }
     },
@@ -167,9 +157,9 @@ export const halloween: Composer = (k, t0) => {
     level: 1.1,
     beats: 3,
     bar(i, t) {
-      const c = prog[i % prog.length] as Chord;
+      const c = cycle(prog, i);
       // A music box that is not quite in time, or quite in tune
-      const at = (beat: number) => t + beat * b + jitter(r, 0.04);
+      const at = barClock(r, t, b, 0.04);
       if (i % 8 === 0) {
         melody = sectionMelody(r, 3, 2, 0.42, sc.length);
         fig = figure(r, 6, 6, 0.12);
@@ -204,25 +194,17 @@ export const halloween: Composer = (k, t0) => {
           cents: (r() - 0.5) * 22,
         });
 
-      const melodic = Math.floor(i / 8) % 2 === 1;
+      const melodic = oddSection(i);
       const tones = spread(c, 24, 36).filter((m) => m < 98);
-      fig.forEach((ix, p) => {
-        if (ix === null || (melodic && p % 2 === 1)) {
-          return;
-        }
-        const m = tones[ix];
-        if (m !== undefined) {
+      for (const { p, m } of figureNotes(fig, tones)) {
+        // Under the melody, only the figure's on-beat notes
+        if (!(melodic && p % 2 === 1)) {
           box2(m, at(p / 2), melodic ? 0.018 : 0.03);
         }
-      });
+      }
       if (melodic) {
-        const set = pcs(c);
-        for (const n of melody(i % 8)) {
-          const idx = n.at % 1 === 0 ? snap(sc, n.idx, set) : n.idx;
-          const m = sc[idx];
-          if (m !== undefined) {
-            box2(m, at(n.at), 0.04);
-          }
+        for (const n of melodyNotes(melody(i % 8), sc, c)) {
+          box2(n.m, at(n.at), 0.04);
         }
       }
 
@@ -278,8 +260,8 @@ export const newyear: Composer = (k) => {
     level: 0.85,
     beats: 4,
     bar(i, t) {
-      const c = prog[i % prog.length] as Chord;
-      const at = (bt: number) => t + bt * b + jitter(r, 0.006);
+      const c = cycle(prog, i);
+      const at = barClock(r, t, b, 0.006);
       if (i % 8 === 0) {
         shape = pick(r, shapes);
         walk = figure(r, 16, 8, 0);

@@ -4,15 +4,15 @@ import { Gamepad2, Layers, WalletCards } from "lucide-react";
 import { MemoryGame } from "@/components/MemoryGame";
 import { ProjectsCardStack } from "@/components/ProjectsCardStack";
 import { ProjectsGallery } from "@/components/ProjectsGallery";
+import type {
+  ProjectListProps,
+  ProjectWithBlocks,
+} from "@/components/projects/project-list";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import type { Block } from "@/lib/blocks";
-import type { Project } from "@/lib/content";
 
-interface ProjectsViewProps {
-  projects: (Project & { blocks: Block[] })[];
-}
-
-export function ProjectsView({ projects }: ProjectsViewProps) {
+export function ProjectsView({
+  projects,
+}: ProjectListProps<ProjectWithBlocks>) {
   return (
     <div className="relative min-h-screen w-full">
       <Tabs className="w-full" defaultValue="gallery">

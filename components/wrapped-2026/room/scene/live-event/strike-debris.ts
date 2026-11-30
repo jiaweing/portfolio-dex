@@ -1,9 +1,10 @@
 import { Quaternion, Vector3 } from "three";
+import { hash } from "@/lib/math";
 import { INK } from "../kit";
 import { anyWay, type Cloud } from "./fx";
 import { SHIELD } from "./models";
 import { BLAST, BREAK, EMBERS, SHELL } from "./strike-plan";
-import { hash, ramp } from "./util";
+import { ramp } from "./timing";
 
 /* What is left lying about in the meteor storm: the panes of the shield
    when it breaks, and the embers that come down after the blast. */

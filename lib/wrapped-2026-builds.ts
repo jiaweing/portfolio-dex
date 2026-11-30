@@ -1,5 +1,4 @@
-// The standout builds of 2026 for /2026, split out of lib/wrapped-2026-data.ts,
-// which re-exports them under the same names.
+// The standout builds of 2026 for /2026: the Build shape and the list.
 
 export interface Build {
   id: string;

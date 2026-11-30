@@ -2,8 +2,7 @@
 
 import { useSyncExternalStore } from "react";
 import { isSeason, type Season } from "@/lib/seasons";
-
-export { isSeason, type Season } from "@/lib/seasons";
+import { createStoredValue } from "@/lib/stored-value";
 
 export type EggId =
   | "konami"
@@ -208,40 +207,24 @@ const REWARD = "UllVMTA=";
 export const REWARD_URL = "https://ryuhq.com";
 export const getRewardCode = () => atob(REWARD);
 
-const STORAGE_KEY = "easter-eggs:v1";
-const CHANGE_EVENT = "easterEggsChange";
-
-let cache: EggId[] | null = null;
-
-function read(): EggId[] {
-  if (cache) return cache;
-  try {
-    const raw = localStorage.getItem(STORAGE_KEY);
+const foundEggs = createStoredValue<EggId[]>({
+  key: "easter-eggs:v1",
+  changeEvent: "easterEggsChange",
+  decode: (raw) => {
     const parsed = raw ? (JSON.parse(raw) as EggId[]) : [];
     const valid = new Set(EGGS.map((e) => e.id));
-    cache = parsed.filter((id) => valid.has(id));
-  } catch {
-    cache = [];
-  }
-  return cache;
-}
-
-function write(ids: EggId[]) {
-  cache = ids;
-  try {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(ids));
-  } catch {
-    // Storage blocked, progress lives for this page view only
-  }
-  window.dispatchEvent(new Event(CHANGE_EVENT));
-}
+    return parsed.filter((id) => valid.has(id));
+  },
+  encode: (ids) => JSON.stringify(ids),
+  fallback: () => [],
+});
 
 export function findEgg(id: EggId) {
   if (typeof window === "undefined") return;
-  const current = read();
+  const current = foundEggs.read();
   if (current.includes(id)) return;
   const next = [...current, id];
-  write(next);
+  foundEggs.write(next);
   window.dispatchEvent(
     new CustomEvent(EGG_FOUND_EVENT, {
       detail: { id, count: countCore(next), seasonal: !CORE_IDS.has(id) },
@@ -250,27 +233,13 @@ export function findEgg(id: EggId) {
 }
 
 export function resetEggs() {
-  write([]);
-}
-
-function subscribe(callback: () => void) {
-  const onStorage = (e: StorageEvent) => {
-    if (e.key !== STORAGE_KEY) return;
-    cache = null;
-    callback();
-  };
-  window.addEventListener(CHANGE_EVENT, callback);
-  window.addEventListener("storage", onStorage);
-  return () => {
-    window.removeEventListener(CHANGE_EVENT, callback);
-    window.removeEventListener("storage", onStorage);
-  };
+  foundEggs.write([]);
 }
 
 const EMPTY: EggId[] = [];
 
 export function useFoundEggs(): EggId[] {
-  return useSyncExternalStore(subscribe, read, () => EMPTY);
+  return useSyncExternalStore(foundEggs.subscribe, foundEggs.read, () => EMPTY);
 }
 
 // Calls onHit once `count` triggers land inside `windowMs`

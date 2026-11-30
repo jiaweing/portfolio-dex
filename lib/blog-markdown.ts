@@ -1,5 +1,4 @@
-import type { Block } from "@/lib/blocks";
-import { blockToPlainText } from "@/lib/content";
+import { type Block, blockToPlainText } from "@/lib/blocks";
 
 function renderBlocks(blocks: Block[], depth = 0): string[] {
   const lines: string[] = [];

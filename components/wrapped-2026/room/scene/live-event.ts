@@ -10,8 +10,8 @@ import {
   Quaternion,
   Vector3,
 } from "three";
+import { clamp, DEG, easeInOutCubic, nearestAngle } from "@/lib/math";
 import type { LiveName } from "../live";
-import { easeInOut } from "./kit";
 import { createBackdrop } from "./live-event/backdrop";
 import { createCloud, createRings } from "./live-event/fx";
 import type { Cue, LiveKit, LiveShow, LiveState } from "./live-event/kit";
@@ -21,16 +21,8 @@ import { createProps } from "./live-event/props";
 import { createRift } from "./live-event/rift";
 import { createSouvenirs } from "./live-event/souvenirs";
 import { createStrike } from "./live-event/strike";
+import { DUR, knock, OUTRO, WARN } from "./live-event/timing";
 import type { LiveFx, LiveStage } from "./live-event/types";
-import {
-  clamp,
-  DEG,
-  DUR,
-  knock,
-  nearest,
-  OUTRO,
-  WARN,
-} from "./live-event/util";
 
 /* The live events: now and then, for someone who has left the room open a
    good while, or who asks for one, something big happens once and is gone.
@@ -49,8 +41,6 @@ import {
    takes the camera for about twenty seconds of hard cuts, and then hands it
    back with everything exactly where it was. Nothing here is made until the
    first event plays or a souvenir has to be shown. */
-
-export type { LiveFx, LiveStage } from "./live-event/types";
 
 const ALARM = new Color(0.9, 0.12, 0.1);
 const WHITE = new Color(1, 1, 1);
@@ -71,7 +61,7 @@ function axes(az: number, el: number, r: Vector3, u: Vector3, d: Vector3) {
 
 /* ---------- Running them ---------- */
 
-export function createLive(s: LiveStage) {
+export function createLiveEvents(s: LiveStage) {
   const fx: LiveFx = {
     light: 1,
     night: null,
@@ -144,7 +134,7 @@ export function createLive(s: LiveStage) {
         st.run.shot = shot;
         fx.cut = true;
       }
-      s.goal.az = nearest(az, s.goal.az);
+      s.goal.az = nearestAngle(az, s.goal.az);
       s.goal.el = elDeg * DEG;
       s.goal.size = size;
       s.goal.target.set(x, y, z);
@@ -375,7 +365,7 @@ export function createLive(s: LiveStage) {
       }
       lastT = T;
       lastOut = out;
-      fade = 1 - easeInOut(out);
+      fade = 1 - easeInOutCubic(out);
       painted = false;
       flashed = 0;
       lamp.intensity = 0;
@@ -412,10 +402,10 @@ export function createLive(s: LiveStage) {
       }
       showOf(run.name).late?.(lastT, lastOut);
       if (lastOut > 0) {
-        k.props.settle(easeInOut(lastOut));
+        k.props.settle(easeInOutCubic(lastOut));
       }
     },
   };
 }
 
-export type Live = ReturnType<typeof createLive>;
+export type Live = ReturnType<typeof createLiveEvents>;

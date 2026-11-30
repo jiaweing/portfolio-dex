@@ -1,0 +1,25 @@
+/* ---------- The dotted paper strip ---------- */
+
+/* The footer and the phone bottom bar are printed on the same strip as the
+   Wrapped bar at the top of the page: halftone dots on cream paper in the
+   body face, ink paper with pale dots at night. */
+body.u26-chrome [data-site-chrome="footer"],
+body.u26-chrome [data-site-chrome="mobile-nav-row"] {
+  color: var(--u26c-fg);
+  font-family: var(--u26c-body);
+  background-color: var(--u26c-paper);
+  background-image: radial-gradient(
+    color-mix(in oklch, var(--u26c-ink) 14%, transparent) 1.3px,
+    transparent 1.6px
+  );
+  background-size: 14px 14px;
+}
+
+.dark body.u26-chrome [data-site-chrome="footer"],
+.dark body.u26-chrome [data-site-chrome="mobile-nav-row"] {
+  background-color: var(--u26c-ink);
+  background-image: radial-gradient(
+    color-mix(in oklch, var(--u26c-paper) 12%, transparent) 1.3px,
+    transparent 1.6px
+  );
+}

@@ -2,10 +2,6 @@
 // (contributions, blog posts, social growth) are read in app/2026/page.tsx.
 // Static numbers below were checked on 27 Nov 2026.
 
-import { BUILDS as BUILDS_LIST, type Build } from "./wrapped-2026-builds";
-
-export type { Build } from "./wrapped-2026-builds";
-
 export const HOOK = {
   applied: 4100,
   interviews: 0,
@@ -195,8 +191,6 @@ export const FIRSTS = [
   "graduated",
 ] as const;
 
-export const BUILDS: Build[] = BUILDS_LIST;
-
 export const RYU_APPS = [
   "activity",
   "agent-status",
@@ -286,6 +280,19 @@ export const THREADS = {
   likes: 7545,
   href: "https://www.threads.com/@jiaweihq",
 };
+
+/** The channels the page charts, in order. Twitch is left out: its scraped
+    follower count jumps to a flat 6,000 in August, which is a scraper
+    glitch, not growth. */
+export const CHANNELS = [
+  "youtube",
+  "threads",
+  "x",
+  "instagram",
+  "tiktok",
+] as const;
+
+export type Channel = (typeof CHANNELS)[number];
 
 export const SOCIAL_LINKS = {
   youtube: "https://youtube.com/@jiaweihq",

@@ -3,6 +3,26 @@ import type { NextRequest } from "next/server";
 
 export const runtime = "edge";
 
+const BRACKET_LINE = "2px solid rgba(255,255,255,0.4)";
+
+// An L bracket 48px in from each corner, drawn on its two outer sides
+const CORNER_BRACKETS = [
+  { left: 48, top: 48, borderLeft: BRACKET_LINE, borderTop: BRACKET_LINE },
+  { right: 48, top: 48, borderRight: BRACKET_LINE, borderTop: BRACKET_LINE },
+  {
+    left: 48,
+    bottom: 48,
+    borderLeft: BRACKET_LINE,
+    borderBottom: BRACKET_LINE,
+  },
+  {
+    right: 48,
+    bottom: 48,
+    borderRight: BRACKET_LINE,
+    borderBottom: BRACKET_LINE,
+  },
+];
+
 export async function GET(request: NextRequest) {
   try {
     const { searchParams } = new URL(request.url);
@@ -89,54 +109,13 @@ export async function GET(request: NextRequest) {
           />
         ))}
 
-        {/* top-left corner bracket */}
-        <div
-          style={{
-            position: "absolute",
-            left: 48,
-            top: 48,
-            width: 32,
-            height: 32,
-            borderLeft: "2px solid rgba(255,255,255,0.4)",
-            borderTop: "2px solid rgba(255,255,255,0.4)",
-          }}
-        />
-        {/* top-right corner bracket */}
-        <div
-          style={{
-            position: "absolute",
-            right: 48,
-            top: 48,
-            width: 32,
-            height: 32,
-            borderRight: "2px solid rgba(255,255,255,0.4)",
-            borderTop: "2px solid rgba(255,255,255,0.4)",
-          }}
-        />
-        {/* bottom-left corner bracket */}
-        <div
-          style={{
-            position: "absolute",
-            left: 48,
-            bottom: 48,
-            width: 32,
-            height: 32,
-            borderLeft: "2px solid rgba(255,255,255,0.4)",
-            borderBottom: "2px solid rgba(255,255,255,0.4)",
-          }}
-        />
-        {/* bottom-right corner bracket */}
-        <div
-          style={{
-            position: "absolute",
-            right: 48,
-            bottom: 48,
-            width: 32,
-            height: 32,
-            borderRight: "2px solid rgba(255,255,255,0.4)",
-            borderBottom: "2px solid rgba(255,255,255,0.4)",
-          }}
-        />
+        {/* corner brackets */}
+        {CORNER_BRACKETS.map((corner, i) => (
+          <div
+            key={i}
+            style={{ position: "absolute", width: 32, height: 32, ...corner }}
+          />
+        ))}
 
         {/* content */}
         <div

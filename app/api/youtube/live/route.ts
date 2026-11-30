@@ -1,21 +1,13 @@
 import { NextResponse } from "next/server";
+import {
+  type LiveCheck,
+  type LiveStatus,
+  NOT_LIVE,
+  OFFLINE_STATUS,
+  type VideoMeta,
+} from "@/lib/youtube-live";
 
 export const revalidate = 60;
-
-interface VideoMeta {
-  videoId: string;
-  title: string | null;
-  channelName: string | null;
-}
-
-interface LiveResult {
-  isLive: boolean;
-  videoId: string | null;
-  title: string | null;
-  channelName: string | null;
-  startedAt: string | null;
-  latestReplay: VideoMeta | null;
-}
 
 const CACHE_HEADERS = {
   "Cache-Control": "public, s-maxage=60, stale-while-revalidate=120",
@@ -28,25 +20,7 @@ const API_KEY = process.env.YOUTUBE_API_KEY;
 const UA =
   "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36";
 
-type LiveCheckResult = {
-  isLive: boolean;
-  videoId: string | null;
-  title: string | null;
-  channelName: string | null;
-  startedAt: string | null;
-};
-
-const NOT_LIVE: LiveCheckResult = {
-  isLive: false,
-  videoId: null,
-  title: null,
-  channelName: null,
-  startedAt: null,
-};
-
-async function getOEmbed(
-  videoId: string
-): Promise<{ title: string | null; channelName: string | null }> {
+async function getOEmbed(videoId: string): Promise<Omit<VideoMeta, "videoId">> {
   try {
     const res = await fetch(
       `https://www.youtube.com/oembed?url=https://www.youtube.com/watch%3Fv%3D${videoId}&format=json`,
@@ -63,11 +37,11 @@ async function getOEmbed(
   }
 }
 
-// ── YouTube Data API v3 (primary — reliable from datacenter IPs) ──────────────
+// ── YouTube Data API v3 (primary, reliable from datacenter IPs) ──────────────
 // Uses playlistItems.list + videos.list: only 2 quota units per check.
 // Free quota is 10,000 units/day; at 60s revalidate that's ~2,880 units/day.
-async function checkLiveViaAPI(): Promise<LiveCheckResult | null> {
-  if (!API_KEY) return null; // Not configured — fall through to scraping
+async function checkLiveViaAPI(): Promise<LiveCheck | null> {
+  if (!API_KEY) return null; // Not configured, fall through to scraping
 
   try {
     // The uploads playlist ID is the channel ID with UC → UU
@@ -156,9 +130,30 @@ function extractPlayerResponse(html: string): Record<string, unknown> | null {
   }
 }
 
-async function checkVideoPageIsLive(
-  videoId: string
-): Promise<LiveCheckResult & { videoId: string }> {
+// The live stream described by a watch or /live page's player data, or null
+// when it is not this channel's live stream. `videoId` overrides the id the
+// player reports.
+function liveFromPlayer(
+  playerData: Record<string, unknown> | null,
+  videoId?: string
+): LiveCheck | null {
+  const vd = playerData?.videoDetails as Record<string, unknown> | undefined;
+  if (!vd || vd.channelId !== CHANNEL_ID || !vd.isLive) return null;
+
+  const mf = (playerData!.microformat as Record<string, unknown> | undefined)
+    ?.playerMicroformatRenderer as Record<string, unknown> | undefined;
+  const lbd = mf?.liveBroadcastDetails as Record<string, unknown> | undefined;
+
+  return {
+    isLive: true,
+    videoId: videoId ?? (vd.videoId as string),
+    title: (vd.title as string) ?? null,
+    channelName: (vd.author as string) ?? null,
+    startedAt: (lbd?.startTimestamp as string) ?? null,
+  };
+}
+
+async function checkVideoPageIsLive(videoId: string): Promise<LiveCheck> {
   const notLive = { ...NOT_LIVE, videoId };
   try {
     const res = await fetch(`https://www.youtube.com/watch?v=${videoId}`, {
@@ -168,52 +163,43 @@ async function checkVideoPageIsLive(
     if (!res.ok) return notLive;
 
     const html = await res.text();
-    const playerData = extractPlayerResponse(html);
-    if (!playerData) return notLive;
-
-    const vd = playerData.videoDetails as Record<string, unknown> | undefined;
-    if (!vd || vd.channelId !== CHANNEL_ID || !vd.isLive) return notLive;
-
-    const mf = (playerData.microformat as Record<string, unknown> | undefined)
-      ?.playerMicroformatRenderer as Record<string, unknown> | undefined;
-    const lbd = mf?.liveBroadcastDetails as Record<string, unknown> | undefined;
-
-    return {
-      isLive: true,
-      videoId,
-      title: (vd.title as string) ?? null,
-      channelName: (vd.author as string) ?? null,
-      startedAt: (lbd?.startTimestamp as string) ?? null,
-    };
+    return liveFromPlayer(extractPlayerResponse(html), videoId) ?? notLive;
   } catch {
     return notLive;
   }
 }
 
-async function checkLiveViaScraping(): Promise<LiveCheckResult> {
-  try {
-    const res = await fetch(
-      `https://www.youtube.com/feeds/videos.xml?channel_id=${CHANNEL_ID}`,
-      { next: { revalidate: 60 } }
-    );
-    if (!res.ok) return NOT_LIVE;
+// The <entry> bodies of the channel's RSS feed, or null if the fetch fails.
+async function fetchFeedEntries(revalidate: number): Promise<string[] | null> {
+  const res = await fetch(
+    `https://www.youtube.com/feeds/videos.xml?channel_id=${CHANNEL_ID}`,
+    { next: { revalidate } }
+  );
+  if (!res.ok) return null;
 
-    const xml = await res.text();
-    const entries = [...xml.matchAll(/<entry>([\s\S]*?)<\/entry>/g)];
+  const xml = await res.text();
+  return [...xml.matchAll(/<entry>([\s\S]*?)<\/entry>/g)].map((e) => e[1]);
+}
+
+// Text of the first <tag>...</tag> in a feed entry.
+function feedTag(entry: string, tag: string): string | undefined {
+  return entry.match(new RegExp(`<${tag}>([^<]+)</${tag}>`))?.[1];
+}
+
+async function checkLiveViaScraping(): Promise<LiveCheck> {
+  try {
+    const entries = await fetchFeedEntries(60);
+    if (!entries) return NOT_LIVE;
 
     // Pass 1: RSS explicit liveBroadcastContent=live
     for (const entry of entries) {
-      const block = entry[1];
-      const videoIdMatch = block.match(/<yt:videoId>([^<]+)<\/yt:videoId>/);
-      const broadcastMatch = block.match(
-        /<yt:liveBroadcastContent>([^<]+)<\/yt:liveBroadcastContent>/
-      );
-      if (!videoIdMatch) continue;
-      if (broadcastMatch?.[1]?.trim() !== "live") continue;
+      const videoId = feedTag(entry, "yt:videoId");
+      if (!videoId) continue;
+      if (feedTag(entry, "yt:liveBroadcastContent")?.trim() !== "live") {
+        continue;
+      }
 
-      const videoId = videoIdMatch[1];
-      const publishedMatch = block.match(/<published>([^<]+)<\/published>/);
-      const startedAt = publishedMatch?.[1] ?? null;
+      const startedAt = feedTag(entry, "published") ?? null;
       const meta = await getOEmbed(videoId);
       return { isLive: true, videoId, startedAt, ...meta };
     }
@@ -222,7 +208,7 @@ async function checkLiveViaScraping(): Promise<LiveCheckResult> {
     // (handles active streams not yet tagged in RSS)
     const topIds = entries
       .slice(0, 3)
-      .map((e) => e[1].match(/<yt:videoId>([^<]+)<\/yt:videoId>/)?.[1])
+      .map((entry) => feedTag(entry, "yt:videoId"))
       .filter((id): id is string => !!id);
 
     const checks = await Promise.all(topIds.map(checkVideoPageIsLive));
@@ -237,26 +223,8 @@ async function checkLiveViaScraping(): Promise<LiveCheckResult> {
     );
     if (livePage.ok) {
       const liveHtml = await livePage.text();
-      const playerData = extractPlayerResponse(liveHtml);
-      const vd = playerData?.videoDetails as
-        | Record<string, unknown>
-        | undefined;
-      if (vd && vd.channelId === CHANNEL_ID && vd.isLive) {
-        const videoId = vd.videoId as string;
-        const mf = (
-          playerData!.microformat as Record<string, unknown> | undefined
-        )?.playerMicroformatRenderer as Record<string, unknown> | undefined;
-        const lbd = mf?.liveBroadcastDetails as
-          | Record<string, unknown>
-          | undefined;
-        return {
-          isLive: true,
-          videoId,
-          title: (vd.title as string) ?? null,
-          channelName: (vd.author as string) ?? null,
-          startedAt: (lbd?.startTimestamp as string) ?? null,
-        };
-      }
+      const live = liveFromPlayer(extractPlayerResponse(liveHtml));
+      if (live) return live;
     }
 
     return NOT_LIVE;
@@ -265,8 +233,8 @@ async function checkLiveViaScraping(): Promise<LiveCheckResult> {
   }
 }
 
-async function checkLive(): Promise<LiveCheckResult> {
-  // Prefer the YouTube Data API when configured — reliable from datacenter IPs
+async function checkLive(): Promise<LiveCheck> {
+  // Prefer the YouTube Data API when configured: reliable from datacenter IPs
   const apiResult = await checkLiveViaAPI();
   if (apiResult !== null) return apiResult;
 
@@ -276,27 +244,17 @@ async function checkLive(): Promise<LiveCheckResult> {
 
 async function getLatestReplayFromRss(): Promise<VideoMeta | null> {
   try {
-    const res = await fetch(
-      `https://www.youtube.com/feeds/videos.xml?channel_id=${CHANNEL_ID}`,
-      { next: { revalidate: 3600 } }
-    );
-    if (!res.ok) return null;
-
-    const xml = await res.text();
-    const entries = [...xml.matchAll(/<entry>([\s\S]*?)<\/entry>/g)];
+    const entries = await fetchFeedEntries(3600);
+    if (!entries) return null;
 
     for (const entry of entries) {
-      const block = entry[1];
-      const videoIdMatch = block.match(/<yt:videoId>([^<]+)<\/yt:videoId>/);
-      const viewsMatch = block.match(/<media:statistics views="(\d+)"/);
-      const broadcastMatch = block.match(
-        /<yt:liveBroadcastContent>([^<]+)<\/yt:liveBroadcastContent>/
-      );
+      const videoId = feedTag(entry, "yt:videoId");
+      const viewsMatch = entry.match(/<media:statistics views="(\d+)"/);
 
-      if (!videoIdMatch) continue;
-      const videoId = videoIdMatch[1];
+      if (!videoId) continue;
       const views = Number.parseInt(viewsMatch?.[1] ?? "0", 10);
-      const broadcastContent = broadcastMatch?.[1]?.trim() ?? "none";
+      const broadcastContent =
+        feedTag(entry, "yt:liveBroadcastContent")?.trim() ?? "none";
 
       if (broadcastContent === "upcoming" || broadcastContent === "live")
         continue;
@@ -327,7 +285,7 @@ async function getLatestReplayFromStreamsPage(): Promise<VideoMeta | null> {
       if (seen.has(videoId)) continue;
       seen.add(videoId);
       const meta = await getOEmbed(videoId);
-      // oEmbed fails for live/private videos — a successful response means it's a valid replay
+      // oEmbed fails for live/private videos, so a successful response means it's a valid replay
       if (meta.title) return { videoId, ...meta };
     }
     return null;
@@ -346,23 +304,13 @@ export async function GET() {
   try {
     const liveResult = await checkLive();
 
-    const result: LiveResult = {
+    const result: LiveStatus = {
       ...liveResult,
       latestReplay: liveResult.isLive ? null : await getLatestReplay(),
     };
 
     return NextResponse.json(result, { headers: CACHE_HEADERS });
   } catch {
-    return NextResponse.json(
-      {
-        isLive: false,
-        videoId: null,
-        title: null,
-        channelName: null,
-        startedAt: null,
-        latestReplay: null,
-      },
-      { headers: CACHE_HEADERS }
-    );
+    return NextResponse.json(OFFLINE_STATUS, { headers: CACHE_HEADERS });
   }
 }

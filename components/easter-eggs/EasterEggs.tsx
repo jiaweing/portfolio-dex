@@ -1,9 +1,10 @@
 "use client";
 
 import { useReducedMotion } from "framer-motion";
-import dynamic from "next/dynamic";
 import { usePathname } from "next/navigation";
 import { useCallback, useEffect, useState } from "react";
+import { CONFETTI_COLORS, Confetti } from "@/components/confetti";
+import { isNavItemActive } from "@/components/nav-items";
 import {
   EGG_FOUND_EVENT,
   type EggId,
@@ -11,10 +12,9 @@ import {
   OPEN_TRACKER_EVENT,
   TOTAL_EGGS,
 } from "@/lib/easter-eggs";
+import { loadList, saveList, within } from "@/lib/storage";
 import { RewardDialog } from "./EggReward";
 import { EggUnlock, type Unlock } from "./EggUnlock";
-
-const Confetti = dynamic(() => import("react-confetti"), { ssr: false });
 
 const KEY_SEQUENCE = [
   "up",
@@ -42,6 +42,7 @@ const KEY_MAP: Record<string, string> = {
 };
 
 const TOURIST_STOPS = ["/", "/about", "/blog", "/projects", "/books", "/setup"];
+const STOP_SET = new Set(TOURIST_STOPS);
 const VISITED_KEY = "easter-eggs:visited";
 
 const endsWith = (input: string[], seq: string[]) =>
@@ -49,24 +50,16 @@ const endsWith = (input: string[], seq: string[]) =>
   seq.every((step, i) => input[input.length - seq.length + i] === step);
 
 function matchStop(pathname: string) {
-  return TOURIST_STOPS.find((stop) =>
-    stop === "/" ? pathname === "/" : pathname.startsWith(stop)
-  );
+  return TOURIST_STOPS.find((stop) => isNavItemActive(pathname, stop));
 }
 
 function trackVisit(pathname: string) {
   const stop = matchStop(pathname);
   if (!stop) return;
-  try {
-    const visited = new Set<string>(
-      JSON.parse(localStorage.getItem(VISITED_KEY) ?? "[]")
-    );
-    visited.add(stop);
-    localStorage.setItem(VISITED_KEY, JSON.stringify([...visited]));
-    if (TOURIST_STOPS.every((s) => visited.has(s))) findEgg("tourist");
-  } catch {
-    // Storage blocked, skip tracking
-  }
+  const visited = new Set(loadList(VISITED_KEY, within(STOP_SET)));
+  visited.add(stop);
+  saveList(VISITED_KEY, [...visited]);
+  if (TOURIST_STOPS.every((s) => visited.has(s))) findEgg("tourist");
 }
 
 export function EasterEggs() {
@@ -205,7 +198,7 @@ export function EasterEggs() {
       {celebrate && !reducedMotion && (
         <div className="pointer-events-none fixed inset-0 z-[220]">
           <Confetti
-            colors={["#a864fd", "#29cdff", "#78ff44", "#ff718d", "#fdff6a"]}
+            colors={CONFETTI_COLORS}
             confettiSource={small ? source : undefined}
             gravity={small ? 0.3 : 0.1}
             height={size.height}

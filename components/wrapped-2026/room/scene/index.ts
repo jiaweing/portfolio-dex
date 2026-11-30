@@ -5,8 +5,16 @@ import {
   VSMShadowMap,
   WebGLRenderer,
 } from "three";
+import { nearestAngle } from "@/lib/math";
 import { FIGURE_COUNT } from "../figure-ids";
-import { type Actor, buildRoom, type Logos, WINDOW } from "./build";
+import { buildRoom } from "./build";
+import {
+  type Actor,
+  HOME_AZ,
+  HOME_EL,
+  type Logos,
+  WINDOW,
+} from "./builders/base";
 import { createCamera } from "./core/camera";
 import { createChecking } from "./core/checking";
 import { createConfetti } from "./core/confetti";
@@ -14,12 +22,12 @@ import type { Core } from "./core/context";
 import { createFigures } from "./core/figures";
 import { createFinding } from "./core/finding";
 import { createLight } from "./core/light";
-import { createLive } from "./core/live";
+import { createLiveLoader } from "./core/live";
+import { loadLogo } from "./core/logo";
 import { createLoop } from "./core/loop";
 import { createPointer } from "./core/pointer";
 import { createState } from "./core/state";
 import type { RoomHandle, RoomOptions } from "./core/types";
-import { AZ, EL, loadLogo, nearest } from "./core/util";
 import { createMats } from "./kit";
 import { buildOutside } from "./outside";
 import { createScreens } from "./screens";
@@ -30,8 +38,6 @@ import { createScreens } from "./screens";
    `still` set (for people who turn motion off) nothing moves on its own: the
    camera cuts, reactions jump to their end, and a frame is only drawn when
    something changed. */
-
-export type { Box, Pose, RoomHandle, RoomOptions } from "./core/types";
 
 export async function createRoom(o: RoomOptions): Promise<RoomHandle> {
   const { canvas, label, still } = o;
@@ -98,12 +104,6 @@ export async function createRoom(o: RoomOptions): Promise<RoomHandle> {
   c.byId = byId;
   c.paint = paint;
 
-  /* Nothing floats over the things that can be found: spotting them is the
-     game, and the only cue is the glow when the pointer is already on one */
-
-  // biome-ignore lint/correctness/noUnusedVariables: written by setFound, as before the split
-  let found = new Set(o.found);
-
   Object.assign(c, createLight(c));
   Object.assign(c, createConfetti(c));
   Object.assign(c, createCamera(c));
@@ -140,7 +140,7 @@ export async function createRoom(o: RoomOptions): Promise<RoomHandle> {
 
   /* ---------- Live events ---------- */
 
-  Object.assign(c, createLive(c));
+  Object.assign(c, createLiveLoader(c));
   const { loadLive, showSouvenirs } = c;
   showSouvenirs(o.souvenirs ?? []);
 
@@ -184,9 +184,9 @@ export async function createRoom(o: RoomOptions): Promise<RoomHandle> {
     select,
     home() {
       st.selected = null;
-      st.backAz = AZ;
-      goal.az = nearest(AZ, view.az);
-      goal.el = EL;
+      st.backAz = HOME_AZ;
+      goal.az = nearestAngle(HOME_AZ, view.az);
+      goal.el = HOME_EL;
       frame();
       wake();
     },
@@ -212,8 +212,10 @@ export async function createRoom(o: RoomOptions): Promise<RoomHandle> {
       }
       wake();
     },
-    setFound(ids) {
-      found = new Set(ids);
+    redraw() {
+      // Nothing floats over the things that can be found: spotting them is
+      // the game, and the only cue is the glow when the pointer is already
+      // on one. So a new list of finds only needs a fresh frame.
       wake();
     },
     setFigures(ids, fresh = false) {
@@ -230,8 +232,8 @@ export async function createRoom(o: RoomOptions): Promise<RoomHandle> {
         }
         figs.gold.getWorldPosition(aim);
         st.selected = null;
-        goal.az = nearest(AZ + 0.5, view.az);
-        goal.el = EL;
+        goal.az = nearestAngle(HOME_AZ + 0.5, view.az);
+        goal.el = HOME_EL;
         goal.size = Math.min(st.fit, 1.6);
         goal.target.copy(aim).setY(aim.y + 0.12);
       }

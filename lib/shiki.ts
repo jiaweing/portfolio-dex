@@ -1,5 +1,6 @@
 import type { BundledLanguage } from "shiki";
 import { codeToHtml } from "shiki";
+import { type Block, blockToPlainText } from "@/lib/blocks";
 
 // Map code block language names to Shiki lang IDs
 const LANGUAGE_MAP: Partial<Record<string, BundledLanguage>> = {
@@ -84,7 +85,21 @@ function resolveLanguage(lang: string): BundledLanguage | null {
   return LANGUAGE_MAP[lang.toLowerCase()] ?? null;
 }
 
-export async function highlightCode(
+// Dual theme HTML: the .shiki rules in app/styles/shiki.css
+// switch the colours between light and dark.
+function toHtml(code: string, lang: BundledLanguage) {
+  return codeToHtml(code, {
+    lang,
+    themes: {
+      light: "github-light",
+      dark: "github-dark",
+    },
+    defaultColor: false,
+  });
+}
+
+/** Highlighted HTML for a content code block, or null for an unknown language */
+async function highlightCode(
   code: string,
   language: string
 ): Promise<string | null> {
@@ -92,15 +107,41 @@ export async function highlightCode(
   if (!lang) return null;
 
   try {
-    return await codeToHtml(code, {
-      lang,
-      themes: {
-        light: "github-light",
-        dark: "github-dark",
-      },
-      defaultColor: false,
-    });
+    return await toHtml(code, lang);
   } catch {
     return null;
   }
+}
+
+/** Highlighted HTML for a component docs snippet, escaped plain code if that fails */
+export async function highlightSnippet(
+  code: string,
+  lang: "tsx" | "ts" | "bash" | "json"
+): Promise<string> {
+  try {
+    return await toHtml(code, lang);
+  } catch {
+    const escaped = code
+      .replaceAll("&", "&amp;")
+      .replaceAll("<", "&lt;")
+      .replaceAll(">", "&gt;");
+    return `<pre class="shiki"><code>${escaped}</code></pre>`;
+  }
+}
+
+/** Highlighted HTML for each code block that has a known language, by block id */
+export async function highlightCodeBlocks(
+  blocks: Block[]
+): Promise<Record<string, string>> {
+  const highlighted: Record<string, string> = {};
+  await Promise.all(
+    blocks
+      .filter((b) => b.type === "code")
+      .map(async (block) => {
+        const b = block as Extract<typeof block, { type: "code" }>;
+        const html = await highlightCode(blockToPlainText(b), b.code.language);
+        if (html) highlighted[block.id] = html;
+      })
+  );
+  return highlighted;
 }

@@ -1,8 +1,7 @@
 "use client";
 
 import { ChevronDownIcon } from "lucide-react";
-import { usePathname, useRouter, useSearchParams } from "next/navigation";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { type ReactNode, useEffect, useMemo, useRef, useState } from "react";
 import { SeasonalSeparator } from "@/components/seasonal-separator";
 import { Badge } from "@/components/ui/badge";
 import {
@@ -18,6 +17,13 @@ import {
 import { Favicon } from "@/components/ui/Favicon";
 import { Input } from "@/components/ui/input";
 import type { StackItem } from "@/lib/content";
+import { firstColors, matchesSelection, sortedValues } from "@/lib/facets";
+import {
+  toggleListParam,
+  useListParam,
+  useSearchParamInput,
+  useUrlQuery,
+} from "@/lib/url-query";
 import { cn } from "@/lib/utils";
 
 // Map tag color names to Tailwind classes
@@ -37,52 +43,103 @@ const TAG_COLOR_MAP: Record<string, string> = {
   red: "bg-red-100 text-red-700 dark:bg-red-900/40 dark:text-red-300",
 };
 
+/** Tailwind classes for a tag colour name, or the default ones */
+const colorClass = (color: string) =>
+  TAG_COLOR_MAP[color] ?? TAG_COLOR_MAP.default;
+
+function Chip({ color, children }: { color: string; children: ReactNode }) {
+  return (
+    <span
+      className={`inline-flex items-center rounded-sm px-3 py-1 font-medium text-sm leading-relaxed ${colorClass(color)}`}
+    >
+      {children}
+    </span>
+  );
+}
+
+/** A column heading that opens a multi-select filter, or plain text when there is nothing to filter */
+function FilterMenu({
+  label,
+  menuLabel,
+  options,
+  selected,
+  colors,
+  onToggle,
+  onClear,
+}: {
+  label: string;
+  menuLabel: string;
+  options: string[];
+  selected: string[];
+  colors: Record<string, string>;
+  onToggle: (option: string) => void;
+  onClear: () => void;
+}) {
+  return (
+    <div className="flex items-center gap-2">
+      {options.length > 0 && (
+        <DropdownMenu>
+          <DropdownMenuTrigger className="flex items-center gap-1.5 font-semibold leading-relaxed transition-colors hover:text-foreground">
+            {label}
+            {selected.length > 0 && (
+              <Badge
+                className="h-4 rounded-sm px-1.5 text-[10px]"
+                variant="secondary"
+              >
+                {selected.length}
+              </Badge>
+            )}
+            <ChevronDownIcon className="size-3.5" />
+          </DropdownMenuTrigger>
+          <DropdownMenuContent className="max-h-[300px] w-56 overflow-y-auto">
+            <DropdownMenuGroup>
+              <DropdownMenuLabel>{menuLabel}</DropdownMenuLabel>
+              <DropdownMenuSeparator />
+              {options.map((option) => (
+                <DropdownMenuCheckboxItem
+                  checked={selected.includes(option)}
+                  key={option}
+                  onCheckedChange={() => onToggle(option)}
+                  onSelect={(e) => e.preventDefault()}
+                >
+                  <span
+                    className={cn(
+                      "mr-2 h-2 w-2 rounded-full",
+                      colorClass(colors[option])
+                    )}
+                  />
+                  {option}
+                </DropdownMenuCheckboxItem>
+              ))}
+            </DropdownMenuGroup>
+            {selected.length > 0 && (
+              <>
+                <DropdownMenuSeparator />
+                <DropdownMenuItem onClick={onClear}>
+                  Clear filters
+                </DropdownMenuItem>
+              </>
+            )}
+          </DropdownMenuContent>
+        </DropdownMenu>
+      )}
+      {options.length === 0 && label}
+    </div>
+  );
+}
+
 interface StackTableProps {
   items: StackItem[];
 }
 
 export function StackTable({ items }: StackTableProps) {
-  const router = useRouter();
-  const pathname = usePathname();
-  const searchParams = useSearchParams();
-
-  const urlSearch = searchParams.get("search") ?? "";
-  const [inputValue, setInputValue] = useState(urlSearch);
+  const { searchParams, updateQuery } = useUrlQuery();
+  const {
+    urlSearch: search,
+    inputValue,
+    setInputValue,
+  } = useSearchParamInput(searchParams, updateQuery);
   const [isSearchFocused, setIsSearchFocused] = useState(false);
-  const debounceRef = useRef<NodeJS.Timeout | null>(null);
-
-  // Sync input with URL on popstate (back/forward navigation)
-  useEffect(() => {
-    setInputValue(urlSearch);
-  }, [urlSearch]);
-
-  // Debounce URL updates
-  useEffect(() => {
-    if (debounceRef.current) {
-      clearTimeout(debounceRef.current);
-    }
-
-    debounceRef.current = setTimeout(() => {
-      if (inputValue !== urlSearch) {
-        const params = new URLSearchParams(searchParams.toString());
-        if (inputValue.trim().length > 0) {
-          params.set("search", inputValue);
-        } else {
-          params.delete("search");
-        }
-        const query = params.toString();
-        router.replace(query ? `${pathname}?${query}` : pathname, {
-          scroll: false,
-        });
-      }
-    }, 300);
-
-    return () => {
-      if (debounceRef.current) {
-        clearTimeout(debounceRef.current);
-      }
-    };
-  }, [inputValue, urlSearch, searchParams, router, pathname]);
 
   const headerRef = useRef<HTMLTableSectionElement>(null);
   const [headerHeight, setHeaderHeight] = useState(0);
@@ -94,72 +151,39 @@ export function StackTable({ items }: StackTableProps) {
     return () => observer.disconnect();
   }, []);
 
-  const search = urlSearch;
-  const selectedCategories = useMemo(() => {
-    const categories = searchParams.get("categories");
-    if (!categories) {
-      return [];
-    }
+  const selectedCategories = useListParam(searchParams, "categories");
+  const selectedPlatforms = useListParam(searchParams, "platforms");
 
-    return categories
-      .split(",")
-      .map((cat) => cat.trim())
-      .filter(Boolean);
-  }, [searchParams]);
+  const allCategories = useMemo(
+    () => sortedValues(items, (item) => (item.category ? [item.category] : [])),
+    [items]
+  );
 
-  const selectedPlatforms = useMemo(() => {
-    const platforms = searchParams.get("platforms");
-    if (!platforms) {
-      return [];
-    }
+  const allPlatforms = useMemo(
+    () =>
+      sortedValues(items, (item) =>
+        item.platforms.map((platform) => platform.name)
+      ),
+    [items]
+  );
 
-    return platforms
-      .split(",")
-      .map((plat) => plat.trim())
-      .filter(Boolean);
-  }, [searchParams]);
+  const categoryColors = useMemo(
+    () =>
+      firstColors(items, (item) =>
+        item.category ? [[item.category, item.categoryColor] as const] : []
+      ),
+    [items]
+  );
 
-  const allCategories = useMemo(() => {
-    const categories = new Set<string>();
-    for (const item of items) {
-      if (item.category) {
-        categories.add(item.category);
-      }
-    }
-    return [...categories].sort((a, b) => a.localeCompare(b));
-  }, [items]);
-
-  const allPlatforms = useMemo(() => {
-    const platforms = new Set<string>();
-    for (const item of items) {
-      for (const platform of item.platforms) {
-        platforms.add(platform.name);
-      }
-    }
-    return [...platforms].sort((a, b) => a.localeCompare(b));
-  }, [items]);
-
-  const categoryColors = useMemo(() => {
-    const colorMap: Record<string, string> = {};
-    for (const item of items) {
-      if (item.category && item.categoryColor && !colorMap[item.category]) {
-        colorMap[item.category] = item.categoryColor;
-      }
-    }
-    return colorMap;
-  }, [items]);
-
-  const platformColors = useMemo(() => {
-    const colorMap: Record<string, string> = {};
-    for (const item of items) {
-      for (const platform of item.platforms) {
-        if (platform.color && !colorMap[platform.name]) {
-          colorMap[platform.name] = platform.color;
-        }
-      }
-    }
-    return colorMap;
-  }, [items]);
+  const platformColors = useMemo(
+    () =>
+      firstColors(items, (item) =>
+        item.platforms.map(
+          (platform) => [platform.name, platform.color] as const
+        )
+      ),
+    [items]
+  );
 
   const filteredItems = useMemo(() => {
     const normalizedSearch = search.trim().toLowerCase();
@@ -174,68 +198,36 @@ export function StackTable({ items }: StackTableProps) {
           plat.name.toLowerCase().includes(normalizedSearch)
         );
 
-      const matchesCategories =
-        selectedCategories.length === 0 ||
-        selectedCategories.some((selectedCat) => item.category === selectedCat);
+      const matchesCategories = matchesSelection(
+        selectedCategories,
+        (selectedCat) => item.category === selectedCat
+      );
 
-      const matchesPlatforms =
-        selectedPlatforms.length === 0 ||
-        selectedPlatforms.some((selectedPlat) =>
+      const matchesPlatforms = matchesSelection(
+        selectedPlatforms,
+        (selectedPlat) =>
           item.platforms.some((plat) => plat.name === selectedPlat)
-        );
+      );
 
       return matchesSearch && matchesCategories && matchesPlatforms;
     });
   }, [items, search, selectedCategories, selectedPlatforms]);
 
-  const toggleCategory = (category: string) => {
-    const nextCategories = selectedCategories.includes(category)
-      ? selectedCategories.filter((value) => value !== category)
-      : [...selectedCategories, category];
+  const toggleCategory = (category: string) =>
+    updateQuery((params) =>
+      toggleListParam(params, "categories", selectedCategories, category)
+    );
 
-    const params = new URLSearchParams(searchParams.toString());
-    if (nextCategories.length > 0) {
-      params.set("categories", nextCategories.join(","));
-    } else {
+  const togglePlatform = (platform: string) =>
+    updateQuery((params) =>
+      toggleListParam(params, "platforms", selectedPlatforms, platform)
+    );
+
+  const clearFilters = () =>
+    updateQuery((params) => {
       params.delete("categories");
-    }
-
-    const query = params.toString();
-    router.replace(query ? `${pathname}?${query}` : pathname, {
-      scroll: false,
-    });
-  };
-
-  const togglePlatform = (platform: string) => {
-    const nextPlatforms = selectedPlatforms.includes(platform)
-      ? selectedPlatforms.filter((value) => value !== platform)
-      : [...selectedPlatforms, platform];
-
-    const params = new URLSearchParams(searchParams.toString());
-    if (nextPlatforms.length > 0) {
-      params.set("platforms", nextPlatforms.join(","));
-    } else {
       params.delete("platforms");
-    }
-
-    const query = params.toString();
-    router.replace(query ? `${pathname}?${query}` : pathname, {
-      scroll: false,
     });
-  };
-
-  const clearFilters = () => {
-    const params = new URLSearchParams(searchParams.toString());
-    params.delete("categories");
-    params.delete("platforms");
-    const query = params.toString();
-    router.replace(query ? `${pathname}?${query}` : pathname, {
-      scroll: false,
-    });
-  };
-
-  const hasActiveFilters =
-    selectedCategories.length > 0 || selectedPlatforms.length > 0;
 
   if (items.length === 0) {
     return (
@@ -271,118 +263,26 @@ export function StackTable({ items }: StackTableProps) {
                     Description
                   </th>
                   <th className="w-[350px] px-4 py-2.5 font-semibold">
-                    <div className="flex items-center gap-2">
-                      {allCategories.length > 0 && (
-                        <DropdownMenu>
-                          <DropdownMenuTrigger className="flex items-center gap-1.5 font-semibold leading-relaxed transition-colors hover:text-foreground">
-                            Category
-                            {selectedCategories.length > 0 && (
-                              <Badge
-                                className="h-4 rounded-sm px-1.5 text-[10px]"
-                                variant="secondary"
-                              >
-                                {selectedCategories.length}
-                              </Badge>
-                            )}
-                            <ChevronDownIcon className="size-3.5" />
-                          </DropdownMenuTrigger>
-                          <DropdownMenuContent className="max-h-[300px] w-56 overflow-y-auto">
-                            <DropdownMenuGroup>
-                              <DropdownMenuLabel>
-                                Filter by Category
-                              </DropdownMenuLabel>
-                              <DropdownMenuSeparator />
-                              {allCategories.map((category) => (
-                                <DropdownMenuCheckboxItem
-                                  checked={selectedCategories.includes(
-                                    category
-                                  )}
-                                  key={category}
-                                  onCheckedChange={() =>
-                                    toggleCategory(category)
-                                  }
-                                  onSelect={(e) => e.preventDefault()}
-                                >
-                                  <span
-                                    className={cn(
-                                      "mr-2 h-2 w-2 rounded-full",
-                                      TAG_COLOR_MAP[categoryColors[category]] ??
-                                        TAG_COLOR_MAP.default
-                                    )}
-                                  />
-                                  {category}
-                                </DropdownMenuCheckboxItem>
-                              ))}
-                            </DropdownMenuGroup>
-                            {selectedCategories.length > 0 && (
-                              <>
-                                <DropdownMenuSeparator />
-                                <DropdownMenuItem onClick={clearFilters}>
-                                  Clear filters
-                                </DropdownMenuItem>
-                              </>
-                            )}
-                          </DropdownMenuContent>
-                        </DropdownMenu>
-                      )}
-                      {allCategories.length === 0 && "Category"}
-                    </div>
+                    <FilterMenu
+                      colors={categoryColors}
+                      label="Category"
+                      menuLabel="Filter by Category"
+                      onClear={clearFilters}
+                      onToggle={toggleCategory}
+                      options={allCategories}
+                      selected={selectedCategories}
+                    />
                   </th>
                   <th className="w-[500px] px-4 py-2.5 font-medium">
-                    <div className="flex items-center gap-2">
-                      {allPlatforms.length > 0 && (
-                        <DropdownMenu>
-                          <DropdownMenuTrigger className="flex items-center gap-1.5 font-semibold leading-relaxed transition-colors hover:text-foreground">
-                            Platforms
-                            {selectedPlatforms.length > 0 && (
-                              <Badge
-                                className="h-4 rounded-sm px-1.5 text-[10px]"
-                                variant="secondary"
-                              >
-                                {selectedPlatforms.length}
-                              </Badge>
-                            )}
-                            <ChevronDownIcon className="size-3.5" />
-                          </DropdownMenuTrigger>
-                          <DropdownMenuContent className="max-h-[300px] w-56 overflow-y-auto">
-                            <DropdownMenuGroup>
-                              <DropdownMenuLabel>
-                                Filter by Platform
-                              </DropdownMenuLabel>
-                              <DropdownMenuSeparator />
-                              {allPlatforms.map((platform) => (
-                                <DropdownMenuCheckboxItem
-                                  checked={selectedPlatforms.includes(platform)}
-                                  key={platform}
-                                  onCheckedChange={() =>
-                                    togglePlatform(platform)
-                                  }
-                                  onSelect={(e) => e.preventDefault()}
-                                >
-                                  <span
-                                    className={cn(
-                                      "mr-2 h-2 w-2 rounded-full",
-                                      TAG_COLOR_MAP[platformColors[platform]] ??
-                                        TAG_COLOR_MAP.default
-                                    )}
-                                  />
-                                  {platform}
-                                </DropdownMenuCheckboxItem>
-                              ))}
-                            </DropdownMenuGroup>
-                            {selectedPlatforms.length > 0 && (
-                              <>
-                                <DropdownMenuSeparator />
-                                <DropdownMenuItem onClick={clearFilters}>
-                                  Clear filters
-                                </DropdownMenuItem>
-                              </>
-                            )}
-                          </DropdownMenuContent>
-                        </DropdownMenu>
-                      )}
-                      {allPlatforms.length === 0 && "Platforms"}
-                    </div>
+                    <FilterMenu
+                      colors={platformColors}
+                      label="Platforms"
+                      menuLabel="Filter by Platform"
+                      onClear={clearFilters}
+                      onToggle={togglePlatform}
+                      options={allPlatforms}
+                      selected={selectedPlatforms}
+                    />
                   </th>
                 </tr>
               </thead>
@@ -417,28 +317,15 @@ export function StackTable({ items }: StackTableProps) {
                     </td>
                     <td className="w-[140px] px-4 py-4">
                       {item.category && (
-                        <span
-                          className={`inline-flex items-center rounded-sm px-3 py-1 font-medium text-sm leading-relaxed ${
-                            TAG_COLOR_MAP[item.categoryColor] ??
-                            TAG_COLOR_MAP.default
-                          }`}
-                        >
-                          {item.category}
-                        </span>
+                        <Chip color={item.categoryColor}>{item.category}</Chip>
                       )}
                     </td>
                     <td className="w-[220px] px-4 py-4">
                       <div className="flex flex-wrap gap-1">
                         {item.platforms.map((platform) => (
-                          <span
-                            className={`inline-flex items-center rounded-sm px-3 py-1 font-medium text-sm leading-relaxed ${
-                              TAG_COLOR_MAP[platform.color] ??
-                              TAG_COLOR_MAP.default
-                            }`}
-                            key={platform.name}
-                          >
+                          <Chip color={platform.color} key={platform.name}>
                             {platform.name}
-                          </span>
+                          </Chip>
                         ))}
                       </div>
                     </td>

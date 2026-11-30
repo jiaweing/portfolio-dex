@@ -4,9 +4,9 @@ import {
   type Color,
   Float32BufferAttribute,
   type Object3D,
-  type Path,
   Vector3,
 } from "three";
+import { clamp } from "@/lib/math";
 import { shape } from "../kit";
 
 /* ---------- The head ---------- */
@@ -20,7 +20,7 @@ export const DZ = 0.93;
 
 /** The head's radius at a height */
 export function rAt(y: number) {
-  const t = Math.max(-1, Math.min(1, y / H));
+  const t = clamp(y / H, -1, 1);
   return R * Math.sqrt(1 - t * t) * (1 - EGG * t);
 }
 
@@ -96,24 +96,3 @@ export function decal(
 }
 
 export const disc = (r: number) => new CircleGeometry(r, 28);
-
-/** A rounded rectangle, as a flat shape centred on the origin */
-export function roundRect<T extends Path>(
-  w: number,
-  h: number,
-  r: number,
-  path: T
-): T {
-  const x = w / 2;
-  const y = h / 2;
-  path.moveTo(-x + r, -y);
-  path.lineTo(x - r, -y);
-  path.absarc(x - r, -y + r, r, -Math.PI / 2, 0, false);
-  path.lineTo(x, y - r);
-  path.absarc(x - r, y - r, r, 0, Math.PI / 2, false);
-  path.lineTo(-x + r, y);
-  path.absarc(-x + r, y - r, r, Math.PI / 2, Math.PI, false);
-  path.lineTo(-x, -y + r);
-  path.absarc(-x + r, -y + r, r, Math.PI, Math.PI * 1.5, false);
-  return path;
-}

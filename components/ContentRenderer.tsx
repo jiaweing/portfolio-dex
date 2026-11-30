@@ -1,10 +1,6 @@
 "use client";
 
 import { ContentBlock } from "@/components/content/ContentBlock";
-import {
-  SpeechHighlightProvider,
-  useSpeechHighlight,
-} from "@/components/content/SpeechHighlightContext";
 import type { Block } from "@/lib/blocks";
 
 interface ContentRendererProps {
@@ -12,98 +8,69 @@ interface ContentRendererProps {
   highlightedCodeMap?: Record<string, string>;
 }
 
+// Runs of list items render inside one list element
+const LISTS = {
+  numbered_list_item: {
+    Tag: "ol",
+    className: "my-4 ml-1 list-decimal space-y-1",
+  },
+  bulleted_list_item: { Tag: "ul", className: "my-4 ml-1 list-disc space-y-1" },
+} as const;
+
+type ListItemType = keyof typeof LISTS;
+
 type BlockGroup =
-  | { type: "numbered_list"; blocks: Block[] }
-  | { type: "bulleted_list"; blocks: Block[] }
-  | { type: "single"; blocks: [Block] };
+  | { list: ListItemType; blocks: Block[] }
+  | { list: null; blocks: [Block] };
+
+const listOf = (block: Block): ListItemType | null =>
+  block.type === "numbered_list_item" || block.type === "bulleted_list_item"
+    ? block.type
+    : null;
 
 function groupBlocks(blocks: Block[]): BlockGroup[] {
   const groups: BlockGroup[] = [];
   for (const block of blocks) {
+    const list = listOf(block);
     const last = groups[groups.length - 1];
-    if (block.type === "numbered_list_item") {
-      if (last?.type === "numbered_list") {
-        last.blocks.push(block);
-      } else {
-        groups.push({ type: "numbered_list", blocks: [block] });
-      }
-    } else if (block.type === "bulleted_list_item") {
-      if (last?.type === "bulleted_list") {
-        last.blocks.push(block);
-      } else {
-        groups.push({ type: "bulleted_list", blocks: [block] });
-      }
+    if (list && last?.list === list) {
+      last.blocks.push(block);
+    } else if (list) {
+      groups.push({ list, blocks: [block] });
     } else {
-      groups.push({ type: "single", blocks: [block] });
+      groups.push({ list: null, blocks: [block] });
     }
   }
   return groups;
-}
-
-function ContentRendererInner({
-  blocks,
-  highlightedCodeMap,
-}: ContentRendererProps) {
-  const groups = groupBlocks(blocks);
-  return (
-    <div className="prose dark:prose-invert max-w-none">
-      {groups.map((group, i) => {
-        if (group.type === "numbered_list") {
-          return (
-            <ol className="my-4 ml-1 list-decimal space-y-1" key={i}>
-              {group.blocks.map((block) => (
-                <div data-block-id={block.id} key={block.id}>
-                  <ContentBlock
-                    allBlocks={blocks}
-                    block={block}
-                    highlightedCodeMap={highlightedCodeMap}
-                  />
-                </div>
-              ))}
-            </ol>
-          );
-        }
-        if (group.type === "bulleted_list") {
-          return (
-            <ul className="my-4 ml-1 list-disc space-y-1" key={i}>
-              {group.blocks.map((block) => (
-                <div data-block-id={block.id} key={block.id}>
-                  <ContentBlock
-                    allBlocks={blocks}
-                    block={block}
-                    highlightedCodeMap={highlightedCodeMap}
-                  />
-                </div>
-              ))}
-            </ul>
-          );
-        }
-        const block = group.blocks[0];
-        return (
-          <div data-block-id={block.id} key={block.id}>
-            <ContentBlock
-              allBlocks={blocks}
-              block={block}
-              highlightedCodeMap={highlightedCodeMap}
-            />
-          </div>
-        );
-      })}
-    </div>
-  );
 }
 
 export function ContentRenderer({
   blocks,
   highlightedCodeMap,
 }: ContentRendererProps) {
+  const renderBlock = (block: Block) => (
+    <div data-block-id={block.id} key={block.id}>
+      <ContentBlock
+        allBlocks={blocks}
+        block={block}
+        highlightedCodeMap={highlightedCodeMap}
+      />
+    </div>
+  );
+
   return (
-    <ContentRendererInner
-      blocks={blocks}
-      highlightedCodeMap={highlightedCodeMap}
-    />
+    <div className="prose dark:prose-invert max-w-none">
+      {groupBlocks(blocks).map((group, i) => {
+        if (!group.list) {
+          return renderBlock(group.blocks[0]);
+        }
+        const { Tag, className } = LISTS[group.list];
+        return (
+          <Tag className={className} key={i}>
+            {group.blocks.map(renderBlock)}
+          </Tag>
+        );
+      })}
+    </div>
   );
 }
-
-// Export the provider so BlogTextToSpeech can wrap everything
-export { SpeechHighlightProvider, useSpeechHighlight };

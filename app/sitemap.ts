@@ -1,10 +1,9 @@
 import type { MetadataRoute } from "next";
 import { COMPONENT_DOCS } from "@/lib/component-docs";
 import { getBlogPosts, getPages, getProjects } from "@/lib/content";
+import { publicBaseUrl } from "@/lib/metadata";
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
-  const baseUrl = process.env.NEXT_PUBLIC_BASE_URL || "https://jiaweing.com";
-
   const [pages, projects, posts] = await Promise.all([
     getPages(),
     getProjects(),
@@ -12,65 +11,65 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   ]);
 
   const pageUrls = pages.map((page) => ({
-    url: `${baseUrl}/${page.slug}`,
+    url: `${publicBaseUrl}/${page.slug}`,
     lastModified: new Date(page.lastEdited),
   }));
 
   const projectUrls = projects.map((project) => ({
-    url: `${baseUrl}/projects/${project.slug}`,
+    url: `${publicBaseUrl}/projects/${project.slug}`,
     lastModified: new Date(project.lastEdited ?? "2025-01-01"),
   }));
 
   const postUrls = posts.map((post) => ({
-    url: `${baseUrl}/blog/${post.slug}`,
+    url: `${publicBaseUrl}/blog/${post.slug}`,
     lastModified: new Date(post.lastEdited ?? post.date),
   }));
 
   return [
     {
-      url: baseUrl,
+      url: publicBaseUrl,
       lastModified: new Date("2025-01-01"),
     },
     {
-      url: `${baseUrl}/projects`,
+      url: `${publicBaseUrl}/projects`,
       lastModified: new Date("2025-01-01"),
     },
     {
-      url: `${baseUrl}/blog`,
+      url: `${publicBaseUrl}/blog`,
       lastModified: posts[0]?.date
         ? new Date(posts[0].date)
         : new Date("2025-01-01"),
     },
     {
-      url: `${baseUrl}/books`,
+      url: `${publicBaseUrl}/books`,
       lastModified: new Date("2025-01-01"),
     },
     {
-      url: `${baseUrl}/setup`,
+      url: `${publicBaseUrl}/setup`,
       lastModified: new Date("2025-01-01"),
     },
     {
-      url: `${baseUrl}/components`,
+      url: `${publicBaseUrl}/components`,
       lastModified: new Date("2026-11-29"),
     },
     ...COMPONENT_DOCS.map((doc) => ({
-      url: `${baseUrl}/components/${doc.name}`,
+      url: `${publicBaseUrl}/components/${doc.name}`,
       lastModified: new Date("2026-11-29"),
     })),
     {
-      url: `${baseUrl}/guestbook`,
+      url: `${publicBaseUrl}/guestbook`,
       lastModified: new Date("2026-10-14"),
     },
     {
-      url: `${baseUrl}/contributions`,
+      url: `${publicBaseUrl}/contributions`,
       lastModified: new Date("2025-01-01"),
     },
     {
-      url: `${baseUrl}/2026`,
+      url: `${publicBaseUrl}/2026`,
       lastModified: new Date("2026-11-27"),
     },
     {
-      url: `${baseUrl}/2025`,
+      url: `${publicBaseUrl}/2025`,
       lastModified: new Date("2025-12-20"),
     },
     ...pageUrls,

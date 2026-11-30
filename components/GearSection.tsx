@@ -1,6 +1,6 @@
 "use client";
 import Link from "next/link";
-import { Favicon } from "@/components/ui/Favicon";
+import { Favicon, type FaviconInvert } from "@/components/ui/Favicon";
 import profileData from "@/data/profile.json";
 
 type GearItem = {
@@ -8,7 +8,7 @@ type GearItem = {
   description: string;
   url: string;
   category: string;
-  invertFavicon?: boolean | "light" | "dark" | "always";
+  invertFavicon?: FaviconInvert;
   hideFavicon?: boolean;
 };
 

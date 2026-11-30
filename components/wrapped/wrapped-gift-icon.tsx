@@ -1,6 +1,8 @@
 "use client";
 
 import { Gift } from "lucide-react";
+import { toStops } from "@/components/wrapped/shimmer";
+import { WRAPPED_COLORS } from "@/components/wrapped/wrapped-colors";
 
 export function WrappedGiftIcon({
   className,
@@ -28,11 +30,9 @@ export function WrappedGiftIcon({
             y1="0"
             y2="0"
           >
-            <stop offset="0" stopColor="rgb(59, 130, 246)" />
-            <stop offset="0.25" stopColor="rgb(168, 85, 247)" />
-            <stop offset="0.5" stopColor="rgb(239, 68, 68)" />
-            <stop offset="0.75" stopColor="rgb(249, 115, 22)" />
-            <stop offset="1" stopColor="rgb(59, 130, 246)" />
+            {toStops(WRAPPED_COLORS).map(({ color, offset }) => (
+              <stop key={offset} offset={offset} stopColor={color} />
+            ))}
             <animateTransform
               additive="sum"
               attributeName="gradientTransform"

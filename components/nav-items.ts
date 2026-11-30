@@ -22,3 +22,8 @@ export const NAV_ITEMS = [
   { href: "/components", icon: PuzzleIcon, label: "Components" },
   { href: "/guestbook", icon: BookEditIcon, label: "Guestbook" },
 ];
+
+// Home matches only itself; every other page also owns the paths under it
+export function isNavItemActive(pathname: string, href: string): boolean {
+  return href === "/" ? pathname === "/" : pathname.startsWith(href);
+}

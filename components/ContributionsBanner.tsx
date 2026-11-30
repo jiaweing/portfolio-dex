@@ -9,7 +9,7 @@ import {
 } from "framer-motion";
 import { useRouter } from "next/navigation";
 import { Suspense, useCallback, useEffect, useState } from "react";
-import type { Activity } from "@/components/contribution-graph";
+import type { Activity } from "@/components/contribution-graph/types";
 import {
   type HoverState,
   REVEAL_DURATION,
@@ -17,6 +17,14 @@ import {
 } from "./contributions-banner/grid";
 import { HoverTooltip } from "./contributions-banner/hover-tooltip";
 import { BannerContent } from "./contributions-banner/wallpaper";
+
+// Fades the cells out at the left and right edges of the screen
+const SIDE_FADE_MASK =
+  "linear-gradient(to right, transparent 0%, black 5%, black 95%, transparent 100%)";
+const SIDE_FADE = {
+  maskImage: SIDE_FADE_MASK,
+  WebkitMaskImage: SIDE_FADE_MASK,
+};
 
 export function ContributionsBanner({
   contributions,
@@ -52,6 +60,18 @@ export function ContributionsBanner({
     return `linear-gradient(to right, transparent ${leftFade.toFixed(1)}%, black ${leftEdge.toFixed(1)}%, black ${rightEdge.toFixed(1)}%, transparent ${rightFade.toFixed(1)}%)`;
   });
 
+  const content = (
+    <Suspense fallback={null}>
+      <BannerContent
+        contributions={contributions}
+        fullPage={fullPage}
+        hovered={hovered}
+        onHoverChange={onHoverChange}
+        reduced={reduced ?? false}
+      />
+    </Suspense>
+  );
+
   if (fullPage) {
     return (
       <>
@@ -67,24 +87,7 @@ export function ContributionsBanner({
             WebkitMaskImage: sweepMask,
           }}
         >
-          <div
-            style={{
-              maskImage:
-                "linear-gradient(to right, transparent 0%, black 5%, black 95%, transparent 100%)",
-              WebkitMaskImage:
-                "linear-gradient(to right, transparent 0%, black 5%, black 95%, transparent 100%)",
-            }}
-          >
-            <Suspense fallback={null}>
-              <BannerContent
-                contributions={contributions}
-                fullPage
-                hovered={hovered}
-                onHoverChange={onHoverChange}
-                reduced={reduced ?? false}
-              />
-            </Suspense>
-          </div>
+          <div style={SIDE_FADE}>{content}</div>
         </motion.div>
         <HoverTooltip hovered={hovered} />
       </>
@@ -109,23 +112,8 @@ export function ContributionsBanner({
           WebkitMaskImage: sweepMask,
         }}
       >
-        <div
-          className="absolute inset-0"
-          style={{
-            maskImage:
-              "linear-gradient(to right, transparent 0%, black 5%, black 95%, transparent 100%)",
-            WebkitMaskImage:
-              "linear-gradient(to right, transparent 0%, black 5%, black 95%, transparent 100%)",
-          }}
-        >
-          <Suspense fallback={null}>
-            <BannerContent
-              contributions={contributions}
-              hovered={hovered}
-              onHoverChange={onHoverChange}
-              reduced={reduced ?? false}
-            />
-          </Suspense>
+        <div className="absolute inset-0" style={SIDE_FADE}>
+          {content}
         </div>
         {/* Bottom fade */}
         <div

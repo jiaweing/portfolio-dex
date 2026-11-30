@@ -1,6 +1,6 @@
 import { Box3, Euler, type Object3D, Quaternion, Vector3 } from "three";
+import { hash } from "@/lib/math";
 import type { LiveStage } from "./types";
-import { hash } from "./util";
 
 /* ---------- Everything loose in the room ---------- */
 

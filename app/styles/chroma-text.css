@@ -1,15 +1,19 @@
 /* Chroma text sweep animation (ported from diabrowser.com) */
+
+/* The rainbow band both sweeps carry, in the middle third of the gradient. */
+.chroma-text,
+.chroma-text-out {
+  --chroma-rainbow:
+    #c679c4 40%, #fa3d1d 45%, #ffb005 50%, #e1e1fe 55%, #0358f7 60%;
+}
+
 .chroma-text {
   /* rainbow strictly in middle third (33%–67%), outer thirds pure muted */
   background: linear-gradient(
     90deg,
     var(--muted-foreground) 0%,
     var(--muted-foreground) 33.33%,
-    #c679c4 40%,
-    #fa3d1d 45%,
-    #ffb005 50%,
-    #e1e1fe 55%,
-    #0358f7 60%,
+    var(--chroma-rainbow),
     var(--muted-foreground) 66.67%,
     var(--muted-foreground) 100%
   );
@@ -43,31 +47,14 @@
 
 .chroma-text-out {
   --chroma-base: #000000;
+  /* The band both layers draw, one left to right and one right to left:
+     clear for the first third, the rainbow, then the base colour. */
+  --chroma-out-band:
+    transparent 0, transparent 33.33%, var(--chroma-rainbow), var(--chroma-base)
+    66.67%, var(--chroma-base);
   background-image:
-    linear-gradient(
-      90deg,
-      transparent 0,
-      transparent 33.33%,
-      #c679c4 40%,
-      #fa3d1d 45%,
-      #ffb005 50%,
-      #e1e1fe 55%,
-      #0358f7 60%,
-      var(--chroma-base) 66.67%,
-      var(--chroma-base)
-    ),
-    linear-gradient(
-      270deg,
-      transparent 0,
-      transparent 33.33%,
-      #c679c4 40%,
-      #fa3d1d 45%,
-      #ffb005 50%,
-      #e1e1fe 55%,
-      #0358f7 60%,
-      var(--chroma-base) 66.67%,
-      var(--chroma-base)
-    );
+    linear-gradient(90deg, var(--chroma-out-band)),
+    linear-gradient(270deg, var(--chroma-out-band));
   background-size:
     300% 100%,
     300% 100%;

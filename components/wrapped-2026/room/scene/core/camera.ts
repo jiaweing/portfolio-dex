@@ -1,8 +1,8 @@
 import { OrthographicCamera, Vector3 } from "three";
-import { ROOM } from "../build";
+import { clamp, lerp } from "@/lib/math";
+import { HOME_AZ, HOME_EL, ROOM } from "../builders/base";
 import type { Core } from "./context";
 import type { Pose } from "./types";
-import { AZ, clamp, EL } from "./util";
 
 /** The camera, where it is heading, and how it frames the room */
 export function createCamera(
@@ -31,8 +31,8 @@ export function createCamera(
 
   const camera = new OrthographicCamera(-1, 1, 1, -1, 0.1, 100);
   const centre = new Vector3(ROOM.w / 2, (ROOM.h - 0.44) / 2, ROOM.d / 2);
-  const view = { az: AZ, el: EL, size: 8, target: centre.clone() };
-  const goal = { az: AZ, el: EL, size: 8, target: centre.clone() };
+  const view = { az: HOME_AZ, el: HOME_EL, size: 8, target: centre.clone() };
+  const goal = { az: HOME_AZ, el: HOME_EL, size: 8, target: centre.clone() };
   /** Half the room's widest reach across and up the screen, any way round */
   const ext = { w: 4, h: 4 };
   const insets = { left: 0, bottom: 0 };
@@ -56,7 +56,7 @@ export function createCamera(
     let h = 0;
     const p = new Vector3();
     for (let turn = 0; turn < 12; turn++) {
-      axes(AZ + (turn * Math.PI) / 12, EL);
+      axes(HOME_AZ + (turn * Math.PI) / 12, HOME_EL);
       for (const x of [-0.16, ROOM.w + 0.16]) {
         for (const y of [-0.44, ROOM.h]) {
           for (const z of [-0.16, ROOM.d + 0.16]) {
@@ -75,29 +75,33 @@ export function createCamera(
     st.fit = Math.max((h * 2) / clear, (w * 2 * 1.06) / aspect);
   };
 
+  /** How far along `up` the home view looks from the room's middle: a little
+      below it, so the room sits between the bar at the top and the tray at
+      the bottom */
+  const homeDrop = () => {
+    const lift = (st.width < 900 ? 150 : 96) / 2 - 34;
+    return (-lift * st.fit) / st.height;
+  };
+
   /* The miniature: the whole room fitted inside a box on the canvas, with a
      little air round it, and turned `spin` away from home. Part way through
      the flight it is a blend of that and the room's own home view. */
   const posed = (p: Pose) => {
     const box = p.box ?? { x: 0, y: 0, w: st.width, h: st.height };
     const e = clamp(p.t, 0, 1);
-    goal.az = AZ + p.spin * (1 - e);
-    goal.el = EL;
+    goal.az = HOME_AZ + p.spin * (1 - e);
+    goal.el = HOME_EL;
     axes(goal.az, goal.el);
     const perPx =
       Math.max((ext.h * 2) / box.h, (ext.w * 2 * 1.06) / box.w) * 0.94;
     const dx = box.x + box.w / 2 - st.width / 2;
     const dy = box.y + box.h / 2 - st.height / 2;
     const small = perPx * st.height;
-    const lift = (st.width < 900 ? 150 : 96) / 2 - 34;
-    goal.size = small + (st.fit - small) * e;
+    goal.size = lerp(small, st.fit, e);
     goal.target
       .copy(centre)
       .addScaledVector(right, -dx * perPx * (1 - e))
-      .addScaledVector(
-        up,
-        dy * perPx * (1 - e) + ((-lift * st.fit) / st.height) * e
-      );
+      .addScaledVector(up, dy * perPx * (1 - e) + homeDrop() * e);
   };
 
   const frame = () => {
@@ -110,10 +114,7 @@ export function createCamera(
       // Sit the room between the bar at the top and the tray at the bottom
       goal.size = st.fit;
       axes(goal.az, goal.el);
-      const lift = (st.width < 900 ? 150 : 96) / 2 - 34;
-      goal.target
-        .copy(centre)
-        .addScaledVector(up, (-lift * st.fit) / st.height);
+      goal.target.copy(centre).addScaledVector(up, homeDrop());
       return;
     }
     const freeW = Math.max(200, st.width - insets.left);

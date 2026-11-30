@@ -1,23 +1,24 @@
 /* The pieces for the start of the year: Lunar New Year, Valentine's and
    Easter. */
 
+import { clamp } from "@/lib/math";
 import {
-  type Chord,
+  barClock,
   type Composer,
   chance,
   chord,
-  clamp,
+  cycle,
+  epLead,
   figure,
-  jitter,
+  figureNotes,
   MAJOR,
+  melodyNotes,
+  oddSection,
   PENTATONIC,
-  pcs,
   pick,
   scale,
   sectionMelody,
-  snap,
   spread,
-  swing,
 } from "./theory";
 
 /* ---------- Lunar New Year: zither, fiddle, gongs, pentatonic ---------- */
@@ -47,8 +48,8 @@ export const lunar: Composer = (k) => {
     level: 1.1,
     beats: 4,
     bar(i, t) {
-      const at = (bt: number) => t + bt * b + jitter(r, 0.012);
-      const root = roots[Math.floor(i / 4) % roots.length] as number;
+      const at = barClock(r, t, b, 0.012);
+      const root = cycle(roots, Math.floor(i / 4));
       const ri = sc.indexOf(root);
       if (i % 8 === 0) {
         melody = sectionMelody(r, 4, 2, 0.38, mel.length);
@@ -79,40 +80,28 @@ export const lunar: Composer = (k) => {
       if (chance(r, 0.6)) {
         k.pluck(zheng, at(2), root - 5, { gain: 0.05, decay: 2 });
       }
-      roll.forEach((off, p) => {
-        if (off === null || p === 0) {
-          return;
-        }
-        const m = sc[ri + off];
-        if (m !== undefined) {
+      for (const { p, m } of figureNotes(roll, sc, ri)) {
+        if (p > 0) {
           k.pluck(zheng, at(p / 2), m, { gain: 0.03, decay: 1.4 });
         }
-      });
+      }
 
-      const fiddle = Math.floor(i / 8) % 2 === 1;
-      if (fiddle) {
-        for (const n of slow(i % 8)) {
-          const m = mel[n.idx];
-          if (m === undefined) {
-            continue;
-          }
+      if (oddSection(i)) {
+        // The fiddle's turn
+        for (const n of melodyNotes(slow(i % 8), mel)) {
           const from =
-            lastErhu !== undefined && Math.abs(lastErhu - m) <= 5
+            lastErhu !== undefined && Math.abs(lastErhu - n.m) <= 5
               ? lastErhu
-              : m - 2;
-          k.bowed(erhu, at(n.at), m, n.len * b * 0.95, { from, gain: 0.04 });
-          lastErhu = m;
+              : n.m - 2;
+          k.bowed(erhu, at(n.at), n.m, n.len * b * 0.95, { from, gain: 0.04 });
+          lastErhu = n.m;
         }
       } else {
         lastErhu = undefined;
-        for (const n of melody(i % 8)) {
-          const m = mel[n.idx];
-          if (m === undefined) {
-            continue;
-          }
+        for (const n of melodyNotes(melody(i % 8), mel)) {
           const held = n.len >= 1;
-          const below = mel.includes(m - 2);
-          k.pluck(zheng, at(n.at), m, {
+          const below = mel.includes(n.m - 2);
+          k.pluck(zheng, at(n.at), n.m, {
             gain: 0.055,
             decay: held ? 2.2 : 1.5,
             from: held && below && chance(r, 0.4) ? -2 : undefined,
@@ -181,9 +170,9 @@ export const valentines: Composer = (k) => {
     level: 0.85,
     beats: 4,
     bar(i, t) {
-      const c = prog[i % prog.length] as Chord;
-      const next = prog[(i + 1) % prog.length] as Chord;
-      const at = (bt: number) => t + swing(bt, sw) * b + jitter(r, 0.01);
+      const c = cycle(prog, i);
+      const next = cycle(prog, i + 1);
+      const at = barClock(r, t, b, 0.01, sw);
       if (i % 8 === 0) {
         melody = sectionMelody(r, 4, 2, 0.24, sc.length);
       }
@@ -219,17 +208,12 @@ export const valentines: Composer = (k) => {
         }
       }
 
-      if (Math.floor(i / 8) % 2 === 1) {
-        const set = pcs(c);
-        for (const n of melody(i % 8)) {
-          const idx = n.at % 1 === 0 ? snap(sc, n.idx, set) : n.idx;
-          const m = sc[idx];
-          if (m !== undefined) {
-            k.ep(lead, at(n.at), m, n.len * b * 0.95, 0.5 + r() * 0.12, {
-              gain: 0.075,
-            });
-          }
-        }
+      if (oddSection(i)) {
+        epLead(k, lead, melodyNotes(melody(i % 8), sc, c), at, b, {
+          hold: 0.95,
+          spread: 0.12,
+          gain: 0.075,
+        });
       } else if (i % 2 === 1) {
         k.bell(spark, at(pick(r, [1.5, 2, 3])), pick(r, spread(c, 24)), {
           ratio: 4,
@@ -277,8 +261,8 @@ export const easter: Composer = (k) => {
     level: 1.4,
     beats: 4,
     bar(i, t) {
-      const c = prog[i % prog.length] as Chord;
-      const at = (bt: number) => t + bt * b + jitter(r, 0.01);
+      const c = cycle(prog, i);
+      const at = barClock(r, t, b, 0.01);
       if (i % 8 === 0) {
         melody = sectionMelody(r, 4, 2, 0.34, major.length);
         fig = figure(r, 8, 8, 0.12);
@@ -292,15 +276,9 @@ export const easter: Composer = (k) => {
       });
 
       const tones = spread(c, 12, 24);
-      fig.forEach((ix, p) => {
-        if (ix === null) {
-          return;
-        }
-        const m = tones[ix];
-        if (m !== undefined) {
-          k.marimba(mar, at(p / 2), m, p % 2 ? 0.5 + r() * 0.15 : 0.7);
-        }
-      });
+      for (const { p, m } of figureNotes(fig, tones)) {
+        k.marimba(mar, at(p / 2), m, p % 2 ? 0.5 + r() * 0.15 : 0.7);
+      }
       if (i % 4 === 3) {
         // A little roll into the next bar
         for (let s = 0; s < 4; s++) {
@@ -315,21 +293,18 @@ export const easter: Composer = (k) => {
         gain: 0.1,
       });
 
-      if (Math.floor(i / 8) % 2 === 1) {
+      if (oddSection(i)) {
         const sc = i % 8 === 5 ? mixo : major;
-        const set = pcs(c);
-        for (const n of melody(i % 8)) {
-          const idx = n.at % 1 === 0 ? snap(sc, n.idx, set) : n.idx;
-          const m = sc[idx];
-          if (m === undefined) {
-            continue;
-          }
+        for (const n of melodyNotes(melody(i % 8), sc, c)) {
           const from =
-            lastFlute !== undefined && Math.abs(lastFlute - m) <= 4
+            lastFlute !== undefined && Math.abs(lastFlute - n.m) <= 4
               ? lastFlute
               : undefined;
-          k.flute(flute, at(n.at), m, n.len * b * 0.92, { from, gain: 0.045 });
-          lastFlute = m;
+          k.flute(flute, at(n.at), n.m, n.len * b * 0.92, {
+            from,
+            gain: 0.045,
+          });
+          lastFlute = n.m;
         }
       } else {
         lastFlute = undefined;

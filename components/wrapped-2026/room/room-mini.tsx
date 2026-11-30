@@ -1,10 +1,13 @@
 "use client";
 
 import { useEffect, useRef } from "react";
+import { easeInOutCubic } from "@/lib/math";
+import { prefersReducedMotion } from "@/lib/motion";
 import { ChapterHead } from "../parts";
 import type { WrappedData } from "../types";
 import { bridge, homeLift, homePerPx, miniPerPx } from "./mini-bridge";
-import type { Box, RoomHandle } from "./scene";
+import { isDark, loadFonts, onThemeChange, pageFonts } from "./page";
+import type { Box, RoomHandle } from "./scene/core/types";
 import { isFestive } from "./season";
 
 /* Bonus level: the room, shrunk to a model on the page. It is the very same
@@ -24,9 +27,6 @@ const FLY_OUT_MS = 950;
 const SWAY = 0.3;
 const SWAY_RATE = 0.21;
 
-const easeInOut = (p: number) =>
-  p < 0.5 ? 4 * p * p * p : 1 - (-2 * p + 2) ** 3 / 2;
-
 type Mode = "picture" | "live";
 
 function webgl() {
@@ -45,19 +45,6 @@ function canRunLive() {
   const cores = navigator.hardwareConcurrency ?? 8;
   return !(touchy && small) && cores >= 4 && webgl();
 }
-
-/** The page's own faces, for the writing on the model's screens */
-function fontsOf(el: Element) {
-  const css = getComputedStyle(el);
-  return {
-    display: css.getPropertyValue("--font-u26-display").trim() || "sans-serif",
-    body: css.getPropertyValue("--font-u26-body").trim() || "sans-serif",
-    hand: css.getPropertyValue("--font-u26-hand").trim() || "cursive",
-  };
-}
-
-const stillMotion = () =>
-  window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
 /** The layer the model flies in: fixed over the page, under the room */
 function makeLayer() {
@@ -129,10 +116,10 @@ export function RoomMini({ data }: { data: WrappedData }) {
     };
 
     const build = async () => {
-      if (handle || dead || !canRunLive() || stillMotion()) {
+      if (handle || dead || !canRunLive() || prefersReducedMotion()) {
         return;
       }
-      const fonts = fontsOf(root);
+      const fonts = pageFonts(root);
       const el = document.createElement("canvas");
       el.className = "u26-mini-canvas";
       try {
@@ -140,9 +127,7 @@ export function RoomMini({ data }: { data: WrappedData }) {
           import("./scene"),
           // The room's own interface, ready for when the model is pressed
           import("./room-mode"),
-          ...Object.values(fonts).map((family) =>
-            document.fonts.load(`700 40px ${family}`).catch(() => undefined)
-          ),
+          ...loadFonts(fonts),
         ]);
         if (dead) {
           return;
@@ -152,10 +137,9 @@ export function RoomMini({ data }: { data: WrappedData }) {
           canvas: el,
           data,
           fonts,
-          dark: document.documentElement.classList.contains("dark"),
+          dark: isDark(),
           still: false,
           festive: isFestive(),
-          found: [],
           mini: true,
         });
         if (dead) {
@@ -205,12 +189,7 @@ export function RoomMini({ data }: { data: WrappedData }) {
     host.addEventListener("pointermove", onMove);
     host.addEventListener("pointerleave", onLeave);
 
-    // Follow the site's light and dark switch
-    const html = document.documentElement;
-    const theme = new MutationObserver(() =>
-      handle?.setDark(html.classList.contains("dark"))
-    );
-    theme.observe(html, { attributes: true, attributeFilter: ["class"] });
+    const offTheme = onThemeChange((dark) => handle?.setDark(dark));
 
     /* ---------- The flight ---------- */
 
@@ -255,9 +234,7 @@ export function RoomMini({ data }: { data: WrappedData }) {
         handle.refit();
       } else {
         const src = host.querySelector<HTMLImageElement>(
-          html.classList.contains("dark")
-            ? ".u26-mini-pic--dark"
-            : ".u26-mini-pic--light"
+          isDark() ? ".u26-mini-pic--dark" : ".u26-mini-pic--light"
         );
         picture = document.createElement("img");
         picture.className = "u26-flight-pic";
@@ -300,7 +277,7 @@ export function RoomMini({ data }: { data: WrappedData }) {
       const start = performance.now();
       const tick = (now: number) => {
         const p = Math.min(1, (now - start) / FLY_IN_MS);
-        progress = from + (1 - from) * easeInOut(p);
+        progress = from + (1 - from) * easeInOutCubic(p);
         draw(progress, box, spin0);
         if (p < 1) {
           flight = requestAnimationFrame(tick);
@@ -326,7 +303,7 @@ export function RoomMini({ data }: { data: WrappedData }) {
       const start = performance.now();
       const tick = (now: number) => {
         const p = Math.min(1, (now - start) / FLY_OUT_MS);
-        const e = from * (1 - easeInOut(p));
+        const e = from * (1 - easeInOutCubic(p));
         progress = e;
         // The page may have moved under it, so find the card again each frame
         const box = boxOf(host);
@@ -342,7 +319,7 @@ export function RoomMini({ data }: { data: WrappedData }) {
     };
 
     enter.current = () => {
-      if (stillMotion()) {
+      if (prefersReducedMotion()) {
         bridge.arriving = "fade";
         bridge.landed = true;
         window.location.hash = "room";
@@ -377,7 +354,7 @@ export function RoomMini({ data }: { data: WrappedData }) {
       cancelAnimationFrame(flight);
       near.disconnect();
       seen.disconnect();
-      theme.disconnect();
+      offTheme();
       host.removeEventListener("pointermove", onMove);
       host.removeEventListener("pointerleave", onLeave);
       offShown();

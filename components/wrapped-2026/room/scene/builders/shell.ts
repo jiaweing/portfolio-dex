@@ -1,5 +1,5 @@
-import { box } from "../kit";
-import { softBox } from "../soft";
+import { box, type V3 } from "../kit";
+import { type SoftBox, softBox } from "../soft";
 import { C, CORNER, D, EDGE, H, type Kit, T, W, type WallId } from "./base";
 
 /** Whole turns of the gradient in one lap of the ceiling strip */
@@ -54,61 +54,52 @@ export function buildShell(k: Kit) {
   // they show the same colour, so the colours travel round the corners
   // without a jump. `from` is the colour at the wall's low end (x or z of
   // 0) and `to` at its far end.
-  const long = (
+  const wall = (
     id: WallId,
-    z: number,
+    along: "x" | "z",
+    at: number,
     inward: number,
     from: number,
     to: number
   ) => {
     const g = walls[id].node;
-    box(g, C.wall, [W + T * 2, H, T], [W / 2, 0, z - (inward * T) / 2], {
-      axis: "y",
-      r: EDGE,
-      flush: true,
-      corner:
+    const long = along === "x";
+    const run = long ? W : D;
+    /** A size: so much along the wall, so tall, so deep into the room */
+    const size = (length: number, tall: number, deep: number): V3 =>
+      long ? [length, tall, deep] : [deep, tall, length];
+    /** A place halfway along the wall, so high, so far in from its line */
+    const spot = (y: number, inset: number): V3 =>
+      long ? [W / 2, y, at + inset] : [at + inset, y, D / 2];
+    const slab: SoftBox = { axis: "y", r: EDGE, flush: true };
+    if (long) {
+      slab.corner =
         inward > 0
           ? [EDGE, EDGE, CORNER, CORNER]
-          : [CORNER, CORNER, EDGE, EDGE],
-    });
-    box(g, C.trim, [W, 0.09, 0.07], [W / 2, H - 0.12, z + inward * 0.035]);
+          : [CORNER, CORNER, EDGE, EDGE];
+    }
+    box(
+      g,
+      C.wall,
+      size(long ? W + T * 2 : D, H, T),
+      spot(0, -(inward * T) / 2),
+      slab
+    );
+    box(g, C.trim, size(run, 0.09, 0.07), spot(H - 0.12, inward * 0.035));
     foil(
       g,
-      softBox([W - 0.08, 0.035, 0.03]),
-      [W / 2, H - 0.15, z + inward * 0.05],
+      softBox(size(run - 0.08, 0.035, 0.03)),
+      spot(H - 0.15, inward * 0.05),
       from,
       to
     );
-    box(g, C.trim, [W, 0.09, 0.03], [W / 2, 0, z + inward * 0.015]);
-  };
-  const short = (
-    id: WallId,
-    x: number,
-    inward: number,
-    from: number,
-    to: number
-  ) => {
-    const g = walls[id].node;
-    box(g, C.wall, [T, H, D], [x - (inward * T) / 2, 0, D / 2], {
-      axis: "y",
-      r: EDGE,
-      flush: true,
-    });
-    box(g, C.trim, [0.07, 0.09, D], [x + inward * 0.035, H - 0.12, D / 2]);
-    foil(
-      g,
-      softBox([0.03, 0.035, D - 0.08]),
-      [x + inward * 0.05, H - 0.15, D / 2],
-      from,
-      to
-    );
-    box(g, C.trim, [0.03, 0.09, D], [x + inward * 0.015, 0, D / 2]);
+    box(g, C.trim, size(run, 0.09, 0.03), spot(0, inward * 0.015));
   };
   // Four whole turns of the gradient in one lap, so the end meets the start
   const lap = STRIP_TURNS / (2 * W + 2 * D);
   const corner = [0, W, W + D, 2 * W + D, 2 * W + 2 * D].map((m) => m * lap);
-  long("n", 0, 1, corner[0], corner[1]);
-  short("e", W, -1, corner[1], corner[2]);
-  long("s", D, -1, corner[3], corner[2]);
-  short("w", 0, 1, corner[4], corner[3]);
+  wall("n", "x", 0, 1, corner[0], corner[1]);
+  wall("e", "z", W, -1, corner[1], corner[2]);
+  wall("s", "x", D, -1, corner[3], corner[2]);
+  wall("w", "z", 0, 1, corner[4], corner[3]);
 }

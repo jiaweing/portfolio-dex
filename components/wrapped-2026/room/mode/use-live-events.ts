@@ -8,6 +8,7 @@ import {
   useState,
 } from "react";
 import { findEgg } from "@/lib/easter-eggs";
+import { prefersReducedMotion } from "@/lib/motion";
 import {
   LIVE_CHANCE,
   LIVE_COPY,
@@ -25,15 +26,12 @@ import {
   liveVisit,
 } from "../live";
 import { duckMusic } from "../music/bus";
-import type { RoomHandle } from "../scene";
+import type { RoomHandle } from "../scene/core/types";
 import type { Sound } from "../scene/sound";
-import {
-  LIVE_DUCK,
-  type LiveCall,
-  type LiveNow,
-  type Status,
-  type Toast,
-} from "./state";
+import type { LiveCall, LiveNow, Status, Toast } from "./types";
+
+/** The room's music steps back for an event, a little longer than any lasts */
+const LIVE_DUCK = { level: 0.3, ms: 28_000 };
 
 /** The room's live events: showing, awarding, playing, skipping, what is
     called out as one goes along, and when one happens. Called from RoomMode
@@ -145,7 +143,7 @@ export function useLiveEvents({
         return;
       }
       liveVisit.played = true;
-      if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      if (prefersReducedMotion()) {
         // With motion turned off: no camera and no dipping lights, just word of it
         setToast({
           key: Date.now(),

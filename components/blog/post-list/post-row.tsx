@@ -1,0 +1,91 @@
+"use client";
+
+import { formatDate } from "date-fns";
+import Link from "next/link";
+import { BlogPostHoverCard } from "@/components/blog/BlogPostHoverCard";
+import { PostDayBadge } from "@/components/blog/post-day-badge";
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipTrigger,
+} from "@/components/ui/tooltip";
+import type { BlogPost } from "@/lib/content";
+import { getTagColorClass } from "@/lib/tag-colors";
+import { cn } from "@/lib/utils";
+
+// One colour dot per category, each naming the category and the post's tags on hover
+function PostTagDots({ post }: { post: BlogPost }) {
+  return (
+    <div className="flex items-center gap-1">
+      {post.tags?.map((tag) => (
+        <Tooltip key={`${post.id}-${tag}`}>
+          <TooltipTrigger asChild>
+            <span
+              className={cn(
+                "inline-flex h-1.5 w-1.5 shrink-0 rounded-full",
+                getTagColorClass(tag, post.tagColors?.[tag])
+              )}
+            />
+          </TooltipTrigger>
+          <TooltipContent>
+            <div className="flex flex-col gap-0.5">
+              <p className="capitalize">{tag}</p>
+              {post.postTags && post.postTags.length > 0 && (
+                <p className="text-muted-foreground/70">
+                  {post.postTags.join(", ")}
+                </p>
+              )}
+            </div>
+          </TooltipContent>
+        </Tooltip>
+      ))}
+    </div>
+  );
+}
+
+/**
+ * A post in the blog list. Rows fade the rest of their `group/list` parent on
+ * hover. A month row leads with the day and ends with the category dots; a
+ * pinned row leads with the dots and shows the full date on the right.
+ */
+export function PostRow({
+  post,
+  pinned = false,
+}: {
+  post: BlogPost;
+  pinned?: boolean;
+}) {
+  return (
+    <article
+      className="group hover:!opacity-100 hit-area-y-2 relative flex flex-col gap-2 transition-opacity duration-1000 ease-out hover:duration-50 group-hover/list:opacity-30 sm:flex-row sm:items-center sm:justify-between"
+      style={{ pointerEvents: "auto" }}
+    >
+      <div className="relative z-10 flex min-w-0 items-center gap-2">
+        {pinned ? (
+          <div className="flex h-6 w-6 items-center justify-center">
+            <PostTagDots post={post} />
+          </div>
+        ) : (
+          post.date && <PostDayBadge date={post.date} />
+        )}
+        <BlogPostHoverCard post={post}>
+          <Link
+            className="relative z-10 min-w-0 cursor-pointer truncate text-foreground leading-relaxed"
+            href={`/blog/${post.slug}`}
+          >
+            {post.title}
+          </Link>
+        </BlogPostHoverCard>
+        {!pinned && <PostTagDots post={post} />}
+      </div>
+      {pinned && post.date && (
+        <time
+          className="relative z-10 hidden shrink-0 text-muted-foreground text-xs tabular-nums sm:block"
+          dateTime={post.date}
+        >
+          {formatDate(new Date(post.date), "MMM d, yyyy")}
+        </time>
+      )}
+    </article>
+  );
+}

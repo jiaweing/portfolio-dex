@@ -5,7 +5,26 @@ import { AnimatePresence, motion } from "framer-motion";
 import { useEffect, useState } from "react";
 import { createPortal } from "react-dom";
 import { SlidingNumber } from "@/components/motion-primitives/sliding-number";
+import { DIGIT_SPRING } from "@/components/spring-number";
 import type { HoverState } from "./grid";
+
+// Rolls the old text up and out and the new text up and in when it changes
+function RollingText({ text }: { text: string }) {
+  return (
+    <AnimatePresence initial={false} mode="wait">
+      <motion.span
+        animate={{ y: "0%", opacity: 1 }}
+        exit={{ y: "-40%", opacity: 0 }}
+        initial={{ y: "40%", opacity: 0 }}
+        key={text}
+        style={{ display: "inline-block" }}
+        transition={{ duration: 0.15, ease: "easeOut" }}
+      >
+        {text}
+      </motion.span>
+    </AnimatePresence>
+  );
+}
 
 export function HoverTooltip({ hovered }: { hovered: HoverState }) {
   const [mounted, setMounted] = useState(false);
@@ -40,51 +59,23 @@ export function HoverTooltip({ hovered }: { hovered: HoverState }) {
           <div className="flex items-center gap-1 text-muted-foreground">
             <SlidingNumber
               className="font-medium text-foreground"
-              transition={{
-                type: "spring",
-                stiffness: 120,
-                damping: 20,
-                mass: 0.8,
-              }}
+              transition={DIGIT_SPRING}
               value={hovered.activity.count}
             />
             <span>
               {hovered.activity.count !== 1 ? "contributions" : "contribution"}
             </span>
             <span>on</span>
-            <AnimatePresence initial={false} mode="wait">
-              <motion.span
-                animate={{ y: "0%", opacity: 1 }}
-                exit={{ y: "-40%", opacity: 0 }}
-                initial={{ y: "40%", opacity: 0 }}
-                key={format(parseISO(hovered.activity.date), "MMM")}
-                style={{ display: "inline-block" }}
-                transition={{ duration: 0.15, ease: "easeOut" }}
-              >
-                {format(parseISO(hovered.activity.date), "MMM")}
-              </motion.span>
-            </AnimatePresence>
+            <RollingText
+              text={format(parseISO(hovered.activity.date), "MMM")}
+            />
             <SlidingNumber
-              transition={{
-                type: "spring",
-                stiffness: 120,
-                damping: 20,
-                mass: 0.8,
-              }}
+              transition={DIGIT_SPRING}
               value={Number(format(parseISO(hovered.activity.date), "d"))}
             />
-            <AnimatePresence initial={false} mode="wait">
-              <motion.span
-                animate={{ y: "0%", opacity: 1 }}
-                exit={{ y: "-40%", opacity: 0 }}
-                initial={{ y: "40%", opacity: 0 }}
-                key={format(parseISO(hovered.activity.date), "yyyy")}
-                style={{ display: "inline-block" }}
-                transition={{ duration: 0.15, ease: "easeOut" }}
-              >
-                {format(parseISO(hovered.activity.date), "yyyy")}
-              </motion.span>
-            </AnimatePresence>
+            <RollingText
+              text={format(parseISO(hovered.activity.date), "yyyy")}
+            />
           </div>
         </motion.div>
       )}

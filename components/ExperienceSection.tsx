@@ -1,6 +1,8 @@
 import { AchievementsSection } from "@/components/experience/AchievementsSection";
-import { PastSection } from "@/components/experience/PastSection";
-import { PresentSection } from "@/components/experience/PresentSection";
+import {
+  PastSection,
+  PresentSection,
+} from "@/components/experience/experience-list";
 import type { Project } from "@/lib/content";
 
 interface ExperienceSectionProps {

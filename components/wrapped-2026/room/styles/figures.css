@@ -15,22 +15,11 @@
   align-items: center;
   margin: 0;
   padding: 0.38em 0.85em 0.42em 0.6em;
-  white-space: nowrap;
-  color: var(--ink);
-  background: var(--paper-3);
-  border: 2.5px solid var(--ink);
-  border-radius: 999px;
-  box-shadow: 3px 3px 0 var(--ink);
   animation: u26-room-pop 420ms cubic-bezier(0.3, 1.6, 0.5, 1) both;
 }
 
 .u26-room-figs .u26-num {
   font-size: 1.1rem;
-}
-
-.u26-room-figs small {
-  font-size: 0.78em;
-  opacity: 0.6;
 }
 
 .u26-room-figs--all {

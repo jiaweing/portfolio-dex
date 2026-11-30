@@ -1,17 +1,10 @@
 import { CircleGeometry, MeshBasicMaterial } from "three";
-import {
-  arc,
-  box,
-  cyl,
-  easeBack,
-  easeInOut,
-  easeOut,
-  INK,
-  INK_LIST,
-} from "../kit";
+import { easeInOutCubic, easeOutCubic } from "@/lib/math";
+import { box, cyl, INK, INK_LIST } from "../kit";
+import { arc, easeBack } from "../motion";
 import { C, HOME_AZ, type Kit } from "./base";
 import { chair } from "./props";
-import { group, part, picture, plain } from "./util";
+import { group, part, picture, plain, turned } from "./util";
 
 /* The boss chair, at the main desk */
 export function buildBossChair(k: Kit) {
@@ -41,10 +34,12 @@ export function buildBossChair(k: Kit) {
     zoom: 2.9,
     dur: 1.7,
     react: (p) => {
-      boss.top.rotation.y = spin + easeInOut(part(p, 0, 0.8)) * Math.PI * 4;
+      boss.top.rotation.y =
+        spin + easeInOutCubic(part(p, 0, 0.8)) * Math.PI * 4;
       crown.visible = p > 0.25;
       const q = part(p, 0.25, 1);
-      crown.position.y = 2.04 - 0.62 * easeOut(q) + 0.06 * arc(part(q, 0.6, 1));
+      crown.position.y =
+        2.04 - 0.62 * easeOutCubic(q) + 0.06 * arc(part(q, 0.6, 1));
       crown.rotation.y = q * Math.PI * 2;
     },
   });
@@ -54,8 +49,7 @@ export function buildBossChair(k: Kit) {
 export function buildSupplyCrate(k: Kit) {
   const { root, logos, add, foil, idles } = k;
 
-  const crate = group(root, [1.12, 0, 2.62], true);
-  crate.rotation.y = -0.3;
+  const crate = turned(root, [1.12, 0, 2.62], -0.3);
   const band = { axis: "x" as const, r: 0.02, corner: 0.05 };
   box(crate, INK.amber, [0.74, 0.5, 0.74], [0, 0, 0], {
     r: 0.045,
@@ -73,8 +67,7 @@ export function buildSupplyCrate(k: Kit) {
   for (const x of [-0.2, 0.2]) {
     box(lid, C.trim, [0.11, 0.13, 0.82], [x, 0, 0.39], band);
   }
-  const prize = group(crate, [0, 0.3, 0], true);
-  prize.rotation.y = HOME_AZ + 0.3;
+  const prize = turned(crate, [0, 0.3, 0], HOME_AZ + 0.3);
   foil(prize, new CircleGeometry(0.32, 28), [0, 0, -0.01], 0.05, 0.5);
   plain(
     prize,
@@ -116,7 +109,7 @@ export function buildSupplyCrate(k: Kit) {
     dur: 1.5,
     react: (p) => {
       lid.rotation.x = -1.95 * easeBack(part(p, 0, 0.45));
-      crateOpen = easeOut(part(p, 0.2, 1));
+      crateOpen = easeOutCubic(part(p, 0.2, 1));
       prize.visible = p > 0.2;
       prize.scale.setScalar(Math.max(0.01, easeBack(part(p, 0.2, 0.75))));
       for (const { cube } of cubes) {

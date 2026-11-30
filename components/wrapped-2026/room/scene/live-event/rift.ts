@@ -1,11 +1,13 @@
 import { Color, Euler, Quaternion, Vector3 } from "three";
-import { HOME_AZ } from "../build";
-import { easeBack, easeOut, INK, oklch } from "../kit";
+import { DEG, easeOutCubic, hash, TAU } from "@/lib/math";
+import { HOME_AZ } from "../builders/base";
+import { INK, oklch } from "../kit";
+import { easeBack } from "../motion";
 import { type Burst, drawBurst, type Shock } from "./fx";
 import type { Cue, LiveKit, LiveShow } from "./kit";
 import { buildRift, buildSeed } from "./models";
 import type { Prop } from "./props";
-import { DEG, hash, knock, ramp, TAU } from "./util";
+import { knock, ramp } from "./timing";
 
 /* The rift. A hole tears open in the air over the room and pulls everything
    in, the small things first, then the furniture, then the room. For two
@@ -146,7 +148,7 @@ export function createRift(k: LiveKit): LiveShow {
     rift.position.copy(W);
     rift.quaternion.copy(s.camera.quaternion);
     rift.scale.setScalar(Math.max(0.001, WIDE * swell * shut));
-    cracks.scale.setScalar(Math.max(0.001, easeOut(ramp(T, 0.1, 0.9))));
+    cracks.scale.setScalar(Math.max(0.001, easeOutCubic(ramp(T, 0.1, 0.9))));
     cracks.rotation.z = 0.3 + T * 0.06;
     for (const part of [outer, paperEdge, rim, dark]) {
       part.scale.setScalar(Math.max(0.001, open));

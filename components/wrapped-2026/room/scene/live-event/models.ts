@@ -18,9 +18,9 @@ import {
   TorusGeometry,
   Vector3,
 } from "three";
+import { hash, TAU } from "@/lib/math";
 import { INK, type Mats, oklch } from "../kit";
 import { folded, type Paper } from "./paper";
-import { hash, TAU } from "./util";
 
 /* ---------- What the events are made of ---------- */
 

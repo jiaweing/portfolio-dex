@@ -1,6 +1,6 @@
 import type { Group, Mesh, Vector3 } from "three";
-import type { V3 } from "../build";
-import type { Pose, Prop } from "./look";
+import type { V3 } from "../kit";
+import type { Prop, Stance } from "./look";
 
 /* ---------- Hiding them ---------- */
 
@@ -16,7 +16,7 @@ export interface Figure {
 
 /** One relaxed way a figure can be at its spot */
 export interface Way {
-  pose: Pose;
+  pose: Stance;
   /** Rolled onto its side, dozing; -1 or 1 picks the side */
   lie?: -1 | 1;
   /** Leaning hard to one side, as if peeking out round something */

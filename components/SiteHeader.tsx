@@ -1,11 +1,10 @@
 "use client";
 
-import { AnimatePresence, motion } from "framer-motion";
 import { usePathname } from "next/navigation";
 import { ProgressiveBlur } from "@/components/ui/skiper-ui/progressive-blur";
 import { WheelSidebarNav } from "@/components/WheelSidebarNav";
 import { WrappedBanner } from "@/components/wrapped/wrapped-banner";
-import { WrappedPageBorder } from "@/components/wrapped/wrapped-page-border";
+import { WrappedPageGlow } from "@/components/wrapped/wrapped-page-border";
 
 export function SiteHeader() {
   const pathname = usePathname();
@@ -22,24 +21,7 @@ export function SiteHeader() {
         <WrappedBanner placement="float" />
       </div>
 
-      <AnimatePresence>
-        {pathname === "/2025" && (
-          <motion.div
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            initial={{ opacity: 0 }}
-            style={{
-              position: "fixed",
-              inset: 0,
-              zIndex: 50,
-              pointerEvents: "none",
-            }}
-            transition={{ duration: 0.5 }}
-          >
-            <WrappedPageBorder />
-          </motion.div>
-        )}
-      </AnimatePresence>
+      <WrappedPageGlow show={pathname === "/2025"} />
 
       <ProgressiveBlur
         blurAmount="6px"

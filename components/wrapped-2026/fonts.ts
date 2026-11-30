@@ -28,3 +28,6 @@ export const hand = Gochi_Hand({
   variable: "--font-u26-hand",
   display: "swap",
 });
+
+/** The class names that set the three faces' CSS variables, in this order */
+export const FONT_CLASSES = [display.variable, body.variable, hand.variable];

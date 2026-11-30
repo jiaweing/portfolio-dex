@@ -5,7 +5,7 @@ import {
   PlaneGeometry,
   SRGBColorSpace,
 } from "three";
-import type { V3 } from "./base";
+import type { V3 } from "../kit";
 import { plain } from "./util";
 
 /* Light that falls on things: a soft round wash laid flat on a surface. One

@@ -1,5 +1,6 @@
 import { CanvasTexture, SRGBColorSpace } from "three";
 import type { SkyPhase } from "../../season";
+import { css, LCH } from "../palette";
 
 /* The shared pieces every picture in the room is drawn with: the page's own
    inks, a canvas, its texture, and a screen that can be redrawn part way. */
@@ -11,7 +12,7 @@ export interface Fonts {
 }
 
 /** Paints over the window's view, in the sky's own 300 by 326 space */
-export type SkyGuest = (ctx: CanvasRenderingContext2D, phase: SkyPhase) => void;
+export type SkyGuest = (ctx: Ctx, phase: SkyPhase) => void;
 
 export interface Screen {
   tex: CanvasTexture;
@@ -19,19 +20,19 @@ export interface Screen {
 }
 
 export const P = {
-  ink: "oklch(0.2 0.02 62)",
-  ink2: "oklch(0.255 0.022 62)",
+  ink: css(LCH.ink),
+  ink2: css(LCH.ink2),
   ink3: "oklch(0.32 0.024 62)",
-  paper: "oklch(0.955 0.032 88)",
-  paper2: "oklch(0.915 0.042 86)",
-  paper3: "oklch(0.985 0.016 90)",
-  amber: "oklch(0.831 0.139 72)",
-  pink: "oklch(0.699 0.226 351.9)",
-  magenta: "oklch(0.674 0.289 320.6)",
-  indigo: "oklch(0.649 0.189 276)",
-  cyan: "oklch(0.878 0.138 202.9)",
-  green: "oklch(0.896 0.184 152.9)",
-  lime: "oklch(0.938 0.2 122.8)",
+  paper: css(LCH.paper),
+  paper2: css(LCH.paper2),
+  paper3: css(LCH.paper3),
+  amber: css(LCH.amber),
+  pink: css(LCH.pink),
+  magenta: css(LCH.magenta),
+  indigo: css(LCH.indigo),
+  cyan: css(LCH.cyan),
+  green: css(LCH.green),
+  lime: css(LCH.lime),
 };
 export const INKS = [
   P.amber,
@@ -50,7 +51,6 @@ export const LEVELS = [
   P.lime,
 ];
 
-export const nf = new Intl.NumberFormat("en-US");
 export type Ctx = CanvasRenderingContext2D;
 
 /** The page's three faces, as canvas font strings at a given size */
@@ -112,4 +112,11 @@ export function round(
 ) {
   ctx.beginPath();
   ctx.roundRect(x, y, w, h, r);
+}
+
+/** A filled circle */
+export function fillDisc(ctx: Ctx, x: number, y: number, r: number) {
+  ctx.beginPath();
+  ctx.arc(x, y, r, 0, Math.PI * 2);
+  ctx.fill();
 }

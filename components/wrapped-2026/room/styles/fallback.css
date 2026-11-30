@@ -1,0 +1,50 @@
+/* ---------- When the room cannot be drawn ---------- */
+
+.u26-room-plain {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  display: grid;
+  gap: 14px;
+  align-content: start;
+  justify-items: start;
+  padding: 96px max(20px, calc((100% - 920px) / 2)) 48px;
+  overflow-y: auto;
+  background: var(--bg);
+}
+
+.u26-room-plain h2 {
+  margin: 0;
+  font-size: clamp(1.8rem, 5vw, 3rem);
+}
+
+.u26-room-plain > p {
+  margin: 0;
+}
+
+.u26-room-plain ul {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 380px), 1fr));
+  gap: 18px;
+  width: 100%;
+  margin: 14px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.u26-room-plain li {
+  display: flex;
+  gap: 14px;
+  align-items: flex-start;
+  padding: 16px;
+}
+
+.u26-room-plain li p,
+.u26-room-plain li h3 {
+  margin: 0;
+}
+
+.u26-room-plain li h3 {
+  margin-block: 2px 4px;
+  font-size: 1.15rem;
+}

@@ -3,6 +3,7 @@
 import { motion, useAnimationControls } from "framer-motion";
 import { useEffect, useMemo, useRef } from "react";
 import { createBurst, type EggId, findEgg } from "@/lib/easter-eggs";
+import { useHoldPress } from "@/lib/use-hold-press";
 import { cn } from "@/lib/utils";
 
 type TapEggProps = {
@@ -62,19 +63,7 @@ type HoldEggProps = {
 
 // Unlocks after pressing and holding for `ms`
 export function HoldEgg({ id, ms = 1200, className, children }: HoldEggProps) {
-  const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
-
-  const cancel = () => {
-    if (timer.current) clearTimeout(timer.current);
-    timer.current = null;
-  };
-
-  useEffect(
-    () => () => {
-      if (timer.current) clearTimeout(timer.current);
-    },
-    []
-  );
+  const { start, cancel } = useHoldPress(ms, () => findEgg(id));
 
   return (
     <span
@@ -84,10 +73,7 @@ export function HoldEgg({ id, ms = 1200, className, children }: HoldEggProps) {
       )}
       onContextMenu={(e) => e.preventDefault()}
       onPointerCancel={cancel}
-      onPointerDown={() => {
-        cancel();
-        timer.current = setTimeout(() => findEgg(id), ms);
-      }}
+      onPointerDown={start}
       onPointerLeave={cancel}
       onPointerUp={cancel}
     >

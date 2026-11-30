@@ -1,7 +1,8 @@
+import { nf } from "@/lib/format";
 import { MILESTONES } from "@/lib/wrapped-2026-data";
 import { HeroParallax } from "./hero-parallax";
 import { HeroScene } from "./hero-scene";
-import type { Vars } from "./parts";
+import { EnterRoom, type Vars } from "./parts";
 
 /* The top of the page: the key art, the title lockup with its
    year seal, and four stubs for what is in this Wrapped. */
@@ -39,8 +40,6 @@ const STUBS = [
 ] as const;
 
 const delay = (ms: number): Vars => ({ "--delay": `${ms}ms` });
-
-const nf = new Intl.NumberFormat("en-US");
 
 export function Hero({ contributions }: { contributions: number }) {
   return (
@@ -84,10 +83,7 @@ export function Hero({ contributions }: { contributions: number }) {
               <a className="u26-btn u26-btn--foil" href="#queue">
                 Unwrap it <span aria-hidden="true">↓</span>
               </a>
-              <a className="u26-btn u26-btn--room" href="#room">
-                <span aria-hidden="true" className="u26-btn-gem" />
-                Enter my room
-              </a>
+              <EnterRoom />
               <a className="u26-btn" href="#recap">
                 Skip to the recap
               </a>

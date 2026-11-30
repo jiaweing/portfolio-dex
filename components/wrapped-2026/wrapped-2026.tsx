@@ -1,27 +1,33 @@
 import "./u26/base.css";
-import "./u26/type-layout.css";
+import "./u26/type.css";
+import "./u26/layout.css";
 import "./u26/pieces.css";
 import "./u26/hero.css";
 import "./u26/hero-front.css";
 import "./u26/responsive.css";
-// The chapter styles, one sheet per chapter. The order here is the cascade
-// order, so keep it.
+// The chapter styles, one sheet per chapter or page piece. The order here is
+// the cascade order, so keep it.
 import "./u26-chapters/queue.css";
 import "./u26-chapters/founder.css";
 import "./u26-chapters/grind.css";
 import "./u26-chapters/drops.css";
 import "./u26-chapters/live.css";
-import "./u26-chapters/recap-end-trail.css";
+import "./u26-chapters/recap.css";
+import "./u26-chapters/end.css";
+import "./u26-chapters/trail.css";
 import "./u26-chapters/narrow.css";
-import "./u26-chapters/sequel-stats-builds.css";
+import "./u26-chapters/sequel-stats.css";
+import "./u26-chapters/builds.css";
 import "./u26-chapters/sequel.css";
 import "./u26-chapters/room-model.css";
 import "./u26-chapters/tokens.css";
+import { formatDay, MONTH_NAMES } from "@/lib/format";
 import { CODE_STATS } from "@/lib/wrapped-2026-data";
 import { Broadcast } from "./broadcast";
+import { summarise } from "./days";
 import { Drops } from "./drops";
 import { Finale } from "./finale";
-import { body, display, hand } from "./fonts";
+import { FONT_CLASSES } from "./fonts";
 import { Founder } from "./founder";
 import { Grind } from "./grind";
 import { Hero } from "./hero";
@@ -39,22 +45,6 @@ import type { WrappedData } from "./types";
    release page. Each chapter lives in its own file; this one puts them in
    order and works out the few numbers more than one chapter needs. */
 
-const MONTH_NAMES = [
-  "January",
-  "February",
-  "March",
-  "April",
-  "May",
-  "June",
-  "July",
-  "August",
-  "September",
-  "October",
-  "November",
-  "December",
-];
-const SHORT = MONTH_NAMES.map((m) => m.slice(0, 3));
-
 export function Wrapped2026({
   days,
   posts,
@@ -64,14 +54,11 @@ export function Wrapped2026({
   social,
   socialSince,
 }: WrappedData) {
-  const total = days.reduce((sum, d) => sum + d.count, 0);
+  const { best, total } = summarise(days);
   const contributions = total || CODE_STATS.contributionsFallback;
-  const best = days.reduce<(typeof days)[number] | undefined>(
-    (top, d) => (!top || d.count > top.count ? d : top),
-    undefined
-  );
   const peak = Math.max(0, ...perMonth);
   const peakMonth = perMonth.indexOf(peak);
+  const fonts = FONT_CLASSES.join(" ");
   const room = {
     days,
     posts,
@@ -83,9 +70,7 @@ export function Wrapped2026({
   };
 
   return (
-    <div
-      className={`u26 ${display.variable} ${body.variable} ${hand.variable}`}
-    >
+    <div className={`u26 ${fonts}`}>
       <Hero contributions={contributions} />
       <Trail />
       <main>
@@ -133,10 +118,7 @@ export function Wrapped2026({
         <PatchNotes
           bestDay={
             best
-              ? {
-                  count: best.count,
-                  label: `${SHORT[Number(best.date.slice(5, 7)) - 1]} ${Number(best.date.slice(8, 10))}`,
-                }
+              ? { count: best.count, label: formatDay(best.date) }
               : undefined
           }
           contributions={contributions}
@@ -151,10 +133,7 @@ export function Wrapped2026({
         <RoomMini data={room} />
         <Finale />
       </main>
-      <RoomGate
-        data={room}
-        fonts={`${display.variable} ${body.variable} ${hand.variable}`}
-      />
+      <RoomGate data={room} fonts={fonts} />
     </div>
   );
 }

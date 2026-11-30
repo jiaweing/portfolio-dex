@@ -24,6 +24,26 @@ export const siteConfig: SiteConfig = {
   },
 };
 
+/** The @handle for the twitter:creator tag */
+export const twitterCreator = siteConfig.links.twitter.replace(
+  "https://twitter.com/",
+  "@"
+);
+
+/** Base URL of the sitemap, robots.txt and RSS feed links */
+export const publicBaseUrl =
+  process.env.NEXT_PUBLIC_BASE_URL || "https://jiaweing.com";
+
+const LEADING_SLASH = /^\//;
+const SLASHES = /\//g;
+
+/** A route's pre-generated OG image name in public/og: / is index, /foo/bar is foo-bar */
+export function ogImageName(route: string) {
+  return route === "/"
+    ? "index"
+    : route.replace(LEADING_SLASH, "").replace(SLASHES, "-");
+}
+
 interface MetadataOptions {
   title?: string;
   description?: string;
@@ -61,7 +81,6 @@ export function generateMetadata(options: MetadataOptions = {}): Metadata {
   const pageTitle = title || siteConfig.name;
 
   const pageDescription = description || siteConfig.description;
-  const pageImage = image || siteConfig.ogImage;
   const pageUrl =
     url === "/"
       ? siteConfig.url
@@ -69,28 +88,14 @@ export function generateMetadata(options: MetadataOptions = {}): Metadata {
         ? new URL(url, siteConfig.url)
         : siteConfig.url;
 
-  // Construct static OG image URL from public/og folder
-  // Matches logic in scripts/generate-og.ts: / -> index, /foo/bar -> foo-bar
-  const staticOgPath = url
-    ? url === "/"
-      ? "index"
-      : url.replace(/^\//, "").replace(/\//g, "-")
-    : "index";
+  // The static OG image scripts/generate-og.ts saved in public/og
+  const staticOgPath = url ? ogImageName(url) : "index";
   const staticOgUrl = new URL(
     `/og/${staticOgPath}.png`,
     siteConfig.url
   ).toString();
 
-  // Use: explicit image > static pre-generated > dynamic API fallback
-  const dynamicOgUrl = new URL("/api/og", siteConfig.url);
-  dynamicOgUrl.searchParams.set("title", pageTitle);
-  if (description) dynamicOgUrl.searchParams.set("subtitle", description);
-  if (type === "article")
-    dynamicOgUrl.searchParams.set(
-      "type",
-      url?.startsWith("/blog") ? "blog" : "project"
-    );
-
+  // An explicit image wins over the static pre-generated one
   const ogImageUrl = image || staticOgUrl;
 
   const openGraphImages = [
@@ -128,7 +133,7 @@ export function generateMetadata(options: MetadataOptions = {}): Metadata {
       title: pageTitle,
       description: pageDescription,
       images: [ogImageUrl],
-      creator: siteConfig.links.twitter.replace("https://twitter.com/", "@"),
+      creator: twitterCreator,
     },
     robots: {
       index: noIndex !== true,
@@ -149,19 +154,45 @@ export function generateMetadata(options: MetadataOptions = {}): Metadata {
   };
 }
 
+/** The /api/og image, with `params` set in order; undefined ones are left out */
+export function dynamicOgImage(params: Record<string, string | undefined>) {
+  const og = new URL("/api/og", siteConfig.url);
+  for (const [key, value] of Object.entries(params)) {
+    if (value !== undefined) {
+      og.searchParams.set(key, value);
+    }
+  }
+  return og.toString();
+}
+
+/** A path on this site, such as a cover image, as a full URL */
+export const siteUrl = (path: string) => `${siteConfig.url}${path}`;
+
+export const blogPostUrl = (slug: string) => siteUrl(`/blog/${slug}`);
+
+export const projectPageUrl = (slug: string) => siteUrl(`/projects/${slug}`);
+
+/** A post or project's cover, else its generated OG card */
+function articleImage(
+  item: Pick<BlogPost, "cover" | "title" | "description">,
+  type: "blog" | "project"
+) {
+  return item.cover
+    ? siteUrl(item.cover)
+    : dynamicOgImage({
+        title: item.title,
+        type,
+        subtitle: item.description || undefined,
+      });
+}
+
 export function generateBlogMetadata(post: BlogPost): Metadata {
   const authorNames = [siteConfig.name];
-
-  const dynamicOg = new URL("/api/og", siteConfig.url);
-  dynamicOg.searchParams.set("title", post.title);
-  dynamicOg.searchParams.set("type", "blog");
-  if (post.description)
-    dynamicOg.searchParams.set("subtitle", post.description);
 
   return generateMetadata({
     title: post.title,
     description: post.description,
-    image: post.cover ? `${siteConfig.url}${post.cover}` : dynamicOg.toString(),
+    image: articleImage(post, "blog"),
     url: `/blog/${post.slug}`,
     type: "article",
     publishedTime: post.date,
@@ -173,18 +204,10 @@ export function generateBlogMetadata(post: BlogPost): Metadata {
 }
 
 export function generateProjectMetadata(project: Project): Metadata {
-  const dynamicOg = new URL("/api/og", siteConfig.url);
-  dynamicOg.searchParams.set("title", project.title);
-  dynamicOg.searchParams.set("type", "project");
-  if (project.description)
-    dynamicOg.searchParams.set("subtitle", project.description);
-
   return generateMetadata({
     title: project.title,
     description: project.description,
-    image: project.cover
-      ? `${siteConfig.url}${project.cover}`
-      : dynamicOg.toString(),
+    image: articleImage(project, "project"),
     url: `/projects/${project.slug}`,
     type: "article",
     category: "project",
@@ -196,7 +219,7 @@ export function generatePageMetadata(page: Page): Metadata {
   return generateMetadata({
     title: page.title,
     description: page.description,
-    image: page.cover ? `${siteConfig.url}${page.cover}` : undefined,
+    image: page.cover ? siteUrl(page.cover) : undefined,
     url: `/${page.slug}`, // Assuming generic pages are at root or need adjustment based on route
     modifiedTime: page.lastEdited,
   });

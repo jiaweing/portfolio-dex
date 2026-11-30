@@ -1,5 +1,5 @@
 import { Vector3 } from "three";
-import { HOME_AZ } from "../build";
+import { HOME_AZ } from "../builders/base";
 import { INK, oklch } from "../kit";
 import type { Burst, Shock } from "./fx";
 import type { Cue } from "./kit";

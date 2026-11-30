@@ -4,7 +4,7 @@ import { Mail } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
 import { Suspense } from "react";
-import type { Activity } from "@/components/contribution-graph";
+import type { Activity } from "@/components/contribution-graph/types";
 import { EffectPicker } from "@/components/EffectPicker";
 import {
   GitHubContributions,
@@ -19,24 +19,22 @@ import {
 } from "@/components/ui/tooltip";
 import { siteConfig } from "@/lib/metadata";
 
+// Monochrome logos: black in light mode, white in dark mode
 const socialLinks = [
   {
     name: "GitHub",
     href: siteConfig.links.github,
     icon: "/logos/github_light.svg",
-    filterClass: "brightness-0 dark:brightness-0 dark:invert",
   },
   {
     name: "LinkedIn",
     href: "https://linkedin.com/in/jiaweing",
     icon: "/logos/linkedin.svg",
-    filterClass: "brightness-0 dark:brightness-0 dark:invert",
   },
   {
     name: "X/Twitter",
     href: siteConfig.links.twitter,
     icon: "/logos/x.svg",
-    filterClass: "brightness-0 dark:brightness-0 dark:invert",
     sizeClass: "h-3 w-3",
   },
 ];
@@ -121,7 +119,7 @@ export function SiteFooter({
                     >
                       <Image
                         alt={s.name}
-                        className={`opacity-60 grayscale transition-all hover:opacity-100 hover:grayscale-0 ${s.sizeClass ?? "h-4 w-4"} ${s.filterClass}`}
+                        className={`opacity-60 grayscale transition-all hover:opacity-100 hover:grayscale-0 ${s.sizeClass ?? "h-4 w-4"} brightness-0 dark:brightness-0 dark:invert`}
                         height={16}
                         src={s.icon}
                         width={16}

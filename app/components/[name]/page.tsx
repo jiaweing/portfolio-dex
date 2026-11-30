@@ -8,20 +8,23 @@ import { CommandBlock } from "@/components/component-docs/command-block";
 import { ComponentPreview } from "@/components/component-docs/component-preview";
 import { InstallTabs } from "@/components/component-docs/install-tabs";
 import {
-  addCommand,
   COMPONENT_DOCS,
-  type ComponentDoc,
   getComponentDoc,
-  installDepsCommand,
   installedPath,
-  PACKAGE_MANAGERS,
-  type PackageManager,
   REGISTRY_NAMESPACE,
   REGISTRY_URL,
   toInstalledSource,
 } from "@/lib/component-docs";
-import { componentDocsMetadata } from "@/lib/component-docs-meta";
-import { highlight } from "@/lib/highlight";
+import {
+  addCommand,
+  installDepsCommand,
+  PACKAGE_MANAGERS,
+  type PackageManager,
+} from "@/lib/component-docs/commands";
+import { componentDocsMetadata } from "@/lib/component-docs/metadata";
+import type { ComponentDoc } from "@/lib/component-docs/types";
+import type { RouteProps } from "@/lib/route-props";
+import { highlightSnippet } from "@/lib/shiki";
 
 export const dynamicParams = false;
 
@@ -29,13 +32,14 @@ export function generateStaticParams() {
   return COMPONENT_DOCS.map((doc) => ({ name: doc.name }));
 }
 
-export async function generateMetadata({
-  params,
-}: {
-  params: Promise<{ name: string }>;
-}) {
+// The doc named by the route's `name` param
+async function docOf({ params }: RouteProps<"name">) {
   const { name } = await params;
-  const doc = getComponentDoc(name);
+  return getComponentDoc(name);
+}
+
+export async function generateMetadata(props: RouteProps<"name">) {
+  const doc = await docOf(props);
   if (!doc) {
     return {};
   }
@@ -85,7 +89,10 @@ async function ManualSteps({ doc }: { doc: ComponentDoc }) {
       return {
         target: installedPath(file),
         code,
-        html: await highlight(code, file.path.endsWith(".tsx") ? "tsx" : "ts"),
+        html: await highlightSnippet(
+          code,
+          file.path.endsWith(".tsx") ? "tsx" : "ts"
+        ),
       };
     })
   );
@@ -179,13 +186,8 @@ function PropsTables({ doc }: { doc: ComponentDoc }) {
   );
 }
 
-export default async function ComponentDocPage({
-  params,
-}: {
-  params: Promise<{ name: string }>;
-}) {
-  const { name } = await params;
-  const doc = getComponentDoc(name);
+export default async function ComponentDocPage(props: RouteProps<"name">) {
+  const doc = await docOf(props);
   if (!doc) {
     notFound();
   }
@@ -198,9 +200,9 @@ export default async function ComponentDocPage({
     `components/component-docs/demos/${doc.name}-demo.tsx`
   );
   const [demoHtml, importsHtml, usageHtml] = await Promise.all([
-    highlight(demoCode, "tsx"),
-    highlight(doc.usage.imports, "tsx"),
-    highlight(doc.usage.code, "tsx"),
+    highlightSnippet(demoCode, "tsx"),
+    highlightSnippet(doc.usage.imports, "tsx"),
+    highlightSnippet(doc.usage.code, "tsx"),
   ]);
 
   const url = `${REGISTRY_URL}/${doc.name}.json`;

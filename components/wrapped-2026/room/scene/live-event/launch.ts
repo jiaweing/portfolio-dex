@@ -1,5 +1,6 @@
 import { Color, type Mesh, Vector3 } from "three";
-import { easeInOut, INK } from "../kit";
+import { clamp, easeInOutCubic, hash, smoothstep, TAU } from "@/lib/math";
+import { INK } from "../kit";
 import { type Burst, drawBurst, drawJet, type Jet, type Shock } from "./fx";
 import type { LiveKit, LiveShow } from "./kit";
 import {
@@ -26,7 +27,7 @@ import {
   WHITE,
 } from "./launch-plan";
 import { buildFlame, buildRock, FIRE, type Flame, STONE } from "./models";
-import { bump, clamp, hash, knock, ramp, smooth, TAU, track } from "./util";
+import { bump, knock, ramp, track } from "./timing";
 
 /* Liftoff. The room is a rocket: it lights its engines, climbs out of the
    sky into the dark, weaves through four rocks, rams the fifth, jumps home
@@ -232,7 +233,7 @@ export function createLaunch(k: LiveKit): LiveShow {
     const lean = (dodge(T + 0.05) - dodge(T - 0.05)) / 0.1;
     const fall = T >= WHITE ? 10 * (1 - ramp(T, WHITE, DOWN)) ** 2 : 0;
     const hit = -0.9 * knock(T, RAM, 0.9);
-    const roll = TAU * easeInOut(ramp(T, RAM, RAM + 1));
+    const roll = TAU * easeInOutCubic(ramp(T, RAM, RAM + 1));
     const w = jump(T) ** 2;
     const q = T - DOWN;
     const squash = q >= 0 ? 0.22 * Math.exp(-q * 6) * Math.cos(q * 17) : 0;
@@ -255,7 +256,7 @@ export function createLaunch(k: LiveKit): LiveShow {
   };
 
   const sky = (T: number, time: number) => {
-    const dark = smooth(ramp(T, 2.2, 6.2));
+    const dark = smoothstep(ramp(T, 2.2, 6.2));
     const w = jump(T);
     top.copy(DAY.top).lerp(SPACE.top, dark).lerp(JUMP.top, w);
     mid.copy(DAY.mid).lerp(SPACE.mid, dark).lerp(JUMP.mid, w);

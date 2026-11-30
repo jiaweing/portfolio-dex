@@ -37,7 +37,7 @@ import { SileoToaster } from "@/components/SileoToaster";
 import { WebMCPProvider } from "@/components/WebMCPProvider";
 import { YouTubeLiveFloat } from "@/components/YouTubeLiveFloat";
 import { getCachedContributions } from "@/lib/get-cached-contributions";
-import { siteConfig } from "@/lib/metadata";
+import { siteConfig, twitterCreator } from "@/lib/metadata";
 
 export const metadata: Metadata = {
   title: {
@@ -98,7 +98,7 @@ export const metadata: Metadata = {
     card: "summary_large_image",
     title: siteConfig.name,
     description: siteConfig.description,
-    creator: siteConfig.links.twitter.replace("https://twitter.com/", "@"),
+    creator: twitterCreator,
     images: [siteConfig.ogImage],
   },
   appleWebApp: {

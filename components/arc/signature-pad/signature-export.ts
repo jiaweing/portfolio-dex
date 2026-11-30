@@ -2,8 +2,8 @@ import type { InkStroke } from "./ink";
 import { INK } from "./ink";
 import { strokePath } from "./stroke-outline";
 
-/** Tight bounds of the ink, padded, for export. */
-function inkBounds(strokes: InkStroke[]) {
+/** Tight bounds of the ink with `pad` units of margin, for export and for cropping stored signatures. */
+export function inkBounds(strokes: InkStroke[], pad = 16) {
   let minX = Number.POSITIVE_INFINITY,
     minY = Number.POSITIVE_INFINITY,
     maxX = Number.NEGATIVE_INFINITY,
@@ -15,7 +15,6 @@ function inkBounds(strokes: InkStroke[]) {
       maxX = Math.max(maxX, point.x);
       maxY = Math.max(maxY, point.y);
     }
-  const pad = 16;
   return {
     x: Math.floor(minX - pad),
     y: Math.floor(minY - pad),

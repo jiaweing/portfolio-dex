@@ -1,5 +1,7 @@
+import { loadJson, saveJson } from "@/lib/storage";
 import type {
   Difficulty,
+  GameCard,
   HighScoreEntry,
   HighScores,
   ScoreMode,
@@ -26,13 +28,7 @@ export function calculateScore(
 
 // LocalStorage helpers
 export function getHighScores(): HighScores {
-  if (typeof window === "undefined") return {};
-  try {
-    const stored = localStorage.getItem(STORAGE_KEY);
-    return stored ? JSON.parse(stored) : {};
-  } catch {
-    return {};
-  }
+  return loadJson<HighScores>(STORAGE_KEY, {});
 }
 
 export function saveHighScore(
@@ -49,7 +45,7 @@ export function saveHighScore(
       score,
       date: new Date().toISOString(),
     };
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(scores));
+    saveJson(STORAGE_KEY, scores);
     return true; // New high score!
   }
   return false;
@@ -61,6 +57,15 @@ export function getHighScore(
 ): HighScoreEntry | null {
   const scores = getHighScores();
   return scores[difficulty]?.[mode] || null;
+}
+
+/** `cards` with `patch` applied to every card that `match` picks */
+export function patchCards(
+  cards: GameCard[],
+  match: (card: GameCard) => boolean,
+  patch: Partial<GameCard>
+) {
+  return cards.map((c) => (match(c) ? { ...c, ...patch } : c));
 }
 
 // Shuffle array using Fisher-Yates

@@ -7,34 +7,25 @@ import {
   type Transform,
 } from "ogl";
 import { Title } from "./title";
-import type { GL } from "./utils";
+import type { GL, Size } from "./utils";
 
-export interface ScreenSize {
-  width: number;
-  height: number;
-}
-
-export interface Viewport {
-  width: number;
-  height: number;
-}
-
-export interface MediaProps {
-  geometry: Plane;
-  gl: GL;
-  image: string;
-  index: number;
-  length: number;
-  renderer: Renderer;
-  scene: Transform;
-  screen: ScreenSize;
-  text: string;
-  viewport: Viewport;
-  bend: number;
-  textColor: string;
-  borderRadius?: number;
-  font?: string;
-}
+export type MediaProps = Pick<
+  Media,
+  | "geometry"
+  | "gl"
+  | "image"
+  | "index"
+  | "length"
+  | "renderer"
+  | "scene"
+  | "screen"
+  | "text"
+  | "viewport"
+  | "bend"
+  | "textColor"
+  | "font"
+> &
+  Partial<Pick<Media, "borderRadius">>;
 
 export class Media {
   extra = 0;
@@ -45,9 +36,9 @@ export class Media {
   length: number;
   renderer: Renderer;
   scene: Transform;
-  screen: ScreenSize;
+  screen: Size;
   text: string;
-  viewport: Viewport;
+  viewport: Size;
   bend: number;
   textColor: string;
   borderRadius: number;
@@ -241,13 +232,7 @@ export class Media {
     }
   }
 
-  onResize({
-    screen,
-    viewport,
-  }: {
-    screen?: ScreenSize;
-    viewport?: Viewport;
-  } = {}) {
+  onResize({ screen, viewport }: { screen?: Size; viewport?: Size } = {}) {
     if (screen) this.screen = screen;
     if (viewport) {
       this.viewport = viewport;

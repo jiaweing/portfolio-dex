@@ -1,25 +1,16 @@
 "use client";
 
 import * as React from "react";
+import { loadItem, saveItem } from "@/lib/storage";
 
 const LS_RATE = "tts-rate";
 const LS_VOLUME = "tts-volume";
 const LS_VOICE = "tts-voice";
 
-function lsRead(key: string): string | null {
-  if (typeof window === "undefined") return null;
-  try {
-    return localStorage.getItem(key);
-  } catch {
-    return null;
-  }
-}
-
-function lsWrite(key: string, value: string): void {
-  if (typeof window === "undefined") return;
-  try {
-    localStorage.setItem(key, value);
-  } catch {}
+// A saved number setting, 1 when missing, unreadable or zero
+function lsReadNumber(key: string): number {
+  const saved = loadItem(key);
+  return saved ? Number.parseFloat(saved) || 1 : 1;
 }
 
 interface UseSpeechSynthesisOptions {
@@ -64,15 +55,11 @@ export function useSpeechSynthesis(
   const [voices, setVoices] = React.useState<SpeechSynthesisVoice[]>([]);
   const [selectedVoice, setSelectedVoiceState] =
     React.useState<SpeechSynthesisVoice | null>(null);
-  const [rate, setRateState] = React.useState(() => {
-    const saved = lsRead(LS_RATE);
-    return saved ? Number.parseFloat(saved) || 1 : 1;
-  });
+  const [rate, setRateState] = React.useState(() => lsReadNumber(LS_RATE));
   const [pitch, setPitchState] = React.useState(1);
-  const [volume, setVolumeState] = React.useState(() => {
-    const saved = lsRead(LS_VOLUME);
-    return saved ? Number.parseFloat(saved) || 1 : 1;
-  });
+  const [volume, setVolumeState] = React.useState(() =>
+    lsReadNumber(LS_VOLUME)
+  );
   const [progress, setProgress] = React.useState(0);
   const [elapsedSeconds, setElapsedSeconds] = React.useState(0);
   const [totalSeconds, setTotalSeconds] = React.useState(0);
@@ -87,21 +74,11 @@ export function useSpeechSynthesis(
   const currentCharIndexRef = React.useRef(0);
   const speakingRef = React.useRef(false);
   const pausedRef = React.useRef(false);
-  const rateRef = React.useRef(
-    (() => {
-      const saved = lsRead(LS_RATE);
-      return saved ? Number.parseFloat(saved) || 1 : 1;
-    })()
-  );
+  const rateRef = React.useRef(lsReadNumber(LS_RATE));
   const pitchRef = React.useRef(1);
-  const volumeRef = React.useRef(
-    (() => {
-      const saved = lsRead(LS_VOLUME);
-      return saved ? Number.parseFloat(saved) || 1 : 1;
-    })()
-  );
+  const volumeRef = React.useRef(lsReadNumber(LS_VOLUME));
   const selectedVoiceRef = React.useRef<SpeechSynthesisVoice | null>(null);
-  const savedVoiceNameRef = React.useRef<string | null>(lsRead(LS_VOICE));
+  const savedVoiceNameRef = React.useRef<string | null>(loadItem(LS_VOICE));
   const totalSecondsRef = React.useRef(0);
 
   const isSupported =
@@ -111,6 +88,48 @@ export function useSpeechSynthesis(
     const totalWords = text.split(/\s+/).filter(Boolean).length;
     return (totalWords / WORDS_PER_SECOND / rateRef.current) * 1.1;
   }, []);
+
+  // Re-estimates the full duration of a text at the current rate
+  const updateTotal = React.useCallback(
+    (text: string) => {
+      const estimated = estimateDuration(text);
+      setTotalSeconds(estimated);
+      totalSecondsRef.current = estimated;
+      return estimated;
+    },
+    [estimateDuration]
+  );
+
+  // Each piece of state below has a ref twin for the speech callbacks; these
+  // setters keep the pair in step
+  const setPausedBoth = React.useCallback((paused: boolean) => {
+    setPaused(paused);
+    pausedRef.current = paused;
+  }, []);
+
+  const setPlaying = React.useCallback(
+    (playing: boolean) => {
+      setSpeaking(playing);
+      speakingRef.current = playing;
+      setPausedBoth(false);
+    },
+    [setPausedBoth]
+  );
+
+  const setCharIndex = React.useCallback((charIndex: number) => {
+    currentCharIndexRef.current = charIndex;
+    setCurrentCharIndex(charIndex);
+  }, []);
+
+  // Moves the read position to a char index, shown as a percent of the text
+  const moveTo = React.useCallback(
+    (charIndex: number, percent: number) => {
+      setCharIndex(charIndex);
+      setProgress(percent);
+      setElapsedSeconds((percent / 100) * totalSecondsRef.current);
+    },
+    [setCharIndex]
+  );
 
   const clearProgressTimer = React.useCallback(() => {
     if (intervalRef.current) {
@@ -184,19 +203,14 @@ export function useSpeechSynthesis(
       utterance.pitch = pitchRef.current;
       utterance.volume = volumeRef.current;
 
-      const totalDuration = estimateDuration(text);
-      setTotalSeconds(totalDuration);
-      totalSecondsRef.current = totalDuration;
+      const totalDuration = updateTotal(text);
 
       // Estimate where we are so the progress bar doesn't jump back to 0
       const initialElapsed =
         text.length > 0 ? (offset / text.length) * totalDuration : 0;
 
       utterance.onstart = () => {
-        setSpeaking(true);
-        speakingRef.current = true;
-        setPaused(false);
-        pausedRef.current = false;
+        setPlaying(true);
         pausedTimeRef.current = 0;
         setElapsedSeconds(initialElapsed);
         startProgressTimer(totalDuration, initialElapsed);
@@ -204,20 +218,14 @@ export function useSpeechSynthesis(
 
       utterance.onboundary = (event) => {
         if (event.name === "word") {
-          const absIndex = offset + event.charIndex;
-          currentCharIndexRef.current = absIndex;
-          setCurrentCharIndex(absIndex);
+          setCharIndex(offset + event.charIndex);
         }
       };
 
       utterance.onend = () => {
-        setSpeaking(false);
-        speakingRef.current = false;
-        setPaused(false);
-        pausedRef.current = false;
+        setPlaying(false);
         setProgress(100);
-        setCurrentCharIndex(text.length);
-        currentCharIndexRef.current = text.length;
+        setCharIndex(text.length);
         clearProgressTimer();
         utteranceRef.current = null;
         onEnd?.();
@@ -227,10 +235,7 @@ export function useSpeechSynthesis(
         if (event.error !== "interrupted" && event.error !== "canceled") {
           console.error("Speech synthesis error:", event.error);
         }
-        setSpeaking(false);
-        speakingRef.current = false;
-        setPaused(false);
-        pausedRef.current = false;
+        setPlaying(false);
         clearProgressTimer();
       };
 
@@ -241,26 +246,22 @@ export function useSpeechSynthesis(
       clearProgressTimer,
       startProgressTimer,
       onEnd,
-      estimateDuration,
+      updateTotal,
+      setPlaying,
+      setCharIndex,
     ]
   );
 
   const setText = React.useCallback(
     (text: string) => {
       currentTextRef.current = text;
-      const estimated = estimateDuration(text);
-      setTotalSeconds(estimated);
-      totalSecondsRef.current = estimated;
+      updateTotal(text);
       if (!(speakingRef.current || pausedRef.current)) {
-        const initialProgress = text.length
-          ? (currentCharIndexRef.current / text.length) * 100
-          : 0;
-        const initialElapsed = (initialProgress / 100) * estimated;
-        setProgress(initialProgress);
-        setElapsedSeconds(initialElapsed);
+        const index = currentCharIndexRef.current;
+        moveTo(index, text.length ? (index / text.length) * 100 : 0);
       }
     },
-    [estimateDuration]
+    [updateTotal, moveTo]
   );
 
   const speak = React.useCallback(
@@ -269,51 +270,40 @@ export function useSpeechSynthesis(
       const offset = sameText ? currentCharIndexRef.current : 0;
       currentTextRef.current = text;
       if (!sameText) {
-        currentCharIndexRef.current = 0;
-        setCurrentCharIndex(0);
-        setElapsedSeconds(0);
-        setProgress(0);
+        moveTo(0, 0);
       }
       startSpeech(text, offset);
     },
-    [startSpeech]
+    [startSpeech, moveTo]
   );
 
   const cancel = React.useCallback(() => {
     if (!isSupported) return;
     window.speechSynthesis.cancel();
     clearProgressTimer();
-    setSpeaking(false);
-    speakingRef.current = false;
-    setPaused(false);
-    pausedRef.current = false;
-    setProgress(0);
-    setElapsedSeconds(0);
-    setCurrentCharIndex(0);
-    currentCharIndexRef.current = 0;
-  }, [isSupported, clearProgressTimer]);
+    setPlaying(false);
+    moveTo(0, 0);
+  }, [isSupported, clearProgressTimer, setPlaying, moveTo]);
 
   const pause = React.useCallback(() => {
     if (!(isSupported && speakingRef.current) || pausedRef.current) return;
     window.speechSynthesis.pause();
-    setPaused(true);
-    pausedRef.current = true;
+    setPausedBoth(true);
     pausedTimeRef.current = Date.now();
     clearProgressTimer();
-  }, [isSupported, clearProgressTimer]);
+  }, [isSupported, clearProgressTimer, setPausedBoth]);
 
   const resume = React.useCallback(() => {
     if (!(isSupported && pausedRef.current)) return;
     window.speechSynthesis.resume();
-    setPaused(false);
-    pausedRef.current = false;
+    setPausedBoth(false);
     // Calculate elapsed at the moment we paused so the progress bar continues
     // from the right position. startProgressTimer would otherwise reset
     // startTimeRef to Date.now() (initialElapsed=0), losing our position.
     const elapsedAtPause =
       (pausedTimeRef.current - startTimeRef.current) / 1000;
     startProgressTimer(totalSecondsRef.current, elapsedAtPause);
-  }, [isSupported, startProgressTimer]);
+  }, [isSupported, startProgressTimer, setPausedBoth]);
 
   // Seek to a position expressed as a percentage (0–100).
   // Maps the percentage to a char index and restarts speech from there.
@@ -323,16 +313,12 @@ export function useSpeechSynthesis(
       if (!text) return;
       const clampedPercent = Math.min(Math.max(percent, 0), 100);
       const charIndex = Math.floor((clampedPercent / 100) * text.length);
-      currentCharIndexRef.current = charIndex;
-      setCurrentCharIndex(charIndex);
-      const elapsed = (clampedPercent / 100) * totalSecondsRef.current;
-      setProgress(clampedPercent);
-      setElapsedSeconds(elapsed);
+      moveTo(charIndex, clampedPercent);
       if (speakingRef.current || pausedRef.current) {
         startSpeech(text, charIndex);
       }
     },
-    [startSpeech]
+    [startSpeech, moveTo]
   );
 
   // Seek to an absolute character index and always start speaking from there.
@@ -341,69 +327,61 @@ export function useSpeechSynthesis(
       const text = currentTextRef.current;
       if (!text) return;
       const clampedIndex = Math.min(Math.max(charIndex, 0), text.length);
-      currentCharIndexRef.current = clampedIndex;
-      setCurrentCharIndex(clampedIndex);
       const percent = text.length > 0 ? (clampedIndex / text.length) * 100 : 0;
-      const elapsed = (percent / 100) * totalSecondsRef.current;
-      setProgress(percent);
-      setElapsedSeconds(elapsed);
+      moveTo(clampedIndex, percent);
       startSpeech(text, clampedIndex);
     },
-    [startSpeech]
+    [startSpeech, moveTo]
   );
 
-  // Smart setters — update the ref + state, then restart from the current
+  // Smart setters: update the ref + state, then restart from the current
   // char position if speech is actively playing (not paused).
+  const restartIfPlaying = React.useCallback(() => {
+    if (speakingRef.current && !pausedRef.current) {
+      startSpeech(currentTextRef.current, currentCharIndexRef.current);
+    }
+  }, [startSpeech]);
+
   const setRate = React.useCallback(
     (newRate: number) => {
       rateRef.current = newRate;
       setRateState(newRate);
-      lsWrite(LS_RATE, String(newRate));
+      saveItem(LS_RATE, String(newRate));
       if (currentTextRef.current) {
-        const estimated = estimateDuration(currentTextRef.current);
-        setTotalSeconds(estimated);
-        totalSecondsRef.current = estimated;
+        updateTotal(currentTextRef.current);
       }
-      if (speakingRef.current && !pausedRef.current) {
-        startSpeech(currentTextRef.current, currentCharIndexRef.current);
-      }
+      restartIfPlaying();
     },
-    [startSpeech, estimateDuration]
+    [restartIfPlaying, updateTotal]
   );
 
   const setPitch = React.useCallback(
     (newPitch: number) => {
       pitchRef.current = newPitch;
       setPitchState(newPitch);
-      if (speakingRef.current && !pausedRef.current) {
-        startSpeech(currentTextRef.current, currentCharIndexRef.current);
-      }
+      restartIfPlaying();
     },
-    [startSpeech]
+    [restartIfPlaying]
   );
 
   const setVolume = React.useCallback(
     (newVolume: number) => {
       volumeRef.current = newVolume;
       setVolumeState(newVolume);
-      lsWrite(LS_VOLUME, String(newVolume));
-      if (speakingRef.current && !pausedRef.current) {
-        startSpeech(currentTextRef.current, currentCharIndexRef.current);
-      }
+      saveItem(LS_VOLUME, String(newVolume));
+      restartIfPlaying();
     },
-    [startSpeech]
+    [restartIfPlaying]
   );
 
   const setSelectedVoice = React.useCallback(
     (voice: SpeechSynthesisVoice) => {
       selectedVoiceRef.current = voice;
       setSelectedVoiceState(voice);
-      lsWrite(LS_VOICE, voice.name);
-      if (speakingRef.current && !pausedRef.current) {
-        startSpeech(currentTextRef.current, currentCharIndexRef.current);
-      }
+      saveItem(LS_VOICE, voice.name);
+      restartIfPlaying();
     },
-    [startSpeech]
+    [restartIfPlaying]
   );
 
   return {

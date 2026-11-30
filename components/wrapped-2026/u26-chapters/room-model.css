@@ -32,25 +32,24 @@
   box-shadow: 3px 3px 0 var(--shade);
 }
 
-/* The model stands in the same faint sunburst as the room itself */
-.u26-mini-stage {
-  position: relative;
-  display: block;
-  aspect-ratio: 16 / 10;
-  overflow: hidden;
-  isolation: isolate;
-  background-color: var(--bg);
+/* The sky the model stands in, wherever it is: halftone dots under the
+   faint spinning sunburst from the top of the page. Shared by the card on
+   the page, the model in flight and the room itself (room/styles/stage.css
+   places the room sky and adds its snow). */
+.u26-mini-stage,
+.u26-flight-sky,
+.u26-room-sky {
   background-image: radial-gradient(var(--dot) 1.3px, transparent 1.6px);
   background-size: 14px 14px;
-  border-bottom: 2.5px solid var(--line);
 }
 
-.u26-mini-stage::before {
+.u26-mini-stage::before,
+.u26-flight-sky::before,
+.u26-room-sky::before {
   position: absolute;
-  top: 50%;
+  top: 47%;
   left: 50%;
-  z-index: -1;
-  width: 150%;
+  width: max(150vw, 150vh);
   aspect-ratio: 1;
   translate: -50% -50%;
   content: "";
@@ -65,8 +64,27 @@
   animation: u26-spin 300s linear infinite;
 }
 
-.dark .u26 .u26-mini-stage::before {
+.dark .u26 .u26-mini-stage::before,
+.dark .u26.u26-flight .u26-flight-sky::before,
+.dark .u26 .u26-room-sky::before {
   opacity: 0.13;
+}
+
+.u26-mini-stage {
+  position: relative;
+  display: block;
+  aspect-ratio: 16 / 10;
+  overflow: hidden;
+  isolation: isolate;
+  background-color: var(--bg);
+  border-bottom: 2.5px solid var(--line);
+}
+
+/* On the card the sunburst is sized to the card, not the screen */
+.u26-mini-stage::before {
+  top: 50%;
+  z-index: -1;
+  width: 150%;
 }
 
 .u26-mini-pic,
@@ -141,32 +159,7 @@
   inset: 0;
   overflow: hidden;
   background-color: var(--bg);
-  background-image: radial-gradient(var(--dot) 1.3px, transparent 1.6px);
-  background-size: 14px 14px;
   opacity: 0;
-}
-
-.u26-flight-sky::before {
-  position: absolute;
-  top: 47%;
-  left: 50%;
-  width: max(150vw, 150vh);
-  aspect-ratio: 1;
-  translate: -50% -50%;
-  content: "";
-  background: var(--rays);
-  opacity: 0.2;
-  mask-image: radial-gradient(
-    circle closest-side,
-    #000 0%,
-    rgba(0, 0, 0, 0.7) 30%,
-    transparent 62%
-  );
-  animation: u26-spin 300s linear infinite;
-}
-
-.dark .u26.u26-flight .u26-flight-sky::before {
-  opacity: 0.13;
 }
 
 .u26-flight-pic {

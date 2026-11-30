@@ -6,6 +6,7 @@
    sits under the room music rather than over it, apart from the live
    events, which are loud on purpose. */
 
+import { newAudioContext } from "@/lib/audio";
 import type { LiveSfx } from "../live";
 import { deviceCues } from "./sound/cues-devices";
 import { gadgetCues } from "./sound/cues-gadgets";
@@ -13,8 +14,6 @@ import { liveCues } from "./sound/cues-live";
 import { createFans } from "./sound/fans";
 import type { Cue, CuePlay, Wave } from "./sound/types";
 import { createVoice } from "./sound/voice";
-
-export type { Cue } from "./sound/types";
 
 export function createSound() {
   let ctx: AudioContext | null = null;
@@ -26,14 +25,10 @@ export function createSound() {
       return null;
     }
     if (!ctx) {
-      const Ctor =
-        window.AudioContext ??
-        (window as unknown as { webkitAudioContext?: typeof AudioContext })
-          .webkitAudioContext;
-      if (!Ctor) {
+      ctx = newAudioContext();
+      if (!ctx) {
         return null;
       }
-      ctx = new Ctor();
     }
     if (ctx.state === "suspended") {
       ctx.resume().catch(() => undefined);

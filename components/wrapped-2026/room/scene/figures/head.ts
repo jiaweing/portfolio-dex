@@ -1,5 +1,6 @@
 import type { Object3D } from "three";
-import { group, type V3 } from "../build";
+import { group } from "../builders/util";
+import type { V3 } from "../kit";
 import { eyes, glasses, mouth } from "./face";
 import { hairCap, LOCKS, lock } from "./hair";
 import { DZ, H, onFace, rAt } from "./head-shape";

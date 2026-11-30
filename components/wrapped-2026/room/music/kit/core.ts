@@ -2,23 +2,15 @@
    the season's channels, and the small envelope and source helpers every
    instrument is made from. */
 
-export type Rnd = () => number;
+import type { Rnd } from "@/lib/random";
 
-/** A small seeded random source, so a season can be replayed exactly */
-export function rng(seed: number): Rnd {
-  let a = seed >>> 0;
-  return () => {
-    a = (a + 0x6d_2b_79_f5) >>> 0;
-    let t = a;
-    t = Math.imul(t ^ (t >>> 15), t | 1);
-    t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
-    return ((t ^ (t >>> 14)) >>> 0) / 4_294_967_296;
-  };
-}
-
+/** A MIDI note number's frequency in Hz */
 export const mtof = (m: number) => 440 * 2 ** ((m - 69) / 12);
 
-type Shared = { noise: AudioBuffer; impulse: AudioBuffer };
+interface Shared {
+  noise: AudioBuffer;
+  impulse: AudioBuffer;
+}
 const shared = new WeakMap<BaseAudioContext, Shared>();
 
 function makeShared(ctx: BaseAudioContext): Shared {
@@ -46,7 +38,7 @@ function makeShared(ctx: BaseAudioContext): Shared {
   return { noise, impulse };
 }
 
-export type ChannelOptions = {
+export interface ChannelOptions {
   gain?: number;
   pan?: number;
   /** Reverb send, 0 to 1 */
@@ -57,12 +49,12 @@ export type ChannelOptions = {
   highpass?: number;
   /** Gentle volume wobble, like a Rhodes tremolo */
   trem?: { rate: number; depth: number };
-};
+}
 
-export type EnvOptions = {
+export interface EnvOptions {
   gain?: number;
   pan?: number;
-};
+}
 
 /** The base of a season's Kit: its mix bus, room and echo */
 export class KitCore {
@@ -279,5 +271,22 @@ export class KitCore {
     p.setTargetAtTime(peak * sustain, t + a, settle / 3);
     p.setTargetAtTime(0, t + Math.max(len, a), r / 6);
     return t + Math.max(len, a) + r * 1.25;
+  }
+
+  /** A vibrato that fades in: a sine at `rate` Hz whose depth ramps from 0
+      to `depth` Hz by `full`. Connect the returned gain to the pitches. */
+  protected lateVibrato(
+    rate: number,
+    depth: number,
+    t: number,
+    full: number,
+    stop: number
+  ) {
+    const lfo = this.osc("sine", rate, t, stop);
+    const vib = this.ctx.createGain();
+    vib.gain.setValueAtTime(0, t);
+    vib.gain.linearRampToValueAtTime(depth, full);
+    lfo.connect(vib);
+    return vib;
   }
 }

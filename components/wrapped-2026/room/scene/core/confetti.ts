@@ -4,7 +4,7 @@ import {
   MeshBasicMaterial,
   PlaneGeometry,
 } from "three";
-import { ROOM } from "../build";
+import { ROOM } from "../builders/base";
 import { INK_LIST } from "../kit";
 import type { Core } from "./context";
 

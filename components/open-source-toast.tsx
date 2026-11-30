@@ -4,15 +4,17 @@ import Image from "next/image";
 import { useTheme } from "next-themes";
 import { useEffect } from "react";
 import { sileo } from "sileo";
+import { loadItem, saveItem } from "@/lib/storage";
 
 const GITHUB_URL = "https://github.com/jiaweing/portfolio-dex";
 const STORAGE_KEY = "has-seen-open-source-toast";
+const markSeen = () => saveItem(STORAGE_KEY, "true");
 
 export function OpenSourceToast() {
   const { resolvedTheme } = useTheme();
 
   useEffect(() => {
-    if (localStorage.getItem(STORAGE_KEY)) return;
+    if (loadItem(STORAGE_KEY)) return;
 
     const isDark = resolvedTheme === "dark";
     // On 2026 Wrapped the toast is printed: cream by day, ink at night, so
@@ -24,7 +26,7 @@ export function OpenSourceToast() {
       const dismiss = (e?: React.MouseEvent | React.KeyboardEvent) => {
         e?.stopPropagation();
         sileo.dismiss(id);
-        localStorage.setItem(STORAGE_KEY, "true");
+        markSeen();
       };
 
       const u26 = document.body.classList.contains("u26-chrome");
@@ -53,7 +55,7 @@ export function OpenSourceToast() {
                 href={GITHUB_URL}
                 onClick={(e) => {
                   e.stopPropagation();
-                  localStorage.setItem(STORAGE_KEY, "true");
+                  markSeen();
                 }}
                 onPointerDown={(e) => e.stopPropagation()}
                 rel="noopener noreferrer"

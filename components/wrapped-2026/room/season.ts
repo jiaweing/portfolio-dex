@@ -2,13 +2,15 @@
    ?xmas=1 to the address turns it on any day of the year, and ?xmas=0 turns
    it off, so both looks can be checked whatever the date. */
 
+import { isOff, queryParam } from "./query";
+
 export function isFestive(
   now: Date = new Date(),
   search: string = window.location.search
 ) {
-  const forced = new URLSearchParams(search).get("xmas");
+  const forced = queryParam("xmas", search);
   if (forced !== null) {
-    return !["0", "off", "false"].includes(forced);
+    return !isOff(forced);
   }
   return now.getMonth() === 11;
 }
@@ -24,7 +26,7 @@ export function skyPhase(
   now: Date = new Date(),
   search: string = window.location.search
 ): SkyPhase {
-  const forced = new URLSearchParams(search).get("sky");
+  const forced = queryParam("sky", search);
   if (forced && (PHASES as string[]).includes(forced)) {
     return forced as SkyPhase;
   }

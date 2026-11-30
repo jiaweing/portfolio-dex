@@ -12,48 +12,13 @@ import {
 } from "lucide-react";
 import type { Transition } from "motion/react";
 import { AnimatePresence, motion } from "motion/react";
-import { motionTokens } from "../lib/motion-tokens";
+import { motionTokens } from "../motion-tokens";
 import { Choice, IconButton } from "./controls";
 import type { InkColor, InkPoint, InkStroke, InkWidth } from "./ink";
-import {
-  COLORS,
-  INK,
-  PAD_HEIGHT as PAD_HEIGHT_VALUE,
-  PAD_WIDTH as PAD_WIDTH_VALUE,
-  SIZES,
-  WIDTHS,
-} from "./ink";
-import {
-  signatureToPng as signatureToPngImpl,
-  signatureToSvg as signatureToSvgImpl,
-} from "./signature-export";
+import { COLORS, INK, PAD_HEIGHT, PAD_WIDTH, SIZES, WIDTHS } from "./ink";
 import styles from "./signature-pad.module.css";
-import {
-  getStrokeOutline as getStrokeOutlineImpl,
-  outlineToPath as outlineToPathImpl,
-  strokePath as strokePathImpl,
-} from "./stroke-outline";
+import { strokePath } from "./stroke-outline";
 import { useSignaturePad } from "./use-signature-pad";
-
-// The ink model, the stroke geometry, the exports, the state hook and the
-// toolbar controls live in the sibling modules; this file keeps the public
-// names so every import of it stays the same.
-export type {
-  InkColor,
-  InkPoint,
-  InkStroke,
-  InkWidth,
-  OutlineOptions,
-} from "./ink";
-
-/** Pad coordinates. Strokes are stored in this space and scale with the pad. */
-export const PAD_WIDTH = PAD_WIDTH_VALUE,
-  PAD_HEIGHT = PAD_HEIGHT_VALUE;
-export const getStrokeOutline = getStrokeOutlineImpl;
-export const outlineToPath = outlineToPathImpl;
-export const strokePath = strokePathImpl;
-export const signatureToSvg = signatureToSvgImpl;
-export const signatureToPng = signatureToPngImpl;
 
 /**
  * A signature field with real ink. Width follows pen pressure, or speed for a mouse or finger, and the ends taper like a nib

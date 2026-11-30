@@ -1,8 +1,5 @@
-export interface Day {
-  date: string;
-  count: number;
-  level: number;
-}
+import type { CalendarDay } from "@/lib/wrapped-2026-contributions";
+import type { Channel } from "@/lib/wrapped-2026-data";
 
 export interface PostTitle {
   title: string;
@@ -10,7 +7,7 @@ export interface PostTitle {
 }
 
 export interface SocialSeries {
-  key: "youtube" | "threads" | "x" | "instagram" | "tiktok";
+  key: Channel;
   label: string;
   icon: string;
   // Black logos that need flipping to white on the night print
@@ -21,7 +18,7 @@ export interface SocialSeries {
 }
 
 export interface WrappedData {
-  days: Day[];
+  days: CalendarDay[];
   posts: PostTitle[];
   postTotal: number;
   /** Posts dated in 2025, for the comparison */

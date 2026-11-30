@@ -1,7 +1,7 @@
 import type { WrappedData } from "../../../types";
 import type { LiveBeat, LiveName, LiveStep } from "../../live";
-import type { Fonts } from "../screens";
-import type { Cue } from "../sound";
+import type { Fonts } from "../screens/canvas";
+import type { Cue } from "../sound/types";
 
 export interface RoomOptions {
   canvas: HTMLCanvasElement;
@@ -13,7 +13,6 @@ export interface RoomOptions {
   still: boolean;
   /** December: the room is dressed up and it snows outside */
   festive: boolean;
-  found: string[];
   /** The miniature on the page: nothing to touch, and the camera
       is placed by `setPose` instead of by the visitor */
   mini?: boolean;
@@ -70,7 +69,8 @@ export interface RoomHandle {
   /** Look at one thing and set it off, or pass null to step back */
   select: (id: string | null) => void;
   setDark: (dark: boolean) => void;
-  setFound: (ids: string[]) => void;
+  /** Draws a fresh frame, after the finds change */
+  redraw: () => void;
   /** Room taken by the card, in pixels, so the camera can frame around it */
   setInsets: (left: number, bottom: number) => void;
   celebrate: () => void;

@@ -1,16 +1,14 @@
 "use client";
 
 import { usePathname, useRouter } from "next/navigation";
-import { NAV_ITEMS } from "@/components/nav-items";
+import { isNavItemActive, NAV_ITEMS } from "@/components/nav-items";
 import { OptionWheel } from "@/components/ui/option-wheel";
 
 const LABELS = NAV_ITEMS.map((item) => item.label);
 const HOME_INDEX = NAV_ITEMS.findIndex((item) => item.href === "/");
 
 function activeIndex(pathname: string) {
-  return NAV_ITEMS.findIndex((item) =>
-    item.href === "/" ? pathname === "/" : pathname.startsWith(item.href)
-  );
+  return NAV_ITEMS.findIndex((item) => isNavItemActive(pathname, item.href));
 }
 
 // Scroll, drag or click the wheel to move between pages

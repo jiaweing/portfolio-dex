@@ -1,7 +1,7 @@
 "use client";
 
 import type { ReactNode } from "react";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { DocTabs } from "./doc-tabs";
 
 // CLI or manual install, like the shadcn docs. Both panels are rendered on
 // the server and passed in.
@@ -13,13 +13,11 @@ export function InstallTabs({
   manual: ReactNode;
 }) {
   return (
-    <Tabs className="gap-3" defaultValue="cli">
-      <TabsList>
-        <TabsTrigger value="cli">CLI</TabsTrigger>
-        <TabsTrigger value="manual">Manual</TabsTrigger>
-      </TabsList>
-      <TabsContent value="cli">{cli}</TabsContent>
-      <TabsContent value="manual">{manual}</TabsContent>
-    </Tabs>
+    <DocTabs
+      tabs={[
+        { value: "cli", label: "CLI", content: cli },
+        { value: "manual", label: "Manual", content: manual },
+      ]}
+    />
   );
 }

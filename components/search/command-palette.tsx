@@ -12,6 +12,7 @@ import {
   Info,
   Laptop,
   LayoutGrid,
+  type LucideIcon,
   Mail,
   Monitor,
   Moon,
@@ -21,7 +22,7 @@ import {
 } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useTheme } from "next-themes";
-import { useCallback, useEffect, useState } from "react";
+import { type ReactNode, useCallback, useEffect, useState } from "react";
 import { ScrollFadeEffect } from "@/components/scroll-fade-effect";
 import {
   CommandDialog,
@@ -123,6 +124,63 @@ const SOCIAL = [
   },
 ];
 
+const THEMES = [
+  {
+    theme: "light",
+    name: "Light Mode",
+    icon: Sun,
+    description: "Switch to light theme",
+    value: "theme light mode appearance",
+  },
+  {
+    theme: "dark",
+    name: "Dark Mode",
+    icon: Moon,
+    description: "Switch to dark theme",
+    value: "theme dark mode appearance",
+  },
+  {
+    theme: "system",
+    name: "System Theme",
+    icon: Monitor,
+    description: "Follow system preference",
+    value: "theme system mode appearance auto",
+  },
+];
+
+interface PaletteEntry {
+  name: string;
+  description: string;
+  icon: LucideIcon;
+}
+
+// One row: icon, name and a muted description, plus any trailing `children`
+function PaletteItem({
+  item,
+  value,
+  onSelect,
+  children,
+}: {
+  item: PaletteEntry;
+  value: string;
+  onSelect: () => void;
+  children?: ReactNode;
+}) {
+  const Icon = item.icon;
+  return (
+    <CommandItem className="gap-3 py-2" onSelect={onSelect} value={value}>
+      <Icon className="size-4 shrink-0 text-muted-foreground" />
+      <div className="flex min-w-0 flex-col">
+        <span className="truncate">{item.name}</span>
+        <span className="truncate text-muted-foreground text-xs">
+          {item.description}
+        </span>
+      </div>
+      {children}
+    </CommandItem>
+  );
+}
+
 function searchFilter(value: string, search: string): number {
   if (!search.trim()) return 1;
   const v = value.toLowerCase();
@@ -191,112 +249,49 @@ export function CommandPalette({ open, onOpenChange }: CommandPaletteProps) {
           <CommandEmpty>No results found.</CommandEmpty>
 
           <CommandGroup heading="Pages">
-            {PAGES.map((page) => {
-              const Icon = page.icon;
-              return (
-                <CommandItem
-                  className="gap-3 py-2"
-                  key={page.href}
-                  onSelect={() => navigate(page.href)}
-                  value={`page ${page.name} ${page.description}`}
-                >
-                  <Icon className="size-4 shrink-0 text-muted-foreground" />
-                  <div className="flex min-w-0 flex-col">
-                    <span className="truncate">{page.name}</span>
-                    <span className="truncate text-muted-foreground text-xs">
-                      {page.description}
-                    </span>
-                  </div>
-                </CommandItem>
-              );
-            })}
+            {PAGES.map((page) => (
+              <PaletteItem
+                item={page}
+                key={page.href}
+                onSelect={() => navigate(page.href)}
+                value={`page ${page.name} ${page.description}`}
+              />
+            ))}
           </CommandGroup>
 
           <CommandGroup heading="Actions">
-            {ACTIONS.map((action) => {
-              const Icon = action.icon;
-              return (
-                <CommandItem
-                  className="gap-3 py-2"
-                  key={action.href}
-                  onSelect={() => openExternal(action.href)}
-                  value={`action ${action.name} ${action.description}`}
-                >
-                  <Icon className="size-4 shrink-0 text-muted-foreground" />
-                  <div className="flex min-w-0 flex-col">
-                    <span className="truncate">{action.name}</span>
-                    <span className="truncate text-muted-foreground text-xs">
-                      {action.description}
-                    </span>
-                  </div>
-                  <CommandShortcut>⌃.</CommandShortcut>
-                </CommandItem>
-              );
-            })}
+            {ACTIONS.map((action) => (
+              <PaletteItem
+                item={action}
+                key={action.href}
+                onSelect={() => openExternal(action.href)}
+                value={`action ${action.name} ${action.description}`}
+              >
+                <CommandShortcut>⌃.</CommandShortcut>
+              </PaletteItem>
+            ))}
           </CommandGroup>
 
           <CommandGroup heading="Social">
-            {SOCIAL.map((link) => {
-              const Icon = link.icon;
-              return (
-                <CommandItem
-                  className="gap-3 py-2"
-                  key={link.href}
-                  onSelect={() => openExternal(link.href)}
-                  value={`social ${link.name} ${link.description}`}
-                >
-                  <Icon className="size-4 shrink-0 text-muted-foreground" />
-                  <div className="flex min-w-0 flex-col">
-                    <span className="truncate">{link.name}</span>
-                    <span className="truncate text-muted-foreground text-xs">
-                      {link.description}
-                    </span>
-                  </div>
-                </CommandItem>
-              );
-            })}
+            {SOCIAL.map((link) => (
+              <PaletteItem
+                item={link}
+                key={link.href}
+                onSelect={() => openExternal(link.href)}
+                value={`social ${link.name} ${link.description}`}
+              />
+            ))}
           </CommandGroup>
 
           <CommandGroup heading="Preferences">
-            <CommandItem
-              className="gap-3 py-2"
-              onSelect={() => runTheme("light")}
-              value="theme light mode appearance"
-            >
-              <Sun className="size-4 shrink-0 text-muted-foreground" />
-              <div className="flex min-w-0 flex-col">
-                <span className="truncate">Light Mode</span>
-                <span className="truncate text-muted-foreground text-xs">
-                  Switch to light theme
-                </span>
-              </div>
-            </CommandItem>
-            <CommandItem
-              className="gap-3 py-2"
-              onSelect={() => runTheme("dark")}
-              value="theme dark mode appearance"
-            >
-              <Moon className="size-4 shrink-0 text-muted-foreground" />
-              <div className="flex min-w-0 flex-col">
-                <span className="truncate">Dark Mode</span>
-                <span className="truncate text-muted-foreground text-xs">
-                  Switch to dark theme
-                </span>
-              </div>
-            </CommandItem>
-            <CommandItem
-              className="gap-3 py-2"
-              onSelect={() => runTheme("system")}
-              value="theme system mode appearance auto"
-            >
-              <Monitor className="size-4 shrink-0 text-muted-foreground" />
-              <div className="flex min-w-0 flex-col">
-                <span className="truncate">System Theme</span>
-                <span className="truncate text-muted-foreground text-xs">
-                  Follow system preference
-                </span>
-              </div>
-            </CommandItem>
+            {THEMES.map((theme) => (
+              <PaletteItem
+                item={theme}
+                key={theme.theme}
+                onSelect={() => runTheme(theme.theme)}
+                value={theme.value}
+              />
+            ))}
           </CommandGroup>
         </ScrollFadeEffect>
       </CommandList>

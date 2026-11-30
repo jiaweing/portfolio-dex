@@ -4,13 +4,21 @@ import { BentoCard } from "@/components/wrapped/bento-card";
 import { BentoGrid } from "@/components/wrapped/bento-grid";
 import { WrappedStoryTrigger } from "@/components/wrapped/wrapped-story-trigger";
 import { generateMetadata } from "@/lib/metadata";
-import { wrappedData } from "@/lib/wrapped-data";
+import { type WrappedItem, wrappedData } from "@/lib/wrapped-data";
 
 export const metadata = generateMetadata({
   title: "2025 Wrapped",
   description: "A look back at my 2025 - milestones, travels, and creations.",
   url: "/2025",
 });
+
+// The page's sections in order, each with the item categories it shows
+const SECTIONS: { title: string; categories: WrappedItem["category"][] }[] = [
+  { title: "Milestones", categories: ["milestones"] },
+  { title: "Builds", categories: ["builds"] },
+  { title: "Travel", categories: ["travel"] },
+  { title: "Life", categories: ["life", "social"] },
+];
 
 export default function Wrapped2025Page() {
   return (
@@ -34,61 +42,20 @@ export default function Wrapped2025Page() {
       </div>
 
       <div className="flex flex-col gap-24">
-        {/* Milestones */}
-        <section className="space-y-6">
-          <h2 className="font-medium text-2xl text-muted-foreground tracking-tight">
-            Milestones
-          </h2>
-          <BentoGrid>
-            {wrappedData
-              .filter((item) => item.category === "milestones")
-              .map((item, index) => (
-                <BentoCard index={index} item={item} key={item.id} />
-              ))}
-          </BentoGrid>
-        </section>
-
-        {/* Creations */}
-        <section className="space-y-6">
-          <h2 className="font-medium text-2xl text-muted-foreground tracking-tight">
-            Builds
-          </h2>
-          <BentoGrid>
-            {wrappedData
-              .filter((item) => item.category === "builds")
-              .map((item, index) => (
-                <BentoCard index={index} item={item} key={item.id} />
-              ))}
-          </BentoGrid>
-        </section>
-
-        {/* Travel */}
-        <section className="space-y-6">
-          <h2 className="font-medium text-2xl text-muted-foreground tracking-tight">
-            Travel
-          </h2>
-          <BentoGrid>
-            {wrappedData
-              .filter((item) => item.category === "travel")
-              .map((item, index) => (
-                <BentoCard index={index} item={item} key={item.id} />
-              ))}
-          </BentoGrid>
-        </section>
-
-        {/* Life & Social */}
-        <section className="space-y-6">
-          <h2 className="font-medium text-2xl text-muted-foreground tracking-tight">
-            Life
-          </h2>
-          <BentoGrid>
-            {wrappedData
-              .filter((item) => ["life", "social"].includes(item.category))
-              .map((item, index) => (
-                <BentoCard index={index} item={item} key={item.id} />
-              ))}
-          </BentoGrid>
-        </section>
+        {SECTIONS.map((section) => (
+          <section className="space-y-6" key={section.title}>
+            <h2 className="font-medium text-2xl text-muted-foreground tracking-tight">
+              {section.title}
+            </h2>
+            <BentoGrid>
+              {wrappedData
+                .filter((item) => section.categories.includes(item.category))
+                .map((item, index) => (
+                  <BentoCard index={index} item={item} key={item.id} />
+                ))}
+            </BentoGrid>
+          </section>
+        ))}
       </div>
     </div>
   );

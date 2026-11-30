@@ -1,6 +1,8 @@
 import { type Mesh, Vector3 } from "three";
-import { HOME_AZ } from "../build";
-import { easeBack, INK } from "../kit";
+import { DEG, hash } from "@/lib/math";
+import { HOME_AZ } from "../builders/base";
+import { INK } from "../kit";
+import { easeBack } from "../motion";
 import {
   anyWay,
   type Burst,
@@ -41,7 +43,7 @@ import {
   SKY,
   UP_AT,
 } from "./strike-plan";
-import { bump, DEG, hash, knock, ramp, track } from "./util";
+import { bump, knock, ramp, track } from "./timing";
 
 /* Meteor storm. A shield goes up round the room and takes nine hits, each
    one closer on the heels of the last, until it breaks. Then the big one

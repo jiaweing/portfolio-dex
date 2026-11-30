@@ -1,8 +1,9 @@
+import { MCP_SERVER, PROFILE_TOOL_DESCRIPTION } from "@/lib/mcp";
+
 export function GET() {
   const card = {
     serverInfo: {
-      name: "jiaweing-portfolio",
-      version: "1.0.0",
+      ...MCP_SERVER,
       description:
         "MCP server for Jia Wei Ng's portfolio — profile, projects, and blog posts",
     },
@@ -12,10 +13,7 @@ export function GET() {
     },
     capabilities: {
       tools: {
-        get_profile: {
-          description:
-            "Get Jia Wei Ng's profile: name, bio, current roles, and social links",
-        },
+        get_profile: { description: PROFILE_TOOL_DESCRIPTION },
         list_projects: {
           description:
             "List projects with title, description, tech stack, and year",

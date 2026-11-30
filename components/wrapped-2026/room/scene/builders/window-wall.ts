@@ -1,5 +1,8 @@
 import { type Object3D, PlaneGeometry } from "three";
+import { lerp } from "@/lib/math";
+import { loadItem, saveItem } from "@/lib/storage";
 import { ball, box, cyl, INK, oklch, shape } from "../kit";
+import { approach } from "../motion";
 import { C, type Kit, TURN, WINDOW } from "./base";
 import { group, picture } from "./util";
 
@@ -39,12 +42,8 @@ const STORE_CURTAINS = "u26-room-curtains";
 
 /** The visitor's own choice, open or shut, from an earlier visit */
 function savedCurtains() {
-  try {
-    const saved = window.localStorage.getItem(STORE_CURTAINS);
-    return saved === "open" || saved === "shut" ? saved === "open" : undefined;
-  } catch {
-    return undefined;
-  }
+  const saved = loadItem(STORE_CURTAINS);
+  return saved === "open" || saved === "shut" ? saved === "open" : undefined;
 }
 
 /* The window wall: the curtained window behind the second desk, the air
@@ -87,8 +86,8 @@ export function buildWindowWall(k: Kit) {
   let held: boolean | null = null;
   let drawn = open ? 1 : 0;
   const hang = () => {
-    left.scale.x = 1 + (tightL - 1) * drawn;
-    right.scale.x = 1 + (tightR - 1) * drawn;
+    left.scale.x = lerp(1, tightL, drawn);
+    right.scale.x = lerp(1, tightR, drawn);
     // Gathered fabric folds deeper
     left.scale.z = 1 + 1.3 * drawn;
     right.scale.z = 1 + 1.3 * drawn;
@@ -100,7 +99,7 @@ export function buildWindowWall(k: Kit) {
       return;
     }
     // With motion turned off the room passes no time: they just move
-    drawn = dt === 0 ? want : drawn + (want - drawn) * Math.min(1, dt * 3.4);
+    drawn = approach(drawn, want, dt, 3.4);
     if (Math.abs(drawn - want) < 0.003) {
       drawn = want;
     }
@@ -116,11 +115,7 @@ export function buildWindowWall(k: Kit) {
     dur: 0.4,
     tap: () => {
       open = !open;
-      try {
-        window.localStorage.setItem(STORE_CURTAINS, open ? "open" : "shut");
-      } catch {
-        // Private windows may refuse; it still works for this visit
-      }
+      saveItem(STORE_CURTAINS, open ? "open" : "shut");
     },
     cue: () => (open ? "curtainsOpen" : "curtainsShut"),
   });
@@ -147,7 +142,7 @@ export function buildWindowWall(k: Kit) {
     if (swung === want) {
       return;
     }
-    swung = dt === 0 ? want : swung + (want - swung) * Math.min(1, dt * 2.6);
+    swung = approach(swung, want, dt, 2.6);
     if (Math.abs(swung - want) < 0.003) {
       swung = want;
     }

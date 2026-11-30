@@ -8,21 +8,14 @@ import {
   startOfMonth,
 } from "date-fns";
 import { ChevronLeft, ChevronRight } from "lucide-react";
-import Link from "next/link";
 import type * as React from "react";
-import { BlogPostHoverCard } from "@/components/blog/BlogPostHoverCard";
 import { FadeIn } from "@/components/ui/fade-in";
-import {
-  Tooltip,
-  TooltipContent,
-  TooltipProvider,
-  TooltipTrigger,
-} from "@/components/ui/tooltip";
+import { TooltipProvider } from "@/components/ui/tooltip";
 import type { BlogPost } from "@/lib/content";
+import { WEEKDAY_SHORT } from "@/lib/format";
 import { getTagColorClass } from "@/lib/tag-colors";
 import { cn } from "@/lib/utils";
-
-const DAY_LABELS = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
+import { PostRow } from "./post-row";
 
 interface BlogPostCalendarProps {
   calendarDate: Date;
@@ -44,6 +37,36 @@ interface BlogPostCalendarProps {
   calendarDays: Date[];
   filteredPostsByDay: Map<string, BlogPost[]>;
   selectedDayPosts: BlogPost[];
+}
+
+// Steps the calendar a month, or the month picker a year, either way
+function StepButton({
+  label,
+  enabled,
+  onClick,
+  children,
+}: {
+  label: string;
+  enabled: boolean;
+  onClick: () => void;
+  children: React.ReactNode;
+}) {
+  return (
+    <button
+      aria-label={label}
+      className={cn(
+        "flex h-8 w-8 items-center justify-center rounded-md transition-colors",
+        enabled
+          ? "text-muted-foreground hover:bg-muted hover:text-foreground"
+          : "cursor-default text-muted-foreground/30"
+      )}
+      disabled={!enabled}
+      onClick={onClick}
+      type="button"
+    >
+      {children}
+    </button>
+  );
 }
 
 // The month calendar view with the posts of the selected day.
@@ -73,23 +96,11 @@ export function BlogPostCalendar({
       <div className="space-y-4">
         {/* Calendar header */}
         <div className="flex items-center justify-between">
-          <button
-            aria-label="Previous month"
-            className={cn(
-              "flex h-8 w-8 items-center justify-center rounded-md transition-colors",
-              showMonthPicker
-                ? pickerYear > minMonth.getFullYear()
-                  ? "text-muted-foreground hover:bg-muted hover:text-foreground"
-                  : "cursor-default text-muted-foreground/30"
-                : canGoPrev
-                  ? "text-muted-foreground hover:bg-muted hover:text-foreground"
-                  : "cursor-default text-muted-foreground/30"
-            )}
-            disabled={
-              showMonthPicker
-                ? pickerYear <= minMonth.getFullYear()
-                : !canGoPrev
+          <StepButton
+            enabled={
+              showMonthPicker ? pickerYear > minMonth.getFullYear() : canGoPrev
             }
+            label="Previous month"
             onClick={() => {
               if (showMonthPicker) {
                 setPickerYear((y) => y - 1);
@@ -97,10 +108,9 @@ export function BlogPostCalendar({
                 handlePrevMonth();
               }
             }}
-            type="button"
           >
             <ChevronLeft className="h-4 w-4" />
-          </button>
+          </StepButton>
           <div className="flex flex-col items-center gap-0.5">
             <button
               className="font-medium text-sm transition-colors hover:text-muted-foreground"
@@ -137,23 +147,11 @@ export function BlogPostCalendar({
               </div>
             )}
           </div>
-          <button
-            aria-label="Next month"
-            className={cn(
-              "flex h-8 w-8 items-center justify-center rounded-md transition-colors",
-              showMonthPicker
-                ? pickerYear < maxMonth.getFullYear()
-                  ? "text-muted-foreground hover:bg-muted hover:text-foreground"
-                  : "cursor-default text-muted-foreground/30"
-                : canGoNext
-                  ? "text-muted-foreground hover:bg-muted hover:text-foreground"
-                  : "cursor-default text-muted-foreground/30"
-            )}
-            disabled={
-              showMonthPicker
-                ? pickerYear >= maxMonth.getFullYear()
-                : !canGoNext
+          <StepButton
+            enabled={
+              showMonthPicker ? pickerYear < maxMonth.getFullYear() : canGoNext
             }
+            label="Next month"
             onClick={() => {
               if (showMonthPicker) {
                 setPickerYear((y) => y + 1);
@@ -161,10 +159,9 @@ export function BlogPostCalendar({
                 handleNextMonth();
               }
             }}
-            type="button"
           >
             <ChevronRight className="h-4 w-4" />
-          </button>
+          </StepButton>
         </div>
 
         {/* Month picker grid */}
@@ -202,7 +199,7 @@ export function BlogPostCalendar({
 
         {/* Day-of-week headers */}
         <div className="grid grid-cols-7 text-center">
-          {DAY_LABELS.map((label) => (
+          {WEEKDAY_SHORT.map((label) => (
             <div
               className="py-1 font-medium text-muted-foreground text-xs"
               key={label}
@@ -290,54 +287,7 @@ export function BlogPostCalendar({
             <TooltipProvider>
               <div className="group/list grid gap-1 space-y-1">
                 {selectedDayPosts.map((post) => (
-                  <article
-                    className="group hover:!opacity-100 hit-area-y-2 relative flex flex-col gap-2 transition-opacity duration-1000 ease-out hover:duration-50 group-hover/list:opacity-30 sm:flex-row sm:items-center sm:justify-between"
-                    key={post.id}
-                    style={{ pointerEvents: "auto" }}
-                  >
-                    <div className="relative z-10 flex min-w-0 items-center gap-2">
-                      {post.date && (
-                        <time
-                          className="flex h-6 w-6 shrink-0 items-center justify-center rounded border font-medium text-xs tabular-nums"
-                          dateTime={post.date}
-                        >
-                          {formatDate(new Date(post.date), "d")}
-                        </time>
-                      )}
-                      <BlogPostHoverCard post={post}>
-                        <Link
-                          className="relative z-10 min-w-0 cursor-pointer truncate text-foreground leading-relaxed"
-                          href={`/blog/${post.slug}`}
-                        >
-                          {post.title}
-                        </Link>
-                      </BlogPostHoverCard>
-                      <div className="flex items-center gap-1">
-                        {post.tags?.map((tag) => (
-                          <Tooltip key={`${post.id}-${tag}`}>
-                            <TooltipTrigger asChild>
-                              <span
-                                className={cn(
-                                  "inline-flex h-1.5 w-1.5 shrink-0 rounded-full",
-                                  getTagColorClass(tag, post.tagColors?.[tag])
-                                )}
-                              />
-                            </TooltipTrigger>
-                            <TooltipContent>
-                              <div className="flex flex-col gap-0.5">
-                                <p className="capitalize">{tag}</p>
-                                {post.postTags && post.postTags.length > 0 && (
-                                  <p className="text-muted-foreground/70">
-                                    {post.postTags.join(", ")}
-                                  </p>
-                                )}
-                              </div>
-                            </TooltipContent>
-                          </Tooltip>
-                        ))}
-                      </div>
-                    </div>
-                  </article>
+                  <PostRow key={post.id} post={post} />
                 ))}
               </div>
             </TooltipProvider>
