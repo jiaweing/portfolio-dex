@@ -23,7 +23,7 @@ import {
   liveVisit,
 } from "../live";
 import { duckMusic } from "../music/bus";
-import type { RoomHandle } from "../scene";
+import type { RoomHandle } from "../scene/core/types";
 import type { Sound } from "../scene/sound";
 import { LIVE_DUCK, type LiveNow, type Status, type Toast } from "./state";
 

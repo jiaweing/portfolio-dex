@@ -6,6 +6,7 @@ import {
   Vector2,
   Vector3,
 } from "three";
+import { smoothstep } from "@/lib/math";
 import { shape } from "../kit";
 import { _d, DZ, H, onHead, R } from "./head-shape";
 import type { Look } from "./look";
@@ -60,6 +61,15 @@ function hairPoint(
   return out.addScaledVector(outward(out, _d), off);
 }
 
+/** A piece of hair from its points and triangles, shaded smooth */
+function hairMesh(head: Object3D, look: Look, pos: number[], idx: number[]) {
+  const geo = new BufferGeometry();
+  geo.setAttribute("position", new Float32BufferAttribute(pos, 3));
+  geo.setIndex(idx);
+  geo.computeVertexNormals();
+  shape(head, geo, look.hair, [0, 0, 0]);
+}
+
 /** The cap: the head's own shape grown outward, rolled in under the skin
     at its edge so it has no paper edge */
 export function hairCap(head: Object3D, look: Look) {
@@ -74,8 +84,7 @@ export function hairCap(head: Object3D, look: Look) {
       const max = hairline(theta);
       const v = j / rows;
       const phi = 0.02 + (max - 0.02) * v;
-      const s = Math.min(1, (max - phi) / 0.3);
-      const ease = s * s * (3 - 2 * s);
+      const ease = smoothstep((max - phi) / 0.3);
       const off = hairRaw(theta, phi) * ease - 0.0007 * (1 - ease);
       hairPoint(theta, phi, off, p);
       pos.push(p.x, p.y, p.z);
@@ -97,11 +106,7 @@ export function hairCap(head: Object3D, look: Look) {
   for (let i = 0; i < cols; i++) {
     idx.push(pole, i, (i + 1) % cols);
   }
-  const geo = new BufferGeometry();
-  geo.setAttribute("position", new Float32BufferAttribute(pos, 3));
-  geo.setIndex(idx);
-  geo.computeVertexNormals();
-  shape(head, geo, look.hair, [0, 0, 0]);
+  hairMesh(head, look, pos, idx);
 }
 
 interface Lock {
@@ -178,11 +183,7 @@ export function lock(head: Object3D, look: Look, l: Lock) {
     idx.push(first, j, i);
     idx.push(first + 1, steps * around + i, steps * around + j);
   }
-  const geo = new BufferGeometry();
-  geo.setAttribute("position", new Float32BufferAttribute(pos, 3));
-  geo.setIndex(idx);
-  geo.computeVertexNormals();
-  shape(head, geo, look.hair, [0, 0, 0]);
+  hairMesh(head, look, pos, idx);
 }
 
 /** The fringe, swept from the parting across the forehead in big, chunky

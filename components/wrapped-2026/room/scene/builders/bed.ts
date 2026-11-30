@@ -5,7 +5,9 @@ import {
   TubeGeometry,
   Vector3,
 } from "three";
-import { arc, box, cyl, easeBack, easeInOut, INK, oklch } from "../kit";
+import { easeInOutCubic } from "@/lib/math";
+import { box, cyl, INK, oklch } from "../kit";
+import { arc, easeBack } from "../motion";
 import { dozy, elephant, nibble, rabbit, redPanda } from "../plushies";
 import { C, D, HOME_AZ, type Kit, TURN, W } from "./base";
 import { group, part, picture, spun, turned } from "./util";
@@ -222,7 +224,7 @@ export function buildOverTheBed(k: Kit, dream: Mesh, bz: number) {
       diploma.rotation.z = Math.sin(t * 9) * 0.1 * (1 - p);
       const q = part(p, 0, 0.8);
       cap.position.set(0.2, 0.2 + arc(q) * 0.42, 0.05 + arc(q) * 0.2);
-      cap.rotation.set(0.2 + easeInOut(q) * Math.PI * 2, 0.5, -0.3);
+      cap.rotation.set(0.2 + easeInOutCubic(q) * Math.PI * 2, 0.5, -0.3);
     },
   });
   // The small frame beside it

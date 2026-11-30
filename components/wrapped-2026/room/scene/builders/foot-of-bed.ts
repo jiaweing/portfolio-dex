@@ -1,4 +1,5 @@
-import { arc, ball, box, cyl, INK, oklch } from "../kit";
+import { ball, box, cyl, INK, oklch } from "../kit";
+import { arc } from "../motion";
 import { C, D, type Kit, TURN } from "./base";
 import { ALEX, alexDrawers } from "./cabinets";
 import { group, part, spun, turned } from "./util";

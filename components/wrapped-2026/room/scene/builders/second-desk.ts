@@ -1,14 +1,7 @@
 import { CylinderGeometry } from "three";
-import {
-  arc,
-  ball,
-  box,
-  cyl,
-  easeInOut,
-  easeOut,
-  INK_LIST,
-  oklch,
-} from "../kit";
+import { easeInOutCubic, easeOutCubic } from "@/lib/math";
+import { ball, box, cyl, INK_LIST, oklch } from "../kit";
+import { arc } from "../motion";
 import { C, type Kit, TURN, W } from "./base";
 import { ALEX, alexDrawers } from "./cabinets";
 import { flowers } from "./flowers";
@@ -109,7 +102,7 @@ export function buildSecondDesk(k: Kit) {
     dur: 1.5,
     cue: "screen",
     react: (p) => {
-      screens.posts.draw(easeOut(p));
+      screens.posts.draw(easeOutCubic(p));
       dellHead.scale.setScalar(1 + 0.07 * arc(part(p, 0, 0.3)));
     },
   });
@@ -235,7 +228,7 @@ export function buildSecondDesk(k: Kit) {
     zoom: 2.8,
     dur: 1.4,
     react: (p) => {
-      guest.top.rotation.y = spin + easeInOut(p) * Math.PI * 2;
+      guest.top.rotation.y = spin + easeInOutCubic(p) * Math.PI * 2;
     },
   });
 }

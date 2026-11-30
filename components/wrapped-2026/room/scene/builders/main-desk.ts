@@ -1,7 +1,9 @@
 import { BoxGeometry, MeshBasicMaterial, Vector3 } from "three";
-import { arc, ball, box, cyl, easeInOut, easeOut, INK, oklch } from "../kit";
+import { easeInOutCubic, easeOutCubic } from "@/lib/math";
+import { ball, box, cyl, INK, oklch, type V3 } from "../kit";
+import { arc } from "../motion";
 import { softBox } from "../soft";
-import { C, DESK_FRONT, DESK_LEFT, type Kit, TURN, type V3 } from "./base";
+import { C, DESK_FRONT, DESK_LEFT, type Kit, TURN } from "./base";
 import { g502, keyboard, ROWS_75, scarlett, standingDesk, xm5 } from "./gear";
 import { armedMonitor } from "./props";
 import { group, part, picture, plain, rod, spun } from "./util";
@@ -85,7 +87,7 @@ export function buildMainDesk(k: Kit) {
     dur: 1.5,
     cue: "monitors",
     react: (p) => {
-      screens.drawMonitors(easeOut(p));
+      screens.drawMonitors(easeOutCubic(p));
       const s = 1 + 0.07 * arc(part(p, 0, 0.35));
       monA.head.scale.setScalar(s);
       monB.head.scale.setScalar(s);
@@ -203,7 +205,7 @@ export function buildMainDesk(k: Kit) {
     cue: "phone",
     react: (p) => {
       handset.position.y = 0.02 + arc(p) * 0.22;
-      handset.rotation.y = -0.2 + easeInOut(p) * Math.PI * 2;
+      handset.rotation.y = -0.2 + easeInOutCubic(p) * Math.PI * 2;
     },
   });
 }

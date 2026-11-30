@@ -8,24 +8,14 @@ import {
 } from "three";
 import {
   type Actor,
-  C as BASE_C,
-  DOOR_X as BASE_DOOR_X,
-  HOME_AZ as BASE_HOME_AZ,
-  ROOM as BASE_ROOM,
-  WINDOW as BASE_WINDOW,
+  HOME_AZ,
   type Kit,
   type Logos,
   type Press,
-  type V3,
   type Wall,
   type WallId,
 } from "./builders/base";
 import { buildBed } from "./builders/bed";
-import {
-  ALEX_TOP as CABINET_ALEX_TOP,
-  MALM as CABINET_MALM,
-  MALM_Z as CABINET_MALM_Z,
-} from "./builders/cabinets";
 import { buildBossChair, buildSupplyCrate } from "./builders/chair-and-crate";
 import { buildDoorWall } from "./builders/door-wall";
 import { buildDrawersAndTheFan } from "./builders/drawers";
@@ -38,24 +28,10 @@ import { buildOnTheMalm } from "./builders/on-the-malm";
 import { buildMic, buildPC } from "./builders/pc-and-mic";
 import { buildSecondDesk } from "./builders/second-desk";
 import { buildShell } from "./builders/shell";
-import { dice, group as utilGroup, plain as utilPlain } from "./builders/util";
+import { dice, group, plain } from "./builders/util";
 import { buildWindowWall } from "./builders/window-wall";
-import { foilSlice, type Mats, weld } from "./kit";
+import { foilSlice, type Mats, type V3, weld } from "./kit";
 import type { Screens } from "./screens";
-
-export type { Actor, Kit, Logos, V3, Wall, WallId } from "./builders/base";
-/* The names the rest of the room imports from here. Each is the same value
-   as in its own module under builders/, passed straight through. */
-export const ROOM = BASE_ROOM;
-export const HOME_AZ = BASE_HOME_AZ;
-export const WINDOW = BASE_WINDOW;
-export const C = BASE_C;
-export const MALM = CABINET_MALM;
-export const MALM_Z = CABINET_MALM_Z;
-export const ALEX_TOP = CABINET_ALEX_TOP;
-export const DOOR_X = BASE_DOOR_X;
-export const group = utilGroup;
-export const plain = utilPlain;
 
 /* The room itself. It follows the real one, wall by wall, and the gear on
    the desks follows the gear page. The window wall has both desks in one

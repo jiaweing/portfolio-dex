@@ -1,14 +1,14 @@
 import type { Color } from "three";
 import type { SkyPhase } from "../../season";
-import { WINDOW } from "../build";
+import { WINDOW } from "../builders/base";
 import { INK } from "../kit";
-import type { SkyGuest } from "../screens";
+import type { SkyGuest } from "../screens/canvas";
 import { SKY_H, SKY_W } from "../sky";
 import { WHALE, WHALE_EYE } from "./models";
 
 /* ---------- The whale as the window sees it ---------- */
 
-const css = (c: Color) => `#${c.clone().convertLinearToSRGB().getHexString()}`;
+const hex = (c: Color) => `#${c.clone().convertLinearToSRGB().getHexString()}`;
 const SHADE: Record<SkyPhase, number> = {
   day: 0,
   dawn: 0.14,
@@ -24,12 +24,12 @@ export function whaleAtWindow(at: {
   tilt: number;
   blink: number;
 }) {
-  const back = css(WHALE.back);
-  const back2 = css(WHALE.back2);
-  const belly = css(WHALE.belly);
-  const belly2 = css(WHALE.belly2);
-  const fin = css(WHALE.fin);
-  const ink = css(INK.ink);
+  const back = hex(WHALE.back);
+  const back2 = hex(WHALE.back2);
+  const belly = hex(WHALE.belly);
+  const belly2 = hex(WHALE.belly2);
+  const fin = hex(WHALE.fin);
+  const ink = hex(INK.ink);
   const body = (ctx: CanvasRenderingContext2D) => {
     ctx.beginPath();
     ctx.moveTo(3.5, 0.05);

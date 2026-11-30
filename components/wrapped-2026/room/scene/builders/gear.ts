@@ -6,9 +6,9 @@ import {
   TubeGeometry,
   Vector3,
 } from "three";
-import { ball, box, cyl, INK, oklch, shape } from "../kit";
+import { ball, box, cyl, INK, oklch, shape, type V3 } from "../kit";
 import { softBox } from "../soft";
-import { C, type Kit, TURN, type V3 } from "./base";
+import { C, type Kit, TURN } from "./base";
 import { spun } from "./util";
 
 /* The gear on the desks, from the gear page: the standing desks, the
@@ -17,12 +17,7 @@ import { spun } from "./util";
 /* The two Xpanse standing desks, Maple Pro: a warm brown top on a black
    electric frame. Two T legs, a beam between them at the back, and the
    height keypad under the front edge on the right. */
-export function standingDesk(
-  k: Kit,
-  size: [number, number, number],
-  at: V3,
-  legs: [number, number]
-) {
+export function standingDesk(k: Kit, size: V3, at: V3, legs: [number, number]) {
   const { root } = k;
   box(root, C.wood, size, at, { corner: 0.08, r: 0.012 });
   const under = at[1];

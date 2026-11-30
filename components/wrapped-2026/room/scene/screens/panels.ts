@@ -1,5 +1,6 @@
+import { nf } from "@/lib/format";
 import type { WrappedData } from "../../../types";
-import { INKS, nf, P, round, screen, type Type } from "./canvas";
+import { INKS, P, round, screen, type Type } from "./canvas";
 
 /* The other screens on the desks and the wall: the TV's channels, the blog's
    posts, the code, the hills and the phone. */

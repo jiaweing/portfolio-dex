@@ -7,15 +7,10 @@ import {
   SphereGeometry,
   TorusGeometry,
   Vector2,
-  Vector3,
 } from "three";
-import type { V3 } from "../build";
-import { shape } from "../kit";
+import { between, shape, type V3 } from "../kit";
 
 /* ---------- Smooth parts ---------- */
-
-const UP = new Vector3(0, 1, 0);
-const v3 = (p: V3) => new Vector3(p[0], p[1], p[2]);
 
 /** A finely cut ball, squashed if asked. `at` is its centre. */
 export function orb(
@@ -49,19 +44,15 @@ export function pill(
   to: V3,
   glow?: boolean
 ) {
-  const a = v3(from);
-  const dir = v3(to).sub(a);
-  const len = dir.length();
-  const mesh = shape(
-    parent,
-    new CapsuleGeometry(r, Math.max(0.0001, len), 6, 16),
-    color,
-    [0, 0, 0],
-    { glow }
+  return between(from, to, (len) =>
+    shape(
+      parent,
+      new CapsuleGeometry(r, Math.max(0.0001, len), 6, 16),
+      color,
+      [0, 0, 0],
+      { glow }
+    )
   );
-  mesh.position.copy(a).addScaledVector(dir, 0.5);
-  mesh.quaternion.setFromUnitVectors(UP, dir.normalize());
-  return mesh;
 }
 
 /** An open tapered tube from one point to another, radius r0 at `from` */
@@ -73,18 +64,14 @@ export function tube(
   from: V3,
   to: V3
 ) {
-  const a = v3(from);
-  const dir = v3(to).sub(a);
-  const len = dir.length();
-  const mesh = shape(
-    parent,
-    new CylinderGeometry(r1, r0, len, 28, 1, true),
-    color,
-    [0, 0, 0]
+  return between(from, to, (len) =>
+    shape(
+      parent,
+      new CylinderGeometry(r1, r0, len, 28, 1, true),
+      color,
+      [0, 0, 0]
+    )
   );
-  mesh.position.copy(a).addScaledVector(dir, 0.5);
-  mesh.quaternion.setFromUnitVectors(UP, dir.normalize());
-  return mesh;
 }
 
 /** A ring, lying flat unless turned */

@@ -1,15 +1,7 @@
 import { CanvasTexture, SRGBColorSpace, type Texture } from "three";
-import { HOME_AZ } from "../build";
 
-export const DEG = Math.PI / 180;
-export const AZ = HOME_AZ;
-export const EL = 31 * DEG;
-/** The same angle as the first, on the turn nearest to the second */
-export const nearest = (to: number, from: number) =>
-  from + Math.atan2(Math.sin(to - from), Math.cos(to - from));
-export const clamp = (n: number, lo: number, hi: number) =>
-  Math.min(hi, Math.max(lo, n));
-
+/** A logo drawn into the middle of a 256 pixel square, as a texture, or
+    nothing if it fails to load */
 export function loadLogo(src: string) {
   return new Promise<Texture | undefined>((resolve) => {
     const img = new Image();
@@ -34,5 +26,3 @@ export function loadLogo(src: string) {
     img.src = src;
   });
 }
-
-export type Ease = (rate: number) => number;

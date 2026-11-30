@@ -1,8 +1,9 @@
 import { type Object3D, TorusGeometry } from "three";
-import { C, group, type V3 } from "../build";
-import { box, INK, oklch, shape } from "../kit";
+import { C } from "../builders/base";
+import { group } from "../builders/util";
+import { box, INK, oklch, shape, type V3 } from "../kit";
 import { head } from "./head";
-import type { Look, Pose, Prop } from "./look";
+import type { Look, Prop, Stance } from "./look";
 import { lathe, orb, pill, ring, tube } from "./parts";
 import type { Slouch } from "./pose";
 
@@ -11,6 +12,8 @@ import type { Slouch } from "./pose";
 /** Standing, the hips are this high; sitting, they drop to the seat */
 const HIP = 0.041;
 const SIT_HIP = 0.0125;
+/** Sat or perched, how high the thighs lie */
+const THIGH = 0.0112;
 
 /** A chunky white trainer, built standing with its ankle on (0, 0.011, 0) */
 function shoe(parent: Object3D, look: Look, at: V3, tilt = 0) {
@@ -44,14 +47,21 @@ function shoe(parent: Object3D, look: Look, at: V3, tilt = 0) {
   return g;
 }
 
-/** The thigh pocket of a perched figure, lying along the thigh */
-function thighPocket(g: Object3D, look: Look, x: number, side: number) {
-  const y = 0.0112;
+/** The thigh pocket of a seated figure, lying along the thigh, `z` along
+    from the hip */
+function thighPocket(
+  g: Object3D,
+  look: Look,
+  x: number,
+  side: number,
+  z: number
+) {
+  const y = THIGH;
   box(
     g,
     look.legs,
     [0.0046, 0.0105, 0.0128],
-    [x + side * 0.0104, y - 0.0052, 0.012],
+    [x + side * 0.0104, y - 0.0052, z],
     {
       r: 0.0018,
     }
@@ -60,7 +70,7 @@ function thighPocket(g: Object3D, look: Look, x: number, side: number) {
     g,
     look.pocket,
     [0.0052, 0.0032, 0.0136],
-    [x + side * 0.0106, y + 0.0036, 0.012],
+    [x + side * 0.0106, y + 0.0036, z],
     {
       r: 0.0014,
     }
@@ -70,7 +80,7 @@ function thighPocket(g: Object3D, look: Look, x: number, side: number) {
 /** Roomy khaki cargo trousers with a flapped pocket on each thigh, and the
     trainers: standing, sat with the legs out in front, or perched on an
     edge with the shins hanging over it */
-function legs(g: Object3D, look: Look, pose: Pose) {
+function legs(g: Object3D, look: Look, pose: Stance) {
   const sit = pose === "sit";
   const hip = pose === "stand" ? HIP : SIT_HIP;
   orb(g, look.legs, 0.0205, [0, hip, 0], [1.06, 0.62, 0.92]);
@@ -80,36 +90,18 @@ function legs(g: Object3D, look: Look, pose: Pose) {
       // Thighs on the seat, knees at its edge, and the shins and trainers
       // hanging just in front of it. The seat's edge has to be about 8 mm
       // in front of the hips, with nothing under it for 2 cm.
-      const y = 0.0112;
+      const y = THIGH;
       tube(g, look.legs, 0.0115, 0.0102, [x, y, -0.002], [x, y, 0.022]);
       orb(g, look.legs, 0.0102, [x, y, 0.022]);
       tube(g, look.legs, 0.009, 0.0099, [x, -0.0062, 0.0245], [x, y, 0.0235]);
       ring(g, look.legs, 0.0091, 0.0012, [x, -0.0048, 0.0245]);
-      thighPocket(g, look, x, side);
+      thighPocket(g, look, x, side, 0.012);
       shoe(g, look, [x, -0.017, 0.027]);
     } else if (sit) {
-      const y = 0.0112;
+      const y = THIGH;
       tube(g, look.legs, 0.0115, 0.0092, [x, y, -0.002], [x, y, 0.034]);
       ring(g, look.legs, 0.0092, 0.0012, [x, y, 0.0335]).rotation.x = 0;
-      // The pocket, lying along the thigh
-      box(
-        g,
-        look.legs,
-        [0.0046, 0.0105, 0.0128],
-        [x + side * 0.0104, y - 0.0052, 0.014],
-        {
-          r: 0.0018,
-        }
-      );
-      box(
-        g,
-        look.pocket,
-        [0.0052, 0.0032, 0.0136],
-        [x + side * 0.0106, y + 0.0036, 0.014],
-        {
-          r: 0.0014,
-        }
-      );
+      thighPocket(g, look, x, side, 0.014);
       shoe(g, look, [x, y + 0.001, 0.045], -1.0);
     } else {
       tube(g, look.legs, 0.0088, 0.0116, [x, 0.0108, 0], [x, hip, 0]);
@@ -227,7 +219,7 @@ function laptop(g: Object3D) {
 export function figure(
   parent: Object3D,
   look: Look,
-  pose: Pose,
+  pose: Stance,
   prop: Prop,
   lax?: Slouch
 ) {

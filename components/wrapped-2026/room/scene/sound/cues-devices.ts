@@ -9,6 +9,31 @@ export function deviceCues(v: Voice, f: Fans) {
   const { click, envelope, hiss, thump, tone } = v;
   const { screenOn } = f;
 
+  /** Fabric sliding along the rod from one pitch to another, and the rings
+      ticking on it */
+  const curtains = (
+    a: AudioContext,
+    t: number,
+    loud: number,
+    from: number,
+    to: number,
+    rings: number[]
+  ) => {
+    hiss(a, t, {
+      len: 0.6,
+      loud,
+      filter: "bandpass",
+      freq: from,
+      to,
+      q: 0.7,
+      rise: 0.2,
+      hold: 0.1,
+    });
+    rings.forEach((freq, i) => {
+      tone(a, t, { freq, at: 0.03 + i * 0.09, len: 0.04, loud: 0.005 });
+    });
+  };
+
   return {
     /** The small speaker: a low thump from its cone and a soft blip */
     speaker: (a, t) => {
@@ -159,36 +184,9 @@ export function deviceCues(v: Voice, f: Fans) {
       buzz.stop(t + 1.42);
     },
 
-    /** Fabric sliding along, and the rings ticking on the rod */
-    curtainsOpen: (a, t) => {
-      hiss(a, t, {
-        len: 0.6,
-        loud: 0.045,
-        filter: "bandpass",
-        freq: 500,
-        to: 1600,
-        q: 0.7,
-        rise: 0.2,
-        hold: 0.1,
-      });
-      [3100, 3500, 3300].forEach((freq, i) => {
-        tone(a, t, { freq, at: 0.03 + i * 0.09, len: 0.04, loud: 0.005 });
-      });
-    },
-    curtainsShut: (a, t) => {
-      hiss(a, t, {
-        len: 0.6,
-        loud: 0.04,
-        filter: "bandpass",
-        freq: 1600,
-        to: 500,
-        q: 0.7,
-        rise: 0.2,
-        hold: 0.1,
-      });
-      [3300, 3000, 2800].forEach((freq, i) => {
-        tone(a, t, { freq, at: 0.03 + i * 0.09, len: 0.04, loud: 0.005 });
-      });
-    },
+    /** The curtains: the slide climbs as they open and falls as they shut */
+    curtainsOpen: (a, t) =>
+      curtains(a, t, 0.045, 500, 1600, [3100, 3500, 3300]),
+    curtainsShut: (a, t) => curtains(a, t, 0.04, 1600, 500, [3300, 3000, 2800]),
   } satisfies Partial<Record<Cue, CuePlay>>;
 }

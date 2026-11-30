@@ -1,5 +1,6 @@
 import { type Color, Group, type Object3D, TorusGeometry } from "three";
-import { ball, cyl, oklch, shape } from "./kit";
+import { turned } from "./builders/util";
+import { ball, cyl, oklch, shape, type V3 } from "./kit";
 
 /* The plush toys round the room: a little elephant, a white rabbit, a red
    panda, and a pair of original round creatures, Dozy (big, always asleep)
@@ -7,19 +8,8 @@ import { ball, cyl, oklch, shape } from "./kit";
    welded into the room's print paint like everything else.
 
    Each is built standing on its own origin, facing +z, sized by `r`, the
-   radius of its body, so they can stand in for one another. */
-
-type V3 = [number, number, number];
-
-/** A group that welds on its own, so it can be squashed when pressed */
-function own(parent: Object3D, at: V3, rotY: number) {
-  const g = new Group();
-  g.position.set(...at);
-  g.rotation.y = rotY;
-  g.userData.own = true;
-  parent.add(g);
-  return g;
-}
+   radius of its body, so they can stand in for one another. Each is welded
+   on its own (`turned`), so it can be squashed when pressed. */
 
 const EYE = oklch(0.22, 0.02, 280);
 const SHINE = oklch(0.99, 0.005, 90);
@@ -56,7 +46,7 @@ const ELE = {
 };
 
 export function elephant(parent: Object3D, at: V3, r: number, rotY = 0) {
-  const g = own(parent, at, rotY);
+  const g = turned(parent, at, rotY);
   // A pear of a body, sat on its bottom
   ball(g, ELE.hide, r, [0, r * 0.86, 0], { squash: [1.08, 0.94, 1.04] });
   // A big round head, a little forward
@@ -130,7 +120,7 @@ export function rabbit(
   rotY = 0,
   flop = false
 ) {
-  const g = own(parent, at, rotY);
+  const g = turned(parent, at, rotY);
   ball(g, RAB.fur, r, [0, r * 0.86, 0], { squash: [1.04, 0.96, 1] });
   ball(g, RAB.fur, r * 0.78, [0, r * 1.84, r * 0.06], {
     squash: [1.08, 0.96, 1],
@@ -178,7 +168,7 @@ const RED = {
 };
 
 export function redPanda(parent: Object3D, at: V3, r: number, rotY = 0) {
-  const g = own(parent, at, rotY);
+  const g = turned(parent, at, rotY);
   // A dark tummy and legs, a rusty back
   ball(g, RED.fur, r, [0, r * 0.86, -r * 0.04], { squash: [1.04, 0.96, 1] });
   ball(g, RED.dark, r * 0.7, [0, r * 0.82, r * 0.42], {
@@ -265,7 +255,7 @@ const BLOB = {
 
 /** A tuft of three little flames of hair, on top of a head of radius `h` */
 function tuft(g: Object3D, at: V3, s: number) {
-  [-1, 0, 1].forEach((i) => {
+  for (const i of [-1, 0, 1]) {
     const c = cyl(
       g,
       BLOB.deep,
@@ -273,11 +263,11 @@ function tuft(g: Object3D, at: V3, s: number) {
       [at[0] + i * s * 0.22, at[1], at[2]]
     );
     c.rotation.z = -i * 0.45;
-  });
+  }
 }
 
 export function dozy(parent: Object3D, at: V3, r: number, rotY = 0) {
-  const g = own(parent, at, rotY);
+  const g = turned(parent, at, rotY);
   // One big round body that is also the head, slumped back
   const body = new Group();
   body.rotation.x = -0.16;
@@ -316,7 +306,7 @@ export function dozy(parent: Object3D, at: V3, r: number, rotY = 0) {
 }
 
 export function nibble(parent: Object3D, at: V3, r: number, rotY = 0) {
-  const g = own(parent, at, rotY);
+  const g = turned(parent, at, rotY);
   ball(g, BLOB.fur, r, [0, r * 0.98, 0], { squash: [1.1, 1, 1.04] });
   ball(g, BLOB.tummy, r * 0.7, [0, r * 0.8, r * 0.48], {
     squash: [1.06, 1, 0.62],

@@ -1,9 +1,9 @@
-import { InstancedMesh, OctahedronGeometry } from "three";
-import { HOME_AZ, WINDOW } from "../build";
-import { easeInOut } from "../kit";
-import type { LiveKit } from "./kit";
+import type { InstancedMesh } from "three";
+import { clamp, easeInOutCubic, hash, smoothstep } from "@/lib/math";
+import { HOME_AZ, WINDOW } from "../builders/base";
+import { foilSwarm, type LiveKit } from "./kit";
 import { buildWhale } from "./models";
-import { clamp, hash, smooth, track } from "./util";
+import { track } from "./timing";
 import { whaleAtWindow } from "./window";
 
 /** The whale: it swims past behind the room, looks in, and blows confetti */
@@ -23,13 +23,7 @@ export function createWhale(k: LiveKit) {
     if (!whale) {
       whale = buildWhale(paper);
       s.scene.add(whale.whale);
-      school = new InstancedMesh(
-        new OctahedronGeometry(1, 0),
-        s.mats.foil,
-        SCHOOL
-      );
-      school.frustumCulled = false;
-      s.scene.add(school);
+      school = foilSwarm(s, SCHOOL);
     }
     s.holdCurtains(true);
     s.screens.setPassing(whaleGuest, time, s.sky());
@@ -39,7 +33,7 @@ export function createWhale(k: LiveKit) {
     if (!(whale && school)) {
       return;
     }
-    const leave = smooth((T - 17) / 6);
+    const leave = smoothstep((T - 17) / 6);
     swim.x = track(
       [
         [0, -12],
@@ -50,13 +44,13 @@ export function createWhale(k: LiveKit) {
       T
     );
     swim.y = 2.25 + Math.sin(T * 0.7) * 0.16 + leave * 2.3;
-    swim.tilt = Math.sin(T * 0.7 + 1) * 0.035 + smooth((T - 17) / 4) * 0.2;
+    swim.tilt = Math.sin(T * 0.7 + 1) * 0.035 + smoothstep((T - 17) / 4) * 0.2;
     swim.blink = clamp(1 - Math.abs(T - 12.3) / 0.16);
     const show = T >= 0;
     whale.whale.visible = show;
     school.visible = show;
     // Skipped: it folds itself away
-    const size = Math.max(0.001, 1 - easeInOut(out));
+    const size = Math.max(0.001, 1 - easeInOutCubic(out));
     whale.whale.position.set(swim.x, swim.y, WHALE_Z);
     whale.whale.rotation.z = swim.tilt;
     whale.whale.scale.setScalar(size);

@@ -1,4 +1,6 @@
-import { arc, ball, box, easeOut } from "../kit";
+import { easeOutCubic } from "@/lib/math";
+import { ball, box } from "../kit";
+import { arc } from "../motion";
 import { C, D, DOOR_X, type Kit, TURN, TV_X } from "./base";
 import { group, part, picture, turned } from "./util";
 
@@ -57,7 +59,7 @@ export function buildDoorWall(k: Kit) {
     dur: 1.5,
     cue: "tv",
     react: (p) => {
-      screens.tv.draw(easeOut(p));
+      screens.tv.draw(easeOutCubic(p));
       tv.scale.setScalar(1 + 0.05 * arc(part(p, 0, 0.3)));
     },
   });

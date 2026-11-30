@@ -1,5 +1,6 @@
 import { type Mesh, MeshBasicMaterial, OctahedronGeometry } from "three";
-import { arc, box, easeBack, INK } from "../kit";
+import { box, INK } from "../kit";
+import { arc, easeBack } from "../motion";
 import { C, type Kit, TURN } from "./base";
 import {
   ALEX,

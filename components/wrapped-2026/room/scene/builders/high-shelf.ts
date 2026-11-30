@@ -1,4 +1,6 @@
-import { arc, box, cyl, easeInOut, INK } from "../kit";
+import { easeInOutCubic } from "@/lib/math";
+import { box, cyl, INK } from "../kit";
+import { arc } from "../motion";
 import { redPanda } from "../plushies";
 import { C, type Kit, TURN } from "./base";
 import { buildShelfCorner } from "./shelf-corner";
@@ -51,7 +53,7 @@ export function buildHighShelfAndItsTrophies(k: Kit) {
     wall: "n",
     react: (p) => {
       cup.position.y += arc(p) * 0.26;
-      cup.rotation.y = easeInOut(p) * Math.PI * 4;
+      cup.rotation.y = easeInOutCubic(p) * Math.PI * 4;
     },
   });
 

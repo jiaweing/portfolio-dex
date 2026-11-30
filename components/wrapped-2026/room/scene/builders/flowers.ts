@@ -1,6 +1,6 @@
 import type { Color, Object3D } from "three";
-import { ball, cyl, INK, oklch } from "../kit";
-import { C, type V3 } from "./base";
+import { ball, cyl, INK, oklch, type V3 } from "../kit";
+import { C } from "./base";
 import { group } from "./util";
 
 /* CJ Hendry's plush flowers, from her Flower Market: fat felt stems with a

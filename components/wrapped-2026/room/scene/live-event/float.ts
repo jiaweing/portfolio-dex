@@ -1,13 +1,7 @@
-import {
-  InstancedMesh,
-  type Object3D,
-  OctahedronGeometry,
-  type Quaternion,
-  type Vector3,
-} from "three";
-import { easeInOut } from "../kit";
-import type { LiveKit } from "./kit";
-import { clamp, DEG, DUR, hash, smooth } from "./util";
+import type { InstancedMesh, Object3D, Quaternion, Vector3 } from "three";
+import { clamp, DEG, easeInOutCubic, hash, smoothstep } from "@/lib/math";
+import { foilSwarm, type LiveKit } from "./kit";
+import { DUR, fade } from "./timing";
 
 /** Gravity lets go: everything loose lifts off and settles back */
 export function createFloat(k: LiveKit) {
@@ -57,13 +51,7 @@ export function createFloat(k: LiveKit) {
       });
     });
     if (!motes) {
-      motes = new InstancedMesh(
-        new OctahedronGeometry(1, 0),
-        s.mats.foil,
-        MOTES
-      );
-      motes.frustumCulled = false;
-      s.scene.add(motes);
+      motes = foilSwarm(s, MOTES);
     }
     floatT = 0;
     floatOut = 0;
@@ -72,8 +60,8 @@ export function createFloat(k: LiveKit) {
   const floatStep = (T: number, out: number) => {
     floatT = T;
     floatOut = out;
-    const on = smooth(T / 2.5) * (1 - smooth((T - (DUR.float - 3.4)) / 3));
-    const amount = on * (1 - easeInOut(out));
+    const on = fade(T, 2.5, DUR.float - 3.4, 3);
+    const amount = on * (1 - easeInOutCubic(out));
     fx.light = 1 - 0.16 * amount;
     fx.glow = 1.5 * amount;
     fx.pace = 1.2;
@@ -97,7 +85,7 @@ export function createFloat(k: LiveKit) {
     if (out > 0 || T < 0) {
       return;
     }
-    const sweep = easeInOut(clamp(T / DUR.float));
+    const sweep = easeInOutCubic(clamp(T / DUR.float));
     s.goal.az = saved.az + 0.85 * sweep;
     s.goal.el = 25 * DEG;
     s.goal.size = s.fit() * 1.1;
@@ -107,11 +95,12 @@ export function createFloat(k: LiveKit) {
   /** Runs after the room has placed its things, so this has the last word */
   const floatLate = () => {
     const T = floatT;
-    const skip = 1 - easeInOut(floatOut);
+    const skip = 1 - easeInOutCubic(floatOut);
     floaters.forEach((f, i) => {
-      const up = smooth((T - f.wait) / 3);
+      const up = smoothstep((T - f.wait) / 3);
       const down =
-        1 - easeInOut(clamp((T - (DUR.float - 4.4) - f.wait * 0.35) / 2.6));
+        1 -
+        easeInOutCubic(clamp((T - (DUR.float - 4.4) - f.wait * 0.35) / 2.6));
       const e = up * down * skip;
       const lift = f.rise * e + Math.sin(T * 0.9 + i) * 0.05 * e;
       if (!f.free) {

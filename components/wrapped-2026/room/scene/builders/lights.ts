@@ -1,6 +1,6 @@
-import { box, cyl, FOIL_SPEED, foilAt, oklch } from "../kit";
+import { box, cyl, FOIL_SPEED, foilAt, oklch, type V3 } from "../kit";
 import { softBox } from "../soft";
-import { C, DESK_LEFT, type Kit, ROOM, TURN, TV_X, type V3 } from "./base";
+import { C, DESK_LEFT, type Kit, ROOM, TURN, TV_X } from "./base";
 import { group } from "./util";
 import { breathe, wash } from "./wash";
 

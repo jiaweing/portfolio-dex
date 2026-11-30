@@ -1,6 +1,7 @@
 import {
   BufferGeometry,
   Float32BufferAttribute,
+  type Path,
   Shape,
   ShapeGeometry,
 } from "three";
@@ -272,22 +273,31 @@ export function softCyl(
   return mesh.build(TURNS.y, [wide * 2, height, wide * 2]);
 }
 
+/** A rounded rectangle traced into `path`, centred on the origin */
+export function roundRect<T extends Path>(
+  w: number,
+  h: number,
+  r: number,
+  path: T
+): T {
+  const x = w / 2;
+  const y = h / 2;
+  path.moveTo(-x + r, -y);
+  path.lineTo(x - r, -y);
+  path.absarc(x - r, -y + r, r, -QUARTER, 0, false);
+  path.lineTo(x, y - r);
+  path.absarc(x - r, y - r, r, 0, QUARTER, false);
+  path.lineTo(-x + r, y);
+  path.absarc(-x + r, y - r, r, QUARTER, Math.PI, false);
+  path.lineTo(-x, -y + r);
+  path.absarc(-x + r, -y + r, r, Math.PI, Math.PI * 1.5, false);
+  return path;
+}
+
 /** A flat picture with rounded corners, facing +z */
 export function softPlane(w: number, h: number, radius: number) {
   const r = Math.min(radius, w / 2, h / 2);
-  const x = w / 2;
-  const y = h / 2;
-  const outline = new Shape();
-  outline.moveTo(-x + r, -y);
-  outline.lineTo(x - r, -y);
-  outline.absarc(x - r, -y + r, r, -QUARTER, 0, false);
-  outline.lineTo(x, y - r);
-  outline.absarc(x - r, y - r, r, 0, QUARTER, false);
-  outline.lineTo(-x + r, y);
-  outline.absarc(-x + r, y - r, r, QUARTER, Math.PI, false);
-  outline.lineTo(-x, -y + r);
-  outline.absarc(-x + r, -y + r, r, Math.PI, Math.PI * 1.5, false);
-  const geo = new ShapeGeometry(outline, 5);
+  const geo = new ShapeGeometry(roundRect(w, h, r, new Shape()), 5);
   const uv = geo.attributes.uv;
   for (let i = 0; i < uv.count; i++) {
     uv.setXY(i, uv.getX(i) / w + 0.5, uv.getY(i) / h + 0.5);

@@ -1,11 +1,15 @@
 import { type Object3D, Raycaster, Vector2, Vector3 } from "three";
-import type { Figure } from "../figures";
+import type { Figure } from "../figures/hides";
 import type { Core } from "./context";
+import { cameraToPage, pageToCamera } from "./projection";
 
 /** Finding the hidden figures: what can be seen, and what a press lands on */
 export function createFinding(
   c: Core
-): Pick<Core, "spot" | "aim" | "inSight" | "figureAt" | "pickFigure"> {
+): Pick<
+  Core,
+  "spot" | "aim" | "inSight" | "sightOnPage" | "figureAt" | "pickFigure"
+> {
   const {
     o,
     canvas,
@@ -57,6 +61,12 @@ export function createFinding(
     return false;
   };
 
+  /** Where a figure's face is on the page. `box` is the canvas. */
+  const sightOnPage = (f: Figure, box: DOMRect) => {
+    spot.copy(f.sights[0]);
+    return cameraToPage(f.node.localToWorld(spot).project(camera), box);
+  };
+
   /** A wall a figure is on must be standing for it to count */
   const standing = (f: Figure) => {
     const wall = room.walls.find((w) => w.node === f.node.parent);
@@ -77,22 +87,15 @@ export function createFinding(
     let best: Figure | undefined;
     let bestD = Math.max(reach, tall * 0.55);
     for (const f of open) {
-      spot.copy(f.sights[0]);
-      f.node.localToWorld(spot).project(camera);
-      const sx = box.left + (spot.x * 0.5 + 0.5) * box.width;
-      const sy = box.top + (-spot.y * 0.5 + 0.5) * box.height;
-      const d = Math.hypot(sx - x, sy - y);
+      const on = sightOnPage(f, box);
+      const d = Math.hypot(on.x - x, on.y - y);
       if (d < bestD) {
         best = f;
         bestD = d;
       }
     }
     if (!best) {
-      at2.set(
-        ((x - box.left) / box.width) * 2 - 1,
-        -((y - box.top) / box.height) * 2 + 1
-      );
-      figRay.setFromCamera(at2, camera);
+      figRay.setFromCamera(pageToCamera(at2, box, x, y), camera);
       const hit = figRay.intersectObjects(
         open.map((f) => f.hit),
         false
@@ -114,5 +117,5 @@ export function createFinding(
     wake();
   };
 
-  return { spot, aim, inSight, figureAt, pickFigure };
+  return { spot, aim, inSight, sightOnPage, figureAt, pickFigure };
 }

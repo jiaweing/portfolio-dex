@@ -12,8 +12,11 @@ import {
   TubeGeometry,
   Vector3,
 } from "three";
-import { ALEX_TOP, C, DOOR_X, group, type Kit, ROOM, type V3 } from "./build";
-import { arc, ball, box, cyl, INK, INK_LIST, oklch, shape } from "./kit";
+import { C, DOOR_X, type Kit, ROOM } from "./builders/base";
+import { ALEX_TOP } from "./builders/cabinets";
+import { group } from "./builders/util";
+import { ball, box, cyl, INK, INK_LIST, oklch, shape, type V3 } from "./kit";
+import { arc } from "./motion";
 
 /* December in the room. A tree with presents by the door-side wall, fairy
    lights over the window and along the high shelf, a wreath on the door,

@@ -12,9 +12,9 @@ import {
   type Texture,
   Vector3,
 } from "three";
-import { cyl, shape } from "../kit";
+import { clamp } from "@/lib/math";
+import { between, cyl, shape, type V3 } from "../kit";
 import { softBox, softPlane } from "../soft";
-import type { V3 } from "./base";
 
 /* Small helpers every builder uses: the seeded dice, slices of a
    reaction, groups, plain meshes, pictures, and bars and rods. */
@@ -28,10 +28,9 @@ export function dice(seed: number) {
   };
 }
 
-const clamp01 = (n: number) => Math.min(1, Math.max(0, n));
 /** A slice of the reaction, stretched back out to 0 to 1 */
 export const part = (p: number, from: number, to: number) =>
-  clamp01((p - from) / (to - from));
+  clamp((p - from) / (to - from));
 
 export function group(parent: Object3D, at: V3 = [0, 0, 0], own = false) {
   const g = new Group();
@@ -119,12 +118,7 @@ export function bar(parent: Object3D, color: Color, a: V3, b: V3, w: number) {
 
 /** A round rod from a to b, for arms that reach up and over */
 export function rod(parent: Object3D, color: Color, a: V3, b: V3, r: number) {
-  const from = new Vector3(...a);
-  const run = new Vector3(...b).sub(from);
-  const mesh = cyl(parent, color, [r, r, run.length()], [0, 0, 0], {
-    r: r * 0.4,
-  });
-  mesh.position.copy(from).addScaledVector(run, 0.5);
-  mesh.quaternion.setFromUnitVectors(new Vector3(0, 1, 0), run.normalize());
-  return mesh;
+  return between(a, b, (length) =>
+    cyl(parent, color, [r, r, length], [0, 0, 0], { r: r * 0.4 })
+  );
 }

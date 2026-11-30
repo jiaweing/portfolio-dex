@@ -4,7 +4,7 @@ import { useEffect, useRef } from "react";
 import { ChapterHead } from "../parts";
 import type { WrappedData } from "../types";
 import { bridge, homeLift, homePerPx, miniPerPx } from "./mini-bridge";
-import type { Box, RoomHandle } from "./scene";
+import type { Box, RoomHandle } from "./scene/core/types";
 import { isFestive } from "./season";
 
 /* Bonus level: the room, shrunk to a model on the page. It is the very same

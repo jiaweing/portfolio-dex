@@ -1,6 +1,8 @@
 import type { Color, Object3D } from "three";
-import { arc, ball, box, cyl, easeInOut, oklch } from "../kit";
-import { C, type Kit, TURN, type V3 } from "./base";
+import { easeInOutCubic } from "@/lib/math";
+import { ball, box, cyl, oklch, type V3 } from "../kit";
+import { arc } from "../motion";
+import { C, type Kit, TURN } from "./base";
 import { ALEX, MALM, MALM_Z, STORE_Z } from "./cabinets";
 import { group } from "./util";
 
@@ -175,7 +177,7 @@ export function buildOnTheMalm(k: Kit) {
     dur: 0.6,
     cue: "gimbal",
     react: (p) => {
-      gimbal.rotation.y = Math.sin(easeInOut(p) * Math.PI * 2) * 0.9;
+      gimbal.rotation.y = Math.sin(easeInOutCubic(p) * Math.PI * 2) * 0.9;
     },
   });
 

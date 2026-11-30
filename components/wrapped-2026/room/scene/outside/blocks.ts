@@ -1,6 +1,7 @@
 /* The HDB blocks outside: three rows of them, near, middle and far. */
 
-import { A_MAX, type Estate, hash, mix } from "./common";
+import { hash, lerp } from "@/lib/math";
+import { A_MAX, type Estate } from "./common";
 import { BULBS, STRIPS } from "./look";
 
 export function buildRows(e: Estate) {
@@ -21,20 +22,31 @@ export function buildRows(e: Estate) {
     detail: "near" | "mid" | "far";
   }
 
-  /** An HDB slab block: `x` is its middle, `top` its roof, `z` its front */
-  const block = (
-    x: number,
-    top: number,
-    z: number,
-    w: number,
-    d: number,
-    b: BlockOptions
-  ) => {
-    const { fh, cols, haze, seed, detail } = b;
-    const back = -z + d;
-    const bottom = floorAt(back);
-    const zc = z - d / 2;
-    box([x, (top + bottom) / 2, zc], [w, top - bottom, d], "block", haze);
+  /** A block as it stands: where it is, and the measures every part of it
+      is placed by */
+  interface Slab extends BlockOptions {
+    /** Its middle across, its roof, its front, its width and its depth */
+    x: number;
+    top: number;
+    z: number;
+    w: number;
+    d: number;
+    /** The middle of its depth, and where it is cut off below */
+    zc: number;
+    bottom: number;
+    /** The run of windows across the front: its width, where it starts,
+        and the width each window has */
+    span: number;
+    x0: number;
+    pitch: number;
+  }
+
+  /** How far the strip and the windows stand off the front */
+  const PROUD = 0.006;
+
+  /** The roof: the parapet, then the water tank and the lift room on it */
+  const roof = (s: Slab) => {
+    const { x, top, zc, w, d, fh, haze, seed, detail } = s;
     // The parapet round the roof, and the roof itself a step down inside it
     const lip = detail === "far" ? 0.012 : 0.022;
     box(
@@ -64,21 +76,17 @@ export function buildRows(e: Estate) {
         haze
       );
     }
-    if (detail === "near" && !festive) {
-      // Solar panels, tilted rows of them
-      const rows = 3;
-      for (let i = 0; i < rows; i++) {
-        const px = x + w * (0.12 + i * 0.13);
-        box(
-          [px, top + lip + 0.012, zc],
-          [w * 0.09, 0.012, d * 0.62],
-          "panel",
-          haze
-        );
-      }
+    return lip;
+  };
+
+  /** On a near roof, `lip` above the top: the solar panels, or in December
+      fairy lights along its front */
+  const roofDressing = (s: Slab, lip: number) => {
+    const { x, top, z, zc, w, d, haze } = s;
+    if (s.detail !== "near") {
+      return;
     }
-    if (detail === "near" && festive) {
-      // Fairy lights along the front of the roof
+    if (festive) {
       const n = Math.round(w / 0.07);
       for (let i = 0; i <= n; i++) {
         ball(
@@ -89,72 +97,129 @@ export function buildRows(e: Estate) {
           { tint: BULBS[i % BULBS.length], glow: true }
         );
       }
+      return;
     }
+    // Solar panels, tilted rows of them
+    const rows = 3;
+    for (let i = 0; i < rows; i++) {
+      const px = x + w * (0.12 + i * 0.13);
+      box(
+        [px, top + lip + 0.012, zc],
+        [w * 0.09, 0.012, d * 0.62],
+        "panel",
+        haze
+      );
+    }
+  };
+
+  /** A floor of a far block, `f` floors down: one band of glass, and on
+      some floors a light that only shows after dark */
+  const farFloor = (s: Slab, y: number, f: number) => {
+    const { z, fh, cols, haze, seed, span, x0, pitch } = s;
+    box(
+      [x0 + span / 2, y, z + PROUD / 2],
+      [span, fh * 0.4, PROUD],
+      "glass",
+      haze
+    );
+    if (hash(seed * 31 + f) > (lite ? 0.75 : 0.5)) {
+      const c = Math.floor(hash(seed * 17 + f) * cols);
+      box(
+        [x0 + (c + 0.5) * pitch, y, z + PROUD],
+        [pitch * 0.6, fh * 0.4, PROUD],
+        "glass",
+        haze * 0.6,
+        { win: seed * 1000 + f * 40 + c }
+      );
+    }
+  };
+
+  /** A couple of windows a floor round each end of a block */
+  const endWindows = (s: Slab, y: number, f: number) => {
+    const { x, z, w, d, fh, haze, seed, detail } = s;
+    const ends = detail === "near" ? 3 : 2;
+    for (const side of [-1, 1]) {
+      for (let c = 0; c < ends; c++) {
+        box(
+          [x + side * (w / 2 + PROUD / 2), y, z - ((c + 0.5) / ends) * d],
+          [PROUD, fh * 0.5, (d / ends) * 0.5],
+          "glass",
+          haze,
+          { win: seed * 1000 + f * 40 + 20 + c + (side > 0 ? 6 : 0) }
+        );
+      }
+    }
+  };
+
+  /** A floor of a nearer block, `f` floors down: a corridor line, a row of
+      windows, and a couple of windows round each end */
+  const floor = (s: Slab, y: number, f: number) => {
+    const { z, fh, cols, haze, seed, detail, span, x0, pitch } = s;
+    box(
+      [x0 + span / 2, y - fh * 0.4, z + PROUD / 2],
+      [span, fh * 0.1, PROUD],
+      "shade",
+      haze
+    );
+    for (let c = 0; c < cols; c++) {
+      box(
+        [x0 + (c + 0.5) * pitch, y, z + PROUD / 2],
+        [pitch * 0.58, fh * 0.5, PROUD],
+        "glass",
+        haze,
+        { win: seed * 1000 + f * 40 + c }
+      );
+    }
+    if (!(lite && detail === "mid")) {
+      endWindows(s, y, f);
+    }
+  };
+
+  /** An HDB slab block: `x` is its middle, `top` its roof, `z` its front */
+  const block = (
+    x: number,
+    top: number,
+    z: number,
+    w: number,
+    d: number,
+    b: BlockOptions
+  ) => {
+    const back = -z + d;
+    const bottom = floorAt(back);
+    const zc = z - d / 2;
+    // The run of windows across the front
+    const span = w * 0.8;
+    const s: Slab = {
+      ...b,
+      x,
+      top,
+      z,
+      w,
+      d,
+      zc,
+      bottom,
+      span,
+      x0: x - w / 2 + w * 0.15,
+      pitch: span / b.cols,
+    };
+    box([x, (top + bottom) / 2, zc], [w, top - bottom, d], "block", b.haze);
+    roofDressing(s, roof(s));
     // The strip of colour up one side of the front
     const tint = STRIPS[b.strip % STRIPS.length];
-    const proud = 0.006;
     box(
-      [x - w / 2 + w * 0.07, (top + bottom) / 2, z + proud / 2],
-      [w * 0.08, top - bottom, proud],
+      [x - w / 2 + w * 0.07, (top + bottom) / 2, z + PROUD / 2],
+      [w * 0.08, top - bottom, PROUD],
       "block",
-      haze,
+      b.haze,
       { tint }
     );
     // Floors: a corridor line and a row of windows on each
-    const span = w * 0.8;
-    const x0 = x - w / 2 + w * 0.15;
-    const pitch = span / cols;
     let f = 0;
-    for (let y = top - fh * 0.62; y > bottom + fh; y -= fh) {
-      if (detail === "far") {
-        box(
-          [x0 + span / 2, y, z + proud / 2],
-          [span, fh * 0.4, proud],
-          "glass",
-          haze
-        );
-        // A light or two on some floors, which only show after dark
-        if (hash(seed * 31 + f) > (lite ? 0.75 : 0.5)) {
-          const c = Math.floor(hash(seed * 17 + f) * cols);
-          box(
-            [x0 + (c + 0.5) * pitch, y, z + proud],
-            [pitch * 0.6, fh * 0.4, proud],
-            "glass",
-            haze * 0.6,
-            { win: seed * 1000 + f * 40 + c }
-          );
-        }
+    for (let y = top - b.fh * 0.62; y > bottom + b.fh; y -= b.fh) {
+      if (b.detail === "far") {
+        farFloor(s, y, f);
       } else {
-        box(
-          [x0 + span / 2, y - fh * 0.4, z + proud / 2],
-          [span, fh * 0.1, proud],
-          "shade",
-          haze
-        );
-        for (let c = 0; c < cols; c++) {
-          box(
-            [x0 + (c + 0.5) * pitch, y, z + proud / 2],
-            [pitch * 0.58, fh * 0.5, proud],
-            "glass",
-            haze,
-            { win: seed * 1000 + f * 40 + c }
-          );
-        }
-        // The two ends of the block: a couple of windows a floor
-        if (!(lite && detail === "mid")) {
-          const ends = detail === "near" ? 3 : 2;
-          for (const side of [-1, 1]) {
-            for (let c = 0; c < ends; c++) {
-              box(
-                [x + side * (w / 2 + proud / 2), y, z - ((c + 0.5) / ends) * d],
-                [proud, fh * 0.5, (d / ends) * 0.5],
-                "glass",
-                haze,
-                { win: seed * 1000 + f * 40 + 20 + c + (side > 0 ? 6 : 0) }
-              );
-            }
-          }
-        }
+        floor(s, y, f);
       }
       f++;
     }
@@ -187,9 +252,9 @@ export function buildRows(e: Estate) {
       let i = 0;
       while (Math.abs(edge - win.x) < reach) {
         const s = seed0 + i * 7;
-        const w = mix(r.w[0], r.w[1], hash(s));
-        const deep = mix(r.deep[0], r.deep[1], hash(s + 1));
-        let v = mix(r.roof[0], r.roof[1], hash(s + 2));
+        const w = lerp(r.w[0], r.w[1], hash(s));
+        const deep = lerp(r.deep[0], r.deep[1], hash(s + 1));
+        let v = lerp(r.roof[0], r.roof[1], hash(s + 2));
         if (r.tall && hash(s + 3) < r.tall[0]) {
           v += r.tall[1] * (0.6 + hash(s + 4) * 0.6);
         }
@@ -202,13 +267,13 @@ export function buildRows(e: Estate) {
           seed: s,
           detail: r.detail,
         });
-        edge += dir * (w + mix(r.gap[0], r.gap[1], hash(s + 6)));
+        edge += dir * (w + lerp(r.gap[0], r.gap[1], hash(s + 6)));
         i++;
       }
     };
     const start = X(r.from, d);
     lay(1, start, r.seed);
-    lay(-1, start - mix(r.gap[0], r.gap[1], hash(r.seed + 99)), r.seed + 500);
+    lay(-1, start - lerp(r.gap[0], r.gap[1], hash(r.seed + 99)), r.seed + 500);
   };
 
   // The big block close by: its roof is in plain view from the home angle

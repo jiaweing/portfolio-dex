@@ -1,8 +1,8 @@
-import { InstancedMesh, OctahedronGeometry, Vector3 } from "three";
-import { easeInOut } from "../kit";
-import type { LiveKit } from "./kit";
+import { type InstancedMesh, Vector3 } from "three";
+import { clamp, DEG, easeInOutCubic, hash } from "@/lib/math";
+import { foilSwarm, type LiveKit } from "./kit";
 import { buildPlanet } from "./models";
-import { clamp, DEG, DUR, hash, smooth } from "./util";
+import { DUR, fade } from "./timing";
 
 /** Adrift: the room slips out among the stars, past a paper planet */
 export function createDrift(k: LiveKit) {
@@ -23,19 +23,8 @@ export function createDrift(k: LiveKit) {
     if (!planet) {
       planet = buildPlanet(paper);
       s.scene.add(planet.planet);
-      stars = new InstancedMesh(
-        new OctahedronGeometry(1, 0),
-        s.mats.foil,
-        STARS
-      );
-      comets = new InstancedMesh(
-        new OctahedronGeometry(1, 0),
-        s.mats.foil,
-        COMETS
-      );
-      stars.frustumCulled = false;
-      comets.frustumCulled = false;
-      s.scene.add(stars, comets);
+      stars = foilSwarm(s, STARS);
+      comets = foilSwarm(s, COMETS);
     }
     // Everything out there is placed by where the camera will be looking from
     const az = saved.az + 0.5;
@@ -44,8 +33,8 @@ export function createDrift(k: LiveKit) {
   };
 
   const driftStep = (T: number, time: number, out: number) => {
-    const on = smooth(T / 3) * (1 - smooth((T - (DUR.drift - 3)) / 2.8));
-    const amount = on * (1 - easeInOut(out));
+    const on = fade(T, 3, DUR.drift - 3, 2.8);
+    const amount = on * (1 - easeInOutCubic(out));
     fx.night = amount > 0.02 ? 1 : null;
     fx.glow = 0.7 * amount;
     fx.pace = 1.3;

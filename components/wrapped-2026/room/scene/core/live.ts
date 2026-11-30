@@ -2,7 +2,9 @@ import type { LiveName } from "../../live";
 import type { Core } from "./context";
 
 /** Live events: loaded the first time one plays or leaves a souvenir */
-export function createLive(c: Core): Pick<Core, "loadLive" | "showSouvenirs"> {
+export function createLiveLoader(
+  c: Core
+): Pick<Core, "loadLive" | "showSouvenirs"> {
   const { o, mini, scene, room, mats, figs, screens, goal, centre, wake, st } =
     c;
 
@@ -10,7 +12,7 @@ export function createLive(c: Core): Pick<Core, "loadLive" | "showSouvenirs"> {
 
   const loadLive = async () => {
     if (!st.live) {
-      const made = (await import("../live-event")).createLive({
+      const made = (await import("../live-event")).createLiveEvents({
         scene,
         root: room.root,
         north: room.walls.find((w) => w.id === "n")?.node ?? room.root,

@@ -6,7 +6,7 @@ import {
 } from "react";
 import type { WrappedData } from "../../types";
 import { type LiveName, type LiveStep, liveSeen } from "../live";
-import type { RoomHandle } from "../scene";
+import type { RoomHandle } from "../scene/core/types";
 import type { Sound } from "../scene/sound";
 import { isFestive } from "../season";
 import { revealFigures, type Status } from "./state";

@@ -1,6 +1,6 @@
 import type { Color, Object3D, Texture } from "three";
-import { ball, box, cyl, INK, oklch } from "../kit";
-import { C, type Kit, TURN, type V3 } from "./base";
+import { ball, box, cyl, INK, oklch, type V3 } from "../kit";
+import { C, type Kit, TURN } from "./base";
 import { group, picture } from "./util";
 
 /* Pieces that turn up more than once: a screen on an arm, a gaming chair,

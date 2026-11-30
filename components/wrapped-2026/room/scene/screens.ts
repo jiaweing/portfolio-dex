@@ -12,8 +12,6 @@ import { createPanels } from "./screens/panels";
 import { createSigns } from "./screens/signs";
 import { paintSky, SKY_H, SKY_W } from "./sky";
 
-export type { Fonts, Screen, SkyGuest } from "./screens/canvas";
-
 /** Canvas pixels for each unit of the sky */
 const SKY_PX = 1.3;
 

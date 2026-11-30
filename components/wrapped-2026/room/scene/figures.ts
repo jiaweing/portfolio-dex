@@ -1,11 +1,13 @@
 import { BoxGeometry, type Object3D, Mesh as ThreeMesh, Vector3 } from "three";
-import { group, MALM, MALM_Z } from "./build";
+import { mulberry32 } from "@/lib/random";
+import { MALM, MALM_Z } from "./builders/cabinets";
+import { group } from "./builders/util";
 import { figure } from "./figures/body";
 import { type Figure, HIDES } from "./figures/hides";
 import { GOLD, GOLD_DEEP, GOLD_LOOK, LOOK } from "./figures/look";
 import { beacon, repaint, vinyl } from "./figures/paint";
 import { lathe } from "./figures/parts";
-import { seeded, slouch, visitSeed } from "./figures/pose";
+import { slouch, visitSeed } from "./figures/pose";
 import { type Mats, weld } from "./kit";
 
 /* Ten little vinyl figures of Jia Wei, hidden all round the room, and a gold
@@ -22,8 +24,6 @@ import { type Mats, weld } from "./kit";
    they read as a toy sat in the room. Each is welded on its own, so it can
    pop and vanish when found. */
 
-export type { Figure } from "./figures/hides";
-
 export function buildFigures(
   root: Object3D,
   /** The walls by letter, for the figures that hang on one */
@@ -33,7 +33,7 @@ export function buildFigures(
 ) {
   const paint = vinyl(false);
   // Each visit they are found in new, relaxed poses
-  const rand = seeded(visitSeed());
+  const rand = mulberry32(visitSeed());
   const figures: Figure[] = HIDES.map((h) => {
     const way = h.ways[Math.floor(rand() * h.ways.length)];
     const lax = slouch(way, rand, h.swing);

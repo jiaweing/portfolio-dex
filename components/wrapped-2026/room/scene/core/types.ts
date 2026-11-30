@@ -1,7 +1,7 @@
 import type { WrappedData } from "../../../types";
 import type { LiveName, LiveStep } from "../../live";
-import type { Fonts } from "../screens";
-import type { Cue } from "../sound";
+import type { Fonts } from "../screens/canvas";
+import type { Cue } from "../sound/types";
 
 export interface RoomOptions {
   canvas: HTMLCanvasElement;

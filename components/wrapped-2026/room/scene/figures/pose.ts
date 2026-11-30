@@ -1,26 +1,16 @@
-// biome-ignore-all lint/suspicious/noBitwiseOperators: a seeded 32 bit hash, moved unchanged from figures.ts
+import type { Rnd } from "@/lib/random";
 import type { Way } from "./hides";
 
-/** A small seeded random, so ?figures=<n> shows the same poses every time */
-export function seeded(seed: number) {
-  let s = seed >>> 0 || 1;
-  return () => {
-    s = (s + 0x6d_2b_79_f5) >>> 0;
-    let t = s;
-    t = Math.imul(t ^ (t >>> 15), t | 1);
-    t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
-    return ((t ^ (t >>> 14)) >>> 0) / 4_294_967_296;
-  };
-}
-
-/** The seed for this visit: ?figures=<n> to pin it, otherwise new each load */
+/** The seed for this visit, a whole number from 1: ?figures=<n> pins it, so
+    the same poses show every time, otherwise it is new each load */
 export function visitSeed() {
   if (typeof window !== "undefined") {
     const pinned = Number(
       new URLSearchParams(window.location.search).get("figures")
     );
     if (Number.isFinite(pinned) && pinned > 0) {
-      return pinned;
+      // biome-ignore lint/suspicious/noBitwiseOperators: as a 32 bit seed, never 0
+      return pinned >>> 0 || 1;
     }
   }
   return Math.floor(Math.random() * 1e9) + 1;
@@ -37,7 +27,7 @@ export interface Slouch {
   nod: [number, number];
 }
 
-export function slouch(way: Way, rand: () => number, swing: number): Slouch {
+export function slouch(way: Way, rand: Rnd, swing: number): Slouch {
   const pm = (n: number) => (rand() * 2 - 1) * n;
   const s: Slouch = {
     yaw: pm(swing),

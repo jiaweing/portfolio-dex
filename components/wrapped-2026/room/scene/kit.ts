@@ -18,6 +18,8 @@ import {
   SRGBColorSpace,
   Vector3,
 } from "three";
+import { clamp, smoothstep } from "@/lib/math";
+import { GRADIENT, LCH } from "./palette";
 import { type SoftBox, softBox, softCyl } from "./soft";
 
 /* The building kit for the room. Everything in the scene is made from a few
@@ -26,7 +28,8 @@ import { type SoftBox, softBox, softCyl } from "./soft";
    group, so the whole room draws in well under a hundred calls and stays
    light on a laptop GPU. */
 
-const clamp01 = (n: number) => Math.min(1, Math.max(0, n));
+/** A point or a size in the room, in metres */
+export type V3 = [number, number, number];
 
 /** An OKLCH colour, as written in the page's stylesheet */
 export function oklch(l: number, c: number, hDeg: number) {
@@ -37,39 +40,27 @@ export function oklch(l: number, c: number, hDeg: number) {
   const m1 = (l - 0.105_561_345_8 * a - 0.063_854_172_8 * b) ** 3;
   const s1 = (l - 0.089_484_177_5 * a - 1.291_485_548 * b) ** 3;
   return new Color().setRGB(
-    clamp01(4.076_741_662_1 * l1 - 3.307_711_591_3 * m1 + 0.230_969_929_2 * s1),
-    clamp01(
-      -1.268_438_004_6 * l1 + 2.609_757_401_1 * m1 - 0.341_319_396_5 * s1
-    ),
-    clamp01(-0.004_196_086_3 * l1 - 0.703_418_614_7 * m1 + 1.707_614_701 * s1),
+    clamp(4.076_741_662_1 * l1 - 3.307_711_591_3 * m1 + 0.230_969_929_2 * s1),
+    clamp(-1.268_438_004_6 * l1 + 2.609_757_401_1 * m1 - 0.341_319_396_5 * s1),
+    clamp(-0.004_196_086_3 * l1 - 0.703_418_614_7 * m1 + 1.707_614_701 * s1),
     LinearSRGBColorSpace
   );
 }
 
-/* The seven spot inks: the stops of the 2026 gradient */
-const STOPS: [number, number, number][] = [
-  [0.831, 0.139, 72],
-  [0.699, 0.226, 351.9],
-  [0.674, 0.289, 320.6],
-  [0.649, 0.189, 276],
-  [0.878, 0.138, 202.9],
-  [0.896, 0.184, 152.9],
-  [0.938, 0.2, 122.8],
-];
-
+/** The seven spot inks of the 2026 gradient, and the print's ink and paper */
 export const INK = {
-  amber: oklch(...STOPS[0]),
-  pink: oklch(...STOPS[1]),
-  magenta: oklch(...STOPS[2]),
-  indigo: oklch(...STOPS[3]),
-  cyan: oklch(...STOPS[4]),
-  green: oklch(...STOPS[5]),
-  lime: oklch(...STOPS[6]),
-  ink: oklch(0.2, 0.02, 62),
-  ink2: oklch(0.255, 0.022, 62),
-  paper: oklch(0.955, 0.032, 88),
-  paper2: oklch(0.915, 0.042, 86),
-  paper3: oklch(0.985, 0.016, 90),
+  amber: oklch(...LCH.amber),
+  pink: oklch(...LCH.pink),
+  magenta: oklch(...LCH.magenta),
+  indigo: oklch(...LCH.indigo),
+  cyan: oklch(...LCH.cyan),
+  green: oklch(...LCH.green),
+  lime: oklch(...LCH.lime),
+  ink: oklch(...LCH.ink),
+  ink2: oklch(...LCH.ink2),
+  paper: oklch(...LCH.paper),
+  paper2: oklch(...LCH.paper2),
+  paper3: oklch(...LCH.paper3),
 };
 
 export const INK_LIST = [
@@ -84,12 +75,12 @@ export const INK_LIST = [
 
 /** The 2026 gradient at t (0 to 1, loops), blended in OKLCH like the CSS one */
 export function foilAt(t: number) {
-  const n = STOPS.length;
+  const n = GRADIENT.length;
   const x = (((t % 1) + 1) % 1) * n;
   const i = Math.floor(x) % n;
   const f = x - Math.floor(x);
-  const a = STOPS[i];
-  const b = STOPS[(i + 1) % n];
+  const a = GRADIENT[i];
+  const b = GRADIENT[(i + 1) % n];
   let dh = b[2] - a[2];
   if (dh > 180) {
     dh -= 360;
@@ -133,10 +124,9 @@ function toonSteps() {
   const data = new Uint8Array(size);
   for (let i = 0; i < size; i++) {
     const x = (i / (size - 1)) * tones.length - 0.5;
-    const at = Math.min(tones.length - 2, Math.max(0, Math.floor(x)));
+    const at = clamp(Math.floor(x), 0, tones.length - 2);
     // Flat through the middle of each tone, blended across the joins
-    const t = Math.min(1, Math.max(0, (x - at - 0.5) / 0.42 + 0.5));
-    const blend = t * t * (3 - 2 * t);
+    const blend = smoothstep((x - at - 0.5) / 0.42 + 0.5);
     data[i] = Math.round(tones[at] + (tones[at + 1] - tones[at]) * blend);
   }
   const tex = new DataTexture(data, size, 1, RedFormat);
@@ -185,13 +175,13 @@ export function createMats(): Mats {
 interface PartOpts {
   /** Lit by nothing: screens, neon, LEDs */
   glow?: boolean;
-  rot?: [number, number, number];
+  rot?: V3;
 }
 
 type Tint = Color | string;
 const tint = (c: Tint) => (typeof c === "string" ? new Color(c) : c);
 
-function place(mesh: Mesh, at: [number, number, number], lift: number) {
+function place(mesh: Mesh, at: V3, lift: number) {
   mesh.position.set(at[0], at[1] + lift, at[2]);
 }
 
@@ -208,8 +198,8 @@ function tag(geo: BufferGeometry, color: Tint, opts: PartOpts = {}) {
 export function box(
   parent: Object3D,
   color: Tint,
-  size: [number, number, number],
-  at: [number, number, number],
+  size: V3,
+  at: V3,
   opts?: PartOpts & SoftBox
 ) {
   const mesh = tag(softBox(size, opts), color, opts);
@@ -223,7 +213,7 @@ export function cyl(
   parent: Object3D,
   color: Tint,
   size: [top: number, bottom: number, height: number],
-  at: [number, number, number],
+  at: V3,
   opts?: PartOpts & { r?: number }
 ) {
   const mesh = tag(softCyl(size[0], size[1], size[2], opts?.r), color, opts);
@@ -248,8 +238,8 @@ export function ball(
   parent: Object3D,
   color: Tint,
   radius: number,
-  at: [number, number, number],
-  opts?: PartOpts & { squash?: [number, number, number] }
+  at: V3,
+  opts?: PartOpts & { squash?: V3 }
 ) {
   const mesh = tag(new SphereGeometry(radius, ...ballCut(radius)), color, opts);
   mesh.position.set(...at);
@@ -260,12 +250,25 @@ export function ball(
   return mesh;
 }
 
+const UP = new Vector3(0, 1, 0);
+
+/** A shape built upright along y, stood on the line from one point to
+    another with its middle halfway along. `make` builds it at a length. */
+export function between(from: V3, to: V3, make: (length: number) => Mesh) {
+  const start = new Vector3(...from);
+  const run = new Vector3(...to).sub(start);
+  const mesh = make(run.length());
+  mesh.position.copy(start).addScaledVector(run, 0.5);
+  mesh.quaternion.setFromUnitVectors(UP, run.normalize());
+  return mesh;
+}
+
 /** Any other shape, tagged so it welds with the rest */
 export function shape(
   parent: Object3D,
   geo: BufferGeometry,
   color: Tint,
-  at: [number, number, number],
+  at: V3,
   opts?: PartOpts
 ) {
   const mesh = tag(geo, color, opts);
@@ -370,14 +373,3 @@ export function foilSlice(geo: BufferGeometry, from: number, to: number) {
   uv.needsUpdate = true;
   return geo;
 }
-
-export const easeOut = (t: number) => 1 - (1 - t) ** 3;
-export const easeInOut = (t: number) =>
-  t < 0.5 ? 4 * t * t * t : 1 - (-2 * t + 2) ** 3 / 2;
-/** Overshoots a little before it settles */
-export const easeBack = (t: number) => {
-  const c = 1.9;
-  return 1 + (c + 1) * (t - 1) ** 3 + c * (t - 1) ** 2;
-};
-/** 0 to 1 and back to 0 */
-export const arc = (t: number) => Math.sin(Math.PI * clamp01(t));

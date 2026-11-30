@@ -7,7 +7,6 @@ import {
   Vector3,
 } from "three";
 import {
-  arc,
   ball,
   box,
   cyl,
@@ -16,8 +15,10 @@ import {
   INK,
   oklch,
   shape,
+  type V3,
 } from "../kit";
-import { C, type Kit, TURN, type V3 } from "./base";
+import { arc } from "../motion";
+import { C, type Kit, TURN } from "./base";
 import { STEM } from "./flowers";
 import { group, part, turned } from "./util";
 import { breathe, wash } from "./wash";
@@ -208,24 +209,41 @@ export function buildShelfCorner(k: Kit) {
       [0.165, top - 0.25, 1.318],
     ],
   ];
+  /** A leaf on a vine, out to one `side` of the stem: across it along z on
+      the vine over the front edge, along x on the one off the end */
+  const vineLeaf = (
+    at: Vector3,
+    side: number,
+    overFront: boolean,
+    color: Color
+  ) => {
+    const leaf = ball(
+      w,
+      color,
+      0.026,
+      overFront
+        ? [at.x + 0.008, at.y - 0.012, at.z + side * 0.022]
+        : [at.x + side * 0.022, at.y - 0.012, at.z + 0.008],
+      { squash: overFront ? [0.3, 1, 0.8] : [0.8, 1, 0.3] }
+    );
+    leaf.rotation.set(
+      overFront ? side * 0.5 : 0,
+      0,
+      overFront ? 0 : -side * 0.5
+    );
+  };
   vines.forEach((points, v) => {
     const path = new CatmullRomCurve3(points.map((q) => new Vector3(...q)));
     shape(w, new TubeGeometry(path, 28, 0.0045, 6, false), STEM, [0, 0, 0]);
     const n = points.length * 2 - 1;
     for (let i = 1; i < n; i++) {
-      const at = path.getPoint(i / (n - 1));
-      const side = i % 2 ? 1 : -1;
-      const leaf = ball(
-        w,
-        greens[(i + v) % 3],
-        0.026,
-        // Out to one side of the stem and the other, in turn
-        v === 0
-          ? [at.x + 0.008, at.y - 0.012, at.z + side * 0.022]
-          : [at.x + side * 0.022, at.y - 0.012, at.z + 0.008],
-        { squash: v === 0 ? [0.3, 1, 0.8] : [0.8, 1, 0.3] }
+      // Out to one side of the stem and the other, in turn
+      vineLeaf(
+        path.getPoint(i / (n - 1)),
+        i % 2 ? 1 : -1,
+        v === 0,
+        greens[(i + v) % 3]
       );
-      leaf.rotation.set(v === 0 ? side * 0.5 : 0, 0, v === 0 ? 0 : -side * 0.5);
     }
   });
 }

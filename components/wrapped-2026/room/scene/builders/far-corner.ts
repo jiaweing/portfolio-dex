@@ -1,6 +1,8 @@
-import { arc, box, easeInOut } from "../kit";
+import { easeInOutCubic } from "@/lib/math";
+import { box, type V3 } from "../kit";
+import { arc } from "../motion";
 import { elephant, nibble } from "../plushies";
-import { C, CHEST, type Kit, TURN, type V3, W } from "./base";
+import { C, CHEST, type Kit, TURN, W } from "./base";
 import { envelope, fan, motor } from "./props";
 import { part, picture, turned } from "./util";
 
@@ -91,8 +93,8 @@ export function buildDeskEnd(k: Kit) {
           f.home[2] + Math.sin(f.a) * out
         );
         f.node.rotation.set(
-          easeInOut(q) * Math.PI * 2,
-          f.turn + easeInOut(q) * Math.PI * 2,
+          easeInOutCubic(q) * Math.PI * 2,
+          f.turn + easeInOutCubic(q) * Math.PI * 2,
           0
         );
       });

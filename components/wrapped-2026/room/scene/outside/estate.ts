@@ -1,7 +1,10 @@
 /* The near parts of the estate: the opening in the wall, the rain trees,
    and the ground far below. */
 
-import { A_MAX, type Estate, hash, mix, WALL } from "./common";
+import { hash, lerp } from "@/lib/math";
+import { T } from "../builders/base";
+import type { V3 } from "../kit";
+import { A_MAX, type Estate } from "./common";
 import { BULBS } from "./look";
 
 /** The thickness of the wall round the glass, and what lies on the sill */
@@ -13,7 +16,7 @@ export function buildOpening(e: Estate) {
   // The wall is 16 cm thick, and the glass sits on its inside face: looking
   // out, the sill and one side of the opening are in view before anything
   // else. A lip runs along the outside of the sill.
-  const deep = WALL + 0.07;
+  const deep = T + 0.07;
   const mid = 0.04 - deep / 2;
   box([win.x, sill - 0.2, mid], [win.w + 0.6, 0.4, deep], "reveal");
   box([win.x, head + 0.2, mid], [win.w + 0.6, 0.4, deep], "reveal");
@@ -56,7 +59,7 @@ export function makeTree(e: Estate) {
   const tree = (x: number, top: number, z: number, s: number, haze: number) => {
     const d = -z;
     box(
-      [x, mix(floorAt(d), top, 0.5) - 0.1 * s, z],
+      [x, lerp(floorAt(d), top, 0.5) - 0.1 * s, z],
       [0.05 * s, top - floorAt(d), 0.05 * s],
       "trunk",
       haze
@@ -69,11 +72,7 @@ export function makeTree(e: Estate) {
       [0, -0.2, 0.14, 0.22],
     ];
     clumps.forEach(([dx, dy, dz, r], i) => {
-      const at: [number, number, number] = [
-        x + dx * s,
-        top + (dy - 0.1) * s,
-        z + dz * s,
-      ];
+      const at: V3 = [x + dx * s, top + (dy - 0.1) * s, z + dz * s];
       ball(at, [r * s, r * 0.8 * s, r * s], "leaf", haze);
       if (i < 4) {
         ball(
@@ -108,7 +107,7 @@ export function buildGround(e: Estate, tree: ReturnType<typeof makeTree>) {
     );
     return top;
   };
-  const near = lawn(WALL + 0.1, 1.45, 0);
+  const near = lawn(T + 0.1, 1.45, 0);
   const second = lawn(2.05, 2.5, 0.3);
   const third = lawn(2.94, 3.55, 0.55);
   box([win.x, Y(1.32, 4.3) - 3, -4.4], [wide, 6, 0.2], "ground", 0.82);

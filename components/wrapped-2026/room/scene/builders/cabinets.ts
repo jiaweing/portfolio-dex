@@ -1,6 +1,6 @@
 import { CircleGeometry, type Object3D } from "three";
-import { box, cyl, shape } from "../kit";
-import { C, DESK_FRONT, TURN, type V3 } from "./base";
+import { box, cyl, shape, type V3 } from "../kit";
+import { C, DESK_FRONT, TURN } from "./base";
 import { group } from "./util";
 
 /* The IKEA pieces along the left wall, at the sizes on their product pages,

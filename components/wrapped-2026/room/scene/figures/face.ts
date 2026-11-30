@@ -11,7 +11,9 @@ import {
   Vector2,
   Vector3,
 } from "three";
+import { clamp, smoothstep } from "@/lib/math";
 import { shape } from "../kit";
+import { roundRect } from "../soft";
 import {
   DZ,
   decal,
@@ -20,7 +22,6 @@ import {
   headNormal,
   onFace,
   onHead,
-  roundRect,
 } from "./head-shape";
 import { GOLD_LOOK, type Look } from "./look";
 import { orb } from "./parts";
@@ -175,12 +176,12 @@ export function glasses(head: Object3D, look: Look) {
     for (let k = 0; k <= steps; k++) {
       const t = k / steps;
       const theta = from + (to - from) * t;
-      // Up over the ear in the last stretch
-      const rise = Math.min(1, Math.max(0, (t - 0.3) / 0.45));
+      // Up over the ear in the last stretch, on a smoothstep written out so
+      // every point lands exactly where it always has
+      const rise = clamp((t - 0.3) / 0.45);
       const y = ey + (0.0046 - ey) * rise * rise * (3 - 2 * rise);
       // Off the face at the rim, onto the skin within the first third
-      const s = Math.min(1, t / 0.32);
-      const off = 0.0008 + (lift - 0.0014) * (1 - s * s * (3 - 2 * s));
+      const off = 0.0008 + (lift - 0.0014) * (1 - smoothstep(t / 0.32));
       const p = onHead(side * theta, y);
       p.addScaledVector(headNormal(side * theta, y, nrm), off);
       pts.push(p);
