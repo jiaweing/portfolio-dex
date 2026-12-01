@@ -262,13 +262,14 @@ export function RoomMode({
   );
 
   /** The visitor asks for one, which takes having found everything: any
-      card goes away first, and neither the day's rest nor the once a visit
-      rule applies to being asked */
+      card goes away first, the "room cleared" one too, and neither the
+      day's rest nor the once a visit rule applies to being asked */
   const askLive = useCallback(() => {
     if (liveRef.current || !lock.unlocked) {
       return;
     }
     putBack();
+    setDone(false);
     playLive(livePick(), true);
   }, [putBack, playLive, lock.unlocked]);
 
@@ -333,14 +334,24 @@ export function RoomMode({
       </p>
 
       <header className="u26-room-bar">
-        <button
-          className="u26-home u26-room-back"
-          onClick={onClose}
-          type="button"
-        >
-          <span aria-hidden="true">←</span> Back
-          <span className="u26-room-back-more">to the Wrapped</span>
-        </button>
+        <div className="u26-room-bar-left">
+          <button
+            className="u26-home u26-room-back"
+            onClick={onClose}
+            type="button"
+          >
+            <span aria-hidden="true">←</span> Back
+            <span className="u26-room-back-more">to the Wrapped</span>
+          </button>
+          {status === "ready" ? (
+            <LiveAsk
+              onAsk={askLive}
+              parts={lock.parts}
+              progress={lock.progress}
+              unlocked={lock.unlocked}
+            />
+          ) : null}
+        </div>
         {status === "failed" ? null : (
           <Meter
             figures={figures.length}
@@ -352,15 +363,6 @@ export function RoomMode({
           />
         )}
       </header>
-
-      {status === "ready" && !(done && !current) ? (
-        <LiveAsk
-          onAsk={askLive}
-          parts={lock.parts}
-          progress={lock.progress}
-          unlocked={lock.unlocked}
-        />
-      ) : null}
 
       <Standby items={items} quiet={arrival === "mini"} status={status} />
 
