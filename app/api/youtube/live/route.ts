@@ -13,7 +13,6 @@ const CACHE_HEADERS = {
   "Cache-Control": "public, s-maxage=60, stale-while-revalidate=120",
 };
 
-const HANDLE = process.env.YOUTUBE_HANDLE ?? "jiaweihq";
 const CHANNEL_ID = process.env.YOUTUBE_CHANNEL_ID ?? "UCOReq1qWCsrNRvlq8S1n57Q";
 const API_KEY = process.env.YOUTUBE_API_KEY;
 
@@ -260,6 +259,10 @@ async function getLatestReplayFromRss(): Promise<VideoMeta | null> {
         continue;
       if (views === 0) continue;
 
+      // Only offer the newest replay while it is fresh. Once it is more
+      // than a month old, show nothing rather than an old video.
+      if (!isFresh(feedTag(entry, "published"))) return null;
+
       const meta = await getOEmbed(videoId);
       return { videoId, ...meta };
     }
@@ -269,35 +272,18 @@ async function getLatestReplayFromRss(): Promise<VideoMeta | null> {
   }
 }
 
-async function getLatestReplayFromStreamsPage(): Promise<VideoMeta | null> {
-  try {
-    const res = await fetch(`https://www.youtube.com/@${HANDLE}/streams`, {
-      headers: { "User-Agent": UA },
-      next: { revalidate: 3600 },
-    });
-    if (!res.ok) return null;
+const REPLAY_MAX_AGE_MS = 30 * 24 * 60 * 60 * 1000;
 
-    const html = await res.text();
-    const matches = [...html.matchAll(/"videoId":"([a-zA-Z0-9_-]{11})"/g)];
-    const seen = new Set<string>();
-    for (const m of matches) {
-      const videoId = m[1];
-      if (seen.has(videoId)) continue;
-      seen.add(videoId);
-      const meta = await getOEmbed(videoId);
-      // oEmbed fails for live/private videos, so a successful response means it's a valid replay
-      if (meta.title) return { videoId, ...meta };
-    }
-    return null;
-  } catch {
-    return null;
-  }
+// True when an upload date is known and within the last month.
+function isFresh(published: string | undefined): boolean {
+  const time = published ? Date.parse(published) : Number.NaN;
+  return Number.isFinite(time) && Date.now() - time <= REPLAY_MAX_AGE_MS;
 }
 
-async function getLatestReplay(): Promise<VideoMeta | null> {
-  const rss = await getLatestReplayFromRss();
-  if (rss) return rss;
-  return getLatestReplayFromStreamsPage();
+// The RSS feed is the only source with upload dates, so there is no
+// fallback: with no dated replay, the header avatar shows no video.
+function getLatestReplay(): Promise<VideoMeta | null> {
+  return getLatestReplayFromRss();
 }
 
 export async function GET() {
