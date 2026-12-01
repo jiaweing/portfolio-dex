@@ -1,6 +1,7 @@
 import { easeOutCubic } from "@/lib/math";
 import { ball, box, type V3 } from "../kit";
 import { arc } from "../motion";
+import { buildDoorVoid } from "../outside/door-void";
 import { C, D, DOOR_X, type Kit, TURN, TV_X } from "./base";
 import { swinger, top, toy } from "./toys";
 import { group, part, picture, turnedPart } from "./util";
@@ -11,10 +12,16 @@ export function buildDoorWall(k: Kit) {
   const { screens, add, walls } = k;
   const s = walls.s.node;
 
-  box(s, C.trim, [1.02, 2.08, 0.03], [DOOR_X, 0, D - 0.015]);
-  // The dark of the hall behind it, and the door itself, hung on its left
-  // edge. A press opens it into the room, and the next shuts it.
-  box(s, C.coal, [0.86, 2.0, 0.004], [DOOR_X, 0, D - 0.012]);
+  // The frame round the doorway: a jamb each side and the head over it,
+  // with the doorway itself left open
+  for (const side of [-1, 1]) {
+    box(s, C.trim, [0.08, 2.08, 0.03], [DOOR_X + side * 0.47, 0, D - 0.015]);
+  }
+  box(s, C.trim, [0.86, 0.08, 0.03], [DOOR_X, 2.0, D - 0.015]);
+  // What is out there: the void the room floats in, a night full of stars
+  const opening = buildDoorVoid(k, s, { x: DOOR_X, z: D, w: 0.86, h: 2.0 });
+  // The door itself, hung on its left edge. A press opens it into the room,
+  // and the next shuts it.
   const door = group(s, [DOOR_X - 0.43, 0, D - 0.04], true);
   box(door, C.white, [0.86, 2.0, 0.05], [0.43, 0, 0]);
   box(door, C.cream, [0.6, 0.7, 0.012], [0.43, 1.1, -0.028]);
@@ -27,12 +34,15 @@ export function buildDoorWall(k: Kit) {
     hitAt: [0.43, 1.02, -0.02],
     top: 2.2,
     zoom: 3,
-    az: -150,
+    // Looked at from the hinge's far side: the door swings open out of the
+    // way, so the doorway and what is out there are in full view
+    az: 150,
     wall: "s",
     dur: 0.8,
     ...swinger(
       (open) => {
         door.rotation.y = 1.15 * open;
+        opening(open);
       },
       "thud",
       "creak"

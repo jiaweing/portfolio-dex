@@ -37,7 +37,7 @@ export function buildOnTheMalm(k: Kit) {
   };
 
   // Nest Hub: the screen floats over a fabric speaker
-  const hub = turned(root, [0.15, top, along(0.36)], TURN);
+  const hub = turned(root, [0.15, top, along(0.35)], TURN);
   box(hub, chalk, [0.165, 0.065, 0.07], [0, 0, -0.012], {
     r: 0.022,
     corner: 0.03,
@@ -67,8 +67,11 @@ export function buildOnTheMalm(k: Kit) {
 
   // The Switch OLED in its white dock, long side to the room: the console
   // stands in the cradle with a game on its screen and a white Joy-Con
-  // clipped to each end, sticks and buttons where they are on the real one
-  const dock = turned(root, [0.14, top, along(0.62)], TURN);
+  // clipped to each end, sticks and buttons where they are on the real one.
+  // Joy-Con and all it is 24 cm across: it stands from 0.48 to 0.72 along
+  // the 0.8 top, clear of the Hub (to 0.44) and 10 cm short of the ALEX
+  // storage unit, which starts 2 cm past the end of the MALM.
+  const dock = turned(root, [0.16, top, along(0.6)], TURN);
   box(dock, chalk, [0.178, 0.03, 0.062], [0, 0, 0], {
     r: 0.008,
     corner: 0.016,

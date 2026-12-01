@@ -123,6 +123,10 @@ export function buildDrawersAndTheFan(k: Kit) {
   }
   const bunch = flowers(drawers, [-0.04, MALM.h, -0.22]);
   add("drawers", drawers, {
+    // The Nest Hub, the Switch and the gold figure stand on its top but are
+    // not part of it: lifted under the pointer, the top would rise through
+    // them
+    fixed: true,
     hit: [0.58, 0.82, 0.84],
     hitAt: [0.03, 0.4, 0],
     top: 1,
