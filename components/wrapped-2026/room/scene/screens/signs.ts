@@ -1,7 +1,37 @@
-import { fillDisc, P, round, screen, type Type } from "./canvas";
+import { type Ctx, fillDisc, P, round, screen, type Type } from "./canvas";
 
 /* The signs and the small pictures: the name over the door, the two neons,
-   the certificate, the chair's wordmark, the cup's number and the bed's Z. */
+   the certificate, the bedside photo, the chair's wordmark, the cup's
+   number and the bed's Z. */
+
+/** "hello" in one stroke, in a 512 by 220 picture less its margin: where
+    the pen starts, then each curve as two handles and an end */
+const HELLO = [
+  48, 140, 80, 130, 128, 80, 128, 48, 128, 26, 106, 24, 102, 46, 99, 80, 96,
+  120, 94, 150, 102, 112, 120, 96, 134, 98, 150, 100, 146, 130, 148, 142, 150,
+  152, 162, 152, 172, 146, 190, 136, 210, 120, 206, 106, 203, 92, 180, 96, 178,
+  118, 176, 142, 196, 156, 220, 140, 244, 124, 268, 76, 266, 46, 264, 24, 242,
+  26, 242, 52, 242, 90, 238, 150, 262, 150, 272, 150, 280, 144, 286, 138, 304,
+  118, 326, 76, 324, 46, 322, 24, 300, 26, 300, 52, 300, 90, 296, 150, 322, 150,
+  334, 150, 344, 140, 350, 128, 356, 110, 372, 100, 386, 100, 404, 100, 410, 128,
+  398, 146, 388, 160, 360, 156, 358, 136, 356, 116, 372, 102, 388, 104, 402, 106,
+  422, 104, 444, 96,
+];
+
+function helloPath(ctx: Ctx) {
+  ctx.beginPath();
+  ctx.moveTo(HELLO[0], HELLO[1]);
+  for (let i = 2; i < HELLO.length; i += 6) {
+    ctx.bezierCurveTo(
+      HELLO[i],
+      HELLO[i + 1],
+      HELLO[i + 2],
+      HELLO[i + 3],
+      HELLO[i + 4],
+      HELLO[i + 5]
+    );
+  }
+}
 
 export function createSigns(type: Type) {
   const { display, body, hand } = type;
@@ -37,25 +67,54 @@ export function createSigns(type: Type) {
     ctx.fillStyle = "#ffffff";
     ctx.fillText("dream", 256, 104);
   });
-  const bubble = screen(256, 256, (ctx) => {
-    ctx.strokeStyle = P.pink;
-    ctx.fillStyle = P.pink;
-    ctx.shadowColor = P.pink;
-    ctx.shadowBlur = 22;
-    ctx.lineWidth = 13;
+  /* The "hello" over the bed: one unbroken line of script, our own, bent
+     the way a neon tube is. Lit like "dream": the cool edge, the white
+     tube and its glow, then a crisp core. */
+  const hello = screen(512, 220, (ctx) => {
+    ctx.translate(10, 19);
     ctx.lineJoin = "round";
-    ctx.beginPath();
-    ctx.roundRect(36, 40, 184, 132, 36);
-    ctx.stroke();
-    ctx.beginPath();
-    ctx.moveTo(84, 172);
-    ctx.lineTo(70, 216);
-    ctx.lineTo(122, 172);
-    ctx.stroke();
-    for (const x of [88, 128, 168]) {
-      fillDisc(ctx, x, 106, 10);
-    }
+    ctx.lineCap = "round";
+    const tube = (colour: string, width: number, blur = 0) => {
+      ctx.strokeStyle = colour;
+      ctx.lineWidth = width;
+      ctx.shadowColor = "#ffffff";
+      ctx.shadowBlur = blur;
+      helloPath(ctx);
+      ctx.stroke();
+    };
+    tube("oklch(0.78 0.02 250)", 16);
+    tube("#ffffff", 11, 24);
+    tube("#ffffff", 8);
+    ctx.setTransform(1, 0, 0, 1, 0, 0);
   });
+
+  /* The photo in the little frame by the bed: a cream mount, and Jia Wei at
+     the sea inside it once the picture has loaded. Until then the window
+     shows a warm sky. */
+  let face: HTMLImageElement | null = null;
+  const photo = screen(256, 320, (ctx) => {
+    ctx.fillStyle = "oklch(0.95 0.02 85)";
+    ctx.fillRect(0, 0, 256, 320);
+    const [x, y, w, h] = [40, 44, 176, 220];
+    if (face) {
+      ctx.drawImage(face, x, y, w, h);
+    } else {
+      ctx.fillStyle = "oklch(0.78 0.09 235)";
+      ctx.fillRect(x, y, w, h);
+    }
+    // The bevel of the window cut in the mount
+    ctx.strokeStyle = "oklch(0.86 0.03 80)";
+    ctx.lineWidth = 4;
+    ctx.strokeRect(x - 2, y - 2, w + 4, h + 4);
+  });
+  if (typeof Image !== "undefined") {
+    const img = new Image();
+    img.onload = () => {
+      face = img;
+      photo.draw(1);
+    };
+    img.src = "/images/room/frame-photo.jpg";
+  }
 
   /* The certificate in the frame */
   const diploma = screen(420, 320, (ctx) => {
@@ -136,7 +195,8 @@ export function createSigns(type: Type) {
   return {
     sign,
     dream,
-    bubble,
+    hello,
+    photo,
     diploma,
     secretlab,
     secretlabInk,

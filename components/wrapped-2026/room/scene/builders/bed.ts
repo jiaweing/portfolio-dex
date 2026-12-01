@@ -1,10 +1,4 @@
-import {
-  CatmullRomCurve3,
-  type Mesh,
-  type MeshBasicMaterial,
-  TubeGeometry,
-  Vector3,
-} from "three";
+import type { Mesh, MeshBasicMaterial } from "three";
 import { easeInOutCubic } from "@/lib/math";
 import { box, cyl, INK } from "../kit";
 import { arc, easeBack, squash } from "../motion";
@@ -16,7 +10,7 @@ import { group, part, picture, turned, turnedPart } from "./util";
 
 /* The bed along the far wall, head to the wardrobe side, with its row of
    plush toys and the lights on the wall over its head */
-export function buildBed(k: Kit, dream: Mesh) {
+export function buildBed(k: Kit) {
   const { root, screens, add } = k;
   // A queen: a Singapore queen mattress is 152 by 190. The padded base is a
   // little bigger and runs under the headboard. Flush into the corner,
@@ -149,50 +143,39 @@ export function buildBed(k: Kit, dream: Mesh) {
     },
   });
 
-  buildOverTheBed(k, dream, bz);
+  buildOverTheBed(k, bz);
 }
 
-/* On the wall over the head of the bed: the wavy light, the speech bubble
-   and the frames */
-export function buildOverTheBed(k: Kit, dream: Mesh, bz: number) {
-  const { screens, add, foil, walls } = k;
+/* On the wall over the head of the bed: the white "hello" neon, centred
+   over the bed, and the frames under it */
+export function buildOverTheBed(k: Kit, bz: number) {
+  const { screens, add, walls } = k;
   const e = walls.e.node;
 
-  const wave = new CatmullRomCurve3(
-    Array.from(
-      { length: 9 },
-      (_, i) =>
-        new Vector3(
-          W - 0.03,
-          1.8 + Math.sin(i * 1.5) * 0.14 + i * 0.012,
-          bz - 0.66 + i * 0.105
-        )
-    )
-  );
-  foil(e, new TubeGeometry(wave, 48, 0.02, 8), [0, 0, 0], 0, 0.9);
-  const neon = turned(e, [W - 0.02, 1.9, bz + 0.46], -TURN);
-  const bubble = picture(
+  // The neon flickers as it catches. It is its own thing: the "dream" on
+  // the wardrobe answers its own press.
+  const neon = turned(e, [W - 0.02, 1.92, bz], -TURN);
+  const hello = picture(
     neon,
-    screens.bubble.tex,
-    0.42,
-    0.42,
+    screens.hello.tex,
+    0.6,
+    0.258,
     [0, 0, 0],
     0,
     true
   );
   add("neon", neon, {
     collect: false,
-    hit: [0.44, 0.44, 0.1],
+    hit: [0.62, 0.28, 0.1],
     hitAt: [0, 0, 0.03],
-    top: 0.3,
+    top: 0.2,
     zoom: 2.2,
     az: -52,
     wall: "e",
     dur: 0.9,
     cue: "neon",
     react: (p, t) => {
-      bubble.visible = p >= 1 || Math.sin(t * 38) > -0.2;
-      dream.visible = bubble.visible;
+      hello.visible = p >= 1 || Math.sin(t * 38) > -0.2;
     },
   });
 
@@ -229,14 +212,24 @@ export function buildOverTheBed(k: Kit, dream: Mesh, bz: number) {
       cap.rotation.set(0.2 + easeInOutCubic(q) * Math.PI * 2, 0.5, -0.3);
     },
   });
-  // The small frame beside it
-  // It hangs from the middle of its top edge, and swings when pressed
+  // The small frame beside it: an oak rim, and in it a cream mount round a
+  // photo of Jia Wei at the sea, the way the certificate sits in its frame.
+  // It hangs from the middle of its top edge, and swings when pressed.
   const frame = group(e, [W - 0.02, 1.54, bz + 0.34]);
-  box(frame, C.black, [0.025, 0.2, 0.24], [0, -0.2, 0]);
-  box(frame, INK.cyan, [0.006, 0.15, 0.19], [-0.015, -0.175, 0]);
+  box(frame, C.wood, [0.025, 0.25, 0.2], [0, -0.25, 0]);
+  picture(
+    frame,
+    screens.photo.tex,
+    0.17,
+    0.2125,
+    [-0.0135, -0.125, 0],
+    -TURN,
+    false,
+    0.004
+  );
   toy(k, "frame", frame, {
-    hit: [0.08, 0.24, 0.28],
-    hitAt: [-0.01, -0.1, 0],
+    hit: [0.08, 0.28, 0.24],
+    hitAt: [-0.01, -0.125, 0],
     move: "swing",
     cue: "knob",
     dur: 0.9,

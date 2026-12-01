@@ -144,9 +144,9 @@ export function buildRoom(
   buildHighShelfAndItsTrophies(k);
   buildDrawersAndTheFan(k);
   buildSecondDesk(k);
-  const dream = buildWardrobe(k);
+  buildWardrobe(k);
   buildDeskEnd(k);
-  buildBed(k, dream);
+  buildBed(k);
   buildFootOfTheBed(k);
   buildOnTheMalm(k);
   buildDoorWall(k);
