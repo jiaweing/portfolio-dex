@@ -163,12 +163,22 @@ export function buildDoorVoid(k: Kit, wall: Object3D, o: Opening) {
   const mid = (FRONT - T) / 2;
   const reveal = C.wall.clone().multiplyScalar(0.86);
   for (const side of [-1, 1]) {
-    put(boxes, [side * (w / 2 + 0.1), (h + 0.2) / 2, mid], [0.2, h + 0.2, deep], reveal);
+    put(
+      boxes,
+      [side * (w / 2 + 0.1), (h + 0.2) / 2, mid],
+      [0.2, h + 0.2, deep],
+      reveal
+    );
   }
   put(boxes, [0, h + 0.1, mid], [w + 0.4, 0.2, deep], C.wall);
   const run = T + 0.34;
   const stub = (FRONT - run) / 2;
-  put(boxes, [0, -0.15, stub], [w, 0.3, run + FRONT], C.floor.clone().multiplyScalar(0.82));
+  put(
+    boxes,
+    [0, -0.15, stub],
+    [w, 0.3, run + FRONT],
+    C.floor.clone().multiplyScalar(0.82)
+  );
   put(boxes, [0, -0.37, stub], [w, 0.14, run + FRONT], C.plinth);
   put(boxes, [0, 0.006, -T - 0.17], [0.5, 0.012, 0.3], C.coal);
 
@@ -176,17 +186,37 @@ export function buildDoorVoid(k: Kit, wall: Object3D, o: Opening) {
   // for the view the door is pressed from (az 150, 31 up: door-wall.ts). A
   // thing `d` back that should show `u` across and `v` up the doorway from
   // there stands at (u + 0.52 d, v - 0.69 d).
-  const spot = (u: number, v: number, d: number): V3 => [u + 0.52 * d, v - 0.69 * d, -d];
+  const spot = (u: number, v: number, d: number): V3 => [
+    u + 0.52 * d,
+    v - 0.69 * d,
+    -d,
+  ];
   put(balls, spot(0.2, 1.4, 2.2), [0.17, 0.17, 0.17], oklch(0.62, 0.11, 40));
-  put(balls, spot(0.2, 1.4, 2.2), [0.32, 0.01, 0.32], oklch(0.78, 0.08, 75), [0.3, 0, 0.38]);
-  put(balls, spot(-0.22, 1.78, 1.3), [0.05, 0.05, 0.05], oklch(0.88, 0.02, 250));
+  put(
+    balls,
+    spot(0.2, 1.4, 2.2),
+    [0.32, 0.01, 0.32],
+    oklch(0.78, 0.08, 75),
+    [0.3, 0, 0.38]
+  );
+  put(
+    balls,
+    spot(-0.22, 1.78, 1.3),
+    [0.05, 0.05, 0.05],
+    oklch(0.88, 0.02, 250)
+  );
   const clouds: [number, number, number, number][] = [
     [-0.15, 1.0, 300, 0.9],
     [0.3, 0.45, 250, 0.7],
     [0.05, 1.75, 330, 0.6],
   ];
   for (const [u, v, hue, wide] of clouds) {
-    put(balls, spot(u, v, 3.9), [wide, wide * 0.45, 0.05], oklch(0.235, 0.075, hue));
+    put(
+      balls,
+      spot(u, v, 3.9),
+      [wide, wide * 0.45, 0.05],
+      oklch(0.235, 0.075, hue)
+    );
   }
 
   // The stars, nearer and bigger at the front, farther and smaller and
@@ -213,7 +243,12 @@ export function buildDoorVoid(k: Kit, wall: Object3D, o: Opening) {
 
   /** How the void leans for this camera: see `aim` */
   const lean = new Matrix4();
-  const meshOf = (geo: BufferGeometry, mat: MeshBasicMaterial, count: number, order: number) => {
+  const meshOf = (
+    geo: BufferGeometry,
+    mat: MeshBasicMaterial,
+    count: number,
+    order: number
+  ) => {
     const mesh = new InstancedMesh(geo, through(mat), count);
     mesh.renderOrder = order;
     mesh.frustumCulled = false;
@@ -232,9 +267,30 @@ export function buildDoorVoid(k: Kit, wall: Object3D, o: Opening) {
       mesh.setColorAt(i, piece.color);
     });
   };
-  fill(meshOf(new BoxGeometry(1, 1, 1), shaded(BOX_SHADE, "box"), boxes.length, 38), boxes);
-  fill(meshOf(new IcosahedronGeometry(1, 2), shaded(BALL_SHADE, "ball"), balls.length, 38), balls);
-  const starMesh = meshOf(new IcosahedronGeometry(1, 0), new MeshBasicMaterial(), STARS, 39);
+  fill(
+    meshOf(
+      new BoxGeometry(1, 1, 1),
+      shaded(BOX_SHADE, "box"),
+      boxes.length,
+      38
+    ),
+    boxes
+  );
+  fill(
+    meshOf(
+      new IcosahedronGeometry(1, 2),
+      shaded(BALL_SHADE, "ball"),
+      balls.length,
+      38
+    ),
+    balls
+  );
+  const starMesh = meshOf(
+    new IcosahedronGeometry(1, 0),
+    new MeshBasicMaterial(),
+    STARS,
+    39
+  );
   const m = new Matrix4();
   const still = new Quaternion();
   const twinkle = (time: number) => {
