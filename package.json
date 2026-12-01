@@ -7,6 +7,7 @@
     "build": "next build",
     "build:og": "bun run build && bun --preload ./scripts/fumadocs-preload.ts scripts/generate-og.ts",
     "og:2026": "bun scripts/generate-2026-share-cards.ts",
+    "shots:sites": "bun --preload ./scripts/fumadocs-preload.ts scripts/capture-site-shots.ts",
     "start": "next start",
     "lint": "next lint",
     "registry:build": "shadcn build",

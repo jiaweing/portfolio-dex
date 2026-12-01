@@ -16,3 +16,8 @@ export function sortByYearDesc<T extends Project>(projects: T[]): T[] {
       Number.parseInt(b.year || "0", 10) - Number.parseInt(a.year || "0", 10)
   );
 }
+
+// A venture is anything that is not an open source side project: the home
+// page shows ventures, and only ventures get a photo of their landing page
+export const isVenture = (project: Pick<Project, "status">) =>
+  project.status?.toLowerCase() !== "open source";
