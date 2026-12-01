@@ -37,6 +37,7 @@ import { useCardInsets } from "./mode/use-card-insets";
 import { useEscape } from "./mode/use-escape";
 import { useLiveEvents } from "./mode/use-live-events";
 import { useLiveLock } from "./mode/use-live-lock";
+import { useNewYear } from "./mode/use-new-year";
 import { useRoomScene } from "./mode/use-room-scene";
 import { useSecrets } from "./mode/use-secrets";
 import type { RoomHandle } from "./scene/core/types";
@@ -207,6 +208,12 @@ export function RoomMode({
     handle.current?.select(null);
   }, []);
 
+  /** Every card away, the "room cleared" one too: a live event has the room */
+  const clearCards = useCallback(() => {
+    putBack();
+    setDone(false);
+  }, [putBack]);
+
   const lock = useLiveLock({
     found: found.length,
     total: items.length,
@@ -268,10 +275,11 @@ export function RoomMode({
     if (liveRef.current || !lock.unlocked) {
       return;
     }
-    putBack();
-    setDone(false);
+    clearCards();
     playLive(livePick(), true);
-  }, [putBack, playLive, lock.unlocked]);
+  }, [clearCards, playLive, lock.unlocked]);
+
+  useNewYear({ status, leaving, liveRef, playLive, clearCards, setToast });
 
   const stepBack = selected ? putBack : onClose;
   useEscape(live ? skipLive : stepBack);

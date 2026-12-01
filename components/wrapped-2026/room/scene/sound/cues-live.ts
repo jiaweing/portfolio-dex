@@ -279,5 +279,47 @@ export function liveCues(voice: Voice): Record<LiveSfx, CuePlay> {
       thump(a, t, 0, 56, 0.4, 0.3);
       thump(a, t, 0.17, 48, 0.3, 0.34);
     },
+    /** A shell on its way up: a thin note, climbing */
+    whistle(a, t) {
+      tone(a, t, {
+        freq: 720,
+        to: 2300,
+        glide: 0.8,
+        len: 0.85,
+        loud: 0.035,
+        rise: 0.1,
+        hold: 0.6,
+      });
+      hiss(a, t, {
+        len: 0.85,
+        loud: 0.05,
+        filter: "bandpass",
+        freq: 1800,
+        to: 4200,
+        q: 3,
+        rise: 0.2,
+      });
+    },
+    /** And going off: a thud a long way up, then the crackle coming down */
+    firework(a, t) {
+      thump(a, t, 0, 92, 0.3, 0.4);
+      hiss(a, t, {
+        len: 0.22,
+        loud: 0.16,
+        filter: "lowpass",
+        freq: 1400,
+        to: 300,
+      });
+      hiss(a, t, {
+        at: 0.12,
+        len: 1.1,
+        loud: 0.07,
+        filter: "highpass",
+        freq: 3600,
+        rise: 0.1,
+        hold: 0.3,
+        flutter: [34, 19, 0.9],
+      });
+    },
   };
 }

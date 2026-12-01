@@ -8,10 +8,21 @@
    No three.js in here, so the interface can use it before the scene loads. */
 
 import { loadItem, loadList, saveItem, saveList } from "@/lib/storage";
+import { newYearLines } from "./new-year";
 import { isOff, queryParam } from "./query";
 
-export const LIVE_NAMES = ["strike", "launch", "rift"] as const;
+/** The ones that come by chance, or when asked for */
+const LIVE_POOL = ["strike", "launch", "rift"] as const;
+/** And New Year, which comes by the clock: see new-year.ts */
+export const LIVE_NAMES = [...LIVE_POOL, "newyear"] as const;
 export type LiveName = (typeof LIVE_NAMES)[number];
+
+/** An event timed to the clock: the moment its countdown reaches nought,
+    in milliseconds since 1970, and the year it sees in */
+export interface LiveWhen {
+  at: number;
+  year: number;
+}
 /** What the scene tells the interface as an event goes along */
 export type LiveStep = "body" | "outro" | "end";
 
@@ -32,7 +43,9 @@ export type LiveSfx =
   | "land"
   | "crack"
   | "suck"
-  | "heart";
+  | "heart"
+  | "whistle"
+  | "firework";
 
 /** One moment of an event: a word stamped across the room, a sound, or both */
 export interface LiveBeat {
@@ -42,18 +55,19 @@ export interface LiveBeat {
   count?: boolean;
 }
 
-export const LIVE_COPY: Record<
-  LiveName,
-  {
-    title: string;
-    /** On the card when it came by itself, to someone who stayed */
-    seen: string;
-    /** On the card when the visitor asked for it */
-    asked: string;
-    /** With motion turned off, when all there is of it is this line */
-    calm: string;
-  }
-> = {
+interface LiveLines {
+  title: string;
+  /** Over the countdown, where it is not the usual "Event in" */
+  warn?: string;
+  /** On the card when it came by itself, to someone who stayed */
+  seen: string;
+  /** On the card when the visitor asked for it */
+  asked: string;
+  /** With motion turned off, when all there is of it is this line */
+  calm: string;
+}
+
+const LIVE_COPY: Record<(typeof LIVE_POOL)[number], LiveLines> = {
   strike: {
     title: "Meteor Storm",
     seen: "A meteor storm hit the room. The shield took nine of them, then the room shot the big one out of the sky. Only people who stay a while get to see it.",
@@ -126,9 +140,15 @@ export function liveMarkSeen(name: LiveName) {
   return next;
 }
 
-/** One at random, from the ones not seen yet while there are any */
+/** One at random, from the ones not seen yet while there are any. Never
+    New Year: that one keeps to the clock. */
 export function livePick(seen: LiveName[] = liveSeen()): LiveName {
-  const fresh = LIVE_NAMES.filter((name) => !seen.includes(name));
-  const pool = fresh.length > 0 ? fresh : LIVE_NAMES;
+  const fresh = LIVE_POOL.filter((name) => !seen.includes(name));
+  const pool = fresh.length > 0 ? fresh : LIVE_POOL;
   return pool[Math.floor(Math.random() * pool.length)];
 }
+
+/** What the cards and notes say for an event. New Year's words depend on
+    whose midnight it is. */
+export const liveLines = (name: LiveName): LiveLines =>
+  name === "newyear" ? newYearLines() : LIVE_COPY[name];

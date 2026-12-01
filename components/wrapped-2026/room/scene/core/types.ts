@@ -1,5 +1,5 @@
 import type { WrappedData } from "../../../types";
-import type { LiveBeat, LiveName, LiveStep } from "../../live";
+import type { LiveBeat, LiveName, LiveStep, LiveWhen } from "../../live";
 import type { SecretId } from "../../secrets";
 import type { Fonts } from "../screens/canvas";
 import type { Cue } from "../sound/types";
@@ -72,7 +72,7 @@ export interface RoomHandle {
   /** Which figures are found; with all of them, the gold one comes out */
   setFigures: (ids: string[], fresh?: boolean) => void;
   /** Starts a live event: a warning, then it takes the camera for a while */
-  playLive: (name: LiveName) => void;
+  playLive: (name: LiveName, when?: LiveWhen) => void;
   /** Ends the live event early and hands the room back */
   stopLive: () => void;
   setSouvenirs: (names: LiveName[]) => void;

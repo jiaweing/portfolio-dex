@@ -1,6 +1,6 @@
 "use client";
 
-import { LIVE_COPY } from "../live";
+import { liveLines } from "../live";
 import { FigureFace } from "./glyphs";
 import type { LiveCall, LiveNow, Toast } from "./types";
 
@@ -52,7 +52,9 @@ export function LiveCover({
           <i aria-hidden="true" className="u26-room-live-dot" />
           <span>Live</span>
           <b>
-            {live.step === "warn" ? "Event in" : LIVE_COPY[live.name].title}
+            {live.step === "warn"
+              ? (liveLines(live.name).warn ?? "Event in")
+              : liveLines(live.name).title}
           </b>
         </p>
       )}

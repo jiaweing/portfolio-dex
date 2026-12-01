@@ -1,5 +1,5 @@
 import { DEG } from "@/lib/math";
-import type { LiveName } from "../../live";
+import type { LiveName, LiveWhen } from "../../live";
 import { queryParam } from "../../query";
 import type { Figure } from "../figures/hides";
 import { setOff } from "../holding";
@@ -97,15 +97,15 @@ export function createChecking(c: Core): Pick<Core, "claimHandles"> {
             return c.byId.get(id)?.anchor.toArray();
           },
           /** Jump to a moment of the live event that is playing, in seconds */
-          liveSeek(seconds: number) {
-            st.live?.seek(seconds, st.time);
+          liveSeek(seconds: number, hold = false) {
+            st.live?.seek(seconds, st.time, hold);
           },
           /** Start a live event by name, whatever has played already */
-          livePlay(name: LiveName) {
+          livePlay(name: LiveName, when?: LiveWhen) {
             c.loadLive()
               .then((live) => {
                 if (!live.active()) {
-                  live.start(name, st.time);
+                  live.start(name, st.time, when);
                   wake();
                 }
               })

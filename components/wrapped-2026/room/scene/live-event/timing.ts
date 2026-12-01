@@ -11,6 +11,7 @@ export const DUR: Record<LiveName, number> = {
   strike: 20,
   launch: 21,
   rift: 17,
+  newyear: 16,
 };
 
 /** 0 before `from`, 1 after `to`, and a straight line between */
