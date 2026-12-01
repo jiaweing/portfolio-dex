@@ -92,7 +92,9 @@ export function liftDesks(k: Kit) {
     if (child.userData.deskRide || holds(child, roots)) {
       continue;
     }
-    const desk = list.find((d) => d.carried.includes(child) || sitsOn(child, d));
+    const desk = list.find(
+      (d) => d.carried.includes(child) || sitsOn(child, d)
+    );
     desk?.ride.attach(child);
   }
   for (const d of list) {
@@ -200,25 +202,38 @@ export function liftingDesk(
     }
   };
 
+  /** The motor starts on the frame after the press */
+  const begin = (time: number) => {
+    pending = false;
+    if (!gathered) {
+      gather();
+    }
+    start = time;
+    landed = false;
+  };
+
+  /** How high the top is `t` seconds after the motor started. At the top it
+      sinks a hair under the load and comes back up. */
+  const heightAt = (t: number) => {
+    const q = smoothstep(clamp(t / RUN));
+    if (!up) {
+      return DESK_RISE * (1 - q);
+    }
+    return DESK_RISE * q - 0.007 * arc(part(t, RUN, RUN + SETTLE));
+  };
+
   k.idles.push((time) => {
     if (pending) {
-      pending = false;
-      if (!gathered) {
-        gather();
-      }
-      start = time;
-      landed = false;
+      begin(time);
     }
     if (start < 0) {
       return;
     }
+    // With motion turned off the room passes no time: it is just there
     const still = k.secrets.still;
     const t = still ? RUN + SETTLE : time - start;
-    const q = smoothstep(clamp(t / RUN));
-    const way = up ? q : 1 - q;
-    // At the top it sinks a hair under the load and comes back up
-    const settle = up ? 0.007 * arc(part(t, RUN, RUN + SETTLE)) : 0;
     if (t >= RUN && !landed) {
+      // The motor stops with a soft bump
       landed = true;
       if (!still) {
         k.secrets.tell.cue("thud");
@@ -227,7 +242,7 @@ export function liftingDesk(
     if (t >= RUN + SETTLE) {
       start = -1;
     }
-    put(DESK_RISE * way - settle);
+    put(heightAt(t));
   });
 
   return {
