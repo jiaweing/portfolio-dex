@@ -6,6 +6,7 @@ import { groupByMonth } from "@/components/blog/post-list/post-months";
 import { RssFeedLink } from "@/components/blog/rss-feed-link";
 import { ExperienceSection } from "@/components/ExperienceSection";
 import { ProfileBio } from "@/components/ProfileBio";
+import { SiteVisitors } from "@/components/SiteVisitors";
 import { StatsBento } from "@/components/StatsBento";
 import { FadeIn } from "@/components/ui/fade-in";
 import { PhotoGallery } from "@/components/ui/gallery";
@@ -113,6 +114,9 @@ export default async function Home() {
           )}
           <FadeIn delay={0.4}>
             <ExperienceSection projects={projects} />
+          </FadeIn>
+          <FadeIn delay={0.4}>
+            <SiteVisitors />
           </FadeIn>
         </div>
       </div>

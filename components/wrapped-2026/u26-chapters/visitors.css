@@ -1,0 +1,67 @@
+/* People who visited the site: a big number card beside a scoreboard, under
+   the Now live grid. */
+
+.u26-visitors {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr);
+  gap: 24px;
+  align-items: start;
+  margin-top: clamp(40px, 5vw, 64px);
+}
+
+.u26-visitors-card {
+  --shade: var(--shade-2);
+  padding: 22px 24px;
+}
+
+.u26-visitors-big {
+  margin: 8px 0 12px;
+  font-size: clamp(3.6rem, 10vw, 6.8rem);
+  text-shadow: 0.05em 0.05em 0 var(--pink);
+}
+
+.u26-visitors-note {
+  margin: 0;
+  font-size: 1.4rem;
+  rotate: -1deg;
+}
+
+.u26-visitors-when {
+  margin: 16px 0 0;
+  font-size: 0.85rem;
+  font-weight: 600;
+}
+
+.u26-visitors .u26-board {
+  margin-top: 0;
+}
+
+.u26-visitors .u26-board dl {
+  grid-template-columns: 1fr;
+}
+
+.u26-visitors-top {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 10px;
+  align-items: baseline;
+  margin: 18px 0 0;
+  font-weight: 700;
+  line-height: 1.35;
+}
+
+.u26-visitors-top .u26-kicker {
+  flex-basis: 100%;
+}
+
+.u26-visitors-top a {
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 4px;
+}
+
+@media (max-width: 900px) {
+  .u26-visitors {
+    grid-template-columns: 1fr;
+  }
+}
