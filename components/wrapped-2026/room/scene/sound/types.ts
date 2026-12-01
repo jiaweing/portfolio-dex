@@ -97,6 +97,7 @@ export type Cue =
   | "ipad"
   | "galaxy"
   | "dell"
+  | "statsScreen"
   | "acer"
   | "pc2"
   | "macmini"

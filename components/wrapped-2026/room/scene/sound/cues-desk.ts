@@ -107,6 +107,14 @@ export function deskCues(v: Voice, f: Fans) {
     // The Dell and the Acer waking, each with a size of its own, and the
     // Acer with the small blip of its menu
     dell: (a, t) => screenOn(a, t, 0.95),
+    /** The little stats screen over the guestbook: a small screen waking,
+        then its numbers ticking over */
+    statsScreen: (a, t) => {
+      screenOn(a, t, 0.6);
+      for (const at of [0.3, 0.36, 0.42]) {
+        click(a, t, at, 4000, 0.012, 0.005);
+      }
+    },
     acer: (a, t) => {
       screenOn(a, t, 0.7);
       tone(a, t, { freq: 1568, at: 0.3, len: 0.08, loud: 0.01 });
