@@ -2,7 +2,7 @@
 order: 1
 title: "Backstage"
 description: "Desktop suite of tools for creators"
-url: "http://youtube.pub"
+url: "https://backstage.amajor.ai"
 techStack: ["rust","open source"]
 badges: []
 status: "Active"

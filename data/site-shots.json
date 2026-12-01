@@ -1,0 +1,59 @@
+{
+  "shots": {
+    "base-7": {
+      "src": "/content/projects/base-7/site.webp",
+      "url": "https://base07.com/",
+      "capturedAt": "2026-12-01",
+      "archived": "20250401041257"
+    },
+    "decosmic": {
+      "src": "/content/projects/decosmic/site.webp",
+      "url": "https://decosmic.com/",
+      "capturedAt": "2026-12-01"
+    },
+    "loot": {
+      "src": "/content/projects/loot/site.webp",
+      "url": "http://loot.tf/",
+      "capturedAt": "2026-12-01",
+      "archived": "20171116055217"
+    },
+    "paoverse": {
+      "src": "/content/projects/paoverse/site.webp",
+      "url": "https://paoverse.com/en-sgd",
+      "capturedAt": "2026-12-01"
+    },
+    "ryu": {
+      "src": "/content/projects/ryu/site.webp",
+      "url": "https://ryuhq.com/",
+      "capturedAt": "2026-12-01"
+    },
+    "supply": {
+      "src": "/content/projects/supply/site.webp",
+      "url": "https://supply.tf/en-sgd",
+      "capturedAt": "2026-12-01"
+    },
+    "titan": {
+      "src": "/content/projects/titan/site.webp",
+      "url": "https://titan.tf/",
+      "capturedAt": "2026-12-01"
+    },
+    "update-night": {
+      "src": "/content/projects/update-night/site.webp",
+      "url": "https://updatenight.com/",
+      "capturedAt": "2026-12-01"
+    },
+    "youtube-pub": {
+      "src": "/content/projects/youtube-pub/site.webp",
+      "url": "https://backstage.amajor.ai/",
+      "capturedAt": "2026-12-01"
+    }
+  },
+  "skipped": {
+    "been": "net::ERR_NAME_NOT_RESOLVED at https://been.place/, and its 6 archived copies: shows an error page",
+    "division-null": "discord.com is not the project's own landing page",
+    "insanity": "net::ERR_NAME_NOT_RESOLVED at http://insanity.tf/, and no archived copy",
+    "nfc": "tally.so is not the project's own landing page",
+    "vephius": "answered 503, and its 2 archived copies: loads without its styles",
+    "winner": "net::ERR_NAME_NOT_RESOLVED at http://winner.tf/, and no archived copy"
+  }
+}
