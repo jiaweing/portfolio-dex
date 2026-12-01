@@ -69,8 +69,12 @@ export function buildGalaxy(k: Kit, bed: Object3D) {
       under - 0.001,
       z
     );
-    cyl(handset, oklch(0.4, 0.03, 260), [0.0019, 0.0019, 0.0004], [0, 0, 0])
-      .position.set(lensX, under - 0.0018, z);
+    cyl(
+      handset,
+      oklch(0.4, 0.03, 260),
+      [0.0019, 0.0019, 0.0004],
+      [0, 0, 0]
+    ).position.set(lensX, under - 0.0018, z);
   }
   cyl(handset, INK.paper3, [0.0019, 0.0019, 0.0008], [0, 0, 0]).position.set(
     lensX - 0.012,

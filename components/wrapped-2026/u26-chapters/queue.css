@@ -171,6 +171,93 @@
   border-radius: 999px;
 }
 
+.u26-lobby-side {
+  display: grid;
+  gap: 18px;
+}
+
+/* Side quests: the one coloured thing in the grey lobby. Fills, no borders. */
+.u26-quests {
+  display: grid;
+  gap: 10px;
+  padding: 14px;
+  color: var(--ink);
+  background: var(--paper-3);
+  border-radius: 14px;
+  box-shadow: 5px 5px 0 var(--shade);
+  rotate: -1deg;
+}
+
+.u26-quests .u26-kicker {
+  color: var(--ink);
+  opacity: 0.7;
+}
+
+.u26-quests ul {
+  display: grid;
+  gap: 8px;
+}
+
+.u26-quests li {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  gap: 10px;
+  align-items: center;
+  padding: 9px 10px;
+  font-size: 0.92rem;
+  font-weight: 700;
+  background: color-mix(in oklch, var(--cyan) 45%, var(--paper-3));
+  border-radius: 9px;
+}
+
+.u26-quests li[data-done="true"] {
+  background: color-mix(in oklch, var(--green) 55%, var(--paper-3));
+}
+
+.u26-quest-tick {
+  display: grid;
+  place-items: center;
+  width: 20px;
+  height: 20px;
+  background: color-mix(in oklch, var(--ink) 14%, transparent);
+  border-radius: 6px;
+}
+
+/* A tick for done, a half-filled bar for in progress */
+li[data-done="true"] > .u26-quest-tick {
+  background: var(--ink);
+}
+
+li[data-done="true"] > .u26-quest-tick::after {
+  width: 5px;
+  height: 10px;
+  margin-top: -2px;
+  content: "";
+  border-right: 2.5px solid var(--green);
+  border-bottom: 2.5px solid var(--green);
+  rotate: 45deg;
+}
+
+li[data-done="false"] > .u26-quest-tick {
+  background: linear-gradient(
+    90deg,
+    var(--ink) 0 45%,
+    color-mix(in oklch, var(--ink) 14%, transparent) 45%
+  );
+}
+
+.u26-quest-chip {
+  padding: 0.18em 0.62em;
+  font-size: 0.7rem;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  color: var(--paper-3);
+  text-transform: uppercase;
+  white-space: nowrap;
+  background: var(--ink);
+  border-radius: 999px;
+}
+
 .u26-stage-foot {
   position: absolute;
   right: 0;

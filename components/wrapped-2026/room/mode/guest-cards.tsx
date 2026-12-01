@@ -117,7 +117,7 @@ function Signatures({ recent }: { recent: GuestbookEntry[] | null }) {
   );
 }
 
-const PEN ="M4 20 L8 19 L19 8 L16 5 L5 16Z M14 7 L17 10 M4 20 H20";
+const PEN = "M4 20 L8 19 L19 8 L16 5 L5 16Z M14 7 L17 10 M4 20 H20";
 const BARS = "M4.5 20 V12 M9.5 20 V6 M14.5 20 V9 M19.5 20 V3 M3 20 H21";
 
 export function GuestbookCard({
@@ -327,9 +327,7 @@ export function StatsCard({
           </p>
         </>
       ) : (
-        <p className="u26-room-body u26-dim">
-          The numbers are on their way.
-        </p>
+        <p className="u26-room-body u26-dim">The numbers are on their way.</p>
       )}
     </aside>
   );

@@ -4,8 +4,8 @@ import { HOME_AZ } from "../builders/base";
 import { foilAt, INK, oklch } from "../kit";
 import { arc, easeBack } from "../motion";
 import { anyWay, drawJet, type Jet } from "./fx";
-import { dotsOf } from "./newyear-dots";
 import type { Cue, LiveKit, LiveShow } from "./kit";
+import { dotsOf } from "./newyear-dots";
 import { knock, ramp } from "./timing";
 
 /* New Year. Night falls over the room and it counts the last ten seconds

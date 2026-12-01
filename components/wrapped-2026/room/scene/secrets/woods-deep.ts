@@ -5,7 +5,7 @@ import {
   BoxGeometry,
   type BufferGeometry,
   CircleGeometry,
-  Color,
+  type Color,
   ConeGeometry,
   EqualStencilFunc,
   Float32BufferAttribute,
@@ -121,11 +121,7 @@ export function buildDeepWoods(root: Object3D, face: number, mid: number) {
     dims: [number, number, number],
     c: Color
   ) => {
-    const m = new Matrix4().compose(
-      at.set(x, y, -d),
-      still,
-      size.set(...dims)
-    );
+    const m = new Matrix4().compose(at.set(x, y, -d), still, size.set(...dims));
     list.push({ m, c });
     return list.length - 1;
   };
@@ -227,8 +223,7 @@ export function buildDeepWoods(root: Object3D, face: number, mid: number) {
       const x = -reach + (i + 0.5 + (hash(seed) - 0.5) * 0.7) * gap;
       const d = d0 + (hash(seed + 0.5) - 0.5) * 0.2;
       // Room round the lamp post, so it stands in a little clearing
-      const clear =
-        Math.abs(x - LAMP.x) < 0.22 && Math.abs(d - LAMP.d) < 0.3;
+      const clear = Math.abs(x - LAMP.x) < 0.22 && Math.abs(d - LAMP.d) < 0.3;
       if (d < 0.3 || clear) {
         continue;
       }
@@ -386,7 +381,14 @@ export function buildDeepWoods(root: Object3D, face: number, mid: number) {
   );
   const glows: Piece[] = [];
   const halo = (r: number, strength: number) =>
-    put(glows, lx, LAMP.y, ld - 0.05, [r, r, 1], WARM.clone().multiplyScalar(strength));
+    put(
+      glows,
+      lx,
+      LAMP.y,
+      ld - 0.05,
+      [r, r, 1],
+      WARM.clone().multiplyScalar(strength)
+    );
   halo(0.24, 0.35);
   halo(0.09, 0.7);
   glows.push({
@@ -428,7 +430,8 @@ export function buildDeepWoods(root: Object3D, face: number, mid: number) {
     }
     ballMesh.instanceMatrix.needsUpdate = true;
     // The lantern flickers, only just
-    glowMat.opacity = 0.92 + Math.sin(time * 7.3) * 0.04 + Math.sin(time * 2.1) * 0.04;
+    glowMat.opacity =
+      0.92 + Math.sin(time * 7.3) * 0.04 + Math.sin(time * 2.1) * 0.04;
   };
 
   return { woods, tick };

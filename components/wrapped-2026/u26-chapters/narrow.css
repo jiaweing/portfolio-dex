@@ -124,6 +124,14 @@
     font-size: 0.64rem;
   }
 
+  .u26-quests li {
+    font-size: 0.82rem;
+  }
+
+  .u26-quest-chip {
+    font-size: 0.62rem;
+  }
+
   .u26-tv-box {
     grid-template-columns: 1fr;
   }

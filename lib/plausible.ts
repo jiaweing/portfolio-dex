@@ -49,10 +49,9 @@ export const SAVED_SITE_STATS: SiteStats = {
 };
 
 const TRAILING_SLASHES = /\/+$/;
-const BASE = (process.env.PLAUSIBLE_API_URL || "https://data.amajor.ai").replace(
-  TRAILING_SLASHES,
-  ""
-);
+const BASE = (
+  process.env.PLAUSIBLE_API_URL || "https://data.amajor.ai"
+).replace(TRAILING_SLASHES, "");
 const SITE_ID = process.env.PLAUSIBLE_SITE_ID || "jiaweing.com";
 const RANGE = "last-12-months";
 const REVALIDATE_SECONDS = 3600;
@@ -156,7 +155,9 @@ async function readLive(c: Creds): Promise<SiteStats> {
       pagination: { limit: 1, offset: 0 },
     });
   const [totals, months, sources, posts] = await Promise.all([
-    query(c, { metrics: ["visitors", "visits", "pageviews", "visit_duration"] }),
+    query(c, {
+      metrics: ["visitors", "visits", "pageviews", "visit_duration"],
+    }),
     top("time:month"),
     query(c, {
       metrics: ["visitors"],

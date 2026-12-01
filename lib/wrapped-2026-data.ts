@@ -10,6 +10,19 @@ export const HOOK = {
   href: "https://www.threads.com/@jiaweihq",
 };
 
+/* What got done while the job queue never popped. Shown in Chapter 1's
+   lobby and in the patch notes. */
+export interface SideQuest {
+  id: string;
+  title: string;
+  done: boolean;
+}
+
+export const SIDE_QUESTS: SideQuest[] = [
+  { id: "cooking", title: "Learned to cook", done: true },
+  { id: "motorbike", title: "Learning to ride a motorbike", done: false },
+];
+
 export interface Milestone {
   id: string;
   kicker: string;

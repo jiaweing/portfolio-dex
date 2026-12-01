@@ -5,13 +5,8 @@ import Image from "next/image";
 import { useRef } from "react";
 import { nf } from "@/lib/format";
 import { easeOutCubic } from "@/lib/math";
-import { HOOK } from "@/lib/wrapped-2026-data";
-import {
-  useAutoSwitch,
-  useCountUp,
-  useSeen,
-  useWarmWhenNear,
-} from "./hooks";
+import { HOOK, SIDE_QUESTS } from "@/lib/wrapped-2026-data";
+import { useAutoSwitch, useCountUp, useSeen, useWarmWhenNear } from "./hooks";
 import { WAVE_PALETTE } from "./inks";
 import { ChapterHead } from "./parts";
 
@@ -20,6 +15,27 @@ import { ChapterHead } from "./parts";
    Distortion Wave up from the button and leaves the company behind. */
 
 const FEED = [0, 1, 2, 3, 4, 5];
+
+/* The only colour in the grey lobby: while the queue went nowhere, life
+   didn't. */
+function SideQuests() {
+  return (
+    <div className="u26-quests">
+      <p className="u26-kicker">Side quests while queuing</p>
+      <ul>
+        {SIDE_QUESTS.map((q) => (
+          <li data-done={q.done} key={q.id}>
+            <span aria-hidden="true" className="u26-quest-tick" />
+            <span>{q.title}</span>
+            <span className="u26-quest-chip">
+              {q.done ? "Complete" : "In progress"}
+            </span>
+          </li>
+        ))}
+      </ul>
+    </div>
+  );
+}
 
 function Lobby({ count, done }: { count: number; done: boolean }) {
   return (
@@ -52,20 +68,23 @@ function Lobby({ count, done }: { count: number; done: boolean }) {
             </p>
           </div>
         </div>
-        <ol aria-hidden="true" className="u26-lobby-feed">
-          {FEED.map((back) => {
-            const n = count - back;
-            return (
-              <li data-empty={n < 1} key={back}>
-                <span className="u26-lobby-no">
-                  #{nf.format(Math.max(n, 0))}
-                </span>
-                <span>Application sent</span>
-                <span className="u26-lobby-chip">No interview</span>
-              </li>
-            );
-          })}
-        </ol>
+        <div className="u26-lobby-side">
+          <ol aria-hidden="true" className="u26-lobby-feed">
+            {FEED.map((back) => {
+              const n = count - back;
+              return (
+                <li data-empty={n < 1} key={back}>
+                  <span className="u26-lobby-no">
+                    #{nf.format(Math.max(n, 0))}
+                  </span>
+                  <span>Application sent</span>
+                  <span className="u26-lobby-chip">No interview</span>
+                </li>
+              );
+            })}
+          </ol>
+          <SideQuests />
+        </div>
       </div>
     </div>
   );
