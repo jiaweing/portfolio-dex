@@ -85,7 +85,7 @@ export function buildMainDesk(k: Kit) {
     hit: [0.25, 0.09, 0.13],
     hitAt: [0, 0.03, 0],
     move: "hop",
-    cue: "thud",
+    cue: "headphones",
   });
 
   // Three screens, as they stood before the PRISM+ went to the wall: two
@@ -194,7 +194,7 @@ export function buildMainDesk(k: Kit) {
     hitAt: [0, 0.14, -0.02],
     move: "rock",
     much: 0.45,
-    cue: "screen",
+    cue: "ipad",
     zoom: 1.7,
   });
   const clampX = 2.405;

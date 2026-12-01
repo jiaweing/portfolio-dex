@@ -67,6 +67,7 @@ export function buildBed(k: Kit) {
     zeds.push(z);
   }
   add("bed", bed, {
+    cue: "bedSprings",
     hit: [2.0, 0.5, 1.55],
     hitAt: [0, 0.05, 0],
     top: 0.75,
@@ -128,6 +129,7 @@ export function buildBed(k: Kit) {
   k.refs.bigPlush = toys[0];
   add("plush", pile, {
     collect: false,
+    cue: "plushSqueeze",
     hit: [2.0, 0.6, 0.5],
     hitAt: [0, 0.28, 0],
     top: 0.82,
@@ -198,6 +200,7 @@ export function buildOverTheBed(k: Kit, bz: number) {
   box(cap, C.black, [0.24, 0.016, 0.24], [0, 0, 0]);
   box(cap, INK.amber, [0.012, 0.11, 0.012], [0.11, -0.1, 0.11]);
   add("diploma", diploma, {
+    cue: "frameTap",
     hit: [0.6, 0.56, 0.2],
     hitAt: [0, 0.02, 0.04],
     top: 0.42,
@@ -231,7 +234,7 @@ export function buildOverTheBed(k: Kit, bz: number) {
     hit: [0.08, 0.28, 0.24],
     hitAt: [-0.01, -0.125, 0],
     move: "swing",
-    cue: "knob",
+    cue: "frameRattle",
     dur: 0.9,
     wall: "e",
     zoom: 1.7,

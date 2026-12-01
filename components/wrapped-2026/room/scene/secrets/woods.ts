@@ -59,7 +59,7 @@ export function buildWoods(k: Kit, face: number, z0: number) {
         }
       },
       "rustle",
-      "rustle"
+      "hangers"
     ),
   });
   hub.presses.push((id) => {

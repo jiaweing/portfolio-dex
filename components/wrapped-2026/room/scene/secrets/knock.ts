@@ -74,8 +74,8 @@ export function buildKnock(k: Kit) {
       (open) => {
         lid.rotation.x = -1.9 * open;
       },
-      "thud",
-      "page"
+      "boxShut",
+      "boxOpen"
     ),
   });
 

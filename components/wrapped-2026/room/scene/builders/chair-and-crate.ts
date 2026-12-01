@@ -28,6 +28,7 @@ export function buildBossChair(k: Kit) {
   }
   crown.visible = false;
   add("chair", boss.g, {
+    cue: "chairSpin",
     hit: [0.7, 1.3, 0.7],
     hitAt: [0, 0.65, 0],
     top: 1.42,
@@ -108,6 +109,7 @@ export function buildSupplyCrate(k: Kit) {
     prize.position.y = 0.3 + 0.95 * crateOpen + Math.sin(time * 1.3) * 0.03;
   });
   add("crate", crate, {
+    cue: "lidCreak",
     // Shut, the part to press is the crate and no more, so it does not
     // cover the drawers behind it
     hit: [0.84, PRESS.h, 0.84],

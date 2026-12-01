@@ -236,7 +236,7 @@ export function liftingDesk(
       // The motor stops with a soft bump
       landed = true;
       if (!still) {
-        k.secrets.tell.cue("thud");
+        k.secrets.tell.cue("deskStop");
       }
     }
     if (t >= RUN + SETTLE) {
@@ -257,7 +257,12 @@ export function liftingDesk(
         }
       },
       knocks: () => knocking,
-      cue: () => (knocking ? "thud" : "pc"),
+      cue: () => {
+        if (knocking) {
+          return "deskKnock";
+        }
+        return up ? "deskUp" : "deskDown";
+      },
     },
   };
 }

@@ -8,10 +8,13 @@
 
 import { newAudioContext } from "@/lib/audio";
 import type { LiveSfx } from "../live";
+import { deskCues } from "./sound/cues-desk";
 import { deviceCues } from "./sound/cues-devices";
+import { furnitureCues } from "./sound/cues-furniture";
 import { gadgetCues } from "./sound/cues-gadgets";
 import { liveCues } from "./sound/cues-live";
 import { secretCues } from "./sound/cues-secrets";
+import { softCues } from "./sound/cues-soft";
 import { thingCues } from "./sound/cues-things";
 import { createFans } from "./sound/fans";
 import type { Cue, CuePlay, Wave } from "./sound/types";
@@ -61,6 +64,9 @@ export function createSound() {
     ...deviceCues(voice, fans),
     ...thingCues(voice),
     ...secretCues(voice),
+    ...furnitureCues(voice),
+    ...softCues(voice),
+    ...deskCues(voice, fans),
   };
 
   const live = liveCues(voice);
@@ -82,6 +88,13 @@ export function createSound() {
   return {
     setOn(value: boolean) {
       on = value;
+      // Off cuts short whatever is still ringing, like a long fan or the
+      // air conditioner; the next press after on makes a fresh context
+      if (!value && ctx) {
+        ctx.close().catch(() => undefined);
+        ctx = null;
+        noiseLoop = null;
+      }
     },
     /** A gadget was pressed */
     play(cue: Cue) {

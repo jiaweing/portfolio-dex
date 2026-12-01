@@ -47,8 +47,8 @@ export function buildWardrobe(k: Kit) {
         near.position.z = z0 + 0.27 + 0.44 * open;
         reach(open);
       },
-      "slide",
-      "slide"
+      "wardrobeShut",
+      "wardrobeOpen"
     ),
   });
   // On top: the neon and two more toys. The neon flickers as it catches
@@ -75,14 +75,14 @@ export function buildWardrobe(k: Kit) {
       hit: [0.22, 0.24, 0.22],
       hitAt: [0, 0.1, 0],
       move: "hop",
-      cue: "puff",
+      cue: "boing",
     }
   );
   toy(k, "nibble", nibble(root, [W - 0.2, 2.1, z0 + 0.9], 0.08, -0.6), {
     hit: [0.22, 0.24, 0.22],
     hitAt: [0, 0.1, 0],
     move: "hop",
-    cue: "puff",
+    cue: "squish",
   });
 }
 
@@ -118,6 +118,7 @@ export function buildDeskEnd(k: Kit) {
     };
   });
   add("mail", mail, {
+    cue: "letters",
     hit: [0.4, 0.46, 0.32],
     hitAt: [0, 0.2, 0],
     top: 0.5,

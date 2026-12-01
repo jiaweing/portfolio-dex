@@ -213,6 +213,7 @@ function buildTree(k: Kit) {
   });
   add("tree", tree, {
     collect: false,
+    cue: "ornaments",
     hit: [0.52, 1.5, 0.52],
     hitAt: [0, 0.78, 0],
     top: 1.7,
@@ -254,7 +255,7 @@ function buildLights(k: Kit) {
       zoom: 1.8,
       wall: "n",
       dur: 0.5,
-      cue: "clink",
+      cue: "twinkle",
       react: () => {
         rush = 7;
       },
@@ -316,7 +317,7 @@ function buildHatsAndSnowman(k: Kit) {
     hit: [0.15, 0.26, 0.15],
     hitAt: [0, 0.11, 0],
     move: "hop",
-    cue: "puff",
+    cue: "snowCrunch",
   });
 }
 
