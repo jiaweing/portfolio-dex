@@ -28,8 +28,18 @@ export function createScreens(data: WrappedData, fonts: Fonts) {
   const { left, right, drawMonitors, glitch } = createMonitors(data, type);
   const { tv, posts, code, hills, phone } = createPanels(data, type);
   const galaxy = createGalaxy(type);
-  const { sign, dream, bubble, diploma, secretlab, secretlabInk, n71, zed } =
-    createSigns(type);
+  const {
+    sign,
+    dream,
+    hello,
+    photo,
+    diploma,
+    secretlab,
+    secretlabInk,
+    n71,
+    zed,
+  } = createSigns(type);
+>>>>>>> 9f66390 (Room: white hello neon over the bed, real photo frame beside it)
 
   /* The sky outside the window, by day and by night. Drawn at a little
      more than one pixel per unit. */
@@ -57,7 +67,8 @@ export function createScreens(data: WrappedData, fonts: Fonts) {
     galaxy,
     sign,
     dream,
-    bubble,
+    hello,
+    photo,
     diploma,
     n71,
     zed,

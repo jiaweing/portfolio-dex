@@ -51,16 +51,22 @@ export function buildWardrobe(k: Kit) {
       "slide"
     ),
   });
-  // On top: the neon and two more toys
-  const dream = picture(
-    root,
-    screens.dream.tex,
-    0.62,
-    0.27,
-    [W - 0.56, 2.245, z0 + 0.5],
-    -TURN,
-    true
-  );
+  // On top: the neon and two more toys. The neon flickers as it catches
+  // when pressed.
+  const sign = turned(root, [W - 0.56, 2.245, z0 + 0.5], -TURN);
+  const dream = picture(sign, screens.dream.tex, 0.62, 0.27, [0, 0, 0], 0, true);
+  k.add("dream", sign, {
+    collect: false,
+    hit: [0.64, 0.3, 0.08],
+    hitAt: [0, 0, 0.02],
+    top: 0.2,
+    zoom: 2.4,
+    dur: 0.9,
+    cue: "neon",
+    react: (p, t) => {
+      dream.visible = p >= 1 || Math.sin(t * 38) > -0.2;
+    },
+  });
   toy(
     k,
     "elephant",
@@ -78,7 +84,6 @@ export function buildWardrobe(k: Kit) {
     move: "hop",
     cue: "puff",
   });
-  return dream;
 }
 
 /* The far end of the second desk, in the corner: the stack of mail and the
