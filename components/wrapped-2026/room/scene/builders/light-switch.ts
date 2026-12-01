@@ -47,6 +47,6 @@ export function buildLightSwitch(k: Kit) {
       power.on = !power.on;
       show();
     },
-    cue: () => (power.on ? "lampOn" : "lampOff"),
+    cue: () => (power.on ? "lightSwitch" : "lightSwitchOff"),
   });
 }

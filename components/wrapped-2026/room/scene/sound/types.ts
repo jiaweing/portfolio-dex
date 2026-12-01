@@ -74,6 +74,7 @@ export type Cue =
   | "boxOpen"
   | "boxShut"
   | "lightSwitch"
+  | "lightSwitchOff"
   // Soft and light things: see cues-soft.ts
   | "plushSqueeze"
   | "pandaSqueak"
@@ -94,6 +95,7 @@ export type Cue =
   | "scrollWheel"
   | "headphones"
   | "ipad"
+  | "galaxy"
   | "dell"
   | "acer"
   | "pc2"

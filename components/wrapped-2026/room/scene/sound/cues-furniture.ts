@@ -275,11 +275,17 @@ export function furnitureCues(v: Voice) {
       click(a, t, 0.1, 800, 0.03, 0.02);
     },
 
-    /** A rocker light switch on the wall: one firm plastic click */
+    /** The light switch by the door: one firm plastic click going on */
     lightSwitch: (a, t) => {
       click(a, t, 0, 2800, 0.06, 0.008);
       click(a, t, 0.012, 1500, 0.04, 0.014);
       thump(a, t, 0.012, 240, 0.02, 0.04);
+    },
+    /** And going off: the same rocker, a little lower and duller */
+    lightSwitchOff: (a, t) => {
+      click(a, t, 0, 2200, 0.05, 0.01);
+      click(a, t, 0.014, 1200, 0.035, 0.016);
+      thump(a, t, 0.014, 200, 0.02, 0.04);
     },
   } satisfies Partial<Record<Cue, CuePlay>>;
 }

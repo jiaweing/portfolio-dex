@@ -83,6 +83,27 @@ export function deskCues(v: Voice, f: Fans) {
       });
     },
 
+    /** The Galaxy on the bed: a tap on its glass and a two-note ding */
+    galaxy: (a, t) => {
+      click(a, t, 0, 2600, 0.02, 0.006);
+      tone(a, t, {
+        freq: 1175,
+        at: 0.08,
+        len: 0.22,
+        wave: "triangle",
+        loud: 0.022,
+        rise: 0.004,
+      });
+      tone(a, t, {
+        freq: 1568,
+        at: 0.18,
+        len: 0.4,
+        wave: "triangle",
+        loud: 0.022,
+        rise: 0.004,
+      });
+    },
+
     // The Dell and the Acer waking, each with a size of its own, and the
     // Acer with the small blip of its menu
     dell: (a, t) => screenOn(a, t, 0.95),

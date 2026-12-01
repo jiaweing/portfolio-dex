@@ -85,7 +85,7 @@ export function buildGalaxy(k: Kit, bed: Object3D) {
     top: 0.12,
     zoom: 1.6,
     dur: 1.3,
-    cue: "hubOn",
+    cue: "galaxy",
     react: (p) => {
       // Picked up, rolled over once to show its back, and held face up
       // with the screen awake before it is put down again
