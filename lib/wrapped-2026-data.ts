@@ -349,9 +349,10 @@ export const TOKSCALE = {
 
 /* Claude cloud agents, which Tokscale cannot see: Jia Wei's own figure for
    what he used across the five accounts from Claude for Startups, since
-   they were announced. Shown beside Tokscale, never added to it. */
+   they were announced, plus $3k of free API credit (added 1 Dec 2026).
+   Shown beside Tokscale, never added to it. */
 export const CLAUDE_CLOUD = {
-  cost: 92_828,
+  cost: 95_828,
   accounts: 5,
 } as const;
 
