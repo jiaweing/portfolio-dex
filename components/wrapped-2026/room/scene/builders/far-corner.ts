@@ -62,7 +62,7 @@ export function buildWardrobe(k: Kit) {
     top: 0.2,
     zoom: 2.4,
     dur: 0.9,
-    cue: "neon",
+    cue: "dreamNeon",
     react: (p, t) => {
       dream.visible = p >= 1 || Math.sin(t * 38) > -0.2;
     },

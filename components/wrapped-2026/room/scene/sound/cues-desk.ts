@@ -229,5 +229,29 @@ export function deskCues(v: Voice, f: Fans) {
         ring(a, t, i * 0.06, freq, 0.009, 0.3);
       });
     },
+
+    /** The "dream" sign over the wardrobe: a quick crackle as it stutters,
+        thinner and higher than the bed's neon */
+    dreamNeon: (a, t) => {
+      tone(a, t, {
+        freq: 120,
+        len: 0.85,
+        wave: "sawtooth",
+        loud: 0.012,
+        rise: 0.02,
+        hold: 0.5,
+        lowpass: 1400,
+      });
+      hiss(a, t, {
+        len: 0.7,
+        loud: 0.02,
+        filter: "bandpass",
+        freq: 3200,
+        q: 2,
+        rise: 0.01,
+        hold: 0.4,
+        flutter: [38, 30, 0.9],
+      });
+    },
   } satisfies Partial<Record<Cue, CuePlay>>;
 }

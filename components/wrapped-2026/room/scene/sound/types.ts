@@ -106,7 +106,8 @@ export type Cue =
   | "medal"
   | "beads"
   | "ornaments"
-  | "twinkle";
+  | "twinkle"
+  | "dreamNeon";
 
 export interface Tone {
   freq: number;
