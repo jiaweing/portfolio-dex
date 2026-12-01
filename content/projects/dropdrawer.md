@@ -5,7 +5,7 @@ description: "Responsive dropdown/drawer component for shadcn/ui"
 url: "https://dropdrawer.jiaweing.com/"
 github: "https://github.com/jiaweing/DropDrawer"
 techStack: ["react","open source"]
-badges: [{"name":"180 stars","color":"brown"}]
+badges: [{"name":"207 stars","color":"brown"}]
 status: "Open Source"
 year: "2025"
 screenshots: []
