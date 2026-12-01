@@ -32,8 +32,9 @@ export function buildSecondDesk(k: Kit) {
   under.scale.y = 0.66 / ALEX.h;
   alexDrawers(k, "alexDesk", under, 0);
 
-  // The second PC, a smaller tower under the left end, one fan lit
-  const tower = group(root, [2.74, 0.03, 0.36]);
+  // The second PC, a smaller tower under the left end, one fan lit, stood
+  // clear of the leg so the column can slide past it
+  const tower = group(root, [2.8, 0.03, 0.36]);
   box(tower, C.black, [0.2, 0.42, 0.42], [0, 0, 0], {
     r: 0.025,
     corner: 0.04,

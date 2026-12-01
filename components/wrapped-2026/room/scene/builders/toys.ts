@@ -106,6 +106,28 @@ export function toy(k: Kit, id: string, node: Object3D, o: Toy) {
   });
 }
 
+/** What stands on a top of `size` at `at`, by where the middle of each
+    thing is. Ask once the room is built, when those middles are known. */
+export function onTop(k: Kit, id: string, size: V3, at: V3) {
+  const [wide, , deep] = size;
+  return k.actors.filter(
+    ({ id: other, focus }) =>
+      other !== id &&
+      Math.abs(focus.x - at[0]) < wide / 2 &&
+      Math.abs(focus.z - at[2]) < deep / 2 + 0.06 &&
+      focus.y > at[1] &&
+      focus.y < at[1] + 0.9
+  );
+}
+
+/** A top that does more than knock, like a standing desk going up. `tap`
+    decides what each press is, and `knocks` says whether it was a knock. */
+export interface TopPress {
+  tap: () => void;
+  knocks: () => boolean;
+  cue: () => Cue;
+}
+
 /** A top that things stand on: a desk, a shelf. A press knocks it, and
     whatever stands on it jumps, the nearest to its middle first. `size` and
     `at` are the top's own, in the room; it comes back to be built into. */
@@ -115,26 +137,20 @@ export function top(
   parent: Object3D,
   size: V3,
   at: V3,
-  wall?: WallId
+  wall?: WallId,
+  more?: TopPress
 ) {
   const node = group(parent, at, true);
-  const [wide, thick, deep] = size;
+  const [wide, thick] = size;
   let riders: { actor: Actor; wait: number }[] | undefined;
   /** What stands on it: found on the first knock, when the room is built */
   const standing = () =>
-    k.actors
-      .filter(
-        ({ id: other, focus }) =>
-          other !== id &&
-          Math.abs(focus.x - at[0]) < wide / 2 &&
-          Math.abs(focus.z - at[2]) < deep / 2 + 0.06 &&
-          focus.y > at[1] &&
-          focus.y < at[1] + 0.9
-      )
-      .map((actor) => ({
-        actor,
-        wait: (0.6 * Math.abs(actor.focus.x - at[0])) / wide,
-      }));
+    onTop(k, id, size, at).map((actor) => ({
+      actor,
+      wait: (0.6 * Math.abs(actor.focus.x - at[0])) / wide,
+    }));
+  /** Nothing on it is thrown up just now */
+  let calm = true;
   k.add(id, node, {
     collect: false,
     fixed: true,
@@ -144,9 +160,21 @@ export function top(
     zoom: 1.4,
     wall,
     dur: 0.9,
-    cue: "thud",
+    tap: more?.tap,
+    cue: more?.cue ?? "thud",
     react: (p) => {
       riders ??= standing();
+      const knock = more?.knocks() ?? true;
+      if (!(knock || calm)) {
+        // A press that is not a knock lands whatever a knock threw up
+        for (const { actor } of riders) {
+          actor.bump = 0;
+        }
+      }
+      calm = !knock;
+      if (!knock) {
+        return;
+      }
       for (const { actor, wait } of riders) {
         actor.bump = 0.045 * arc(part(p, wait, wait + 0.5));
       }
