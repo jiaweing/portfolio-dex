@@ -6,6 +6,7 @@ import { LINKEDIN, THREADS, X_STATS } from "@/lib/wrapped-2026-data";
 import { MonthBars } from "./month-bars";
 import { ChapterHead, CountUp, Delta, Rise } from "./parts";
 import type { PostTitle, SocialSeries } from "./types";
+import { Visitors } from "./visitors";
 
 /* Chapter 5: going live. An old set shows the year's posts month by month
    against last year's, the channels line up on a leaderboard with their
@@ -287,6 +288,7 @@ export function Broadcast({
             ))}
           </div>
         </div>
+        <Visitors />
       </div>
       {posts.length > 0 ? (
         <div className="u26-feeds">

@@ -12,6 +12,7 @@ import "./u26-chapters/founder.css";
 import "./u26-chapters/grind.css";
 import "./u26-chapters/drops.css";
 import "./u26-chapters/live.css";
+import "./u26-chapters/visitors.css";
 import "./u26-chapters/recap.css";
 import "./u26-chapters/end.css";
 import "./u26-chapters/trail.css";
