@@ -98,19 +98,21 @@ export const MILESTONES: Milestone[] = [
   },
 ];
 
-// GitHub, from the GraphQL API on 27 Nov 2026 (pull requests and issues
-// recounted on 28 Nov). Pull requests and commits are public only: most
-// contributions are private. From 29 Nov the numbers add Jia Wei's second
-// account, amajorhq (94 contributions, 77 commits, 16 PRs in 2026).
-// contributionsFallback is both accounts on 30 Nov 2026 (6,269 + 94), the
-// same sum as the saved calendars in lib/wrapped-2026-contributions.ts.
+// GitHub, from the GraphQL API, last read on 1 Dec 2026. Pull requests and
+// commits are public only: most contributions are private. The numbers add
+// Jia Wei's second account, amajorhq (97 contributions, 80 commits, 16 PRs
+// in 2026 on 1 Dec). contributionsFallback is both accounts on 30 Nov 2026
+// (6,269 + 94), the same sum as the saved calendars in
+// lib/wrapped-2026-contributions.ts. amajorRepos is every repo created in
+// 2026 in A Major's orgs, forks included: amajorai (27) and ryuhq (88),
+// where Ryu's repos moved on 30 Nov 2026 (gh repo list, 1 Dec 2026).
 export const CODE_STATS = {
   contributions2025: 2045,
   contributionsFallback: 6363,
-  pullRequests: 216,
-  commits: 1707,
+  pullRequests: 256,
+  commits: 1869,
   issues: 272,
-  amajorRepos: 99,
+  amajorRepos: 115,
   ryuApps: 72,
   models: 400,
   mcpTools: 250,
@@ -356,20 +358,19 @@ export const CLAUDE_CLOUD = {
   accounts: 5,
 } as const;
 
-/* The GitHub profile, read from the GitHub API on 29 Nov 2026 (own repo
-   counts rechecked with GraphQL on 30 Nov 2026). Last year's
-   figures are the ones 2025 Wrapped showed. */
+/* The GitHub profile, read from the GitHub API, last checked on 1 Dec 2026.
+   Last year's figures are the ones 2025 Wrapped showed. */
 export const GITHUB_PROFILE = {
   /** Repos owned by jiaweing, private ones included */
   repos: 196,
   reposLast: 182,
-  /** And the A Major org and the amajorhq account on top */
-  amajoraiRepos: 116,
+  /** And A Major's orgs (amajorai 28, ryuhq 90) and amajorhq on top */
+  amajoraiRepos: 118,
   amajorhqRepos: 1,
   /** Created in 2026, forks included (gh repo list jiaweing) */
   reposCreated2026: 18,
-  /** Stars given, both accounts */
-  starsGiven: 2766,
+  /** Stars given, both accounts (jiaweing 2,759, amajorhq 14) */
+  starsGiven: 2773,
   starsGivenLast: 1500,
   /** Stars received across every repo: jiaweing, A Major and amajorhq */
   starsReceived: 406,

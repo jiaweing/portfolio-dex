@@ -26,7 +26,7 @@ A world where every developer and team can run their own fleet of AI agents, loc
 ### My purpose
 I'm here to prove that the rejection arc is the path, not the detour. 4,000 job applications with zero interviews, 18 failed startups, every safe door closed first, all of that compounds into the one bet that finally matters. I build so the next person who gets ignored has a louder reason to keep shipping. I choose freedom over accumulation, direction over noise, and I want to leave behind tools, writing, and receipts that outlast any single launch.
 ### The writing
-I write a lot. 87+ blog posts published in about a year, covering AI, developer tooling, startups, and whatever else I'm thinking about. At one point I published 15 posts in 3 days. I'm also producing video content on [YouTube](https://youtube.com/@jiaweing), documenting what it's like building a tech startup in Singapore.
+I write a lot. 870+ blog posts published, 860+ of them in 2026, covering AI, developer tooling, startups, and whatever else I'm thinking about. At one point I published 15 posts in 3 days. I'm also producing video content on [YouTube](https://youtube.com/@jiaweing), documenting what it's like building a tech startup in Singapore.
 Some topics I keep coming back to:
 - **AI as an amplifier, not a replacement.** Vibe coding benefits experienced developers the most. The best agents still need human judgment. Intelligence is becoming a commodity, but *direction* is not.
 - **The junior developer crisis.** Entry-level dev jobs are disappearing, and AI tools are short-circuiting the learning process. I write about this because I think the fundamentals still matter more than ever.

@@ -153,7 +153,7 @@ const STATS: StatDef[] = [
     href: "https://www.linkedin.com/in/jiaweing",
   },
   {
-    target: 160,
+    target: 185,
     suffix: "+",
     label: "YouTube subscribers",
     sublabel: "tech channel",
