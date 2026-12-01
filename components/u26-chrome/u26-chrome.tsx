@@ -18,6 +18,7 @@ import "./styles/footer.css";
 import "./styles/bottom-bar.css";
 import "./styles/no-drag.css";
 import "./styles/toasts.css";
+import "./styles/egg-toast.css";
 import "./u26-xmas.css";
 
 // The header controls, the search dialog and the egg menu live in the root

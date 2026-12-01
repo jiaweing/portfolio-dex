@@ -8,9 +8,23 @@ import { breathe, wash } from "./wash";
 /* Pieces that turn up more than once: a screen on an arm, a gaming chair,
    a letter in its envelope, and a fan with its motor. */
 
-/** A screen on a clamp-on arm: the clamp at the back of the desk, a short
-    post, an arm out to the back of the screen, and a light bar along its top
-    edge throwing a little light down. `at` is where the screen would stand. */
+/** The clamp-on arm behind a screen: the clamp at the back of the desk, a
+    short post, and an arm out to the plate on the screen's back. `g` stands
+    where the screen would, `lift` is how far the screen's bottom edge is off
+    the desk, and `h` is how tall the screen is. */
+export function clampArm(g: Object3D, lift: number, h: number) {
+  // Clamp and post, behind the screen
+  box(g, C.black, [0.07, 0.03, 0.08], [0, 0, -0.13], { r: 0.008 });
+  cyl(g, C.black, [0.018, 0.018, lift + h * 0.55], [0, 0.03, -0.13]);
+  // The arm out to the screen's back plate
+  box(g, C.coal, [0.03, 0.03, 0.11], [0, lift + h * 0.45, -0.075], { r: 0.01 });
+  box(g, C.black, [0.09, 0.09, 0.012], [0, lift + h * 0.45 - 0.03, -0.03], {
+    r: 0.006,
+  });
+}
+
+/** A screen on a clamp-on arm, with a light bar along its top edge throwing
+    a little light down. `at` is where the screen would stand. */
 export function armedMonitor(
   k: Kit,
   at: V3,
@@ -21,14 +35,7 @@ export function armedMonitor(
   lift = 0.14
 ) {
   const g = turned(k.root, at, rotY);
-  // Clamp and post, behind the screen
-  box(g, C.black, [0.07, 0.03, 0.08], [0, 0, -0.13], { r: 0.008 });
-  cyl(g, C.black, [0.018, 0.018, lift + h * 0.55], [0, 0.03, -0.13]);
-  // The arm out to the screen's back plate
-  box(g, C.coal, [0.03, 0.03, 0.11], [0, lift + h * 0.45, -0.075], { r: 0.01 });
-  box(g, C.black, [0.09, 0.09, 0.012], [0, lift + h * 0.45 - 0.03, -0.03], {
-    r: 0.006,
-  });
+  clampArm(g, lift, h);
   const head = group(g, [0, lift, 0], true);
   box(head, C.black, [w + 0.03, h + 0.03, 0.026], [0, 0, 0], { corner: 0.02 });
   picture(head, tex, w, h, [0, (h + 0.03) / 2, 0.0145], 0, false, 0.012);

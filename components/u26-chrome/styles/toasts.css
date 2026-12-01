@@ -56,7 +56,14 @@ body.u26-chrome [data-os-toast="github"]:hover {
   box-shadow: 3px 3px 0 var(--u26c-ink);
 }
 
-body.u26-chrome [data-os-toast="github"] img {
+/* The GitHub marks are white: dark on the lime button always, and dark on
+   the cream toast by day, white on the ink toast at night */
+body.u26-chrome [data-os-glyph="button"],
+body.u26-chrome [data-os-glyph="icon"] {
+  filter: brightness(0);
+}
+
+.dark body.u26-chrome [data-os-glyph="icon"] {
   filter: none;
 }
 

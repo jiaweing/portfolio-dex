@@ -1,4 +1,4 @@
-import { StackTable } from "@/components/StackTable";
+import { SetupGrid } from "@/components/setup/SetupGrid";
 import { FadeIn } from "@/components/ui/fade-in";
 import { getStackItems } from "@/lib/content";
 import { generateMetadata } from "@/lib/metadata";
@@ -18,9 +18,7 @@ export default async function SetupPage() {
     <>
       <JsonLd />
       <FadeIn>
-        <div className="w-screen overflow-x-auto">
-          <StackTable items={items} />
-        </div>
+        <SetupGrid items={items} />
       </FadeIn>
     </>
   );
