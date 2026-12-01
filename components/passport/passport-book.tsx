@@ -1,10 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
-import {
-  OBSERVATIONS,
-  PASSPORT_FACTS,
-  STAMP_PAGES,
-} from "@/lib/passport-data";
+import { OBSERVATIONS, PASSPORT_FACTS, STAMP_PAGES } from "@/lib/passport-data";
 import { InkFilters, PassportStamp } from "./stamp";
 import "./passport.css";
 

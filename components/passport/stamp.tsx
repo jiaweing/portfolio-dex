@@ -8,7 +8,7 @@ import type { Stamp, StampShape } from "@/lib/passport-data";
 // Rough width of a bold capital in Geist, in ems, letter spacing included
 const CAP_WIDTH = 0.72;
 
-const fit = (text: string, width: number, size: number) =>
+const fitSize = (text: string, width: number, size: number) =>
   Math.min(size, width / (Math.max(text.length, 1) * CAP_WIDTH));
 
 /** Long two word names go on two lines, split nearest the middle */
@@ -40,7 +40,7 @@ interface Spot {
 function City({ city, spot }: { city: string; spot: Spot }) {
   const lines = cityLines(city);
   const longest = lines.reduce((a, b) => (b.length > a.length ? b : a), "");
-  const size = fit(longest, spot.width, spot.size);
+  const size = fitSize(longest, spot.width, spot.size);
   const lead = size * 1.02;
   // The baseline sits a third of an em below the middle to centre capitals
   const first = spot.y - ((lines.length - 1) * lead) / 2 + size * 0.36;
@@ -66,7 +66,7 @@ function Line({ text, spot }: { text: string; spot: Spot }) {
   return (
     <text
       className="pp-small"
-      fontSize={fit(upper, spot.width, spot.size)}
+      fontSize={fitSize(upper, spot.width, spot.size)}
       textAnchor="middle"
       x={spot.x}
       y={spot.y}
@@ -255,7 +255,7 @@ function ArcWords({ id, stamp }: { id: string; stamp: Stamp }) {
       </defs>
       <text
         className="pp-small"
-        fontSize={fit(country, 190, 14)}
+        fontSize={fitSize(country, 190, 14)}
         textAnchor="middle"
       >
         <textPath href={`#${id}-top`} startOffset="50%">
@@ -276,7 +276,7 @@ function BandWords({ stamp }: { stamp: Stamp }) {
   return (
     <text
       className="pp-small pp-knock"
-      fontSize={fit(country, 190, 15)}
+      fontSize={fitSize(country, 190, 15)}
       textAnchor="middle"
       x={120}
       y={27}
@@ -310,9 +310,7 @@ export function PassportStamp({
         <g className="pp-lines">{layout.border}</g>
         {stamp.shape === "circle" && <ArcWords id={id} stamp={stamp} />}
         {stamp.shape === "rect-band" && <BandWords stamp={stamp} />}
-        {layout.country && (
-          <Line spot={layout.country} text={stamp.country} />
-        )}
+        {layout.country && <Line spot={layout.country} text={stamp.country} />}
         <City city={stamp.city} spot={layout.city} />
         {layout.date && <Line spot={layout.date} text={stamp.date} />}
       </g>
