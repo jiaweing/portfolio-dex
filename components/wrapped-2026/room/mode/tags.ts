@@ -41,7 +41,7 @@ const TOYS: Record<string, string> = {
   nibble: "Nibble",
   books: "The books",
   plant: "The plant",
-  kindle: "The Kindle",
+  galaxy: "The Samsung Galaxy",
   pillow: "The pillow",
   frame: "The little frame",
   door: "The door",

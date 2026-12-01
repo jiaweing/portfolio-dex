@@ -6,12 +6,13 @@ import {
   Vector3,
 } from "three";
 import { easeInOutCubic } from "@/lib/math";
-import { box, cyl, INK, oklch } from "../kit";
+import { box, cyl, INK } from "../kit";
 import { arc, easeBack, squash } from "../motion";
 import { dozy, elephant, nibble, rabbit, redPanda } from "../plushies";
 import { C, D, HOME_AZ, type Kit, TURN, W } from "./base";
+import { buildGalaxy } from "./galaxy";
 import { toy } from "./toys";
-import { group, part, picture, spun, turned, turnedPart } from "./util";
+import { group, part, picture, turned, turnedPart } from "./util";
 
 /* The bed along the far wall, head to the wardrobe side, with its row of
    plush toys and the lights on the wall over its head */
@@ -44,15 +45,8 @@ export function buildBed(k: Kit, dream: Mesh) {
     r: 0.066,
     corner: 0.15,
   });
-  // The Kindle Paperwhite, put down between the duvet and the pillow
-  const kindle = spun(bed, [0.445, 0, -0.34], 0.25);
-  box(kindle, C.black, [0.125, 0.008, 0.175], [0, 0, 0], {
-    r: 0.003,
-    corner: 0.012,
-  });
-  box(kindle, oklch(0.9, 0.006, 90), [0.1, 0.001, 0.135], [0, 0.008, -0.01], {
-    glow: true,
-  });
+  // The Samsung Galaxy, put down between the duvet and the pillow
+  buildGalaxy(k, bed);
   // The duvet is pulled to the room side, and leaves a strip of bare
   // mattress along the wall for the plush toys to sit on
   const duvet = group(bed, [-0.34, 0, -0.25], true);
@@ -96,8 +90,8 @@ export function buildBed(k: Kit, dream: Mesh) {
       });
     },
   });
-  // The pillow and the Kindle are their own toys, named after the bed so
-  // the glow under the pointer is theirs
+  // The pillow is its own toy, named after the bed so the glow under the
+  // pointer is its own
   toy(k, "pillow", pillow, {
     hit: [0.42, 0.2, 0.68],
     hitAt: [0, 0.07, 0],
@@ -105,14 +99,6 @@ export function buildBed(k: Kit, dream: Mesh) {
     much: 1.3,
     cue: "puff",
     zoom: 2,
-  });
-  toy(k, "kindle", kindle, {
-    hit: [0.15, 0.06, 0.2],
-    hitAt: [0, 0.01, 0],
-    move: "spin",
-    much: 0.7,
-    cue: "page",
-    dur: 0.7,
   });
 
   // The plush toys along the wall side of the bed, each sat on the bare
