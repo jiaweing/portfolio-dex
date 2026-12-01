@@ -8,12 +8,17 @@
   transition: opacity 420ms ease;
 }
 
-/* The way to ask for one: a paper pill tucked under the way out */
-.u26-room-ask {
+/* The way to ask for one: a paper pill tucked under the way out. The box
+   holds its place, and the list of what is left to find while it is locked. */
+.u26-room-ask-box {
   position: absolute;
   top: 70px;
   left: 18px;
   z-index: 4;
+  transition: opacity 420ms ease;
+}
+
+.u26-room-ask {
   display: inline-flex;
   gap: 0.5em;
   align-items: center;
@@ -25,8 +30,7 @@
   background: var(--amber, var(--paper-3));
   transition:
     translate 140ms ease,
-    box-shadow 140ms ease,
-    opacity 420ms ease;
+    box-shadow 140ms ease;
 }
 
 .u26-room-ask svg {
@@ -34,9 +38,10 @@
   width: 20px;
   height: 20px;
   transition: rotate 320ms cubic-bezier(0.3, 1.5, 0.5, 1);
+  animation: u26-room-pop 420ms cubic-bezier(0.3, 1.6, 0.5, 1) both;
 }
 
-.u26-room-ask:hover svg {
+.u26-room-ask:not([data-locked="true"]):hover svg {
   rotate: 99deg;
 }
 
@@ -45,7 +50,61 @@
   box-shadow: 1px 1px 0 var(--ink);
 }
 
-.u26-room[data-live] .u26-room-ask,
+/* Locked: greyed paper that fills with the pill's own amber from the left
+   as things are found, so it is all amber by the time it opens */
+.u26-room-ask[data-locked="true"] {
+  --shut: color-mix(in oklch, var(--paper-3) 84%, var(--ink));
+  background: linear-gradient(
+    90deg,
+    var(--amber, var(--paper-3)) calc(var(--have, 0) * 100%),
+    var(--shut) calc(var(--have, 0) * 100%)
+  );
+}
+
+.u26-room-ask[data-locked="true"] > span:not(.sr-only) {
+  opacity: 0.72;
+}
+
+.u26-room-ask[data-locked="true"]:hover svg {
+  animation: u26-room-ask-shut 360ms ease both;
+}
+
+@keyframes u26-room-ask-shut {
+  25% {
+    rotate: -12deg;
+  }
+
+  60% {
+    rotate: 10deg;
+  }
+}
+
+.u26-room-ask-list {
+  left: 0;
+}
+
+/* A kind that is known fills with green as far as it is found */
+.u26-room-ask-list li[data-known="true"] {
+  background: linear-gradient(
+    90deg,
+    oklch(0.9 0.11 152) calc(var(--have, 0) * 100%),
+    oklch(from var(--ink) l c h / 0.07) calc(var(--have, 0) * 100%)
+  );
+}
+
+/* Over the dimming the shared list gives a row that is not done */
+.u26-room-list.u26-room-ask-list li[data-known="true"] b {
+  letter-spacing: normal;
+  opacity: 1;
+}
+
+.u26-room-ask-why {
+  margin: 0 0 10px;
+  font-size: 0.88rem;
+  line-height: 1.35;
+}
+
+.u26-room[data-live] .u26-room-ask-box,
 .u26-room[data-live] .u26-room-bar,
 .u26-room[data-live] .u26-room-tray,
 .u26-room[data-live] .u26-room-hint,
@@ -254,8 +313,10 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .u26-room-ask svg {
+  .u26-room-ask svg,
+  .u26-room-ask[data-locked="true"]:hover svg {
     transition: none;
+    animation: none;
   }
 
   .u26-room-live-dot,

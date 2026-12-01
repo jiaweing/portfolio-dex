@@ -77,38 +77,3 @@ export function LiveCover({
     </>
   );
 }
-
-/** The way to ask for a live event: a paper pill under the way out, with a
-    die on it, since which of them comes is down to chance */
-export function LiveAsk({ onAsk }: { onAsk: () => void }) {
-  return (
-    <button
-      className="u26-room-ask"
-      onClick={onAsk}
-      title="Set off one of the room's live events"
-      type="button"
-    >
-      <svg aria-hidden="true" viewBox="0 0 24 24">
-        <rect
-          fill="none"
-          height="17"
-          rx="4.5"
-          stroke="currentColor"
-          strokeWidth="2.4"
-          transform="rotate(-9 12 12)"
-          width="17"
-          x="3.5"
-          y="3.5"
-        />
-        <g fill="currentColor" transform="rotate(-9 12 12)">
-          <circle cx="8.4" cy="8.4" r="1.5" />
-          <circle cx="15.6" cy="8.4" r="1.5" />
-          <circle cx="12" cy="12" r="1.5" />
-          <circle cx="8.4" cy="15.6" r="1.5" />
-          <circle cx="15.6" cy="15.6" r="1.5" />
-        </g>
-      </svg>
-      <span>Make something happen</span>
-    </button>
-  );
-}
