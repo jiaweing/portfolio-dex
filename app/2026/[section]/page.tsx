@@ -11,7 +11,8 @@ import { Wrapped2026View } from "../wrapped-2026-view";
 /* One page per chapter, so a shared chapter unfurls with its own card. It is
    the whole Wrapped, opened at that chapter. */
 
-export const revalidate = 86_400;
+// Hourly, so the live Plausible visitor numbers show soon after a deploy.
+export const revalidate = 3600;
 export const dynamicParams = false;
 
 interface SectionProps {
