@@ -18,25 +18,11 @@ import {
 import { Input } from "@/components/ui/input";
 import type { GuestbookEntry } from "@/lib/guestbook";
 import { clamp } from "@/lib/math";
-import { loadJson, saveJson } from "@/lib/storage";
 import { cn } from "@/lib/utils";
+import { INK_FILL, type Owned, readOwned, writeOwned } from "./owned";
 
-const OWNED_KEY = "guestbook:owned";
 const BOARD_HEIGHT = 1400;
 const SIGNATURE_WIDTH = 180;
-
-// Pad ink colours, lifted so they read on both themes. Black follows the text colour.
-const INK_FILL: Record<GuestbookEntry["paths"][number]["color"], string> = {
-  black: "currentColor",
-  blue: "#4f7cff",
-  violet: "#8b5cf6",
-};
-
-type Owned = Record<string, string>;
-
-// Ownership lasts for this visit only when storage is blocked
-const readOwned = () => loadJson<Owned>(OWNED_KEY, {});
-const writeOwned = (owned: Owned) => saveJson(OWNED_KEY, owned);
 
 // Keeps a signature centre inside the board, as a fraction of its size
 const clampToBoard = (v: number) => clamp(v, 0.05, 0.95);

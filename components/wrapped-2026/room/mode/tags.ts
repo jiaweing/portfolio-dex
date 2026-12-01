@@ -63,6 +63,8 @@ const TOYS: Record<string, string> = {
   shirts: "The shirts",
   pizza: "The pizza box",
   duck: "The rubber duck",
+  guestbook: "The guestbook",
+  stats: "Everyone's numbers",
 };
 
 /** What the tag over the pointer says */

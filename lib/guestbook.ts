@@ -139,6 +139,19 @@ export async function listEntries(db: Pool): Promise<GuestbookEntry[]> {
   return rows.map(toPublic);
 }
 
+/** The newest few signatures, newest first: the guestbook in the room */
+export async function listRecent(
+  db: Pool,
+  limit: number
+): Promise<GuestbookEntry[]> {
+  const { rows } = await db.query<EntryRow>(
+    `SELECT ${PUBLIC_COLUMNS} FROM guestbook_entries
+     ORDER BY created_at DESC LIMIT $1`,
+    [limit]
+  );
+  return rows.map(toPublic);
+}
+
 /** True when this IP is still within its signing allowance */
 export async function allowSigning(db: Pool, ip: string) {
   await db.query("DELETE FROM guestbook_rate_limits WHERE expires_at < now()");

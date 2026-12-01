@@ -13,6 +13,7 @@ import { buildDoorWall } from "./builders/door-wall";
 import { buildDrawersAndTheFan } from "./builders/drawers";
 import { buildDeskEnd, buildWardrobe } from "./builders/far-corner";
 import { buildFootOfTheBed } from "./builders/foot-of-bed";
+import { buildGuestCorner } from "./builders/guest-corner";
 import { buildHighShelfAndItsTrophies } from "./builders/high-shelf";
 import { buildLightSwitch } from "./builders/light-switch";
 import { buildFloorLight, buildScreenGlow } from "./builders/lights";
@@ -153,6 +154,7 @@ export function buildRoom(
   buildLightSwitch(k);
   buildBossChair(k);
   buildSupplyCrate(k);
+  buildGuestCorner(k);
   buildSecrets(k);
   decorate?.(k);
 

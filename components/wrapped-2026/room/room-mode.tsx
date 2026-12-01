@@ -18,6 +18,7 @@ import { roomItems } from "./items";
 import { livePick } from "./live";
 import type { Arrival } from "./mini-bridge";
 import { Card, Done } from "./mode/card";
+import { GuestbookCard, StatsCard } from "./mode/guest-cards";
 import { LiveAsk } from "./mode/live-ask";
 import { LiveCover, ToastNote } from "./mode/live-ui";
 import { Meter } from "./mode/meter";
@@ -39,9 +40,11 @@ import { useLiveEvents } from "./mode/use-live-events";
 import { useLiveLock } from "./mode/use-live-lock";
 import { useNewYear } from "./mode/use-new-year";
 import { useRoomScene } from "./mode/use-room-scene";
+import { useRoomStats } from "./mode/use-room-stats";
 import { useSecrets } from "./mode/use-secrets";
 import type { RoomHandle } from "./scene/core/types";
 import { createSound, type Sound } from "./scene/sound";
+import { isGuestThing } from "./stat-ids";
 
 /* The room's interface: the way out, the counter, the tray of finds, the
    card for whatever was just picked up, and the canvas the scene draws on.
@@ -214,6 +217,26 @@ export function RoomMode({
     setDone(false);
   }, [putBack]);
 
+  /** The guestbook or the live screen pressed: its card opens the way a
+      find's does, and the camera goes to it */
+  const openGadget = useCallback((id: string) => {
+    if (!isGuestThing(id)) {
+      return;
+    }
+    handle.current?.select(id);
+    setSelected(id);
+    setFresh(null);
+  }, []);
+
+  const { stats, recent, loadRecent } = useRoomStats({
+    ready: status === "ready",
+    found,
+    figures,
+    secrets,
+    total: items.length,
+    handle,
+  });
+
   const lock = useLiveLock({
     found: found.length,
     total: items.length,
@@ -239,6 +262,7 @@ export function RoomMode({
     collectFigure,
     collectSecret,
     putBack,
+    onGadget: openGadget,
     onLive,
     onBeat,
     setHover,
@@ -394,7 +418,24 @@ export function RoomMode({
             />
           ) : null}
 
-          {done && !current ? (
+          {selected === "guestbook" ? (
+            <GuestbookCard
+              cardRef={card}
+              onClose={putBack}
+              onSigned={loadRecent}
+              recent={recent}
+            />
+          ) : null}
+          {selected === "stats" ? (
+            <StatsCard
+              cardRef={card}
+              mine={secrets}
+              onClose={putBack}
+              stats={stats}
+            />
+          ) : null}
+
+          {done && !selected ? (
             <Done
               onClose={onClose}
               onRestart={startOver}

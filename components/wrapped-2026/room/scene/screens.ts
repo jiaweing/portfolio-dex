@@ -8,6 +8,7 @@ import {
   typefaces,
 } from "./screens/canvas";
 import { createGalaxy } from "./screens/galaxy";
+import { createGuestScreens } from "./screens/guest";
 import { createMonitors } from "./screens/monitors";
 import { createPanels } from "./screens/panels";
 import { createSigns } from "./screens/signs";
@@ -39,6 +40,7 @@ export function createScreens(data: WrappedData, fonts: Fonts) {
     n71,
     zed,
   } = createSigns(type);
+  const { guestBook, guestStats } = createGuestScreens(type);
 
   /* The sky outside the window, by day and by night. Drawn at a little
      more than one pixel per unit. */
@@ -73,6 +75,8 @@ export function createScreens(data: WrappedData, fonts: Fonts) {
     zed,
     secretlab,
     secretlabInk,
+    guestBook,
+    guestStats,
     skies: {
       dawn: sky("dawn"),
       day: sky("day"),

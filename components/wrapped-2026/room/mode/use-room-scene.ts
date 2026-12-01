@@ -36,6 +36,7 @@ export function useRoomScene({
   collectFigure,
   collectSecret,
   putBack,
+  onGadget,
   onLive,
   onBeat,
   setHover,
@@ -57,6 +58,9 @@ export function useRoomScene({
   collectSecret: (id: SecretId) => void;
   /** The find in hand shut again: its card goes away */
   putBack: () => void;
+  /** Something that is not a find was pressed: the guestbook and the live
+      screen open a card of their own. Must be stable. */
+  onGadget?: (id: string) => void;
   onLive: (step: LiveStep, name: LiveName) => void;
   onBeat: (beat: LiveBeat) => void;
   setHover: Dispatch<SetStateAction<string | null>>;
@@ -119,6 +123,7 @@ export function useRoomScene({
               if (!cue) {
                 audio.current?.poke();
               }
+              onGadget?.(id);
             }
           },
         })

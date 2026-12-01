@@ -1,0 +1,99 @@
+/* ---------- The corner by the door: the guestbook and the live screen ---------- */
+
+/* Taller than a find's card: the signatures and the pad scroll inside it */
+.u26-room-card.u26-room-guest {
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+.u26-room-sigs {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+  padding: 0;
+  margin: 0;
+  list-style: none;
+}
+
+.u26-room-sigs li {
+  display: grid;
+  gap: 2px;
+  place-items: center;
+  min-width: 0;
+  padding: 8px 10px 6px;
+  color: var(--fg);
+  background: oklch(from var(--ink) l c h / 0.06);
+  border-radius: 12px;
+}
+
+.u26-room-sigs svg {
+  width: 100%;
+  height: 56px;
+}
+
+.u26-room-sigs span {
+  max-width: 100%;
+  overflow: hidden;
+  color: var(--fg-dim);
+  font-size: 0.78rem;
+  font-weight: 700;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.u26-room-input {
+  width: 100%;
+  padding: 0.6em 0.8em;
+  color: var(--fg);
+  font: inherit;
+  font-weight: 600;
+  background: transparent;
+  border: 2.5px solid var(--line);
+  border-radius: 12px;
+}
+
+.u26-room-input:focus-visible {
+  outline: 3px solid var(--cyan);
+  outline-offset: 2px;
+}
+
+.u26-room-error {
+  margin: 0;
+  color: var(--pink);
+  font-size: 0.88rem;
+  font-weight: 700;
+}
+
+.u26-room-guest .u26-btn:disabled {
+  cursor: default;
+  opacity: 0.55;
+}
+
+.u26-room-secret-counts {
+  display: grid;
+  gap: 4px;
+  padding: 0;
+  margin: 0;
+  list-style: none;
+}
+
+.u26-room-secret-counts li {
+  display: flex;
+  gap: 12px;
+  justify-content: space-between;
+  padding: 6px 12px;
+  font-size: 0.86rem;
+  font-weight: 700;
+  background: oklch(from var(--ink) l c h / 0.06);
+  border-radius: 12px;
+}
+
+@media (max-width: 899px) {
+  .u26-room-sigs svg {
+    height: 44px;
+  }
+
+  .u26-room-card.u26-room-guest {
+    max-height: 56%;
+  }
+}
