@@ -1,0 +1,456 @@
+/* The passport on /passport. Paper, print and ink colours swap for the dark
+   theme: in light the ink multiplies into the paper, in dark it glows. */
+
+.pp-book {
+  --pp-paper: #f5efe0;
+  --pp-edge: #e3d8bf;
+  --pp-print: #74684f;
+  --pp-text: #2a2620;
+  --pp-guilloche: rgb(130 105 60 / 0.08);
+  --pp-blend: multiply;
+  --pp-red: #c0262d;
+  --pp-blue: #1f4fbf;
+  --pp-green: #1d7a3a;
+  --pp-violet: #6b2fb3;
+  --pp-teal: #0f7c86;
+  --pp-magenta: #b0226e;
+  --pp-orange: #b85a10;
+  --pp-black: #26282e;
+  --pp-indigo: #2e2a8c;
+
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2rem;
+  width: 100%;
+  max-width: 58rem;
+  margin-inline: auto;
+  font-family: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
+}
+
+.dark .pp-book {
+  --pp-paper: #1d212b;
+  --pp-edge: #2c3240;
+  --pp-print: #a59d8b;
+  --pp-text: #ece6d8;
+  --pp-guilloche: rgb(210 195 160 / 0.06);
+  --pp-blend: screen;
+  --pp-red: #ff7a7a;
+  --pp-blue: #82a8ff;
+  --pp-green: #74dc90;
+  --pp-violet: #c6a0ff;
+  --pp-teal: #62d7e0;
+  --pp-magenta: #ff88c4;
+  --pp-orange: #ffb06a;
+  --pp-black: #e9e5dc;
+  --pp-indigo: #aaa6ff;
+}
+
+.pp-defs {
+  position: absolute;
+  width: 0;
+  height: 0;
+  overflow: hidden;
+}
+
+/* The cover */
+.pp-cover {
+  container-type: inline-size;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+  width: min(78%, 21rem);
+  aspect-ratio: 5 / 7;
+  padding: 11cqw 8cqw;
+  border-radius: 6px 16px 16px 6px;
+  background:
+    radial-gradient(circle at 30% 20%, rgb(255 255 255 / 0.07), transparent 60%),
+    #4a1622;
+  color: #d9b46a;
+  text-align: center;
+  box-shadow:
+    inset 7px 0 0 rgb(0 0 0 / 0.22),
+    0 20px 40px -18px rgb(0 0 0 / 0.55);
+}
+
+.pp-cover-name {
+  font-size: 4.4cqw;
+  letter-spacing: 0.3em;
+  text-transform: uppercase;
+}
+
+.pp-cover-globe {
+  width: 42cqw;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.6;
+}
+
+.pp-cover-title {
+  font-family: ui-serif, Georgia, "Times New Roman", serif;
+  font-size: 12cqw;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+}
+
+.pp-cover-sub {
+  margin-top: 1cqw;
+  font-size: 4cqw;
+  letter-spacing: 0.24em;
+  text-transform: uppercase;
+  opacity: 0.8;
+}
+
+.pp-cover-chip {
+  width: 12cqw;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.5;
+}
+
+/* Spreads: stacked on a phone, side by side from tablet up */
+.pp-spread {
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+  width: 100%;
+  max-width: 28rem;
+}
+
+.pp-spread-first {
+  flex-direction: column-reverse;
+}
+
+.pp-page {
+  container-type: inline-size;
+  position: relative;
+  aspect-ratio: 5 / 7;
+  overflow: hidden;
+  padding: 6cqw;
+  border-radius: 12px;
+  color: var(--pp-text);
+  background-color: var(--pp-paper);
+  background-image:
+    repeating-radial-gradient(
+      circle at 50% 60%,
+      transparent 0 10px,
+      var(--pp-guilloche) 10px 11px
+    ),
+    repeating-linear-gradient(
+      118deg,
+      transparent 0 14px,
+      var(--pp-guilloche) 14px 15px
+    );
+  box-shadow:
+    0 0 0 1px var(--pp-edge),
+    0 14px 32px -16px rgb(0 0 0 / 0.4);
+}
+
+.pp-empty {
+  display: none;
+}
+
+@media (min-width: 768px) {
+  .pp-spread,
+  .pp-spread-first {
+    flex-direction: row;
+    gap: 0;
+    max-width: 58rem;
+  }
+
+  .pp-spread > .pp-page {
+    flex: 1 1 0;
+    min-width: 0;
+  }
+
+  .pp-spread > .pp-page:first-child {
+    border-radius: 14px 3px 3px 14px;
+    box-shadow:
+      inset -22px 0 26px -22px rgb(0 0 0 / 0.35),
+      0 0 0 1px var(--pp-edge),
+      0 18px 36px -18px rgb(0 0 0 / 0.45);
+  }
+
+  .pp-spread > .pp-page:last-child {
+    border-radius: 3px 14px 14px 3px;
+    box-shadow:
+      inset 22px 0 26px -22px rgb(0 0 0 / 0.35),
+      0 0 0 1px var(--pp-edge),
+      0 18px 36px -18px rgb(0 0 0 / 0.45);
+  }
+
+  .pp-empty {
+    display: flex;
+    flex-direction: column;
+  }
+}
+
+.pp-head {
+  display: flex;
+  justify-content: space-between;
+  font-size: max(9px, 2.6cqw);
+  font-weight: 600;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: var(--pp-print);
+}
+
+.pp-label {
+  font-size: max(9px, 2.4cqw);
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--pp-print);
+}
+
+/* The data page */
+.pp-data {
+  display: flex;
+  flex-direction: column;
+  gap: 5cqw;
+}
+
+.pp-data-top {
+  display: grid;
+  grid-template-columns: 32% 1fr;
+  align-items: start;
+  gap: 5cqw;
+}
+
+.pp-photo {
+  position: relative;
+  aspect-ratio: 4 / 5;
+  overflow: hidden;
+  border-radius: 2cqw;
+  box-shadow: 0 0 0 1px var(--pp-edge);
+}
+
+.pp-photo img {
+  object-fit: cover;
+  filter: saturate(0.7) contrast(1.05);
+}
+
+.pp-fields {
+  display: grid;
+  gap: 3.4cqw 5cqw;
+  margin: 0;
+}
+
+.pp-fields-two {
+  grid-template-columns: 1fr 1fr;
+}
+
+.pp-field-wide {
+  grid-column: 1 / -1;
+}
+
+.pp-field dt {
+  font-size: max(9px, 2.4cqw);
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--pp-print);
+}
+
+.pp-field dd {
+  margin: 0.6cqw 0 0;
+  font-size: max(13px, 4.4cqw);
+  font-weight: 650;
+  line-height: 1.2;
+}
+
+.pp-sign {
+  display: flex;
+  flex-direction: column;
+  gap: 1cqw;
+  margin-top: auto;
+  margin-bottom: 12cqw;
+}
+
+.pp-signature {
+  padding-bottom: 1cqw;
+  border-bottom: 1px solid var(--pp-print);
+  font-family: ui-serif, Georgia, "Times New Roman", serif;
+  font-size: max(20px, 7.5cqw);
+  font-style: italic;
+  line-height: 1.1;
+  color: var(--pp-blue);
+}
+
+.pp-band {
+  position: absolute;
+  inset: auto 0 0;
+  height: 10cqw;
+  background-image:
+    repeating-linear-gradient(
+      60deg,
+      transparent 0 5px,
+      var(--pp-guilloche) 5px 6px
+    ),
+    repeating-linear-gradient(
+      -60deg,
+      transparent 0 5px,
+      var(--pp-guilloche) 5px 6px
+    );
+  border-top: 1px solid var(--pp-edge);
+}
+
+/* The observations page */
+.pp-notes {
+  display: flex;
+  flex-direction: column;
+}
+
+.pp-notes-kicker {
+  margin-top: 7cqw;
+}
+
+.pp-notes-list {
+  display: grid;
+  gap: 3cqw;
+  margin: 4cqw 0 0;
+  padding: 0;
+  list-style: none;
+  font-size: max(13px, 4.2cqw);
+  font-weight: 550;
+  line-height: 1.3;
+}
+
+.pp-notes-list li {
+  position: relative;
+  padding-left: 6cqw;
+}
+
+.pp-notes-list li::before {
+  content: "";
+  position: absolute;
+  top: 0.45em;
+  left: 0;
+  width: 2.6cqw;
+  height: 2.6cqw;
+  border: 2px solid var(--pp-red);
+  border-radius: 50%;
+}
+
+.pp-notes-body {
+  margin-top: 6cqw;
+  font-size: max(12px, 3.6cqw);
+  line-height: 1.45;
+  color: var(--pp-print);
+}
+
+.pp-source {
+  display: inline-flex;
+  flex-direction: column;
+  align-self: flex-start;
+  gap: 0.6cqw;
+  margin-top: auto;
+  padding: 2.4cqw 4cqw;
+  border: 2px solid var(--pp-blue);
+  border-radius: 1.4cqw;
+  font-size: max(13px, 4cqw);
+  font-weight: 700;
+  color: var(--pp-blue);
+  transform: rotate(-4deg);
+  transition: transform 0.2s ease;
+}
+
+.pp-source .pp-label {
+  color: inherit;
+}
+
+.pp-source:hover,
+.pp-source:focus-visible {
+  transform: rotate(0deg) scale(1.04);
+}
+
+/* The stamps */
+.pp-stamp-list {
+  position: absolute;
+  inset: 0;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.pp-stamp {
+  position: absolute;
+  color: var(--ink);
+  opacity: 0.88;
+  mix-blend-mode: var(--pp-blend);
+}
+
+.pp-ink-red {
+  --ink: var(--pp-red);
+}
+.pp-ink-blue {
+  --ink: var(--pp-blue);
+}
+.pp-ink-green {
+  --ink: var(--pp-green);
+}
+.pp-ink-violet {
+  --ink: var(--pp-violet);
+}
+.pp-ink-teal {
+  --ink: var(--pp-teal);
+}
+.pp-ink-magenta {
+  --ink: var(--pp-magenta);
+}
+.pp-ink-orange {
+  --ink: var(--pp-orange);
+}
+.pp-ink-black {
+  --ink: var(--pp-black);
+}
+.pp-ink-indigo {
+  --ink: var(--pp-indigo);
+}
+
+.pp-stamp-art {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+}
+
+.pp-lines {
+  fill: none;
+  stroke: currentColor;
+}
+
+.pp-fill {
+  fill: currentColor;
+  stroke: none;
+}
+
+.pp-city,
+.pp-small {
+  fill: currentColor;
+  font-family: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
+}
+
+.pp-city {
+  font-weight: 800;
+  letter-spacing: 0.04em;
+}
+
+.pp-small {
+  font-weight: 700;
+  letter-spacing: 0.08em;
+}
+
+.pp-knock {
+  fill: var(--pp-paper);
+}
+
+.pp-empty p {
+  margin: auto;
+  font-size: max(12px, 3.6cqw);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--pp-print);
+  opacity: 0.6;
+}
