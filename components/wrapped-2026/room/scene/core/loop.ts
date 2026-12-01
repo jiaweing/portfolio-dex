@@ -1,6 +1,7 @@
 import { Matrix4, Object3D, Quaternion, Vector3 } from "three";
 import { clamp, easeOutCubic } from "@/lib/math";
 import { type Actor, ROOM } from "../builders/base";
+import { moveAlong } from "../holding";
 import { FOIL_SPEED } from "../kit";
 import { easeBack } from "../motion";
 import type { Core } from "./context";
@@ -69,15 +70,7 @@ export function createLoop(
     for (const mesh of paint.get(actor.id) ?? []) {
       mesh.material = hot;
     }
-    if (actor.clickedAt < 0 || !actor.react) {
-      return;
-    }
-    const t = still ? actor.dur : st.time - actor.clickedAt;
-    const p = clamp(t / actor.dur, 0, 1);
-    actor.react(p, t);
-    if (p >= 1) {
-      actor.clickedAt = -1;
-    }
+    moveAlong(actor, st.time, still);
   };
 
   const moveConfetti = () => {

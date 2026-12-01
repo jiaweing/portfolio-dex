@@ -170,6 +170,7 @@ export async function createRoom(o: RoomOptions): Promise<RoomHandle> {
   const {
     setHover,
     select,
+    drop,
     pointers,
     onDown,
     onMove,
@@ -203,7 +204,7 @@ export async function createRoom(o: RoomOptions): Promise<RoomHandle> {
   return {
     select,
     home() {
-      st.selected = null;
+      drop();
       st.backAz = HOME_AZ;
       goal.az = nearestAngle(HOME_AZ, view.az);
       goal.el = HOME_EL;
@@ -251,7 +252,7 @@ export async function createRoom(o: RoomOptions): Promise<RoomHandle> {
           figs.gold.scale.setScalar(0.001);
         }
         figs.gold.getWorldPosition(aim);
-        st.selected = null;
+        drop();
         goal.az = nearestAngle(HOME_AZ + 0.5, view.az);
         goal.el = HOME_EL;
         goal.size = Math.min(st.fit, 1.6);
@@ -268,7 +269,7 @@ export async function createRoom(o: RoomOptions): Promise<RoomHandle> {
           if (st.dead || l.active()) {
             return;
           }
-          st.selected = null;
+          drop();
           setHover(null);
           pointers.clear();
           l.start(name, st.time);

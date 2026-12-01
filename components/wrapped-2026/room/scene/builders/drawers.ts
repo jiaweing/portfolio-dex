@@ -130,6 +130,9 @@ export function buildDrawersAndTheFan(k: Kit) {
     zoom: 2.6,
     az: 38,
     dur: 1.6,
+    // The drawers stay out while they are the thing in hand, and slide
+    // back in after
+    holds: "slide",
     react: (p, t) => {
       fronts.forEach((f, i) => {
         const order = 2 - i;

@@ -20,6 +20,9 @@ export interface RoomOptions {
   onHover?: (id: string | null) => void;
   /** `cue` is the gadget's own sound, if it has one */
   onPick?: (id: string, collect: boolean, cue?: Cue) => void;
+  /** The find in hand was open and got pressed again: it shuts, and its
+      card goes away with it */
+  onPutBack?: () => void;
   /** The little figures already found on an earlier visit */
   figures?: string[];
   /** Show every figure's hiding place, for checking them */

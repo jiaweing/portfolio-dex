@@ -33,6 +33,8 @@ export function buildBossChair(k: Kit) {
     top: 1.42,
     zoom: 2.9,
     dur: 1.7,
+    // The crown stays on while the chair is the thing in hand
+    holds: true,
     react: (p) => {
       boss.top.rotation.y =
         spin + easeInOutCubic(part(p, 0, 0.8)) * Math.PI * 4;
@@ -44,6 +46,10 @@ export function buildBossChair(k: Kit) {
     },
   });
 }
+
+/** How tall the part of the crate you press is: shut, and with the prize
+    floating over it */
+const PRESS = { h: 0.62, open: 1.6 };
 
 /* The supply crate, the one thing on the floor */
 export function buildSupplyCrate(k: Kit) {
@@ -102,14 +108,21 @@ export function buildSupplyCrate(k: Kit) {
     prize.position.y = 0.3 + 0.95 * crateOpen + Math.sin(time * 1.3) * 0.03;
   });
   add("crate", crate, {
-    hit: [0.9, 0.9, 0.9],
+    // Shut, the part to press is the crate and no more, so it does not
+    // cover the drawers behind it
+    hit: [0.84, PRESS.h, 0.84],
     hitAt: [0, 0.42, 0],
     top: 1.02,
     zoom: 3,
     dur: 1.5,
+    // The lid stays up while the crate is the thing in hand, and comes
+    // down with a thud
+    holds: "thud",
     react: (p) => {
       lid.rotation.x = -1.95 * easeBack(part(p, 0, 0.45));
       crateOpen = easeOutCubic(part(p, 0.2, 1));
+      // Open, it reaches up to what floats over it, so a press there shuts it
+      reach(crateOpen);
       prize.visible = p > 0.2;
       prize.scale.setScalar(Math.max(0.01, easeBack(part(p, 0.2, 0.75))));
       for (const { cube } of cubes) {
@@ -118,4 +131,13 @@ export function buildSupplyCrate(k: Kit) {
       }
     },
   });
+  const press = k.actors.at(-1)?.hit;
+  /** The part to press: the crate when shut, and up to `PRESS.open` high
+      as it opens */
+  const reach = (open: number) => {
+    const tall = PRESS.h + (PRESS.open - PRESS.h) * open;
+    press?.scale.setY(tall / PRESS.h);
+    press?.position.setY(tall / 2 - 0.01);
+  };
+  reach(0);
 }

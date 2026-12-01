@@ -35,6 +35,7 @@ export function useRoomScene({
   collect,
   collectFigure,
   collectSecret,
+  putBack,
   onLive,
   onBeat,
   setHover,
@@ -54,6 +55,8 @@ export function useRoomScene({
   collect: (id: string) => void;
   collectFigure: (id: string) => void;
   collectSecret: (id: SecretId) => void;
+  /** The find in hand shut again: its card goes away */
+  putBack: () => void;
   onLive: (step: LiveStep, name: LiveName) => void;
   onBeat: (beat: LiveBeat) => void;
   setHover: Dispatch<SetStateAction<string | null>>;
@@ -103,6 +106,7 @@ export function useRoomScene({
           onLive,
           onLiveBeat: onBeat,
           onHover: setHover,
+          onPutBack: putBack,
           onPick: (id, isFind, cue) => {
             // A gadget makes its own sound; a find's chime plays over it
             if (cue) {

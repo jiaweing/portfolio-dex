@@ -201,6 +201,12 @@ export function RoomMode({
     leaving,
   });
 
+  const putBack = useCallback(() => {
+    setSelected(null);
+    setFresh(null);
+    handle.current?.select(null);
+  }, []);
+
   const lock = useLiveLock({
     found: found.length,
     total: items.length,
@@ -225,6 +231,7 @@ export function RoomMode({
     collect,
     collectFigure,
     collectSecret,
+    putBack,
     onLive,
     onBeat,
     setHover,
@@ -253,12 +260,6 @@ export function RoomMode({
     },
     [collect]
   );
-
-  const putBack = useCallback(() => {
-    setSelected(null);
-    setFresh(null);
-    handle.current?.select(null);
-  }, []);
 
   /** The visitor asks for one, which takes having found everything: any
       card goes away first, and neither the day's rest nor the once a visit
