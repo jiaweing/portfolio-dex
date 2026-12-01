@@ -70,8 +70,8 @@ export function buildDrawersAndTheFan(k: Kit) {
       (open) => {
         leaf.rotation.y = -1.25 * open;
       },
-      "thud",
-      "creak"
+      "cupboardShut",
+      "cupboardOpen"
     ),
   });
 
@@ -136,7 +136,8 @@ export function buildDrawersAndTheFan(k: Kit) {
     dur: 1.6,
     // The drawers stay out while they are the thing in hand, and slide
     // back in after
-    holds: "slide",
+    cue: "drawerOut",
+    holds: "drawerIn",
     react: (p, t) => {
       fronts.forEach((f, i) => {
         const order = 2 - i;
@@ -161,7 +162,7 @@ export function buildDrawersAndTheFan(k: Kit) {
     hit: [0.26, 0.5, 0.26],
     hitAt: [0, 0.28, 0],
     move: "sway",
-    cue: "rustle",
+    cue: "petals",
     dur: 0.9,
     zoom: 1.8,
   });

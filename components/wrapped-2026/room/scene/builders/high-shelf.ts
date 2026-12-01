@@ -37,6 +37,7 @@ export function buildHighShelfAndItsTrophies(k: Kit) {
   const yellow = redPanda(n, [0.17, 2.24, 0.16], 0.085, 0.3);
   add("yellow", yellow, {
     collect: false,
+    cue: "pandaSqueak",
     hit: [0.26, 0.3, 0.26],
     hitAt: [0, 0.13, 0],
     top: 0.34,
@@ -59,6 +60,7 @@ export function buildHighShelfAndItsTrophies(k: Kit) {
   }
   picture(cup, screens.n71.tex, 0.075, 0.075, [0.071, 0.18, 0], TURN);
   add("cup", cup, {
+    cue: "trophy",
     hit: [0.26, 0.34, 0.3],
     hitAt: [0, 0.14, 0],
     top: 0.36,
@@ -81,6 +83,7 @@ export function buildHighShelfAndItsTrophies(k: Kit) {
     picture(slab, logos.claude, 0.13, 0.13, [0.0215, 0.12, 0], TURN, true);
   }
   add("plaque", plaque, {
+    cue: "plaque",
     hit: [0.26, 0.34, 0.32],
     hitAt: [0, 0.14, 0],
     top: 0.36,
@@ -108,6 +111,7 @@ export function buildHighShelfAndItsTrophies(k: Kit) {
     rot: [0, 0, TURN],
   }).position.set(0, -0.18, 0);
   add("medal", medal, {
+    cue: "medal",
     hit: [0.26, 0.4, 0.28],
     hitAt: [0, 0.17, 0],
     top: 0.42,

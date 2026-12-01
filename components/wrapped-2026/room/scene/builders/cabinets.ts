@@ -128,7 +128,7 @@ export function alexDrawers(k: Kit, id: string, parent: Object3D, z: number) {
     top: ALEX.h + 0.14,
     zoom: 2.4,
     dur: 1.1,
-    cue: "slide",
+    cue: "alexDrawers",
     react: (p) => {
       fronts.forEach((front, i) => {
         const wait = i * 0.08;

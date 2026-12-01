@@ -52,7 +52,7 @@ export function buildSecondDesk(k: Kit) {
     hitAt: [0, 0.21, 0],
     move: "rock",
     much: 0.25,
-    cue: "pc",
+    cue: "pc2",
     zoom: 2,
   });
 
@@ -111,7 +111,7 @@ export function buildSecondDesk(k: Kit) {
     top: 0.62,
     zoom: 2.3,
     dur: 1.5,
-    cue: "screen",
+    cue: "dell",
     react: (p) => {
       screens.posts.draw(easeOutCubic(p));
       dellHead.scale.setScalar(1 + 0.07 * arc(part(p, 0, 0.3)));
@@ -150,7 +150,7 @@ export function buildSecondDesk(k: Kit) {
     top: 0.8,
     zoom: 2,
     dur: 0.6,
-    cue: "screen",
+    cue: "acer",
     react: (p) => {
       acerHead.scale.setScalar(1 + 0.07 * arc(part(p, 0, 0.4)));
     },
@@ -190,7 +190,7 @@ export function buildSecondDesk(k: Kit) {
         lid.rotation.x = lerp(-0.26, TURN - 0.03, shut);
       },
       "chime",
-      "thud"
+      "lidShut"
     ),
   });
 
@@ -211,13 +211,13 @@ export function buildSecondDesk(k: Kit) {
     hitAt: [0, 0.02, 0],
     move: "press",
     much: 0.6,
-    cue: "keys",
+    cue: "keysThock",
   });
   toy(k, "mouse2", mxMaster(root, [3.42, 0.77, 0.66], -0.15), {
     hit: [0.1, 0.09, 0.15],
     hitAt: [0, 0.025, 0],
     move: "scoot",
-    cue: "mouseClick",
+    cue: "scrollWheel",
   });
   // A row of small toys, one in each ink of the year. A press sends a wave
   // along the row.
@@ -235,7 +235,7 @@ export function buildSecondDesk(k: Kit) {
     top: 0.14,
     zoom: 1.6,
     dur: 1,
-    cue: "arcade",
+    cue: "beads",
     react: (p) => {
       beads.forEach((bead, i) => {
         bead.position.y = 0.09 * arc(part(p, i * 0.09, i * 0.09 + 0.4));
@@ -246,7 +246,7 @@ export function buildSecondDesk(k: Kit) {
     hit: [0.26, 0.5, 0.26],
     hitAt: [0, 0.28, 0],
     move: "sway",
-    cue: "rustle",
+    cue: "vase",
     dur: 0.9,
     zoom: 1.8,
   });
@@ -285,7 +285,7 @@ export function buildSecondDesk(k: Kit) {
     hitAt: [0, 0.035, 0],
     move: "hop",
     much: 0.7,
-    cue: "chime",
+    cue: "macmini",
   });
 
   // The white chair, turned to the desk, with its blanket and blue cushion
@@ -303,6 +303,7 @@ export function buildSecondDesk(k: Kit) {
   }
   add("guest", guest.g, {
     collect: false,
+    cue: "swivel",
     hit: [0.66, 1.2, 0.66],
     hitAt: [0, 0.6, 0],
     top: 1.3,

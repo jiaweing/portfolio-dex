@@ -103,7 +103,7 @@ export function buildGuestCorner(k: Kit) {
     az: 165,
     wall: "s",
     dur: 0.8,
-    cue: "screen",
+    cue: "statsScreen",
     react: (p) => {
       tv.scale.setScalar(1 + 0.05 * arc(p));
     },

@@ -140,7 +140,7 @@ export function buildShelfCorner(k: Kit) {
     hit: [0.17, 0.24, 0.27],
     hitAt: [front - 0.075, top + 0.1, 0.71],
     move: "jump",
-    cue: "thud",
+    cue: "books",
     wall: "w",
     zoom: 1.7,
   });
@@ -268,7 +268,7 @@ export function buildShelfCorner(k: Kit) {
     hit: [0.22, 0.62, 0.24],
     hitAt: [0.2, top - 0.1, 1.22],
     move: "jump",
-    cue: "rustle",
+    cue: "leaves",
     wall: "w",
     zoom: 1.8,
   });

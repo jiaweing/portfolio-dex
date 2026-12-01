@@ -44,7 +44,7 @@ export function buildDoorWall(k: Kit) {
         door.rotation.y = 1.15 * open;
         opening(open);
       },
-      "thud",
+      "doorShut",
       "creak"
     ),
   });
@@ -73,7 +73,7 @@ export function buildDoorWall(k: Kit) {
     hitAt: [0, 0.11, 0],
     move: "rock",
     much: 0.3,
-    cue: "knob",
+    cue: "signSwing",
     wall: "s",
     az: -150,
     zoom: 2.2,

@@ -161,7 +161,7 @@ export function top(
     wall,
     dur: 0.9,
     tap: more?.tap,
-    cue: more?.cue ?? "thud",
+    cue: more?.cue ?? "shelfKnock",
     react: (p) => {
       riders ??= standing();
       const knock = more?.knocks() ?? true;
