@@ -2,7 +2,8 @@ import type { Color, Object3D, Texture } from "three";
 import { ball, box, cyl, INK, oklch, type V3 } from "../kit";
 import type { Cue } from "../sound/types";
 import { C, type Kit, TURN } from "./base";
-import { group, picture, turned } from "./util";
+import { group, picture, spun, turned } from "./util";
+import { breathe, wash } from "./wash";
 
 /* Pieces that turn up more than once: a screen on an arm, a gaming chair,
    a letter in its envelope, and a fan with its motor. */
@@ -46,6 +47,21 @@ export function armedMonitor(
       glow: true,
     }
   );
+  // The warm light it throws on the desk below, like the Dell's on the
+  // second desk. It lies on the desk, not on the arm, so it stays put when
+  // the screen lifts, and it is kept soft so it does not add up with the
+  // screen's own cool glow into one white patch.
+  const pool = wash(
+    spun(k.root, at, rotY),
+    bar * 1.6,
+    0.36,
+    [0, 0.0028, 0.17],
+    [-TURN, 0, 0]
+  );
+  pool.color.copy(oklch(0.86, 0.11, 75));
+  k.idles.push((time) => {
+    pool.opacity = 0.17 + 0.03 * breathe(time, 0.5, at[0]);
+  });
   return { g, head };
 }
 
