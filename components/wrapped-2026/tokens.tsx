@@ -190,9 +190,7 @@ export function Tokens() {
             <p className="u26-num u26-meter-big">
               ${nf.format(CLAUDE_CLOUD.cost)}
             </p>
-            <p className="u26-meter-line">
-              across {CLAUDE_CLOUD.accounts} Claude for Startups accounts
-            </p>
+            <p className="u26-meter-line">running in Claude cloud sessions</p>
             <p className="u26-dim u26-meter-small">
               My own count. Tokscale cannot see these, so the two are kept
               apart, not added up.

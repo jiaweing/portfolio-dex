@@ -56,7 +56,14 @@ function Padlock() {
   return (
     <svg aria-hidden="true" key="lock" viewBox="0 0 24 24">
       <path {...GLYPH_STROKE} d="M7.5 10.5 V7.5 a4.5 4.5 0 0 1 9 0 V10.5" />
-      <rect fill="currentColor" height="10.5" rx="3" width="15" x="4.5" y="10" />
+      <rect
+        fill="currentColor"
+        height="10.5"
+        rx="3"
+        width="15"
+        x="4.5"
+        y="10"
+      />
       <circle cx="12" cy="15.2" fill="var(--paper-3)" r="1.7" />
     </svg>
   );

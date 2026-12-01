@@ -1,4 +1,10 @@
-import { type RefObject, useCallback, useEffect, useRef, useState } from "react";
+import {
+  type RefObject,
+  useCallback,
+  useEffect,
+  useRef,
+  useState,
+} from "react";
 import type { GuestbookEntry } from "@/lib/guestbook";
 import { loadItem, loadList, saveItem, saveList } from "@/lib/storage";
 import { feedRecent, feedStats } from "../guest-feed";

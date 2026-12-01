@@ -1,14 +1,14 @@
 import { createHash } from "node:crypto";
 import type { Pool } from "pg";
 import { z } from "zod";
+import { FIGURE_COUNT } from "@/components/wrapped-2026/room/figure-ids";
+import { SECRET_IDS } from "@/components/wrapped-2026/room/secrets";
 import {
   FIND_IDS,
   type RoomStats,
   STAT_IDS,
   type StatEvent,
 } from "@/components/wrapped-2026/room/stat-ids";
-import { SECRET_IDS } from "@/components/wrapped-2026/room/secrets";
-import { FIGURE_COUNT } from "@/components/wrapped-2026/room/figure-ids";
 
 // The room's global tally, kept in the guestbook's Postgres. Each browser
 // sends a random id it made up; only a hash of it is stored, next to which
@@ -48,7 +48,8 @@ export async function ensureStats(db: Pool) {
   await ready;
 }
 
-const hash = (value: string) => createHash("sha256").update(value).digest("hex");
+const hash = (value: string) =>
+  createHash("sha256").update(value).digest("hex");
 
 export const reportInput = z.object({
   browser: z.uuid(),

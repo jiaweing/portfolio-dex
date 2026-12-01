@@ -48,12 +48,14 @@ export interface RoomStats {
   signatures: number;
 }
 
-export const STAT_IDS: Record<Exclude<StatKind, "visit" | "clear">, readonly string[]> =
-  {
-    find: FIND_IDS,
-    figure: FIGURE_IDS,
-    secret: SECRET_IDS,
-  };
+export const STAT_IDS: Record<
+  Exclude<StatKind, "visit" | "clear">,
+  readonly string[]
+> = {
+  find: FIND_IDS,
+  figure: FIGURE_IDS,
+  secret: SECRET_IDS,
+};
 
 /** The two things in the room that are about the visitors, not the year */
 export const GUEST_THINGS = ["guestbook", "stats"] as const;

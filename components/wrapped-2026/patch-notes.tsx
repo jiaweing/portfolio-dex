@@ -76,6 +76,14 @@ export function PatchNotes({
           Mentoring the founding cohort of Comebck Pakistan, with A Major as the
           official AI learning partner.
         </>,
+        <>
+          Cooking. Learned it during the months of job hunting, while the
+          applications went nowhere.
+        </>,
+        <>
+          Motorbike lessons. Started learning to ride during the same stretch.
+          Still in progress.
+        </>,
       ],
     },
     {

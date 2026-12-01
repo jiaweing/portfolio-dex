@@ -54,7 +54,15 @@ export function buildWardrobe(k: Kit) {
   // On top: the neon and two more toys. The neon flickers as it catches
   // when pressed.
   const sign = turned(root, [W - 0.56, 2.245, z0 + 0.5], -TURN);
-  const dream = picture(sign, screens.dream.tex, 0.62, 0.27, [0, 0, 0], 0, true);
+  const dream = picture(
+    sign,
+    screens.dream.tex,
+    0.62,
+    0.27,
+    [0, 0, 0],
+    0,
+    true
+  );
   k.add("dream", sign, {
     collect: false,
     hit: [0.64, 0.3, 0.08],
