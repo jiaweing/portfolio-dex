@@ -1,13 +1,19 @@
 import type { MetadataRoute } from "next";
 import { COMPONENT_DOCS } from "@/lib/component-docs";
-import { getBlogPosts, getPages, getProjects } from "@/lib/content";
+import {
+  getBlogPosts,
+  getPages,
+  getProjects,
+  getStackItems,
+} from "@/lib/content";
 import { publicBaseUrl } from "@/lib/metadata";
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
-  const [pages, projects, posts] = await Promise.all([
+  const [pages, projects, posts, stackItems] = await Promise.all([
     getPages(),
     getProjects(),
     getBlogPosts(),
+    getStackItems(),
   ]);
 
   const pageUrls = pages.map((page) => ({
@@ -23,6 +29,11 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const postUrls = posts.map((post) => ({
     url: `${publicBaseUrl}/blog/${post.slug}`,
     lastModified: new Date(post.lastEdited ?? post.date),
+  }));
+
+  const setupUrls = stackItems.map((item) => ({
+    url: `${publicBaseUrl}/setup/${item.slug}`,
+    lastModified: new Date("2026-12-01"),
   }));
 
   return [
@@ -46,7 +57,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     },
     {
       url: `${publicBaseUrl}/setup`,
-      lastModified: new Date("2025-01-01"),
+      lastModified: new Date("2026-12-01"),
     },
     {
       url: `${publicBaseUrl}/components`,
@@ -79,5 +90,6 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     ...pageUrls,
     ...projectUrls,
     ...postUrls,
+    ...setupUrls,
   ];
 }

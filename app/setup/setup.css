@@ -1,0 +1,68 @@
+/* Setup pages: a soft grey page with plain cards that the product photos
+   float on. Scoped to routes that render [data-setup], so every other page
+   keeps the site background. */
+html:has([data-setup]) {
+  --background: #f2f2f2;
+  --background-rgb: 242, 242, 242;
+  --setup-card: #ffffff;
+  --setup-chip: #ffffff;
+  --setup-glow: transparent;
+}
+
+html.dark:has([data-setup]) {
+  --background: #0b0b0c;
+  --background-rgb: 11, 11, 12;
+  --setup-card: #19191b;
+  --setup-chip: #19191b;
+  /* Black gear would sink into a dark card, so the card is lit from behind */
+  --setup-glow: rgba(255, 255, 255, 0.09);
+}
+
+.setup-card {
+  background: var(--setup-card);
+  border-radius: 20px;
+}
+
+.setup-media {
+  position: relative;
+  isolation: isolate;
+}
+
+.setup-media::before {
+  content: "";
+  position: absolute;
+  inset: 6%;
+  z-index: -1;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, var(--setup-glow), transparent);
+  pointer-events: none;
+}
+
+.setup-lift {
+  transition: transform 0.2s cubic-bezier(0.23, 1, 0.32, 1);
+  will-change: transform;
+}
+
+@media (hover: hover) {
+  .setup-card:hover .setup-lift {
+    transform: translateY(-3px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .setup-lift {
+    transition: none;
+  }
+
+  .setup-card:hover .setup-lift {
+    transform: none;
+  }
+}
+
+.setup-chips {
+  scrollbar-width: none;
+}
+
+.setup-chips::-webkit-scrollbar {
+  display: none;
+}

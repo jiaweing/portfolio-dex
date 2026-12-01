@@ -61,6 +61,16 @@ export interface StackItem {
   categoryColor: string;
   platforms: { name: string; color: string }[];
   hideFavicon: boolean;
+  /** URL segment of the item page, /setup/<slug> */
+  slug: string;
+  /** Physical gear shows a product photo, software shows its app icon */
+  kind: "gear" | "software";
+  /** Maker name as written on its own site */
+  brand?: string;
+  /** Public path of the cut-out photo or icon. Missing means no clean official image exists */
+  image?: string;
+  /** Set for a bare one-colour logo, so it gets a tile on a card of the same tone */
+  imageTone?: "dark" | "light";
 }
 
 type Entry = {
@@ -207,9 +217,22 @@ export async function getProject(
 
 // --- Stack Items ---
 
+const slugify = (text: string) =>
+  text
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-|-$/g, "");
+
 export async function getStackItems(): Promise<StackItem[]> {
   return (stackData as Omit<StackItem, "id">[]).map((item) => ({
-    id: item.name.toLowerCase().replace(/[^a-z0-9]+/g, "-"),
     ...item,
+    id: item.name.toLowerCase().replace(/[^a-z0-9]+/g, "-"),
+    slug: item.slug || slugify(item.name),
+    kind: item.kind ?? "software",
   }));
+}
+
+export async function getStackItem(slug: string): Promise<StackItem | null> {
+  const items = await getStackItems();
+  return items.find((item) => item.slug === slug) ?? null;
 }

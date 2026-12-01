@@ -6,7 +6,11 @@
     "category": "Mouse",
     "categoryColor": "gray",
     "platforms": [],
-    "hideFavicon": false
+    "hideFavicon": false,
+    "slug": "logitech-g502-lightspeed",
+    "kind": "gear",
+    "brand": "Logitech G",
+    "image": "/setup/logitech-g502-lightspeed.webp"
   },
   {
     "name": "2x Squirrey Kaibe Desk Cable Spine",
@@ -15,7 +19,11 @@
     "category": "Furniture",
     "categoryColor": "red",
     "platforms": [],
-    "hideFavicon": false
+    "hideFavicon": false,
+    "slug": "squirrey-kaibe-desk-cable-spine",
+    "kind": "gear",
+    "brand": "Squirrey",
+    "image": "/setup/squirrey-kaibe-desk-cable-spine.webp"
   },
   {
     "name": "2x ULTI Vulcan Clamp-on PC Holder C55",
@@ -24,7 +32,11 @@
     "category": "Furniture",
     "categoryColor": "red",
     "platforms": [],
-    "hideFavicon": false
+    "hideFavicon": false,
+    "slug": "ulti-vulcan-clamp-on-pc-holder-c55",
+    "kind": "gear",
+    "brand": "ULTI",
+    "image": "/setup/ulti-vulcan-clamp-on-pc-holder-c55.webp"
   },
   {
     "name": "2x Xpanse Smart Standing Desk",
@@ -33,7 +45,10 @@
     "category": "Furniture",
     "categoryColor": "red",
     "platforms": [],
-    "hideFavicon": false
+    "hideFavicon": false,
+    "slug": "xpanse-smart-standing-desk",
+    "kind": "gear",
+    "brand": "Xpanse"
   },
   {
     "name": "3x Aula F75 Pro",
@@ -42,7 +57,11 @@
     "category": "Keyboard",
     "categoryColor": "yellow",
     "platforms": [],
-    "hideFavicon": false
+    "hideFavicon": false,
+    "slug": "aula-f75-pro",
+    "kind": "gear",
+    "brand": "AULA",
+    "image": "/setup/aula-f75-pro.webp"
   },
   {
     "name": "3x ULTI Core Single Monitor Arm",
@@ -51,7 +70,11 @@
     "category": "Monitor",
     "categoryColor": "brown",
     "platforms": [],
-    "hideFavicon": false
+    "hideFavicon": false,
+    "slug": "ulti-core-single-monitor-arm",
+    "kind": "gear",
+    "brand": "ULTI",
+    "image": "/setup/ulti-core-single-monitor-arm.webp"
   },
   {
     "name": "3x Xiaomi Mi Monitor Light Bar",
@@ -60,7 +83,11 @@
     "category": "Monitor",
     "categoryColor": "brown",
     "platforms": [],
-    "hideFavicon": false
+    "hideFavicon": false,
+    "slug": "xiaomi-mi-monitor-light-bar",
+    "kind": "gear",
+    "brand": "Xiaomi",
+    "image": "/setup/xiaomi-mi-monitor-light-bar.webp"
   },
   {
     "name": "5x Apple AirTags",
@@ -69,7 +96,11 @@
     "category": "Other",
     "categoryColor": "default",
     "platforms": [],
-    "hideFavicon": false
+    "hideFavicon": false,
+    "slug": "apple-airtags",
+    "kind": "gear",
+    "brand": "Apple",
+    "image": "/setup/apple-airtags.webp"
   },
   {
     "name": "Acer KG251Q",
@@ -78,7 +109,11 @@
     "category": "Monitor",
     "categoryColor": "brown",
     "platforms": [],
-    "hideFavicon": false
+    "hideFavicon": false,
+    "slug": "acer-kg251q",
+    "kind": "gear",
+    "brand": "Acer",
+    "image": "/setup/acer-kg251q.webp"
   },
   {
     "name": "AirPods Pro (1st Gen)",
@@ -87,7 +122,11 @@
     "category": "Audio",
     "categoryColor": "pink",
     "platforms": [],
-    "hideFavicon": false
+    "hideFavicon": false,
+    "slug": "airpods-pro-1st-gen",
+    "kind": "gear",
+    "brand": "Apple",
+    "image": "/setup/airpods-pro-1st-gen.webp"
   },
   {
     "name": "ANBERNIC RG40XX V",
@@ -96,7 +135,11 @@
     "category": "Gaming",
     "categoryColor": "purple",
     "platforms": [],
-    "hideFavicon": false
+    "hideFavicon": false,
+    "slug": "anbernic-rg40xx-v",
+    "kind": "gear",
+    "brand": "ANBERNIC",
+    "image": "/setup/anbernic-rg40xx-v.webp"
   },
   {
     "name": "Anker Powercore 5000mAh 22.5W",
@@ -105,7 +148,11 @@
     "category": "Other",
     "categoryColor": "default",
     "platforms": [],
-    "hideFavicon": false
+    "hideFavicon": false,
+    "slug": "anker-powercore-5000mah-22-5w",
+    "kind": "gear",
+    "brand": "Anker",
+    "image": "/setup/anker-powercore-5000mah-22-5w.webp"
   },
   {
     "name": "Antigravity",
@@ -127,7 +174,11 @@
         "color": "orange"
       }
     ],
-    "hideFavicon": false
+    "hideFavicon": false,
+    "slug": "antigravity",
+    "kind": "software",
+    "brand": "Google",
+    "image": "/setup/icons/antigravity.webp"
   },
   {
     "name": "Apple Watch 8",
@@ -136,7 +187,11 @@
     "category": "Wearable",
     "categoryColor": "purple",
     "platforms": [],
-    "hideFavicon": false
+    "hideFavicon": false,
+    "slug": "apple-watch-8",
+    "kind": "gear",
+    "brand": "Apple",
+    "image": "/setup/apple-watch-8.webp"
   },
   {
     "name": "AUKEY PA-TA09 100W Universal Travel Charger",
@@ -145,7 +200,11 @@
     "category": "Other",
     "categoryColor": "default",
     "platforms": [],
-    "hideFavicon": false
+    "hideFavicon": false,
+    "slug": "aukey-pa-ta09-100w-universal-travel-charger",
+    "kind": "gear",
+    "brand": "AUKEY",
+    "image": "/setup/aukey-pa-ta09-100w-universal-travel-charger.webp"
   },
   {
     "name": "Backblaze",
@@ -163,7 +222,11 @@
         "color": "blue"
       }
     ],
-    "hideFavicon": false
+    "hideFavicon": false,
+    "slug": "backblaze",
+    "kind": "software",
+    "brand": "Backblaze",
+    "image": "/setup/icons/backblaze.webp"
   },
   {
     "name": "Bitwarden",
@@ -197,7 +260,11 @@
         "color": "green"
       }
     ],
-    "hideFavicon": false
+    "hideFavicon": false,
+    "slug": "bitwarden",
+    "kind": "software",
+    "brand": "Bitwarden",
+    "image": "/setup/icons/bitwarden.webp"
   },
   {
     "name": "Blip",
@@ -211,7 +278,11 @@
         "color": "blue"
       }
     ],
-    "hideFavicon": false
+    "hideFavicon": false,
+    "slug": "blip",
+    "kind": "software",
+    "brand": "Blip",
+    "image": "/setup/icons/blip.webp"
   },
   {
     "name": "BOIO Smart Power Strip",
@@ -220,7 +291,10 @@
     "category": "Smart Home",
     "categoryColor": "green",
     "platforms": [],
-    "hideFavicon": false
+    "hideFavicon": false,
+    "slug": "boio-smart-power-strip",
+    "kind": "gear",
+    "brand": "BOIO"
   },
   {
     "name": "Cap",
@@ -238,7 +312,11 @@
         "color": "blue"
       }
     ],
-    "hideFavicon": false
+    "hideFavicon": false,
+    "slug": "cap",
+    "kind": "software",
+    "brand": "Cap",
+    "image": "/setup/icons/cap.webp"
   },
   {
     "name": "ccstatusline",
@@ -260,7 +338,10 @@
         "color": "orange"
       }
     ],
-    "hideFavicon": false
+    "hideFavicon": false,
+    "slug": "ccstatusline",
+    "kind": "software",
+    "brand": "ccstatusline"
   },
   {
     "name": "Claude Code",
@@ -282,7 +363,11 @@
         "color": "orange"
       }
     ],
-    "hideFavicon": false
+    "hideFavicon": false,
+    "slug": "claude-code",
+    "kind": "software",
+    "brand": "Anthropic",
+    "image": "/setup/icons/claude-code.webp"
   },
   {
     "name": "Claude Code Router",
@@ -304,7 +389,11 @@
         "color": "orange"
       }
     ],
-    "hideFavicon": false
+    "hideFavicon": false,
+    "slug": "claude-code-router",
+    "kind": "software",
+    "brand": "Claude Code Router",
+    "image": "/setup/icons/claude-code-router.webp"
   },
   {
     "name": "Codex",
@@ -318,7 +407,11 @@
         "color": "blue"
       }
     ],
-    "hideFavicon": false
+    "hideFavicon": false,
+    "slug": "codex",
+    "kind": "software",
+    "brand": "OpenAI",
+    "image": "/setup/icons/codex.webp"
   },
   {
     "name": "DeepWiki",
@@ -332,7 +425,11 @@
         "color": "blue"
       }
     ],
-    "hideFavicon": false
+    "hideFavicon": false,
+    "slug": "deepwiki",
+    "kind": "software",
+    "brand": "DeepWiki",
+    "image": "/setup/icons/deepwiki.webp"
   },
   {
     "name": "Dell S2721DS",
@@ -341,7 +438,11 @@
     "category": "Monitor",
     "categoryColor": "brown",
     "platforms": [],
-    "hideFavicon": false
+    "hideFavicon": false,
+    "slug": "dell-s2721ds",
+    "kind": "gear",
+    "brand": "Dell",
+    "image": "/setup/dell-s2721ds.webp"
   },
   {
     "name": "Dell S2725DSM 27\" QHD Monitor",
@@ -350,7 +451,11 @@
     "category": "Monitor",
     "categoryColor": "brown",
     "platforms": [],
-    "hideFavicon": false
+    "hideFavicon": false,
+    "slug": "dell-s2725dsm-27-qhd-monitor",
+    "kind": "gear",
+    "brand": "Dell",
+    "image": "/setup/dell-s2725dsm-27-qhd-monitor.webp"
   },
   {
     "name": "Desktop Microphone Stand NB03",
@@ -359,7 +464,11 @@
     "category": "Audio",
     "categoryColor": "pink",
     "platforms": [],
-    "hideFavicon": false
+    "hideFavicon": false,
+    "slug": "desktop-microphone-stand-nb03",
+    "kind": "gear",
+    "brand": "BOUGHTNEX",
+    "image": "/setup/desktop-microphone-stand-nb03.webp"
   },
   {
     "name": "Discord",
@@ -393,7 +502,11 @@
         "color": "blue"
       }
     ],
-    "hideFavicon": false
+    "hideFavicon": false,
+    "slug": "discord",
+    "kind": "software",
+    "brand": "Discord",
+    "image": "/setup/icons/discord.webp"
   },
   {
     "name": "DJI Mic 2",
@@ -402,7 +515,11 @@
     "category": "Audio",
     "categoryColor": "pink",
     "platforms": [],
-    "hideFavicon": false
+    "hideFavicon": false,
+    "slug": "dji-mic-2",
+    "kind": "gear",
+    "brand": "DJI",
+    "image": "/setup/dji-mic-2.webp"
   },
   {
     "name": "DJI Osmo Nano Action Camera",
@@ -411,7 +528,11 @@
     "category": "Camera",
     "categoryColor": "default",
     "platforms": [],
-    "hideFavicon": false
+    "hideFavicon": false,
+    "slug": "dji-osmo-nano-action-camera",
+    "kind": "gear",
+    "brand": "DJI",
+    "image": "/setup/dji-osmo-nano-action-camera.webp"
   },
   {
     "name": "DJI Osmo Nano Magnetic Adapter",
@@ -420,7 +541,11 @@
     "category": "Camera",
     "categoryColor": "default",
     "platforms": [],
-    "hideFavicon": false
+    "hideFavicon": false,
+    "slug": "dji-osmo-nano-magnetic-adapter",
+    "kind": "gear",
+    "brand": "DJI",
+    "image": "/setup/dji-osmo-nano-magnetic-adapter.webp"
   },
   {
     "name": "DJI Pocket 3",
@@ -429,7 +554,11 @@
     "category": "Camera",
     "categoryColor": "default",
     "platforms": [],
-    "hideFavicon": false
+    "hideFavicon": false,
+    "slug": "dji-pocket-3",
+    "kind": "gear",
+    "brand": "DJI",
+    "image": "/setup/dji-pocket-3.webp"
   },
   {
     "name": "Do Not Disturb Privacy Sign",
@@ -438,7 +567,9 @@
     "category": "Furniture",
     "categoryColor": "red",
     "platforms": [],
-    "hideFavicon": false
+    "hideFavicon": false,
+    "slug": "do-not-disturb-privacy-sign",
+    "kind": "gear"
   },
   {
     "name": "Ducky One 2 Mini",
@@ -447,7 +578,11 @@
     "category": "Keyboard",
     "categoryColor": "yellow",
     "platforms": [],
-    "hideFavicon": false
+    "hideFavicon": false,
+    "slug": "ducky-one-2-mini",
+    "kind": "gear",
+    "brand": "Ducky",
+    "image": "/setup/ducky-one-2-mini.webp"
   },
   {
     "name": "Ducky One 3",
@@ -456,7 +591,11 @@
     "category": "Keyboard",
     "categoryColor": "yellow",
     "platforms": [],
-    "hideFavicon": false
+    "hideFavicon": false,
+    "slug": "ducky-one-3",
+    "kind": "gear",
+    "brand": "Ducky",
+    "image": "/setup/ducky-one-3.webp"
   },
   {
     "name": "Focusrite Scarlett 2i2",
@@ -465,7 +604,11 @@
     "category": "Audio",
     "categoryColor": "pink",
     "platforms": [],
-    "hideFavicon": false
+    "hideFavicon": false,
+    "slug": "focusrite-scarlett-2i2",
+    "kind": "gear",
+    "brand": "Focusrite",
+    "image": "/setup/focusrite-scarlett-2i2.webp"
   },
   {
     "name": "Fourthwall",
@@ -479,7 +622,11 @@
         "color": "blue"
       }
     ],
-    "hideFavicon": false
+    "hideFavicon": false,
+    "slug": "fourthwall",
+    "kind": "software",
+    "brand": "Fourthwall",
+    "image": "/setup/icons/fourthwall.webp"
   },
   {
     "name": "Fujifilm X-T50",
@@ -488,7 +635,11 @@
     "category": "Camera",
     "categoryColor": "default",
     "platforms": [],
-    "hideFavicon": false
+    "hideFavicon": false,
+    "slug": "fujifilm-x-t50",
+    "kind": "gear",
+    "brand": "FUJIFILM",
+    "image": "/setup/fujifilm-x-t50.webp"
   },
   {
     "name": "Gemini CLI",
@@ -510,7 +661,11 @@
         "color": "orange"
       }
     ],
-    "hideFavicon": false
+    "hideFavicon": false,
+    "slug": "gemini-cli",
+    "kind": "software",
+    "brand": "Google",
+    "image": "/setup/icons/gemini-cli.webp"
   },
   {
     "name": "GitHub",
@@ -540,7 +695,11 @@
         "color": "green"
       }
     ],
-    "hideFavicon": false
+    "hideFavicon": false,
+    "slug": "github",
+    "kind": "software",
+    "brand": "GitHub",
+    "image": "/setup/icons/github.webp"
   },
   {
     "name": "GitHub Copilot",
@@ -566,7 +725,11 @@
         "color": "blue"
       }
     ],
-    "hideFavicon": false
+    "hideFavicon": false,
+    "slug": "github-copilot",
+    "kind": "software",
+    "brand": "GitHub",
+    "image": "/setup/icons/github-copilot.svg"
   },
   {
     "name": "Google Chrome",
@@ -596,7 +759,11 @@
         "color": "green"
       }
     ],
-    "hideFavicon": false
+    "hideFavicon": false,
+    "slug": "google-chrome",
+    "kind": "software",
+    "brand": "Google",
+    "image": "/setup/icons/google-chrome.svg"
   },
   {
     "name": "Google Drive",
@@ -626,7 +793,11 @@
         "color": "blue"
       }
     ],
-    "hideFavicon": false
+    "hideFavicon": false,
+    "slug": "google-drive",
+    "kind": "software",
+    "brand": "Google",
+    "image": "/setup/icons/google-drive.svg"
   },
   {
     "name": "Google Nest Hub",
@@ -635,7 +806,11 @@
     "category": "Smart Home",
     "categoryColor": "green",
     "platforms": [],
-    "hideFavicon": false
+    "hideFavicon": false,
+    "slug": "google-nest-hub",
+    "kind": "gear",
+    "brand": "Google",
+    "image": "/setup/google-nest-hub.webp"
   },
   {
     "name": "Google Nest Mini",
@@ -644,7 +819,11 @@
     "category": "Smart Home",
     "categoryColor": "green",
     "platforms": [],
-    "hideFavicon": false
+    "hideFavicon": false,
+    "slug": "google-nest-mini",
+    "kind": "gear",
+    "brand": "Google",
+    "image": "/setup/google-nest-mini.webp"
   },
   {
     "name": "Handy",
@@ -666,7 +845,11 @@
         "color": "orange"
       }
     ],
-    "hideFavicon": false
+    "hideFavicon": false,
+    "slug": "handy",
+    "kind": "software",
+    "brand": "Handy",
+    "image": "/setup/icons/handy.webp"
   },
   {
     "name": "Helium Browser",
@@ -680,7 +863,11 @@
         "color": "gray"
       }
     ],
-    "hideFavicon": false
+    "hideFavicon": false,
+    "slug": "helium-browser",
+    "kind": "software",
+    "brand": "Helium",
+    "image": "/setup/icons/helium-browser.svg"
   },
   {
     "name": "Hetzner",
@@ -694,7 +881,11 @@
         "color": "blue"
       }
     ],
-    "hideFavicon": false
+    "hideFavicon": false,
+    "slug": "hetzner",
+    "kind": "software",
+    "brand": "Hetzner",
+    "image": "/setup/icons/hetzner.webp"
   },
   {
     "name": "iCloud",
@@ -720,7 +911,11 @@
         "color": "blue"
       }
     ],
-    "hideFavicon": false
+    "hideFavicon": false,
+    "slug": "icloud",
+    "kind": "software",
+    "brand": "Apple",
+    "image": "/setup/icons/icloud.webp"
   },
   {
     "name": "IKEA ALEX & SÄLJAN",
@@ -729,7 +924,11 @@
     "category": "Furniture",
     "categoryColor": "red",
     "platforms": [],
-    "hideFavicon": false
+    "hideFavicon": false,
+    "slug": "ikea-alex-saljan",
+    "kind": "gear",
+    "brand": "IKEA",
+    "image": "/setup/ikea-alex-saljan.webp"
   },
   {
     "name": "iPad Air 4",
@@ -738,7 +937,11 @@
     "category": "Tablet",
     "categoryColor": "orange",
     "platforms": [],
-    "hideFavicon": false
+    "hideFavicon": false,
+    "slug": "ipad-air-4",
+    "kind": "gear",
+    "brand": "Apple",
+    "image": "/setup/ipad-air-4.webp"
   },
   {
     "name": "iPhone 14 Pro Max",
@@ -747,7 +950,11 @@
     "category": "Mobile",
     "categoryColor": "blue",
     "platforms": [],
-    "hideFavicon": false
+    "hideFavicon": false,
+    "slug": "iphone-14-pro-max",
+    "kind": "gear",
+    "brand": "Apple",
+    "image": "/setup/iphone-14-pro-max.webp"
   },
   {
     "name": "JOMO Foldable Treadmill T100S",
@@ -756,7 +963,11 @@
     "category": "Furniture",
     "categoryColor": "red",
     "platforms": [],
-    "hideFavicon": false
+    "hideFavicon": false,
+    "slug": "jomo-foldable-treadmill-t100s",
+    "kind": "gear",
+    "brand": "JOMO",
+    "image": "/setup/jomo-foldable-treadmill-t100s.webp"
   },
   {
     "name": "Kindle Paperwhite",
@@ -765,7 +976,11 @@
     "category": "Reading",
     "categoryColor": "blue",
     "platforms": [],
-    "hideFavicon": false
+    "hideFavicon": false,
+    "slug": "kindle-paperwhite",
+    "kind": "gear",
+    "brand": "Amazon",
+    "image": "/setup/kindle-paperwhite.webp"
   },
   {
     "name": "Lemorele G98 HDMI+USB KVM Switch",
@@ -774,7 +989,11 @@
     "category": "Other",
     "categoryColor": "default",
     "platforms": [],
-    "hideFavicon": false
+    "hideFavicon": false,
+    "slug": "lemorele-g98-hdmi-usb-kvm-switch",
+    "kind": "gear",
+    "brand": "Lemorele",
+    "image": "/setup/lemorele-g98-hdmi-usb-kvm-switch.webp"
   },
   {
     "name": "LinkedIn",
@@ -796,7 +1015,11 @@
         "color": "green"
       }
     ],
-    "hideFavicon": false
+    "hideFavicon": false,
+    "slug": "linkedin",
+    "kind": "software",
+    "brand": "LinkedIn",
+    "image": "/setup/icons/linkedin.webp"
   },
   {
     "name": "LLANO S450 4K Wireless Display Adapter",
@@ -805,7 +1028,10 @@
     "category": "Other",
     "categoryColor": "default",
     "platforms": [],
-    "hideFavicon": false
+    "hideFavicon": false,
+    "slug": "llano-s450-4k-wireless-display-adapter",
+    "kind": "gear",
+    "brand": "llano"
   },
   {
     "name": "LocalSend",
@@ -835,7 +1061,11 @@
         "color": "green"
       }
     ],
-    "hideFavicon": false
+    "hideFavicon": false,
+    "slug": "localsend",
+    "kind": "software",
+    "brand": "LocalSend",
+    "image": "/setup/icons/localsend.webp"
   },
   {
     "name": "Logitech MX Master 3",
@@ -844,7 +1074,11 @@
     "category": "Mouse",
     "categoryColor": "gray",
     "platforms": [],
-    "hideFavicon": false
+    "hideFavicon": false,
+    "slug": "logitech-mx-master-3",
+    "kind": "gear",
+    "brand": "Logitech",
+    "image": "/setup/logitech-mx-master-3.webp"
   },
   {
     "name": "M2 MacBook Air Midnight",
@@ -853,7 +1087,11 @@
     "category": "Computer",
     "categoryColor": "green",
     "platforms": [],
-    "hideFavicon": false
+    "hideFavicon": false,
+    "slug": "m2-macbook-air-midnight",
+    "kind": "gear",
+    "brand": "Apple",
+    "image": "/setup/m2-macbook-air-midnight.webp"
   },
   {
     "name": "Malwarebytes",
@@ -879,7 +1117,11 @@
         "color": "green"
       }
     ],
-    "hideFavicon": false
+    "hideFavicon": false,
+    "slug": "malwarebytes",
+    "kind": "software",
+    "brand": "Malwarebytes",
+    "image": "/setup/icons/malwarebytes.webp"
   },
   {
     "name": "Meld Studio",
@@ -897,7 +1139,11 @@
         "color": "blue"
       }
     ],
-    "hideFavicon": false
+    "hideFavicon": false,
+    "slug": "meld-studio",
+    "kind": "software",
+    "brand": "Meld Studio",
+    "image": "/setup/icons/meld-studio.svg"
   },
   {
     "name": "My Collection",
@@ -906,7 +1152,10 @@
     "category": "Collection",
     "categoryColor": "orange",
     "platforms": [],
-    "hideFavicon": false
+    "hideFavicon": false,
+    "slug": "my-collection",
+    "kind": "software",
+    "brand": "Shopee"
   },
   {
     "name": "Namecheap",
@@ -920,7 +1169,11 @@
         "color": "blue"
       }
     ],
-    "hideFavicon": false
+    "hideFavicon": false,
+    "slug": "namecheap",
+    "kind": "software",
+    "brand": "Namecheap",
+    "image": "/setup/icons/namecheap.webp"
   },
   {
     "name": "Nintendo Switch OLED",
@@ -929,7 +1182,11 @@
     "category": "Gaming",
     "categoryColor": "purple",
     "platforms": [],
-    "hideFavicon": false
+    "hideFavicon": false,
+    "slug": "nintendo-switch-oled",
+    "kind": "gear",
+    "brand": "Nintendo",
+    "image": "/setup/nintendo-switch-oled.webp"
   },
   {
     "name": "Notion",
@@ -959,7 +1216,11 @@
         "color": "blue"
       }
     ],
-    "hideFavicon": false
+    "hideFavicon": false,
+    "slug": "notion",
+    "kind": "software",
+    "brand": "Notion",
+    "image": "/setup/icons/notion.webp"
   },
   {
     "name": "NVIDIA Broadcast",
@@ -973,7 +1234,11 @@
         "color": "blue"
       }
     ],
-    "hideFavicon": false
+    "hideFavicon": false,
+    "slug": "nvidia-broadcast",
+    "kind": "software",
+    "brand": "NVIDIA",
+    "image": "/setup/icons/nvidia-broadcast.webp"
   },
   {
     "name": "OpenCode",
@@ -995,7 +1260,11 @@
         "color": "orange"
       }
     ],
-    "hideFavicon": false
+    "hideFavicon": false,
+    "slug": "opencode",
+    "kind": "software",
+    "brand": "OpenCode",
+    "image": "/setup/icons/opencode.webp"
   },
   {
     "name": "OVH",
@@ -1009,7 +1278,11 @@
         "color": "blue"
       }
     ],
-    "hideFavicon": false
+    "hideFavicon": false,
+    "slug": "ovh",
+    "kind": "software",
+    "brand": "OVHcloud",
+    "image": "/setup/icons/ovh.webp"
   },
   {
     "name": "Parsec",
@@ -1039,7 +1312,11 @@
         "color": "blue"
       }
     ],
-    "hideFavicon": false
+    "hideFavicon": false,
+    "slug": "parsec",
+    "kind": "software",
+    "brand": "Parsec",
+    "image": "/setup/icons/parsec.webp"
   },
   {
     "name": "Powdeom 80CM LED Desk Lamp",
@@ -1048,7 +1325,10 @@
     "category": "Furniture",
     "categoryColor": "red",
     "platforms": [],
-    "hideFavicon": false
+    "hideFavicon": false,
+    "slug": "powdeom-80cm-led-desk-lamp",
+    "kind": "gear",
+    "brand": "Powdeom"
   },
   {
     "name": "Primary Workstation",
@@ -1057,7 +1337,10 @@
     "category": "Computer",
     "categoryColor": "green",
     "platforms": [],
-    "hideFavicon": false
+    "hideFavicon": false,
+    "slug": "primary-workstation",
+    "kind": "gear",
+    "brand": "Aftershock PC"
   },
   {
     "name": "PRISM+ Q43-QE",
@@ -1066,7 +1349,11 @@
     "category": "Monitor",
     "categoryColor": "brown",
     "platforms": [],
-    "hideFavicon": false
+    "hideFavicon": false,
+    "slug": "prism-q43-qe",
+    "kind": "gear",
+    "brand": "PRISM+",
+    "image": "/setup/prism-q43-qe.webp"
   },
   {
     "name": "Raycast",
@@ -1080,7 +1367,11 @@
         "color": "gray"
       }
     ],
-    "hideFavicon": false
+    "hideFavicon": false,
+    "slug": "raycast",
+    "kind": "software",
+    "brand": "Raycast",
+    "image": "/setup/icons/raycast.webp"
   },
   {
     "name": "Samsung Galaxy Watch 4",
@@ -1089,7 +1380,11 @@
     "category": "Wearable",
     "categoryColor": "purple",
     "platforms": [],
-    "hideFavicon": false
+    "hideFavicon": false,
+    "slug": "samsung-galaxy-watch-4",
+    "kind": "gear",
+    "brand": "Samsung",
+    "image": "/setup/samsung-galaxy-watch-4.webp"
   },
   {
     "name": "Samsung S22+",
@@ -1098,7 +1393,11 @@
     "category": "Mobile",
     "categoryColor": "blue",
     "platforms": [],
-    "hideFavicon": false
+    "hideFavicon": false,
+    "slug": "samsung-s22",
+    "kind": "gear",
+    "brand": "Samsung",
+    "image": "/setup/samsung-s22.webp"
   },
   {
     "name": "Secondary Workstation",
@@ -1107,7 +1406,10 @@
     "category": "Computer",
     "categoryColor": "green",
     "platforms": [],
-    "hideFavicon": false
+    "hideFavicon": false,
+    "slug": "secondary-workstation",
+    "kind": "gear",
+    "brand": "Aftershock PC"
   },
   {
     "name": "Selens Studio Lighting Softbox Kit",
@@ -1116,7 +1418,10 @@
     "category": "Camera",
     "categoryColor": "default",
     "platforms": [],
-    "hideFavicon": false
+    "hideFavicon": false,
+    "slug": "selens-studio-lighting-softbox-kit",
+    "kind": "gear",
+    "brand": "Selens"
   },
   {
     "name": "Shopee",
@@ -1138,7 +1443,11 @@
         "color": "green"
       }
     ],
-    "hideFavicon": false
+    "hideFavicon": false,
+    "slug": "shopee",
+    "kind": "software",
+    "brand": "Shopee",
+    "image": "/setup/icons/shopee.webp"
   },
   {
     "name": "Shure SM7B",
@@ -1147,7 +1456,11 @@
     "category": "Audio",
     "categoryColor": "pink",
     "platforms": [],
-    "hideFavicon": false
+    "hideFavicon": false,
+    "slug": "shure-sm7b",
+    "kind": "gear",
+    "brand": "Shure",
+    "image": "/setup/shure-sm7b.webp"
   },
   {
     "name": "Sigma 18-50mm F2.8 DC DN Contemporary",
@@ -1156,7 +1469,11 @@
     "category": "Camera",
     "categoryColor": "default",
     "platforms": [],
-    "hideFavicon": false
+    "hideFavicon": false,
+    "slug": "sigma-18-50mm-f2-8-dc-dn-contemporary",
+    "kind": "gear",
+    "brand": "SIGMA",
+    "image": "/setup/sigma-18-50mm-f2-8-dc-dn-contemporary.webp"
   },
   {
     "name": "Sony WH-1000XM5",
@@ -1165,7 +1482,11 @@
     "category": "Audio",
     "categoryColor": "pink",
     "platforms": [],
-    "hideFavicon": false
+    "hideFavicon": false,
+    "slug": "sony-wh-1000xm5",
+    "kind": "gear",
+    "brand": "Sony",
+    "image": "/setup/sony-wh-1000xm5.webp"
   },
   {
     "name": "Spaceship",
@@ -1179,7 +1500,11 @@
         "color": "blue"
       }
     ],
-    "hideFavicon": false
+    "hideFavicon": false,
+    "slug": "spaceship",
+    "kind": "software",
+    "brand": "Spaceship",
+    "image": "/setup/icons/spaceship.webp"
   },
   {
     "name": "Spotify",
@@ -1213,7 +1538,11 @@
         "color": "blue"
       }
     ],
-    "hideFavicon": false
+    "hideFavicon": false,
+    "slug": "spotify",
+    "kind": "software",
+    "brand": "Spotify",
+    "image": "/setup/icons/spotify.webp"
   },
   {
     "name": "Tailscale",
@@ -1243,7 +1572,11 @@
         "color": "green"
       }
     ],
-    "hideFavicon": false
+    "hideFavicon": false,
+    "slug": "tailscale",
+    "kind": "software",
+    "brand": "Tailscale",
+    "image": "/setup/icons/tailscale.webp"
   },
   {
     "name": "Telegram",
@@ -1277,7 +1610,11 @@
         "color": "blue"
       }
     ],
-    "hideFavicon": false
+    "hideFavicon": false,
+    "slug": "telegram",
+    "kind": "software",
+    "brand": "Telegram",
+    "image": "/setup/icons/telegram.webp"
   },
   {
     "name": "Threads",
@@ -1299,7 +1636,11 @@
         "color": "green"
       }
     ],
-    "hideFavicon": false
+    "hideFavicon": false,
+    "slug": "threads",
+    "kind": "software",
+    "brand": "Threads",
+    "image": "/setup/icons/threads.webp"
   },
   {
     "name": "uBlock Origin",
@@ -1313,7 +1654,11 @@
         "color": "blue"
       }
     ],
-    "hideFavicon": false
+    "hideFavicon": false,
+    "slug": "ublock-origin",
+    "kind": "software",
+    "brand": "uBlock Origin",
+    "image": "/setup/icons/ublock-origin.svg"
   },
   {
     "name": "UGREEN 65W GaN Desktop Charger",
@@ -1322,7 +1667,10 @@
     "category": "Other",
     "categoryColor": "default",
     "platforms": [],
-    "hideFavicon": false
+    "hideFavicon": false,
+    "slug": "ugreen-65w-gan-desktop-charger",
+    "kind": "gear",
+    "brand": "UGREEN"
   },
   {
     "name": "Ulanzi D200H Stream Deck Controller",
@@ -1331,7 +1679,11 @@
     "category": "Other",
     "categoryColor": "default",
     "platforms": [],
-    "hideFavicon": false
+    "hideFavicon": false,
+    "slug": "ulanzi-d200h-stream-deck-controller",
+    "kind": "gear",
+    "brand": "Ulanzi",
+    "image": "/setup/ulanzi-d200h-stream-deck-controller.webp"
   },
   {
     "name": "ULTi Mic Boom Arm",
@@ -1340,7 +1692,11 @@
     "category": "Audio",
     "categoryColor": "pink",
     "platforms": [],
-    "hideFavicon": false
+    "hideFavicon": false,
+    "slug": "ulti-mic-boom-arm",
+    "kind": "gear",
+    "brand": "ULTI",
+    "image": "/setup/ulti-mic-boom-arm.webp"
   },
   {
     "name": "Vention 100W GaN Charger",
@@ -1349,7 +1705,11 @@
     "category": "Other",
     "categoryColor": "default",
     "platforms": [],
-    "hideFavicon": false
+    "hideFavicon": false,
+    "slug": "vention-100w-gan-charger",
+    "kind": "gear",
+    "brand": "Vention",
+    "image": "/setup/vention-100w-gan-charger.webp"
   },
   {
     "name": "Vibe Kanban",
@@ -1371,7 +1731,11 @@
         "color": "orange"
       }
     ],
-    "hideFavicon": false
+    "hideFavicon": false,
+    "slug": "vibe-kanban",
+    "kind": "software",
+    "brand": "Vibe Kanban",
+    "image": "/setup/icons/vibe-kanban.webp"
   },
   {
     "name": "Visual Studio 2026",
@@ -1385,7 +1749,11 @@
         "color": "blue"
       }
     ],
-    "hideFavicon": false
+    "hideFavicon": false,
+    "slug": "visual-studio-2026",
+    "kind": "software",
+    "brand": "Microsoft",
+    "image": "/setup/icons/visual-studio-2026.webp"
   },
   {
     "name": "Visual Studio Code",
@@ -1411,7 +1779,11 @@
         "color": "blue"
       }
     ],
-    "hideFavicon": false
+    "hideFavicon": false,
+    "slug": "visual-studio-code",
+    "kind": "software",
+    "brand": "Microsoft",
+    "image": "/setup/icons/visual-studio-code.webp"
   },
   {
     "name": "Wacom One Pen Tablet",
@@ -1420,7 +1792,10 @@
     "category": "Tablet",
     "categoryColor": "orange",
     "platforms": [],
-    "hideFavicon": false
+    "hideFavicon": false,
+    "slug": "wacom-one-pen-tablet",
+    "kind": "gear",
+    "brand": "Wacom"
   },
   {
     "name": "Wallpaper Engine",
@@ -1438,7 +1813,11 @@
         "color": "green"
       }
     ],
-    "hideFavicon": false
+    "hideFavicon": false,
+    "slug": "wallpaper-engine",
+    "kind": "software",
+    "brand": "Wallpaper Engine",
+    "image": "/setup/icons/wallpaper-engine.svg"
   },
   {
     "name": "Warp",
@@ -1456,7 +1835,11 @@
         "color": "orange"
       }
     ],
-    "hideFavicon": false
+    "hideFavicon": false,
+    "slug": "warp",
+    "kind": "software",
+    "brand": "Warp",
+    "image": "/setup/icons/warp.webp"
   },
   {
     "name": "WhatsApp",
@@ -1486,7 +1869,11 @@
         "color": "blue"
       }
     ],
-    "hideFavicon": false
+    "hideFavicon": false,
+    "slug": "whatsapp",
+    "kind": "software",
+    "brand": "WhatsApp",
+    "image": "/setup/icons/whatsapp.webp"
   },
   {
     "name": "WinSCP",
@@ -1500,7 +1887,11 @@
         "color": "blue"
       }
     ],
-    "hideFavicon": false
+    "hideFavicon": false,
+    "slug": "winscp",
+    "kind": "software",
+    "brand": "WinSCP",
+    "image": "/setup/icons/winscp.webp"
   },
   {
     "name": "X",
@@ -1522,7 +1913,11 @@
         "color": "green"
       }
     ],
-    "hideFavicon": false
+    "hideFavicon": false,
+    "slug": "x",
+    "kind": "software",
+    "brand": "X",
+    "image": "/setup/icons/x.webp"
   },
   {
     "name": "Xiaomi Air Purifier 3H",
@@ -1531,7 +1926,11 @@
     "category": "Smart Home",
     "categoryColor": "green",
     "platforms": [],
-    "hideFavicon": false
+    "hideFavicon": false,
+    "slug": "xiaomi-air-purifier-3h",
+    "kind": "gear",
+    "brand": "Xiaomi",
+    "image": "/setup/xiaomi-air-purifier-3h.webp"
   },
   {
     "name": "Xiaomi Mijia Portable Vacuum Cleaner",
@@ -1540,7 +1939,11 @@
     "category": "Smart Home",
     "categoryColor": "green",
     "platforms": [],
-    "hideFavicon": false
+    "hideFavicon": false,
+    "slug": "xiaomi-mijia-portable-vacuum-cleaner",
+    "kind": "gear",
+    "brand": "Xiaomi",
+    "image": "/setup/xiaomi-mijia-portable-vacuum-cleaner.webp"
   },
   {
     "name": "YouTube",
@@ -1562,7 +1965,11 @@
         "color": "green"
       }
     ],
-    "hideFavicon": false
+    "hideFavicon": false,
+    "slug": "youtube",
+    "kind": "software",
+    "brand": "YouTube",
+    "image": "/setup/icons/youtube.webp"
   },
   {
     "name": "Yunzii AL75",
@@ -1571,7 +1978,11 @@
     "category": "Keyboard",
     "categoryColor": "yellow",
     "platforms": [],
-    "hideFavicon": false
+    "hideFavicon": false,
+    "slug": "yunzii-al75",
+    "kind": "gear",
+    "brand": "YUNZII",
+    "image": "/setup/yunzii-al75.webp"
   },
   {
     "name": "Zen Browser",
@@ -1593,6 +2004,10 @@
         "color": "orange"
       }
     ],
-    "hideFavicon": false
+    "hideFavicon": false,
+    "slug": "zen-browser",
+    "kind": "software",
+    "brand": "Zen Browser",
+    "image": "/setup/icons/zen-browser.svg"
   }
 ]
