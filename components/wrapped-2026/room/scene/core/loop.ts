@@ -10,6 +10,14 @@ import type { Core } from "./context";
     motion is turned off */
 export type Ease = (rate: number) => number;
 
+/** The gap between frames of the miniature at rest on the page */
+const MINI_MS = 30;
+/** Frames averaged before deciding the device is struggling */
+const ADAPT_FRAMES = 90;
+/** Slower than this on average (under about 22 frames a second), and the
+    room draws at a lower pixel ratio, never below 1 */
+const SLOW_FRAME_MS = 45;
+
 /** The loop: everything that moves each frame, and the frame itself */
 export function createLoop(
   c: Core
@@ -53,6 +61,8 @@ export function createLoop(
   /* ---------- The loop ---------- */
 
   let last = 0;
+  let slowSum = 0;
+  let slowCount = 0;
   let dirty = true;
   let snowAt = 0;
   const projected = new Vector3();
@@ -242,10 +252,36 @@ export function createLoop(
     renderer.render(scene, camera);
   };
 
+  /** A device that keeps missing frames draws fewer pixels instead */
+  const adapt = (ms: number) => {
+    // One long hitch (a model loading) is not a slow device
+    slowSum += Math.min(ms, 250);
+    slowCount += 1;
+    if (slowCount < ADAPT_FRAMES) {
+      return;
+    }
+    const average = slowSum / slowCount;
+    slowSum = 0;
+    slowCount = 0;
+    const ratio = renderer.getPixelRatio();
+    if (average > SLOW_FRAME_MS && ratio > 1) {
+      renderer.setPixelRatio(Math.max(1, ratio - 0.25));
+    }
+  };
+
   const loop = (now: number) => {
     st.raf = 0;
     if (st.dead || st.asleep) {
       return;
+    }
+    // The miniature resting on the page moves slowly: about 30 frames a
+    // second look the same and cost half as much
+    if (mini && !still && st.pose.t === 0 && last && now - last < MINI_MS) {
+      st.raf = requestAnimationFrame(loop);
+      return;
+    }
+    if (last && !still) {
+      adapt(now - last);
     }
     const dt = Math.min(0.05, last ? (now - last) / 1000 : 0.016);
     last = now;
