@@ -9,6 +9,7 @@ import {
 import { ball, box, cyl, INK, oklch, shape, type V3 } from "../kit";
 import { softBox } from "../soft";
 import { C, type Kit, TURN } from "./base";
+import { DESK_RISE, liftingDesk } from "./desk-lift";
 import { top } from "./toys";
 import { spun } from "./util";
 
@@ -17,7 +18,8 @@ import { spun } from "./util";
 
 /* The two Xpanse standing desks, Maple Pro: a warm brown top on a black
    electric frame. Two T legs, a beam between them at the back, and the
-   height keypad under the front edge on the right. */
+   height keypad under the front edge on the right. A press runs the top up
+   to standing height, and the next brings it down (desk-lift.ts). */
 export function standingDesk(
   k: Kit,
   id: string,
@@ -26,26 +28,37 @@ export function standingDesk(
   legs: [number, number]
 ) {
   const { root } = k;
-  box(top(k, id, root, size, at), C.wood, size, [0, 0, 0], {
+  const { ride, press } = liftingDesk(k, id, size, at);
+  box(top(k, id, root, size, at, undefined, press), C.wood, size, [0, 0, 0], {
     corner: 0.08,
     r: 0.012,
   });
   const under = at[1];
   const back = at[2] - size[2] / 2;
   const front = at[2] + size[2] / 2;
+  // Each leg telescopes: the wide outer column stands on its foot, and the
+  // slimmer inner one slides up out of it with the top, still well inside
+  // it at full height
+  const outer = 0.46;
+  const inner = under + DESK_RISE - outer + 0.05;
   for (const x of legs) {
-    box(root, C.black, [0.1, under, 0.08], [x, 0, at[2] - 0.03]);
+    const z = at[2] - 0.03;
+    box(root, C.black, [0.1, outer, 0.08], [x, 0, z]);
+    box(root, C.coal, [0.106, 0.014, 0.086], [x, outer - 0.014, z], {
+      r: 0.004,
+    });
+    box(ride, C.black, [0.078, inner, 0.06], [x, under - inner, z]);
     box(root, C.black, [0.1, 0.03, size[2] - 0.1], [x, 0, at[2]]);
-    box(root, C.black, [0.1, 0.03, size[2] - 0.12], [x, under - 0.03, at[2]]);
+    box(ride, C.black, [0.1, 0.03, size[2] - 0.12], [x, under - 0.03, at[2]]);
   }
   box(
-    root,
+    ride,
     C.black,
     [legs[1] - legs[0], 0.045, 0.045],
     [(legs[0] + legs[1]) / 2, under - 0.1, back + 0.06]
   );
   box(
-    root,
+    ride,
     C.black,
     [0.1, 0.024, 0.045],
     [legs[1] - 0.18, under - 0.024, front - 0.05],
@@ -53,7 +66,7 @@ export function standingDesk(
       r: 0.008,
     }
   );
-  ball(root, INK.cyan, 0.004, [legs[1] - 0.16, under - 0.012, front - 0.026], {
+  ball(ride, INK.cyan, 0.004, [legs[1] - 0.16, under - 0.012, front - 0.026], {
     glow: true,
   });
 }

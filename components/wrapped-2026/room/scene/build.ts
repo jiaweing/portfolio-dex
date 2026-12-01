@@ -9,6 +9,7 @@ import {
 } from "./builders/base";
 import { buildBed } from "./builders/bed";
 import { buildBossChair, buildSupplyCrate } from "./builders/chair-and-crate";
+import { liftDesks } from "./builders/desk-lift";
 import { buildDoorWall } from "./builders/door-wall";
 import { buildDrawersAndTheFan } from "./builders/drawers";
 import { buildDeskEnd, buildWardrobe } from "./builders/far-corner";
@@ -155,6 +156,8 @@ export function buildRoom(
   buildSupplyCrate(k);
   buildSecrets(k);
   decorate?.(k);
+  // What is fixed to the standing desks rides with their tops
+  liftDesks(k);
 
   weld(root, mats);
 
