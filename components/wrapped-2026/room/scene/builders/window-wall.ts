@@ -85,6 +85,12 @@ export function buildWindowWall(k: Kit) {
   /** A live event may hold them open or shut for a while, whatever was chosen */
   let held: boolean | null = null;
   let drawn = open ? 1 : 0;
+  /** Tells the room's light where they are heading: shut, they keep the
+      outside out but for a sliver through the gap (core/light.ts) */
+  const tell = () => {
+    k.power.open = held ?? open;
+  };
+  tell();
   const hang = () => {
     left.scale.x = lerp(1, tightL, drawn);
     right.scale.x = lerp(1, tightR, drawn);
@@ -115,6 +121,7 @@ export function buildWindowWall(k: Kit) {
     dur: 0.4,
     tap: () => {
       open = !open;
+      tell();
       saveItem(STORE_CURTAINS, open ? "open" : "shut");
     },
     cue: () => (open ? "curtainsOpen" : "curtainsShut"),
@@ -167,6 +174,7 @@ export function buildWindowWall(k: Kit) {
     glass,
     holdCurtains: (value: boolean | null) => {
       held = value;
+      tell();
     },
   };
 }

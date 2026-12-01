@@ -14,6 +14,7 @@ import { buildDrawersAndTheFan } from "./builders/drawers";
 import { buildDeskEnd, buildWardrobe } from "./builders/far-corner";
 import { buildFootOfTheBed } from "./builders/foot-of-bed";
 import { buildHighShelfAndItsTrophies } from "./builders/high-shelf";
+import { buildLightSwitch } from "./builders/light-switch";
 import { buildFloorLight, buildScreenGlow } from "./builders/lights";
 import { buildMainDesk } from "./builders/main-desk";
 import { buildOnTheMalm } from "./builders/on-the-malm";
@@ -23,6 +24,7 @@ import { buildShell } from "./builders/shell";
 import { dice, group, plain } from "./builders/util";
 import { buildWindowWall } from "./builders/window-wall";
 import { foilSlice, type Mats, weld } from "./kit";
+import { createPower } from "./power";
 import type { Screens } from "./screens";
 import { buildSecrets } from "./secrets";
 import { createHub } from "./secrets/hub";
@@ -57,6 +59,7 @@ export function buildRoom(
   const marked = new Set<string>();
   const rand = dice(2026);
   const secrets = createHub(had);
+  const power = createPower();
 
   const wall = (id: WallId, nx: number, nz: number): Wall => ({
     id,
@@ -128,6 +131,7 @@ export function buildRoom(
     foil,
     actors,
     secrets,
+    power,
     add,
   };
   buildShell(k);
@@ -146,6 +150,7 @@ export function buildRoom(
   buildFootOfTheBed(k);
   buildOnTheMalm(k);
   buildDoorWall(k);
+  buildLightSwitch(k);
   buildBossChair(k);
   buildSupplyCrate(k);
   buildSecrets(k);
@@ -176,6 +181,7 @@ export function buildRoom(
     glass,
     holdCurtains,
     secrets,
+    power,
     /** Things that move without being asked */
     idle: (time: number, dt: number) => {
       for (const fn of idles) {

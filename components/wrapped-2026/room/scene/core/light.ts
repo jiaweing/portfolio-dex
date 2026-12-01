@@ -9,6 +9,7 @@ import { skyPhase } from "../../season";
 import { ROOM } from "../builders/base";
 import { FOIL_SPEED, foilAt, oklch } from "../kit";
 import type { Core } from "./context";
+import { switchedLight } from "./switched";
 
 /** Day and night: the sky light, the sun, and the two lamps */
 export function createLight(
@@ -57,6 +58,8 @@ export function createLight(
     strip: 2.4,
     desk: 2.2,
   };
+  // The switch by the door and the curtains, laid over the numbers above
+  const switched = switchedLight({ hemi, sun, strip, desk }, room.power, DAY);
   let skyAt = 0;
   const applyLight = (time: number) => {
     hemi.color.copy(DAY.sky).lerp(NIGHT.sky, st.night);
@@ -81,6 +84,7 @@ export function createLight(
       glass.map = want;
       glass.needsUpdate = true;
     }
+    switched(time, st.sky);
   };
 
   return { hemi, sun, strip, desk, applyLight };

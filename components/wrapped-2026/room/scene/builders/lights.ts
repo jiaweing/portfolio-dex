@@ -75,7 +75,8 @@ export function buildFloorLight(k: Kit) {
   box(stick, C.black, [0.05, 0.02, 0.05], [0, 0.07 + tall, 0], {
     r: 0.008,
   });
-  // Switched off, the bar goes dark and its light leaves the walls
+  // Switched off, the bar goes dark and its light leaves the walls. So it
+  // does with the room's lights off at the switch by the door.
   const unlit = group(stick, [0, 0, 0], true);
   box(unlit, C.coal, [0.045, tall, 0.045], [0, 0.07, 0], { r: 0.02 });
   unlit.visible = false;
@@ -90,8 +91,6 @@ export function buildFloorLight(k: Kit) {
     dur: 0.3,
     tap: () => {
       lampOn = !lampOn;
-      bar.visible = lampOn;
-      unlit.visible = !lampOn;
     },
     cue: () => (lampOn ? "lampOn" : "lampOff"),
   });
@@ -128,8 +127,10 @@ export function buildFloorLight(k: Kit) {
     },
   ];
   idles.push((time, dt) => {
-    const want = lampOn ? 1 : 0;
-    lit = approach(lit, want, dt, 9);
+    const on = lampOn && k.power.on;
+    bar.visible = on;
+    unlit.visible = !on;
+    lit = approach(lit, on ? 1 : 0, dt, 9);
     const glow = (0.78 + 0.22 * breathe(time, 0.9)) * lit;
     for (const w of washes) {
       // The same travel as the foil on the bar, a step behind each other

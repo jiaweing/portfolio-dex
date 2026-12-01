@@ -45,6 +45,7 @@ const TOYS: Record<string, string> = {
   pillow: "The pillow",
   frame: "The little frame",
   door: "The door",
+  lightSwitch: "The light switch",
   cupboard: "The ALEX cupboard",
   alex: "The ALEX drawers",
   alexBed: "The ALEX by the bed",
