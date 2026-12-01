@@ -6,7 +6,8 @@ import { Wrapped2026View } from "./wrapped-2026-view";
 
 export const metadata = wrappedMetadata();
 
-export const revalidate = 86_400;
+// Hourly, so the live Plausible visitor numbers show soon after a deploy.
+export const revalidate = 3600;
 
 export default function Wrapped2026Page() {
   return <Wrapped2026View />;

@@ -1,4 +1,5 @@
 import { unstable_cache } from "next/cache";
+import { getBlogPosts } from "@/lib/content";
 import { MONTH_NAMES } from "@/lib/format";
 
 /* Visitor numbers for jiaweing.com, from the self-hosted Plausible at
@@ -53,7 +54,7 @@ const BASE = (process.env.PLAUSIBLE_API_URL || "https://data.amajor.ai").replace
   ""
 );
 const SITE_ID = process.env.PLAUSIBLE_SITE_ID || "jiaweing.com";
-const RANGE = "12mo";
+const RANGE = "last-12-months";
 const REVALIDATE_SECONDS = 3600;
 const TIMEOUT_MS = 8000;
 
@@ -87,7 +88,7 @@ async function query(c: Creds, body: object): Promise<Row[]> {
       "CF-Access-Client-Secret": c.secret,
       "Content-Type": "application/json",
     },
-    body: JSON.stringify({ site_id: SITE_ID, date_range: RANGE, ...body }),
+    body: JSON.stringify({ site_id: SITE_ID, date_range: lastYear(), ...body }),
     redirect: "manual",
     cache: "no-store",
     signal: AbortSignal.timeout(TIMEOUT_MS),
@@ -104,6 +105,31 @@ async function query(c: Creds, body: object): Promise<Row[]> {
 }
 
 const num = (v: unknown) => (typeof v === "number" && v >= 0 ? v : 0);
+
+/** The last 12 months up to today, as Plausible dates. Plausible's own
+    "12mo" can mean the calendar year, so the range is spelled out. */
+function lastYear(): [string, string] {
+  const to = new Date();
+  const from = new Date(to);
+  from.setUTCFullYear(from.getUTCFullYear() - 1);
+  from.setUTCDate(from.getUTCDate() + 1);
+  const iso = (d: Date) => d.toISOString().slice(0, 10);
+  return [iso(from), iso(to)];
+}
+
+const BLOG_PATH = /^\/blog\/[a-z0-9-]+$/;
+
+/** The most read post, only when it is a real post on this site. Anyone can
+    send fake pageviews to Plausible, so a made up path (such as
+    "//evil.com/blog/x") must never become a link. */
+async function realPost(path: string) {
+  if (!BLOG_PATH.test(path)) {
+    return null;
+  }
+  const slug = path.slice("/blog/".length);
+  const posts = await getBlogPosts();
+  return posts.find((p) => p.slug === slug) ?? null;
+}
 
 /** "2026-07-01" as "July 2026" */
 function monthLabel(date: string) {
@@ -145,7 +171,14 @@ async function readLive(c: Creds): Promise<SiteStats> {
   }
   const month = months[0];
   const post = posts[0];
-  const path = post?.dimensions[0] ?? "";
+  const real = await realPost(post?.dimensions[0] ?? "");
+  const topPost = real
+    ? {
+        path: `/blog/${real.slug}`,
+        title: real.title,
+        visitors: num(post?.metrics[0]),
+      }
+    : SAVED_SITE_STATS.topPost;
   return {
     label: `last 12 months, as of ${today()}`,
     live: true,
@@ -158,14 +191,7 @@ async function readLive(c: Creds): Promise<SiteStats> {
       visitors: num(month?.metrics[0]),
     },
     google: num(sources[0]?.metrics[0]),
-    topPost: {
-      path,
-      title:
-        path === SAVED_SITE_STATS.topPost.path
-          ? SAVED_SITE_STATS.topPost.title
-          : undefined,
-      visitors: num(post?.metrics[0]),
-    },
+    topPost,
   };
 }
 

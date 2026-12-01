@@ -13,6 +13,10 @@ import { PhotoGallery } from "@/components/ui/gallery";
 import { getBlogPosts, getProjects } from "@/lib/content";
 import { generateMetadata } from "@/lib/metadata";
 
+// Rebuilt hourly so the Plausible visitor numbers go live within an hour of
+// a deploy (the keys only exist at runtime, not at build time).
+export const revalidate = 3600;
+
 export const metadata = generateMetadata({
   title: "a founder, designer & engineer",
   description:
