@@ -18,7 +18,8 @@ import { roomItems } from "./items";
 import { livePick } from "./live";
 import type { Arrival } from "./mini-bridge";
 import { Card, Done } from "./mode/card";
-import { LiveAsk, LiveCover, ToastNote } from "./mode/live-ui";
+import { LiveAsk } from "./mode/live-ask";
+import { LiveCover, ToastNote } from "./mode/live-ui";
 import { Meter } from "./mode/meter";
 import { Hint, Standby, Tray } from "./mode/panels";
 import {
@@ -35,6 +36,7 @@ import type { LiveNow, Status, Toast } from "./mode/types";
 import { useCardInsets } from "./mode/use-card-insets";
 import { useEscape } from "./mode/use-escape";
 import { useLiveEvents } from "./mode/use-live-events";
+import { useLiveLock } from "./mode/use-live-lock";
 import { useRoomScene } from "./mode/use-room-scene";
 import { useSecrets } from "./mode/use-secrets";
 import type { RoomHandle } from "./scene/core/types";
@@ -199,6 +201,17 @@ export function RoomMode({
     leaving,
   });
 
+  const lock = useLiveLock({
+    found: found.length,
+    total: items.length,
+    figures: figures.length,
+    secrets: secrets.length,
+    ready: status === "ready",
+    quiet: Boolean(toast) || Boolean(live) || leaving,
+    audio,
+    setToast,
+  });
+
   useRoomScene({
     data,
     canvas,
@@ -247,15 +260,16 @@ export function RoomMode({
     handle.current?.select(null);
   }, []);
 
-  /** The visitor asks for one: any card goes away first, and neither the
-      day's rest nor the once a visit rule applies to being asked */
+  /** The visitor asks for one, which takes having found everything: any
+      card goes away first, and neither the day's rest nor the once a visit
+      rule applies to being asked */
   const askLive = useCallback(() => {
-    if (liveRef.current) {
+    if (liveRef.current || !lock.unlocked) {
       return;
     }
     putBack();
     playLive(livePick(), true);
-  }, [putBack, playLive]);
+  }, [putBack, playLive, lock.unlocked]);
 
   const stepBack = selected ? putBack : onClose;
   useEscape(live ? skipLive : stepBack);
@@ -339,7 +353,12 @@ export function RoomMode({
       </header>
 
       {status === "ready" && !(done && !current) ? (
-        <LiveAsk onAsk={askLive} />
+        <LiveAsk
+          onAsk={askLive}
+          parts={lock.parts}
+          progress={lock.progress}
+          unlocked={lock.unlocked}
+        />
       ) : null}
 
       <Standby items={items} quiet={arrival === "mini"} status={status} />

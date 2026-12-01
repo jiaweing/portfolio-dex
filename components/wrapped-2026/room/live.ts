@@ -1,9 +1,10 @@
 /* The room's live events: a one-off set piece for a visitor who leaves the
-   room open long enough, or who presses "Make something happen". Each one is
-   loud on purpose: a countdown, hard camera cuts, things blowing up, and the
-   room back in one piece at the end. This file holds what the interface and
-   the scene share: the events by name, what the cards say, what is called
-   out and heard as one plays, and when one may happen.
+   room open long enough, or who has found everything in the room and presses
+   "Make something happen". Each one is loud on purpose: a countdown, hard
+   camera cuts, things blowing up, and the room back in one piece at the end.
+   This file holds what the interface and the scene share: the events by
+   name, what the cards say, what is called out and heard as one plays, and
+   when one may happen.
    No three.js in here, so the interface can use it before the scene loads. */
 
 import { loadItem, loadList, saveItem, saveList } from "@/lib/storage";
