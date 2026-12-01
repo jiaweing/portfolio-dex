@@ -8,6 +8,7 @@ import type {
 } from "three";
 import { DEG } from "@/lib/math";
 import { type Mats, oklch, type V3 } from "../kit";
+import type { Power } from "../power";
 import type { Screens } from "../screens";
 import type { Hub } from "../secrets/hub";
 import type { Cue } from "../sound/types";
@@ -113,6 +114,8 @@ export interface Kit {
   refs: { bigPlush?: Group; monitor?: Group; door?: Group; plant?: Group };
   /** Where the room's secrets listen, and say they are out */
   secrets: Hub;
+  /** The light switch by the door, and how far the curtains let light in */
+  power: Power;
   mats: Mats;
   screens: Screens;
   logos: Logos;

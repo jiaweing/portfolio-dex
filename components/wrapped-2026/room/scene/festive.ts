@@ -19,7 +19,8 @@ import { ALEX_TOP } from "./builders/cabinets";
 import { toy } from "./builders/toys";
 import { group, spun } from "./builders/util";
 import { ball, box, cyl, INK, INK_LIST, oklch, shape, type V3 } from "./kit";
-import { arc } from "./motion";
+import { approach, arc } from "./motion";
+import { UNLIT } from "./power";
 import { traced } from "./soft";
 
 /* December in the room. A tree with presents by the door-side wall, fairy
@@ -37,7 +38,8 @@ const X = {
 /** The colours the lamps come in */
 const LAMPS = [INK.amber, INK.pink, INK.cyan, INK.lime, X.red];
 
-type Glow = (time: number, rate?: number) => void;
+/** `lit` runs 0 to 1: at 0 the switch by the door has them off */
+type Glow = (time: number, rate?: number, lit?: number) => void;
 
 /** Small lamps that take turns to glow. Three draw calls, however many. */
 function lamps(parent: Object3D, spots: V3[], r: number): Glow {
@@ -61,11 +63,10 @@ function lamps(parent: Object3D, spots: V3[], r: number): Glow {
     parent.add(mesh);
     return paint;
   });
-  return (time, rate = 1) => {
+  return (time, rate = 1, lit = 1) => {
     paints.forEach((paint, i) => {
-      paint.color.setScalar(
-        0.66 + 0.34 * Math.sin(time * 2.2 * rate + i * 2.1)
-      );
+      const on = 0.66 + 0.34 * Math.sin(time * 2.2 * rate + i * 2.1);
+      paint.color.setScalar(lerp(UNLIT, on, lit));
     });
   };
 }
@@ -203,9 +204,11 @@ function buildTree(k: Kit) {
   present(tree, [0.4, 0.17, -0.15], [0.12, 0.09, 0.12], INK.lime, X.red, -0.2);
 
   let rush = 1;
+  let lit = 1;
   idles.push((time, dt) => {
     rush += (1 - rush) * Math.min(1, dt * 1.2);
-    glow(time, rush);
+    lit = approach(lit, k.power.on ? 1 : 0, dt, 9);
+    glow(time, rush, lit);
     star.rotation.y += dt * 0.7 * rush;
   });
   add("tree", tree, {
@@ -236,9 +239,11 @@ function buildLights(k: Kit) {
     const glow = strand(run, from, to, loops, sag, perLoop);
     // A press sets them racing, and they settle again
     let rush = 1;
+    let lit = 1;
     k.idles.push((time, dt) => {
       rush += (1 - rush) * Math.min(1, dt * 1.2);
-      glow(time + i * 0.7, rush);
+      lit = approach(lit, k.power.on ? 1 : 0, dt, 9);
+      glow(time + i * 0.7, rush, lit);
     });
     k.add(id, run, {
       collect: false,
