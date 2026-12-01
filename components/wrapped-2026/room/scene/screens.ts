@@ -39,7 +39,6 @@ export function createScreens(data: WrappedData, fonts: Fonts) {
     n71,
     zed,
   } = createSigns(type);
->>>>>>> 9f66390 (Room: white hello neon over the bed, real photo frame beside it)
 
   /* The sky outside the window, by day and by night. Drawn at a little
      more than one pixel per unit. */
