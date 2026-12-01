@@ -38,13 +38,23 @@
   box-shadow: 3px 3px 0 var(--ink);
 }
 
-/* The way out: a paper pill. It used to borrow the hero's home pill, which
-   the hero no longer has, so it carries its own look. */
-.u26-room-back {
+/* The way out, and the ask for a live event beside it: two paper pills
+   of one size */
+.u26-room-bar-left {
+  display: flex;
+  gap: 10px;
+  align-items: flex-start;
+}
+
+.u26-room-back,
+.u26-room-ask {
   display: inline-flex;
   gap: 0.5em;
   align-items: center;
-  padding: 0.4em 0.8em;
+  box-sizing: border-box;
+  /* One height for both, whatever is inside */
+  height: 2.64em;
+  padding: 0 0.8em;
   font-family: inherit;
   font-size: 0.88rem;
   font-weight: 800;

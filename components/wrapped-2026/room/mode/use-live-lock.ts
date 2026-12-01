@@ -74,7 +74,7 @@ export function useLiveLock({
         big: true,
         hold: 7000,
         title: "Make something happen",
-        body: "Every find, every little figure and every secret is out. The locked button is yours now: press it for a live event, as often as you like.",
+        body: "Every find, every little figure and every secret is out. The locked button beside Back is yours now: press it for a live event, as often as you like.",
       });
     }, OPEN_AFTER_MS);
     return () => window.clearTimeout(t);

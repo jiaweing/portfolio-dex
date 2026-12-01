@@ -62,8 +62,8 @@ function Padlock() {
   );
 }
 
-/** The way to ask for a live event: a paper pill under the way out. It is
-    the prize for finding everything in the room. Until then it wears a
+/** The way to ask for a live event: a paper pill beside the way out, the
+    same size, that only asks "What's this?". It is the prize for finding everything in the room. Until then it wears a
     padlock, fills up as things are found, and a press lists what is left. */
 export function LiveAsk({
   unlocked,
@@ -99,7 +99,7 @@ export function LiveAsk({
         type="button"
       >
         {unlocked ? <Die /> : <Padlock />}
-        <span>Make something happen</span>
+        <span>What's this?</span>
         {unlocked ? null : <span className="sr-only">, locked</span>}
       </button>
       {listed ? (

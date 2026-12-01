@@ -8,35 +8,26 @@
   transition: opacity 420ms ease;
 }
 
-/* The way to ask for one: a paper pill tucked under the way out. The box
-   holds its place, and the list of what is left to find while it is locked. */
+/* The way to ask for one: a paper pill beside the way out, the same size
+   (bar.css sets that for both). The box holds the list of what is left to
+   find while it is locked. */
 .u26-room-ask-box {
-  position: absolute;
-  top: 70px;
-  left: 18px;
-  z-index: 4;
-  transition: opacity 420ms ease;
+  position: relative;
 }
 
 .u26-room-ask {
-  display: inline-flex;
-  gap: 0.5em;
-  align-items: center;
-  padding: 0.36em 0.85em 0.36em 0.6em;
-  font-family: inherit;
-  font-size: 0.82rem;
-  font-weight: 800;
-  cursor: pointer;
   background: var(--amber, var(--paper-3));
   transition:
     translate 140ms ease,
     box-shadow 140ms ease;
 }
 
+/* The glyph sits inside the line, so the pill is no taller than the way out */
 .u26-room-ask svg {
   flex: none;
-  width: 20px;
-  height: 20px;
+  width: 1.3em;
+  height: 1.3em;
+  margin-block: -0.15em;
   transition: rotate 320ms cubic-bezier(0.3, 1.5, 0.5, 1);
   animation: u26-room-pop 420ms cubic-bezier(0.3, 1.6, 0.5, 1) both;
 }
@@ -104,7 +95,6 @@
   line-height: 1.35;
 }
 
-.u26-room[data-live] .u26-room-ask-box,
 .u26-room[data-live] .u26-room-bar,
 .u26-room[data-live] .u26-room-tray,
 .u26-room[data-live] .u26-room-hint,
@@ -290,12 +280,6 @@
 }
 
 @media (max-width: 899px) {
-  .u26-room-ask {
-    top: 60px;
-    left: 12px;
-    font-size: 0.78rem;
-  }
-
   .u26-room-live-cap {
     top: 14px;
     font-size: 0.86rem;
