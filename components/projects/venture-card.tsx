@@ -1,6 +1,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import type { CSSProperties } from "react";
+import { ICON_SHADOW } from "@/components/projects/icon-shadow";
 import { ProjectIcon } from "@/components/projects/project-icon";
 import type { Project } from "@/lib/content";
 import { hash } from "@/lib/math";
@@ -22,18 +23,16 @@ function scatter(index: number) {
   return { tilt, dx, dy };
 }
 
-const iconShadow = "0 2px 8px rgba(0,0,0,0.18), 0 1px 2px rgba(0,0,0,0.12)";
-
 interface VentureCardProps {
   project: Project;
-  /** Photo of the venture's landing page, when one could be taken */
-  shot?: string;
+  /** Photo of the venture's landing page */
+  shot: string;
   index: number;
   isEager: boolean;
 }
 
-// A venture as a photo print: its landing page in a frame, and its app icon
-// and name on the strip below. Without a photo, the frame shows the icon.
+// A venture as a photo print: its landing page in a frame, and its app icon,
+// name and year on the strip below
 export function VentureCard({
   project,
   shot,
@@ -49,51 +48,42 @@ export function VentureCard({
 
   return (
     <Link
-      aria-label={project.title}
+      aria-label={
+        project.year ? `${project.title}, ${project.year}` : project.title
+      }
       className="group relative block outline-none hover:z-20 focus-visible:z-20"
       href={`/projects/${project.slug}`}
       style={lean}
     >
-      <div className="rounded-md border border-black/[0.06] bg-white p-1.5 pb-2 shadow-[0_1px_2px_rgba(0,0,0,0.06),0_10px_24px_-8px_rgba(0,0,0,0.22)] transition-[transform,box-shadow] duration-300 ease-out [transform:translate(var(--dx),var(--dy))_rotate(var(--tilt))] group-hover:shadow-[0_2px_4px_rgba(0,0,0,0.08),0_18px_36px_-10px_rgba(0,0,0,0.32)] group-focus-visible:ring-2 group-focus-visible:ring-ring motion-reduce:transition-none sm:p-2 sm:pb-2.5 dark:border-white/10 dark:bg-zinc-900 dark:shadow-[0_1px_2px_rgba(0,0,0,0.4),0_10px_24px_-8px_rgba(0,0,0,0.7)] group-hover:[transform:translateY(-6px)_rotate(0deg)_scale(1.04)]">
-        <div className="relative aspect-[8/5] select-none overflow-hidden rounded-[3px] bg-zinc-100 ring-1 ring-black/5 ring-inset dark:bg-zinc-800 dark:ring-white/10">
-          {shot ? (
-            <Image
-              alt={`${project.title} landing page`}
-              className="pointer-events-none object-cover object-top"
-              draggable={false}
-              fill
-              priority={isEager}
-              sizes="(min-width: 640px) 200px, 45vw"
-              src={shot}
-            />
-          ) : (
-            <div className="absolute inset-0 flex items-center justify-center">
-              {/* The icon again, blown up and blurred, tints the empty frame */}
-              <div
-                aria-hidden
-                className="absolute inset-[-25%] opacity-40 blur-2xl saturate-150 dark:opacity-30"
-              >
-                <ProjectIcon project={project} sizes="96px" />
-              </div>
-              <div
-                className="relative aspect-square w-[34%] overflow-hidden rounded-[22%]"
-                style={{ boxShadow: iconShadow }}
-              >
-                <ProjectIcon isEager={isEager} project={project} sizes="72px" />
-              </div>
-            </div>
-          )}
+      <div className="rounded-[16px] border border-black/[0.06] bg-white p-1.5 pb-2 shadow-[0_1px_2px_rgba(0,0,0,0.06),0_10px_24px_-8px_rgba(0,0,0,0.22)] transition-[transform,box-shadow] duration-300 ease-out [transform:translate(var(--dx),var(--dy))_rotate(var(--tilt))] group-hover:shadow-[0_2px_4px_rgba(0,0,0,0.08),0_18px_36px_-10px_rgba(0,0,0,0.32)] group-focus-visible:ring-2 group-focus-visible:ring-ring motion-reduce:transition-none sm:rounded-[20px] sm:p-2 sm:pb-2.5 dark:border-white/10 dark:bg-zinc-900 dark:shadow-[0_1px_2px_rgba(0,0,0,0.4),0_10px_24px_-8px_rgba(0,0,0,0.7)] group-hover:[transform:translateY(-6px)_rotate(0deg)_scale(1.04)]">
+        <div className="relative aspect-[8/5] select-none overflow-hidden rounded-[10px] bg-zinc-100 ring-1 ring-black/5 ring-inset sm:rounded-[12px] dark:bg-zinc-800 dark:ring-white/10">
+          <Image
+            alt={`${project.title} landing page`}
+            className="pointer-events-none object-cover object-top"
+            draggable={false}
+            fill
+            priority={isEager}
+            sizes="(min-width: 640px) 200px, 45vw"
+            src={shot}
+          />
         </div>
         <div className="mt-1.5 flex min-w-0 items-center gap-1.5 px-0.5 sm:mt-2 sm:gap-2">
           <div
             className="relative size-5 shrink-0 overflow-hidden rounded-[22%] sm:size-6"
-            style={{ boxShadow: iconShadow }}
+            style={{ boxShadow: ICON_SHADOW }}
           >
             <ProjectIcon project={project} sizes="24px" />
           </div>
-          <p className="min-w-0 select-none truncate font-medium text-[12px] text-foreground/85 leading-tight sm:text-[13px]">
-            {project.title}
-          </p>
+          <div className="min-w-0 flex-1 select-none leading-tight">
+            <p className="truncate font-medium text-[12px] text-foreground/85 sm:text-[13px]">
+              {project.title}
+            </p>
+            {project.year && (
+              <p className="text-[10px] text-muted-foreground tabular-nums sm:text-[11px]">
+                {project.year}
+              </p>
+            )}
+          </div>
         </div>
       </div>
     </Link>
