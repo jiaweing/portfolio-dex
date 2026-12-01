@@ -97,6 +97,9 @@ const nextConfig: NextConfig = {
         pathname: "/content/**",
       },
       {
+        pathname: "/setup/**",
+      },
+      {
         pathname: "/api/og",
       },
     ],

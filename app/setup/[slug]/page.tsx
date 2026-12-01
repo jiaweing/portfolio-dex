@@ -148,10 +148,10 @@ export default async function SetupItemPage({ params }: SetupItemPageProps) {
               </p>
             </section>
 
-            <dl className="mt-8 border-border border-t text-sm">
+            <dl className="mt-8 flex flex-col gap-1 text-sm">
               {rows.map((row) => (
                 <div
-                  className="flex items-baseline justify-between gap-6 border-border border-b py-3"
+                  className="flex items-baseline justify-between gap-6 rounded-xl bg-muted/60 px-4 py-3"
                   key={row.label}
                 >
                   <dt className="text-muted-foreground">{row.label}</dt>
