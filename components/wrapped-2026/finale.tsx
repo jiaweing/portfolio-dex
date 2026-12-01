@@ -4,7 +4,7 @@ import { DistortionWave, type DistortionWaveHandle } from "distortion-waves";
 import Link from "next/link";
 import { useRef } from "react";
 import { prefersReducedMotion } from "@/lib/motion";
-import { useAutoSwitch, useSeen } from "./hooks";
+import { useAutoSwitch, useSeen, useWarmWhenNear } from "./hooks";
 import { WAVE_PALETTE } from "./inks";
 import { EnterRoom } from "./parts";
 import { ShareButton } from "./share/share-button";
@@ -18,6 +18,7 @@ export function Finale() {
   const [ref, seen] = useSeen<HTMLDivElement>(0.7);
   const year = useRef<HTMLParagraphElement>(null);
   const wave = useRef<DistortionWaveHandle>(null);
+  useWarmWhenNear(ref, wave);
   // Once the visitor has turned the card, it no longer turns by itself
   const [next, setNext] = useAutoSwitch(seen, 1100);
 
@@ -52,6 +53,7 @@ export function Finale() {
               />
             }
             palette={WAVE_PALETTE}
+            prewarm={false}
             ref={wave}
             revealed={next}
             revealedContent={

@@ -1,5 +1,47 @@
-import { useEffect, useRef, useState } from "react";
+import { type RefObject, useEffect, useRef, useState } from "react";
 import { prefersReducedMotion } from "@/lib/motion";
+
+/** Takes a Distortion Wave's first pictures once its stage comes close to
+    the screen, when the browser is next idle, rather than while the page is
+    still loading. Pair it with `prewarm={false}` on the wave. */
+export function useWarmWhenNear(
+  stage: RefObject<Element | null>,
+  wave: RefObject<{ prepare: () => Promise<void> } | null>
+) {
+  useEffect(() => {
+    const el = stage.current;
+    if (!el) {
+      return;
+    }
+    let timer = 0;
+    let idle = 0;
+    const warm = () => {
+      wave.current?.prepare().catch(() => undefined);
+    };
+    const io = new IntersectionObserver(
+      (entries) => {
+        if (!entries.some((e) => e.isIntersecting)) {
+          return;
+        }
+        io.disconnect();
+        if (typeof window.requestIdleCallback === "function") {
+          idle = window.requestIdleCallback(warm, { timeout: 600 });
+        } else {
+          timer = window.setTimeout(warm, 1);
+        }
+      },
+      { rootMargin: "200px 0px" }
+    );
+    io.observe(el);
+    return () => {
+      io.disconnect();
+      window.clearTimeout(timer);
+      if (idle) {
+        window.cancelIdleCallback(idle);
+      }
+    };
+  }, [stage, wave]);
+}
 
 /** True once the element has scrolled into view; it never goes back */
 export function useSeen<T extends Element>(amount = 0.25) {

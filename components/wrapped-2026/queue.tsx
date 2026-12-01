@@ -1,12 +1,17 @@
 "use client";
 
-import { DistortionWave } from "distortion-waves";
+import { DistortionWave, type DistortionWaveHandle } from "distortion-waves";
 import Image from "next/image";
 import { useRef } from "react";
 import { nf } from "@/lib/format";
 import { easeOutCubic } from "@/lib/math";
 import { HOOK } from "@/lib/wrapped-2026-data";
-import { useAutoSwitch, useCountUp, useSeen } from "./hooks";
+import {
+  useAutoSwitch,
+  useCountUp,
+  useSeen,
+  useWarmWhenNear,
+} from "./hooks";
 import { WAVE_PALETTE } from "./inks";
 import { ChapterHead } from "./parts";
 
@@ -95,6 +100,8 @@ function Founded() {
 export function Queue() {
   const [ref, seen] = useSeen<HTMLDivElement>(0.45);
   const button = useRef<HTMLButtonElement>(null);
+  const wave = useRef<DistortionWaveHandle>(null);
+  useWarmWhenNear(ref, wave);
   // Count the applications up once the lobby is on screen
   const [count, done] = useCountUp(HOOK.applied, seen, 2600, easeOutCubic);
   // Nobody should leave thinking the story ends in the queue: if the button
@@ -142,6 +149,8 @@ export function Queue() {
               </div>
             }
             palette={WAVE_PALETTE}
+            prewarm={false}
+            ref={wave}
             revealed={revealed}
             revealedContent={<Founded />}
             source={button}
