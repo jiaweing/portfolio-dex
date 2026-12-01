@@ -11,13 +11,14 @@ import { findEgg } from "@/lib/easter-eggs";
 import { prefersReducedMotion } from "@/lib/motion";
 import {
   LIVE_CHANCE,
-  LIVE_COPY,
   LIVE_LATEST_MS,
   LIVE_QUIET_MS,
   type LiveBeat,
   type LiveName,
   type LiveStep,
+  type LiveWhen,
   liveForced,
+  liveLines,
   liveMarkPlayed,
   liveMarkSeen,
   liveNextRoll,
@@ -26,12 +27,25 @@ import {
   liveVisit,
 } from "../live";
 import { duckMusic } from "../music/bus";
+import {
+  NEW_YEAR_COUNT,
+  newYearLines,
+  newYearNow,
+  newYearYear,
+} from "../new-year";
 import type { RoomHandle } from "../scene/core/types";
 import type { Sound } from "../scene/sound";
 import type { LiveCall, LiveNow, Status, Toast } from "./types";
 
 /** The room's music steps back for an event, a little longer than any lasts */
-const LIVE_DUCK = { level: 0.3, ms: 28_000 };
+const LIVE_DUCK = { level: 0.3, ms: 30_000 };
+
+/** New Year always keeps to the clock: asked for, its countdown starts now */
+const timed = (name: LiveName, when?: LiveWhen): LiveWhen | undefined =>
+  when ??
+  (name === "newyear"
+    ? { at: Date.now() + (NEW_YEAR_COUNT + 0.6) * 1000, year: newYearYear() }
+    : undefined);
 
 /** The room's live events: showing, awarding, playing, skipping, what is
     called out as one goes along, and when one happens. Called from RoomMode
@@ -81,7 +95,8 @@ export function useLiveEvents({
       calls.current += 1;
       setCall({
         key: calls.current,
-        text: beat.say,
+        // Whose midnight it is, which only the interface knows
+        text: beat.say === "{place}" ? newYearLines().place : beat.say,
         count: Boolean(beat.count),
       });
     }
@@ -99,13 +114,15 @@ export function useLiveEvents({
     handle.current?.setSouvenirs(liveMarkSeen(name));
     findEgg("witness");
     audio.current?.fanfare();
+    const lines = liveLines(name);
     setToast({
       key: Date.now(),
       big: true,
       hold: 7000,
       title: "You were there",
-      body: asked ? LIVE_COPY[name].asked : LIVE_COPY[name].seen,
+      body: asked ? lines.asked : lines.seen,
     });
+    newYearNow.moment = null;
   }, []);
 
   /** What the scene reports as an event goes along */
@@ -137,7 +154,7 @@ export function useLiveEvents({
 
   // biome-ignore lint/correctness/useExhaustiveDependencies: the refs and state setters passed in from RoomMode are stable, so the list is the one it had there
   const playLive = useCallback(
-    (name: LiveName, asked = false) => {
+    (name: LiveName, asked = false, when?: LiveWhen) => {
       const room = handle.current;
       if (!room || liveRef.current || calm.current) {
         return;
@@ -149,8 +166,9 @@ export function useLiveEvents({
           key: Date.now(),
           live: true,
           hold: 3800,
-          title: "Something just happened",
-          body: LIVE_COPY[name].calm,
+          title:
+            name === "newyear" ? "Happy New Year" : "Something just happened",
+          body: liveLines(name).calm,
         });
         calm.current = window.setTimeout(() => {
           calm.current = 0;
@@ -163,7 +181,7 @@ export function useLiveEvents({
       duckMusic(LIVE_DUCK.level, LIVE_DUCK.ms);
       setHover(null);
       setToast(null);
-      room.playLive(name);
+      room.playLive(name, timed(name, when));
     },
     [awardLive, showLive]
   );

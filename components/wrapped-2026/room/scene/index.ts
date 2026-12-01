@@ -260,7 +260,7 @@ export async function createRoom(o: RoomOptions): Promise<RoomHandle> {
       }
       wake();
     },
-    playLive(name) {
+    playLive(name, when) {
       if (mini || still) {
         return;
       }
@@ -272,7 +272,7 @@ export async function createRoom(o: RoomOptions): Promise<RoomHandle> {
           drop();
           setHover(null);
           pointers.clear();
-          l.start(name, st.time);
+          l.start(name, st.time, when);
           wake();
         })
         .catch(() => o.onLive?.("end", name));

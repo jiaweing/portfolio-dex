@@ -243,6 +243,28 @@
   text-shadow: 0.05em 0.05em 0 var(--ink);
 }
 
+/* New Year counts ten long seconds, so its numbers stand in the sky over
+   the room, not on it, and its words are on the year's foil: the wide
+   sheet, drifting, so only a couple of its colours show at once */
+.u26-room[data-live="newyear"] .u26-room-live-call[data-count="true"] {
+  top: 27%;
+}
+
+.u26-room[data-live="newyear"] .u26-room-live-call[data-count="true"] span {
+  font-size: clamp(7rem, 26vw, 15rem);
+  color: var(--amber);
+}
+
+.u26-room[data-live="newyear"]
+  .u26-room-live-call:not([data-count="true"])
+  span {
+  background: var(--foil);
+  background-size:
+    100% 100%,
+    400% 100%;
+  animation: u26-foil-drift 18s linear infinite;
+}
+
 @keyframes u26-room-live-slap {
   from {
     scale: 2.4;

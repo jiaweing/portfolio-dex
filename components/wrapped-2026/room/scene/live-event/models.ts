@@ -291,6 +291,22 @@ export function buildRocket(paper: Paper) {
   return rocket;
 }
 
+/** A paper party hat with a bobble on top: what New Year leaves behind */
+export function buildPartyHat(paper: Paper, mats: Mats) {
+  const hat = new Group();
+  const cone = new ConeGeometry(0.62, 1.7, 10, 1, true);
+  cone.translate(0, 0.85, 0);
+  // Stripes of the year's inks round it, a face at a time
+  const inks = [INK.pink, INK.amber, INK.cyan, INK.lime, INK.magenta];
+  hat.add(
+    folded(cone, paper, (_c, i) => inks[Math.floor(i / 2) % inks.length])
+  );
+  const bobble = new Mesh(new IcosahedronGeometry(0.2, 0), mats.foil);
+  bobble.position.y = 1.78;
+  hat.add(bobble);
+  return hat;
+}
+
 /** A hoop of foil with the dark still in it: what the rift leaves behind */
 export function buildHoop(mats: Mats) {
   const hoop = new Group();

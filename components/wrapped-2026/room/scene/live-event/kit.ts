@@ -17,6 +17,15 @@ import type { LiveFx, LiveStage } from "./types";
 export interface Run {
   name: LiveName;
   at: number;
+  /** How long its countdown is, in seconds */
+  lead: number;
+  /** Timed to the clock: the real moment the countdown reaches nought, in
+      milliseconds since 1970. The event keeps to it, slow frames or not. */
+  zeroAt?: number;
+  /** The year it sees in, for the one that sees a year in */
+  year?: number;
+  /** Held at this moment, for looking at one frame of it */
+  held?: number;
   stopAt: number;
   body: boolean;
   /** How many of its beats have been called out */
@@ -42,6 +51,11 @@ export interface Cue extends LiveBeat {
 export interface LiveShow {
   /** What is called out and heard, in order */
   cues: Cue[];
+  /** A countdown of its own: how long, what is called out, and what the
+      room does meanwhile. Left out, it is the alarm and three, two, one. */
+  lead?: number;
+  count?: Cue[];
+  before?: (T: number, time: number) => void;
   start: (time: number) => void;
   /** `T` is seconds since the countdown ended, and `out` goes 0 to 1 as the
       event is skipped or winds up */

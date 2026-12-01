@@ -11,11 +11,12 @@ import {
   Vector3,
 } from "three";
 import { clamp, DEG, easeInOutCubic, nearestAngle } from "@/lib/math";
-import type { LiveName } from "../live";
+import type { LiveName, LiveWhen } from "../live";
 import { createBackdrop } from "./live-event/backdrop";
 import { createCloud, createRings } from "./live-event/fx";
-import type { Cue, LiveKit, LiveShow, LiveState } from "./live-event/kit";
+import type { Cue, LiveKit, LiveShow, LiveState, Run } from "./live-event/kit";
 import { createLaunch } from "./live-event/launch";
+import { createNewYear } from "./live-event/newyear";
 import { createPaper } from "./live-event/paper";
 import { createProps } from "./live-event/props";
 import { createRift } from "./live-event/rift";
@@ -181,6 +182,7 @@ export function createLiveEvents(s: LiveStage) {
     strike: createStrike,
     launch: createLaunch,
     rift: createRift,
+    newyear: createNewYear,
   };
   const shows: Partial<Record<LiveName, LiveShow>> = {};
   const showOf = (name: LiveName) => {
@@ -285,7 +287,10 @@ export function createLiveEvents(s: LiveStage) {
     if (!st.run) {
       return 1;
     }
-    if (st.run.stopAt < 0 && time - st.run.at - WARN >= DUR[st.run.name]) {
+    if (
+      st.run.stopAt < 0 &&
+      time - st.run.at - st.run.lead >= DUR[st.run.name]
+    ) {
       stop(time);
     }
     return st.run.stopAt < 0 ? 0 : clamp((time - st.run.stopAt) / OUTRO);
@@ -306,14 +311,39 @@ export function createLiveEvents(s: LiveStage) {
       s.onStep?.("body", run.name);
     }
     if (out === 0) {
-      callBeats(show.cues, T, COUNT.length);
+      callBeats(show.cues, T, (show.count ?? COUNT).length);
     }
     show.step(T, time, out);
   };
 
+  /** Where the event is, in seconds from the end of its countdown. One
+      timed to the clock is kept to it, slow frames or not. */
+  const clock = (run: Run, time: number) => {
+    if (run.held !== undefined) {
+      run.at = time - run.lead - run.held;
+    } else if (run.zeroAt !== undefined && run.stopAt < 0) {
+      run.at = time - run.lead - (Date.now() - run.zeroAt) / 1000;
+    }
+    return time - run.at - run.lead;
+  };
+
+  /** One frame of it: the countdown, then the event */
+  const act = (show: LiveShow, T: number, time: number, out: number) => {
+    if (out === 0) {
+      callBeats(show.count ?? COUNT, T, 0);
+    }
+    if (T >= 0) {
+      play(show, T, time, out);
+    } else if (out === 0) {
+      (show.before ?? warn)(T, time);
+    }
+  };
+
   return {
     active: () => st.run !== null,
-    start(name: LiveName, time: number) {
+    /** `when` times it to the clock: it may then be joined part of the way
+        through its countdown, with the numbers already gone left out */
+    start(name: LiveName, time: number, when?: LiveWhen) {
       if (st.run) {
         return;
       }
@@ -321,12 +351,18 @@ export function createLiveEvents(s: LiveStage) {
       saved.el = s.goal.el;
       saved.size = s.goal.size;
       saved.target.copy(s.goal.target);
+      const show = showOf(name);
+      const lead = show.lead ?? WARN;
+      const T0 = when ? clamp((Date.now() - when.at) / 1000, -lead, 0) : -lead;
       st.run = {
         name,
-        at: time,
+        at: time - lead - T0,
+        lead,
+        zeroAt: when?.at,
+        year: when?.year,
         stopAt: -1,
         body: false,
-        beat: 0,
+        beat: (show.count ?? COUNT).filter((c) => c.at < T0 - 0.05).length,
         shot: 0,
         confetti: false,
       };
@@ -334,15 +370,18 @@ export function createLiveEvents(s: LiveStage) {
     stop,
     /** Jumps to a moment of the event, for checking it and taking stills.
         The beats it jumps over are not called out. */
-    seek(seconds: number, time: number) {
+    seek(seconds: number, time: number, hold = false) {
       if (!st.run) {
         return;
       }
-      st.run.at = time - WARN - seconds;
-      const cues = showOf(st.run.name).cues;
+      // Off the clock, or it would go straight back to the real moment
+      st.run.zeroAt = undefined;
+      st.run.held = hold ? seconds : undefined;
+      st.run.at = time - st.run.lead - seconds;
+      const show = showOf(st.run.name);
       st.run.beat =
-        COUNT.filter((c) => c.at <= seconds).length +
-        cues.filter((c) => c.at <= seconds).length;
+        (show.count ?? COUNT).filter((c) => c.at <= seconds).length +
+        show.cues.filter((c) => c.at <= seconds).length;
       st.run.confetti = false;
     },
     setSouvenirs,
@@ -356,7 +395,8 @@ export function createLiveEvents(s: LiveStage) {
         return null;
       }
       const run = st.run;
-      const T = time - run.at - WARN;
+      const T = clock(run, time);
+      const show = showOf(run.name);
       calm();
       const out = winding(time);
       if (out >= 1) {
@@ -372,14 +412,7 @@ export function createLiveEvents(s: LiveStage) {
       sparks.begin();
       puffs.begin();
       rings.begin();
-      if (out === 0) {
-        callBeats(COUNT, T, 0);
-      }
-      if (T >= 0) {
-        play(showOf(run.name), T, time, out);
-      } else if (out === 0) {
-        warn(T, time);
-      }
+      act(show, T, time, out);
       sparks.end();
       puffs.end();
       rings.end();
