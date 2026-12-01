@@ -4,3 +4,5 @@
 @custom-variant dark (&:is(.dark *));
 @custom-variant open (&[data-state="open"]);
 @custom-variant closed (&[data-state="closed"]);
+/* Toasts everywhere but 2026 Wrapped, which prints its own */
+@custom-variant site-toast (body:not(.u26-chrome) &);

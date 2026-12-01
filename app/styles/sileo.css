@@ -1,8 +1,27 @@
-/* Sileo toast tokens: the dark icon tone and the bottom offset that keeps
-   mobile toasts above the bottom bar. */
-.dark [data-sileo-icon] {
+/* Sileo toast tokens: the blob fill, the dark icon tone and the bottom offset
+   that keeps mobile toasts above the bottom bar. 2026 Wrapped prints its own
+   toasts (u26-chrome/styles/toasts.css), so the site look stays off it. The
+   fill is set here, not as a Toaster option, because Sileo bakes options into
+   a toast when it opens and a toast can outlive a theme or page change. */
+body:not(.u26-chrome) [data-sileo-pill],
+body:not(.u26-chrome) [data-sileo-body] {
+  fill: #171717;
+}
+
+.dark body:not(.u26-chrome) [data-sileo-pill],
+.dark body:not(.u26-chrome) [data-sileo-body] {
+  fill: #f2f2f2;
+}
+
+.dark body:not(.u26-chrome) [data-sileo-icon] {
   --sileo-tone: #171717;
   --sileo-tone-bg: transparent;
+}
+
+/* The open-source toast's GitHub marks are white; on the light toast (dark
+   theme) they go dark */
+.dark [data-os-glyph] {
+  filter: brightness(0);
 }
 
 :root {
