@@ -11,7 +11,10 @@ export function LayoutWidthWrapper({
   className?: string;
 }) {
   const pathname = usePathname();
-  const isWidePage = pathname?.startsWith("/projects") || pathname === "/2025";
+  const isWidePage =
+    pathname?.startsWith("/projects") ||
+    pathname === "/2025" ||
+    pathname === "/passport";
   const isFullWidthPage =
     pathname?.startsWith("/setup") || pathname === "/analytics";
   // The component docs need room for a sidebar. On large screens the left

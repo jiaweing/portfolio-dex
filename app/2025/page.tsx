@@ -44,9 +44,19 @@ export default function Wrapped2025Page() {
       <div className="flex flex-col gap-24">
         {SECTIONS.map((section) => (
           <section className="space-y-6" key={section.title}>
-            <h2 className="font-medium text-2xl text-muted-foreground tracking-tight">
-              {section.title}
-            </h2>
+            <div className="flex items-baseline justify-between gap-4">
+              <h2 className="font-medium text-2xl text-muted-foreground tracking-tight">
+                {section.title}
+              </h2>
+              {section.title === "Travel" && (
+                <Link
+                  className="text-muted-foreground text-sm underline decoration-muted-foreground/40 underline-offset-4 transition-colors hover:text-foreground"
+                  href="/passport"
+                >
+                  Open my passport →
+                </Link>
+              )}
+            </div>
             <BentoGrid>
               {wrappedData
                 .filter((item) => section.categories.includes(item.category))
