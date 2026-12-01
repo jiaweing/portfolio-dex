@@ -7,6 +7,7 @@ import {
   screen,
   typefaces,
 } from "./screens/canvas";
+import { createGalaxy } from "./screens/galaxy";
 import { createMonitors } from "./screens/monitors";
 import { createPanels } from "./screens/panels";
 import { createSigns } from "./screens/signs";
@@ -26,6 +27,7 @@ export function createScreens(data: WrappedData, fonts: Fonts) {
   /* The two desk monitors share one picture, cut down the middle */
   const { left, right, drawMonitors, glitch } = createMonitors(data, type);
   const { tv, posts, code, hills, phone } = createPanels(data, type);
+  const galaxy = createGalaxy(type);
   const { sign, dream, bubble, diploma, secretlab, secretlabInk, n71, zed } =
     createSigns(type);
 
@@ -52,6 +54,7 @@ export function createScreens(data: WrappedData, fonts: Fonts) {
     code,
     hills,
     phone,
+    galaxy,
     sign,
     dream,
     bubble,
