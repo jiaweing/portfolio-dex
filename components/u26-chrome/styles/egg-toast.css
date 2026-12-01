@@ -1,0 +1,83 @@
+/* ---------- The egg unlock card ---------- */
+
+/* Printed like the rest of the page: cream paper with a dot screen by day,
+   the ink sheet at night, an ink outline and a hard offset shadow. The
+   card's own theme colours are swapped for the print's, so its hover row
+   and progress bar follow too. */
+body.u26-chrome {
+  --u26c-toast-bg: var(--u26c-paper);
+  --u26c-toast-dot: color-mix(in oklch, var(--u26c-ink) 14%, transparent);
+}
+
+.dark body.u26-chrome {
+  --u26c-toast-bg: var(--u26c-ink-2);
+  --u26c-toast-dot: color-mix(in oklch, var(--u26c-paper) 12%, transparent);
+}
+
+body.u26-chrome [data-site-chrome="egg-toast"] {
+  --muted-foreground: var(--u26c-fg-dim);
+  --muted: var(--u26c-bg-2);
+  --foreground: var(--u26c-fg);
+  --accent: color-mix(in oklch, var(--u26c-cyan) 35%, transparent);
+
+  color: var(--u26c-fg);
+  font-family: var(--u26c-body);
+  background-color: var(--u26c-toast-bg);
+  background-image: radial-gradient(
+    var(--u26c-toast-dot) 1.3px,
+    transparent 1.6px
+  );
+  background-size: 14px 14px;
+  border: 3px solid var(--u26c-line);
+  border-radius: 20px;
+  box-shadow: 6px 6px 0 var(--u26c-shade);
+}
+
+body.u26-chrome [data-site-chrome="egg-toast-row"] {
+  border-radius: 14px;
+}
+
+body.u26-chrome [data-site-chrome="egg-toast-icon"] {
+  color: var(--u26c-ink);
+  background: var(--u26c-lime);
+  border: 2.5px solid var(--u26c-ink);
+  border-radius: 12px;
+  box-shadow: 2px 2px 0 var(--u26c-ink);
+}
+
+body.u26-chrome [data-site-chrome="egg-toast-icon"] svg {
+  stroke-width: 2.5;
+}
+
+body.u26-chrome [data-site-chrome="egg-toast-name"] {
+  font-family: var(--u26c-display);
+  font-size: 15px;
+  font-weight: 400;
+  line-height: 1.2;
+  letter-spacing: -0.01em;
+  text-transform: uppercase;
+}
+
+body.u26-chrome [data-site-chrome="egg-toast-count"] {
+  color: var(--u26c-fg);
+  font-family: var(--u26c-hand);
+  font-size: 16px;
+}
+
+body.u26-chrome [data-site-chrome="egg-toast-found"] {
+  color: var(--u26c-fg-dim);
+  font-weight: 600;
+}
+
+body.u26-chrome [data-site-chrome="egg-toast-bar"] {
+  height: 12px;
+  background: var(--u26c-bg-2);
+  border: 2px solid var(--u26c-line);
+  border-radius: 999px;
+}
+
+body.u26-chrome [data-site-chrome="egg-toast-fill"] {
+  background: var(--u26c-foil);
+  border-radius: 0;
+  box-shadow: 2px 0 0 var(--u26c-line);
+}

@@ -15,7 +15,10 @@ function CrackingEgg({ still }: { still: boolean }) {
   const halfTransition = { delay: still ? 0 : CRACK_DELAY, duration: 0.35 };
 
   return (
-    <div className="relative flex size-9 shrink-0 items-center justify-center rounded-2xl bg-muted text-foreground">
+    <div
+      className="relative flex size-9 shrink-0 items-center justify-center rounded-2xl bg-muted text-foreground"
+      data-site-chrome="egg-toast-icon"
+    >
       <motion.div
         animate={still ? undefined : { rotate: [0, -14, 12, -9, 6, 0] }}
         className="absolute inset-0 flex items-center justify-center"
@@ -80,6 +83,7 @@ export function EggUnlock({
             animate={{ opacity: 1, y: 0, scale: 1 }}
             aria-live="polite"
             className="pointer-events-auto w-full max-w-sm rounded-3xl bg-popover p-1.5 text-left text-popover-foreground text-sm shadow-lg outline-hidden ring-1 ring-foreground/5 dark:ring-foreground/10"
+            data-site-chrome="egg-toast"
             exit={{ opacity: 0, y: 16, scale: 0.97 }}
             initial={{ opacity: 0, y: 24, scale: 0.96 }}
             key={unlock.id}
@@ -90,27 +94,45 @@ export function EggUnlock({
             transition={{ type: "spring", stiffness: 420, damping: 32 }}
             type="button"
           >
-            <div className="flex items-start gap-2.5 rounded-2xl px-2 py-2 transition-colors hover:bg-accent">
+            <div
+              className="flex items-start gap-2.5 rounded-2xl px-2 py-2 transition-colors hover:bg-accent"
+              data-site-chrome="egg-toast-row"
+            >
               <CrackingEgg still={still} />
               <div className="min-w-0 flex-1">
                 <p className="flex items-baseline justify-between gap-2">
-                  <span className="truncate font-medium">{egg.name}</span>
-                  <span className="shrink-0 text-muted-foreground text-xs tabular-nums">
+                  <span
+                    className="truncate font-medium"
+                    data-site-chrome="egg-toast-name"
+                  >
+                    {egg.name}
+                  </span>
+                  <span
+                    className="shrink-0 text-muted-foreground text-xs tabular-nums"
+                    data-site-chrome="egg-toast-count"
+                  >
                     {unlock.seasonal
                       ? "Seasonal"
                       : `${unlock.count} of ${TOTAL_EGGS}`}
                   </span>
                 </p>
-                <p className="line-clamp-2 text-muted-foreground text-xs leading-relaxed">
+                <p
+                  className="line-clamp-2 text-muted-foreground text-xs leading-relaxed"
+                  data-site-chrome="egg-toast-found"
+                >
                   {egg.found}
                 </p>
               </div>
             </div>
             {!unlock.seasonal && (
-              <div className="mx-3 mt-0.5 mb-2 h-1 overflow-hidden rounded-full bg-muted">
+              <div
+                className="mx-3 mt-0.5 mb-2 h-1 overflow-hidden rounded-full bg-muted"
+                data-site-chrome="egg-toast-bar"
+              >
                 <motion.div
                   animate={{ width: `${(unlock.count / TOTAL_EGGS) * 100}%` }}
                   className="h-full rounded-full bg-foreground"
+                  data-site-chrome="egg-toast-fill"
                   initial={{
                     width: `${((unlock.count - 1) / TOTAL_EGGS) * 100}%`,
                   }}
