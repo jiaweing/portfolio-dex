@@ -63,6 +63,16 @@ export interface Actor {
   /** What the press sounds like, asked after `tap`, so a switch can sound
       different going on and going off */
   cue?: () => Cue;
+  /** Its reaction ends somewhere other than where it began (a lid up, a
+      drawer out), so it runs backwards when the thing is let go: see
+      holding.ts */
+  holds: boolean;
+  /** What going back sounds like */
+  shut?: Cue;
+  /** 1 while the reaction runs forward, -1 while it runs back */
+  way: 1 | -1;
+  /** How far along its reaction a thing that holds is, 0 to 1 */
+  at: number;
   /** How far it lifts under the pointer: nothing, if it carries other
       things */
   lift: number;
@@ -142,6 +152,9 @@ export interface Press {
   dur?: number;
   react?: Actor["react"];
   tap?: Actor["tap"];
+  /** It stays where its reaction ends, and goes back when let go: with
+      this sound, or `true` for none */
+  holds?: Cue | true;
   /** A sound that never changes, or one that depends on the state */
   cue?: Cue | Actor["cue"];
 }

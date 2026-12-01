@@ -1,6 +1,7 @@
 import { Raycaster, Vector2 } from "three";
 import { clamp, DEG, nearestAngle } from "@/lib/math";
-import { HOME_EL, ROOM } from "../builders/base";
+import { type Actor, HOME_EL, ROOM } from "../builders/base";
+import { isOut, letGo, setOff } from "../holding";
 import type { Core } from "./context";
 import { pageToCamera } from "./projection";
 
@@ -11,6 +12,7 @@ export function createPointer(
   Core,
   | "setHover"
   | "select"
+  | "drop"
   | "pointers"
   | "onDown"
   | "onMove"
@@ -63,16 +65,32 @@ export function createPointer(
     wake();
   };
 
+  /** Whatever was opened shuts again when it is put down for something
+      else, or for nothing */
+  const putDown = (was: string | null) => {
+    const actor = was && was !== st.selected ? byId.get(was) : undefined;
+    if (actor && letGo(actor, st.time) && actor.shut) {
+      o.onCue?.(actor.shut);
+    }
+  };
+
+  const drop = () => {
+    const was = st.selected;
+    st.selected = null;
+    putDown(was);
+  };
+
   const select = (id: string | null) => {
     const was = st.selected;
     st.selected = id && byId.has(id) ? id : null;
     const actor = st.selected ? byId.get(st.selected) : undefined;
+    putDown(was);
     if (actor) {
       // Swing round to the side the thing shows its face from
       if (!was) {
         st.backAz = goal.az;
       }
-      actor.clickedAt = st.time;
+      setOff(actor, st.time);
       goal.az = nearestAngle(actor.az, goal.az);
     } else {
       goal.az = st.backAz;
@@ -195,6 +213,26 @@ export function createPointer(
     wake();
   };
 
+  /** A press on a thing: it switches, the room's secrets hear of it, and
+      it is picked up or set off */
+  const press = (actor: Actor) => {
+    actor.tap?.();
+    room.secrets.press(actor.id);
+    if (actor.id === st.selected && isOut(actor)) {
+      // Open, and the thing in hand: this press shuts it and puts it back
+      select(null);
+      o.onPutBack?.();
+      return;
+    }
+    if (actor.collect) {
+      select(actor.id);
+    } else {
+      setOff(actor, st.time);
+      wake();
+    }
+    o.onPick?.(actor.id, actor.collect, actor.cue?.());
+  };
+
   /** A press that did not turn into a drag */
   const tap = (x: number, y: number) => {
     if (st.liveOn) {
@@ -208,18 +246,9 @@ export function createPointer(
     }
     const id = under(x, y);
     const actor = id ? byId.get(id) : undefined;
-    if (!actor) {
-      return;
+    if (actor) {
+      press(actor);
     }
-    actor.tap?.();
-    room.secrets.press(actor.id);
-    if (actor.collect) {
-      select(actor.id);
-    } else {
-      actor.clickedAt = st.time;
-      wake();
-    }
-    o.onPick?.(actor.id, actor.collect, actor.cue?.());
   };
 
   const onUp = (e: PointerEvent) => {
@@ -251,6 +280,7 @@ export function createPointer(
   return {
     setHover,
     select,
+    drop,
     pointers,
     onDown,
     onMove,

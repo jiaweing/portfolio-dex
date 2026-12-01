@@ -1,5 +1,6 @@
 import type { SecretId } from "../../secrets";
 import type { Actor, Kit } from "../builders/base";
+import { setOff } from "../holding";
 import type { V3 } from "../kit";
 import type { Cue } from "../sound/types";
 
@@ -148,7 +149,7 @@ export function pressFor(k: Kit, id: string) {
     return;
   }
   actor.tap?.();
-  actor.clickedAt = k.secrets.time;
+  setOff(actor, k.secrets.time);
   const cue = actor.cue?.();
   if (cue) {
     k.secrets.tell.cue(cue);

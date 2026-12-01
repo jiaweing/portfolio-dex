@@ -128,6 +128,8 @@ export interface Core {
   // Pointer (pointer.ts)
   setHover: (id: string | null) => void;
   select: (id: string | null) => void;
+  /** Lets go of the thing in hand without moving the camera */
+  drop: () => void;
   pointers: Map<number, { x: number; y: number }>;
   onDown: (e: PointerEvent) => void;
   onMove: (e: PointerEvent) => void;

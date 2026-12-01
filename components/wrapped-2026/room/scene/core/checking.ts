@@ -2,6 +2,7 @@ import { DEG } from "@/lib/math";
 import type { LiveName } from "../../live";
 import { queryParam } from "../../query";
 import type { Figure } from "../figures/hides";
+import { setOff } from "../holding";
 import type { Core } from "./context";
 
 /** The handles for checking the room from the console */
@@ -71,7 +72,7 @@ export function createChecking(c: Core): Pick<Core, "claimHandles"> {
             }
             actor.tap?.();
             c.room.secrets.press(id);
-            actor.clickedAt = st.time;
+            setOff(actor, st.time);
             o.onPick?.(id, false, actor.cue?.());
             wake();
           },
