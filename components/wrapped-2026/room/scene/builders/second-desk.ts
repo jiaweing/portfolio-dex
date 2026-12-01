@@ -6,7 +6,7 @@ import { C, type Kit, TURN, W } from "./base";
 import { ALEX, alexDrawers } from "./cabinets";
 import { flowers } from "./flowers";
 import { keyboard, mxMaster, ROWS_60, standingDesk } from "./gear";
-import { chair, fan, switchedFan } from "./props";
+import { chair, clampArm, fan, switchedFan } from "./props";
 import { swinger, toy } from "./toys";
 import { group, part, picture, spun, turned } from "./util";
 import { breathe, wash } from "./wash";
@@ -118,16 +118,15 @@ export function buildSecondDesk(k: Kit) {
     },
   });
 
-  // The Acer KG251Q, stood on its end to the right of the Dell and turned in
-  // a little: black, with the deeper bezel along what is now its side
+  // The Acer KG251Q, on its end to the right of the Dell and turned in a
+  // little: black, with the deeper bezel along what is now its side. It has
+  // no stand: like the screens on the main desk it hangs on a clamp-on arm,
+  // clear of the desk.
+  const ACER = { w: 0.33, h: 0.575, lift: 0.14 };
   const acer = turned(root, [3.6, 0.77, 0.3], -0.22);
-  for (const a of [0.75, -0.75, Math.PI]) {
-    const prong = spun(acer, [0, 0, -0.04], a);
-    box(prong, C.black, [0.024, 0.012, 0.13], [0, 0, 0.055], { r: 0.004 });
-  }
-  box(acer, C.black, [0.04, 0.2, 0.03], [0, 0.012, -0.045], { r: 0.008 });
-  const acerHead = group(acer, [0, 0.1, 0], true);
-  box(acerHead, C.black, [0.33, 0.575, 0.03], [0, 0, 0], { corner: 0.012 });
+  clampArm(acer, ACER.lift, ACER.h);
+  const acerHead = group(acer, [0, ACER.lift, 0], true);
+  box(acerHead, C.black, [ACER.w, ACER.h, 0.03], [0, 0, 0], { corner: 0.012 });
   box(acerHead, C.black, [0.03, 0.575, 0.034], [-0.165, 0, 0], {
     corner: 0.01,
   });
@@ -145,9 +144,9 @@ export function buildSecondDesk(k: Kit) {
   acerHead.children.at(-1)?.position.setY(0.0125 + 0.275);
   add("acer", acer, {
     collect: false,
-    hit: [0.38, 0.66, 0.2],
-    hitAt: [0, 0.4, 0],
-    top: 0.8,
+    hit: [0.38, 0.7, 0.2],
+    hitAt: [0, 0.42, 0],
+    top: 0.84,
     zoom: 2,
     dur: 0.6,
     cue: "acer",
@@ -271,7 +270,8 @@ export function buildSecondDesk(k: Kit) {
     off: "smallFanOff",
   });
   // The Mac mini, on the left of the desk beside the screen: a small silver
-  // square with round corners, its dark foot, and the white power light
+  // square with round corners, its dark foot, the white power light, and
+  // the Apple mark in the middle of its lid
   const mini = turned(root, [2.7, 0.77, 0.5], -TURN + 0.15);
   box(mini, C.coal, [0.14, 0.008, 0.14], [0, 0, 0], { corner: 0.03 });
   box(mini, oklch(0.88, 0.006, 250), [0.17, 0.055, 0.17], [0, 0.008, 0], {
@@ -280,6 +280,20 @@ export function buildSecondDesk(k: Kit) {
   });
   box(mini, oklch(0.8, 0.008, 250), [0.004, 0.014, 0.05], [0.086, 0.025, 0.03]);
   ball(mini, C.white, 0.0045, [0.087, 0.03, -0.055], { glow: true });
+  if (k.logos.apple) {
+    // Flat on the lid, a hair above it, its top to the back of the machine
+    // so it reads the right way up from the front
+    const mark = picture(
+      mini,
+      k.logos.apple,
+      0.055,
+      0.055,
+      [0, 0.0638, 0],
+      0,
+      true
+    );
+    mark.rotation.set(-TURN, 0, TURN);
+  }
   toy(k, "macmini", mini, {
     hit: [0.2, 0.1, 0.2],
     hitAt: [0, 0.035, 0],

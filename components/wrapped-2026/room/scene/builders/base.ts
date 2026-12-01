@@ -188,4 +188,5 @@ export const TV_X = 2.2;
 export interface Logos {
   ryu?: Texture;
   claude?: Texture;
+  apple?: Texture;
 }

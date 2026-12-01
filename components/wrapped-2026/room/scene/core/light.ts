@@ -36,16 +36,22 @@ export function createLight(
   sun.shadow.blurSamples = 12;
   const strip = new PointLight(0xff_ff_ff, 0, 11, 1.4);
   strip.position.set(ROOM.w * 0.5, 2.45, ROOM.d * 0.45);
+  // Well above the desk, so it lights the whole top and not one hot spot
   const desk = new PointLight(0xff_ff_ff, 0, 5, 1.5);
-  desk.position.set(1.4, 1.05, 0.62);
+  desk.position.set(1.4, 1.5, 0.62);
   scene.add(hemi, sun, sun.target, strip, desk);
 
+  /* A surface shows its own colour when what falls on it adds up to pi:
+     three.js divides by pi. The sky light and the sun together stay just
+     under that (1.3 + 1.75 = 3.05), so a white thing facing the sun is
+     nearly white and every tone below it shows. Any more and whites and
+     creams all clip to the same flat white, with no shading left. */
   const DAY = {
     sky: oklch(1, 0.01, 90),
     ground: oklch(0.9, 0.05, 80),
-    hemi: 1.75,
+    hemi: 1.3,
     sun: oklch(0.98, 0.03, 85),
-    sunPower: 2.05,
+    sunPower: 1.75,
     strip: 0,
     desk: 0,
   };
@@ -56,7 +62,7 @@ export function createLight(
     sun: oklch(0.8, 0.05, 262),
     sunPower: 0.85,
     strip: 2.4,
-    desk: 2.2,
+    desk: 1.5,
   };
   // The switch by the door and the curtains, laid over the numbers above
   const switched = switchedLight({ hemi, sun, strip, desk }, room.power, DAY);

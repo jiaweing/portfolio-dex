@@ -58,11 +58,12 @@ export async function createRoom(o: RoomOptions): Promise<RoomHandle> {
   // Blurred shadows: every one lands with a soft rim
   renderer.shadowMap.type = VSMShadowMap;
 
-  const [ryu, claude] = await Promise.all([
+  const [ryu, claude, apple] = await Promise.all([
     loadLogo("/logos/ryu-ghost.png"),
     loadLogo("/logos/claude.svg"),
+    loadLogo("/logos/apple.svg"),
   ]);
-  const logos: Logos = { ryu, claude };
+  const logos: Logos = { ryu, claude, apple };
 
   const mats = createMats();
   const screens = createScreens(o.data, o.fonts);
