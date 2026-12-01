@@ -5,6 +5,7 @@ import {
   createEntry,
   getDb,
   listEntries,
+  listRecent,
   signatureInput,
 } from "@/lib/guestbook";
 
@@ -18,10 +19,17 @@ const notConfigured = () =>
     { status: 503 }
   );
 
-export async function GET() {
+export async function GET(request: NextRequest) {
   const db = await getDb();
   if (!db) {
     return notConfigured();
+  }
+  // ?recent=8: only the newest few, newest first, for the book in the room
+  const recent = Number(request.nextUrl.searchParams.get("recent"));
+  if (Number.isInteger(recent) && recent > 0) {
+    return NextResponse.json({
+      entries: await listRecent(db, Math.min(recent, 12)),
+    });
   }
   return NextResponse.json({ entries: await listEntries(db) });
 }
