@@ -255,7 +255,7 @@ const BLOB = {
 
 /** A tuft of three little flames of hair, on top of a head of radius `h` */
 function tuft(g: Object3D, at: V3, s: number) {
-  for (const i of [-1, 0, 1]) {
+  return [-1, 0, 1].map((i) => {
     const c = cyl(
       g,
       BLOB.deep,
@@ -263,7 +263,8 @@ function tuft(g: Object3D, at: V3, s: number) {
       [at[0] + i * s * 0.22, at[1], at[2]]
     );
     c.rotation.z = -i * 0.45;
-  }
+    return c;
+  });
 }
 
 export function dozy(parent: Object3D, at: V3, r: number, rotY = 0) {
@@ -276,11 +277,15 @@ export function dozy(parent: Object3D, at: V3, r: number, rotY = 0) {
   ball(body, BLOB.tummy, r * 0.74, [0, r * 0.84, r * 0.52], {
     squash: [1.1, 1, 0.62],
   });
+  // What a hat pulled down over the head would cover
+  const underHat: Object3D[] = [];
   for (const side of [-1, 1]) {
     // Nub ears
-    ball(body, BLOB.deep, r * 0.2, [side * r * 0.62, r * 1.82, -r * 0.06], {
-      squash: [1, 0.8, 0.7],
-    });
+    underHat.push(
+      ball(body, BLOB.deep, r * 0.2, [side * r * 0.62, r * 1.82, -r * 0.06], {
+        squash: [1, 0.8, 0.7],
+      })
+    );
     // Sleeping eyes and soft cheeks
     shut(body, r * 0.12, [side * r * 0.36, r * 1.42, r * 0.97]);
     // Arms flopped on the tummy
@@ -295,13 +300,16 @@ export function dozy(parent: Object3D, at: V3, r: number, rotY = 0) {
       squash: [1, 1.05, 0.3],
     });
   }
-  tuft(body, [0, r * 1.92, r * 0.1], r);
+  underHat.push(...tuft(body, [0, r * 1.92, r * 0.1], r));
   // A small open snoring mouth and the bubble at its nose
   ball(body, BLOB.mouth, r * 0.07, [0, r * 1.24, r * 1.04], {
     squash: [1.3, 1, 0.5],
   });
   ball(body, BLOB.bubble, r * 0.14, [r * 0.2, r * 1.34, r * 1.12]);
-  g.userData.hatAt = [0, r * 2.02, -r * 0.2];
+  // Where the brim of a hat goes: down on the head, so that it meets the
+  // fur all the way round, with the ears and the tuft tucked in under it
+  g.userData.hatAt = [-r * 0.08, r * 1.63, -r * 0.2];
+  g.userData.underHat = underHat;
   return g;
 }
 
