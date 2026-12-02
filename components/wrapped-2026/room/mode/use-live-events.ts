@@ -24,6 +24,7 @@ import {
   liveNextRoll,
   livePick,
   liveRested,
+  liveSeen,
   liveVisit,
 } from "../live";
 import { duckMusic } from "../music/bus";
@@ -77,6 +78,10 @@ export function useLiveEvents({
 
   const [call, setCall] = useState<LiveCall | null>(null);
   const calls = useRef(0);
+
+  /** Every event this visitor has been there for, on any visit */
+  const [seen, setSeen] = useState<LiveName[]>([]);
+  useEffect(() => setSeen(liveSeen()), []);
   useEffect(() => {
     if (!call) {
       return;
@@ -111,7 +116,9 @@ export function useLiveEvents({
   /** It happened and they were there: the card, the egg and a souvenir */
   // biome-ignore lint/correctness/useExhaustiveDependencies: the refs and state setters passed in from RoomMode are stable, so the list is the one it had there
   const awardLive = useCallback((name: LiveName, asked: boolean) => {
-    handle.current?.setSouvenirs(liveMarkSeen(name));
+    const nowSeen = liveMarkSeen(name);
+    setSeen(nowSeen);
+    handle.current?.setSouvenirs(nowSeen);
     findEgg("witness");
     audio.current?.fanfare();
     const lines = liveLines(name);
@@ -256,5 +263,5 @@ export function useLiveEvents({
     };
   }, [status, leaving, playLive]);
 
-  return { onLive, onBeat, call, playLive, skipLive };
+  return { onLive, onBeat, call, playLive, skipLive, seen };
 }
