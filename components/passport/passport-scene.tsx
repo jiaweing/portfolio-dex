@@ -46,14 +46,22 @@ function usePageHeight(
         (stage.current?.getBoundingClientRect().top ?? 0) + window.scrollY;
       const screen = window.innerHeight;
       const wide = window.innerWidth >= WIDE;
-      setRoom({
-        shut: wide ? clamp(screen - top - 150, 340, 640) : 640,
-        open: clamp(screen - 200, 360, 640),
-      });
+      const shut = wide ? clamp(Math.round(screen - top - 170), 340, 640) : 640;
+      const open = clamp(screen - 200, 360, 640);
+      setRoom((was) =>
+        was?.shut === shut && was.open === open ? was : { shut, open }
+      );
     };
     measure();
     window.addEventListener("resize", measure);
-    return () => window.removeEventListener("resize", measure);
+    // Banners and fonts that arrive late push the stage down, so the page
+    // is measured again whenever it changes size
+    const watch = new ResizeObserver(measure);
+    watch.observe(document.body);
+    return () => {
+      window.removeEventListener("resize", measure);
+      watch.disconnect();
+    };
   }, [stage]);
   if (!room) {
     return undefined;
