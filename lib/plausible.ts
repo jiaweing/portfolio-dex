@@ -49,7 +49,7 @@ export const SAVED_SITE_STATS: SiteStats = {
     title: "Hermes Agent: OpenClaw Killer?",
     visitors: 1900,
   },
-  pagePageviews: { home: 0, blog: 0 },
+  pagePageviews: { home: 4321, blog: 20_739 },
 };
 
 const TRAILING_SLASHES = /\/+$/;

@@ -14,15 +14,28 @@ import {
 
 const PLACEMENTS: Placement[] = ["header", "homeCard", "homeList", "post"];
 
-/** Pageviews a month on the pages where a tier's own placement shows, or 0
-    when the site doesn't know them */
+/** Which pages each placement shows on */
+const PLACEMENT_PAGES: Record<Placement, "all" | "home" | "blog"> = {
+  header: "all",
+  homeCard: "home",
+  homeList: "home",
+  post: "blog",
+};
+
+/** Pageviews a month across every page a tier shows on, or 0 when the site
+    doesn't know them */
 function reach(tier: SponsorTier, stats: SiteStats) {
-  const yearly = {
-    header: stats.pageviews,
-    home: stats.pagePageviews.home,
-    post: stats.pagePageviews.blog,
-  }[tier];
-  return yearly / 12;
+  const pages = new Set(
+    TIER_OFFERS[tier].placements.map((p) => PLACEMENT_PAGES[p])
+  );
+  if (pages.has("all")) {
+    return stats.pageviews / 12;
+  }
+  const { home, blog } = stats.pagePageviews;
+  if ((pages.has("home") && home <= 0) || (pages.has("blog") && blog <= 0)) {
+    return 0;
+  }
+  return ((pages.has("home") ? home : 0) + (pages.has("blog") ? blog : 0)) / 12;
 }
 
 function Cell({ children }: { children: React.ReactNode }) {

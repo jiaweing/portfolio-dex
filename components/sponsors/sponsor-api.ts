@@ -1,4 +1,5 @@
 import { useQuery } from "@tanstack/react-query";
+import { useSyncExternalStore } from "react";
 import type { AdInput, SponsorList, SponsorState } from "@/lib/sponsor-config";
 import type { SponsorTier } from "@/lib/sponsor-tiers";
 import { loadJson, removeItem, saveJson } from "@/lib/storage";
@@ -77,11 +78,24 @@ export async function fetchMine(mine: Mine): Promise<MyState | null> {
 /** How often a page that waits for a payment asks again */
 export const WATCH_MS = 2000;
 
+const noSubscribe = () => () => undefined;
+
+/** False on the server and while the page hydrates, true after. Ads come
+    from the browser, so the first render must match the server's empty one
+    even when the list already arrived for another slot on the page. */
+const useHydrated = () =>
+  useSyncExternalStore(
+    noSubscribe,
+    () => true,
+    () => false
+  );
+
 /** The ads on the site now and how many slots are open. Asked fresh on each
     page, so a new sponsor shows up without a rebuild. `watch` keeps asking,
     for a page that waits for a payment to land. */
 export function useSponsors({ watch = false } = {}) {
-  return useQuery({
+  const hydrated = useHydrated();
+  const { data } = useQuery({
     queryKey: SPONSORS_KEY,
     queryFn: () =>
       fetch("/api/sponsors", { cache: "no-store" }).then((r) =>
@@ -90,6 +104,7 @@ export function useSponsors({ watch = false } = {}) {
     staleTime: 30_000,
     refetchInterval: watch ? WATCH_MS : false,
   });
+  return { data: hydrated ? data : undefined };
 }
 
 /** Where the ad this browser wrote stands. `watch` keeps asking while it
