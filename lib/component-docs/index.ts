@@ -1,4 +1,5 @@
 import registry from "@/registry.json";
+import { DECOR_DOCS } from "./decor";
 import { INTERFACE_DOCS } from "./interface";
 import { MOTION_DOCS } from "./motion";
 import { PRINT_DOCS } from "./print";
@@ -15,6 +16,7 @@ const EXTRA: Record<string, ComponentDocExtra> = {
   ...PRINT_DOCS,
   ...MOTION_DOCS,
   ...INTERFACE_DOCS,
+  ...DECOR_DOCS,
 };
 
 export const COMPONENT_DOCS: ComponentDoc[] = (
@@ -36,7 +38,7 @@ export const COMPONENT_DOCS: ComponentDoc[] = (
   };
 });
 
-export const GROUPS = ["Print", "Motion", "Interface"] as const;
+export const GROUPS = ["Print", "Motion", "Interface", "Decor"] as const;
 
 export function getComponentDoc(name: string) {
   return COMPONENT_DOCS.find((doc) => doc.name === name);

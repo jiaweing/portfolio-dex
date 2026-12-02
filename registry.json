@@ -150,6 +150,89 @@
         }
       ],
       "categories": ["gamification", "popover"]
+    },
+    {
+      "name": "setup-table",
+      "type": "registry:component",
+      "title": "Setup Table",
+      "description": "A uses page table with favicons, coloured category and platform tags, column filters and search. Rows open their link in a new tab.",
+      "author": "jiaweing <https://jiaweing.com>",
+      "dependencies": ["lucide-react"],
+      "registryDependencies": ["badge", "dropdown-menu", "input"],
+      "files": [
+        {
+          "path": "registry/jiaweing/setup-table/setup-table.tsx",
+          "type": "registry:component"
+        }
+      ],
+      "categories": ["table", "uses"]
+    },
+    {
+      "name": "guestbook",
+      "type": "registry:component",
+      "title": "Guestbook",
+      "description": "A wall of hand-drawn signatures. Visitors sign with real ink, then drag their own signature anywhere on the wall. You bring the storage.",
+      "author": "jiaweing <https://jiaweing.com>",
+      "dependencies": ["lucide-react", "motion"],
+      "registryDependencies": [
+        "button",
+        "dialog",
+        "input",
+        "https://uiarc.dev/r/signature-pad.json"
+      ],
+      "files": [
+        {
+          "path": "registry/jiaweing/guestbook/guestbook.tsx",
+          "type": "registry:component"
+        }
+      ],
+      "categories": ["guestbook", "signature"]
+    },
+    {
+      "name": "seasonal-garland",
+      "type": "registry:component",
+      "title": "Seasonal Garland",
+      "description": "Hand-drawn SVG trim for an edge: Christmas lights and snow, Halloween, New Year flags, Lunar New Year lanterns, Valentine hearts or Easter eggs.",
+      "author": "jiaweing <https://jiaweing.com>",
+      "files": [
+        {
+          "path": "registry/jiaweing/seasonal-garland/seasonal-garland.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "registry/jiaweing/seasonal-garland/seasonal-garland-scenes.tsx",
+          "type": "registry:component"
+        }
+      ],
+      "categories": ["seasonal", "decoration"]
+    },
+    {
+      "name": "generative-cover",
+      "type": "registry:component",
+      "title": "Generative Cover",
+      "description": "Grainy gradient cover art drawn from any string. The same title always gets the same cover, so empty covers never look empty.",
+      "author": "jiaweing <https://jiaweing.com>",
+      "files": [
+        {
+          "path": "registry/jiaweing/generative-cover/generative-cover.tsx",
+          "type": "registry:component"
+        }
+      ],
+      "categories": ["gradient", "placeholder"]
+    },
+    {
+      "name": "passport-stamp",
+      "type": "registry:component",
+      "title": "Passport Stamp",
+      "description": "A rubber passport stamp in SVG with worn ink, nine border shapes and nine inks. The city, country and date fit themselves to the shape.",
+      "author": "jiaweing <https://jiaweing.com>",
+      "files": [
+        {
+          "path": "registry/jiaweing/passport-stamp/passport-stamp.tsx",
+          "type": "registry:component"
+        }
+      ],
+      "categories": ["travel", "decoration"]
     }
   ]
 }

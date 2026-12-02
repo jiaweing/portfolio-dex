@@ -188,4 +188,166 @@ export const INTERFACE_DOCS: Record<string, ComponentDocExtra> = {
       },
     ],
   },
+  "setup-table": {
+    group: "Interface",
+    usage: {
+      imports: `import { SetupTable } from "@/components/setup-table";`,
+      code: `<SetupTable
+  items={[
+    {
+      name: "Shure SM7B",
+      description: "The most well known mic out there",
+      url: "https://www.shure.com/en-US/products/microphones/sm7b",
+      category: { name: "Audio", color: "pink" },
+    },
+    {
+      name: "Bitwarden",
+      description: "Open source password manager",
+      url: "https://bitwarden.com",
+      category: { name: "Security", color: "pink" },
+      platforms: [
+        { name: "macOS", color: "gray" },
+        { name: "Windows", color: "blue" },
+      ],
+    },
+  ]}
+/>`,
+    },
+    props: [
+      {
+        of: "SetupTable",
+        rows: [
+          {
+            name: "items",
+            type: "SetupTableItem[]",
+            description:
+              "{ name, description?, url?, category?, platforms?, hideFavicon? }. Tags are { name, color? }.",
+          },
+          {
+            name: "searchable",
+            type: "boolean",
+            default: "true",
+            description: "Shows a search field that matches every column.",
+          },
+          {
+            name: "searchPlaceholder",
+            type: "string",
+            default: '"Search"',
+            description: "Placeholder and label of the search field.",
+          },
+          {
+            name: "emptyText",
+            type: "ReactNode",
+            default: '"No items found."',
+            description: "Shown when there are no items.",
+          },
+          {
+            name: "noMatchText",
+            type: "ReactNode",
+            default: '"No items match your filters."',
+            description: "Shown when filters hide every row.",
+          },
+          CLASS_NAME,
+        ],
+      },
+    ],
+    notes: [
+      "Tag colours: default, gray, brown, orange, yellow, green, blue, purple, pink and red, the same names as Notion's, so an exported database maps straight over.",
+      "Favicons come from Google's favicon service. Set hideFavicon on a row to leave one out.",
+    ],
+  },
+  guestbook: {
+    group: "Interface",
+    usage: {
+      imports: `import { Guestbook, type GuestbookEntry } from "@/components/guestbook";`,
+      code: `const [entries, setEntries] = useState<GuestbookEntry[]>([]);
+
+<Guestbook
+  entries={entries}
+  onSign={async (draft) => {
+    const res = await fetch("/api/guestbook", {
+      method: "POST",
+      body: JSON.stringify(draft),
+    });
+    if (!res.ok) throw new Error("Could not save your signature");
+    const { entry } = await res.json();
+    setEntries((list) => [...list, entry]);
+  }}
+/>`,
+    },
+    props: [
+      {
+        of: "Guestbook",
+        rows: [
+          {
+            name: "entries",
+            type: "GuestbookEntry[]",
+            description:
+              "{ id, name?, paths, viewBox, x, y, rotation }. x and y are the centre as a fraction of the wall.",
+          },
+          {
+            name: "onSign",
+            type: "(draft: GuestbookDraft) => Promise<void> | void",
+            description:
+              "Saves a new signature. Throw to show the message. Leave out for a read only wall.",
+          },
+          {
+            name: "onMove",
+            type: "(id, x, y) => void",
+            description: "A signature you can edit was dropped somewhere new.",
+          },
+          {
+            name: "onRemove",
+            type: "(id: string) => void",
+            description: "A signature you can edit was removed.",
+          },
+          {
+            name: "canEdit",
+            type: "(entry) => boolean",
+            default: "() => false",
+            description: "Which signatures this visitor may drag and remove.",
+          },
+          {
+            name: "canSign",
+            type: "boolean",
+            default: "true",
+            description: "Hides the sign button, for example once signed.",
+          },
+          {
+            name: "height",
+            type: "number",
+            default: "640",
+            description: "Wall height in pixels.",
+          },
+          {
+            name: "signatureWidth",
+            type: "number",
+            default: "180",
+            description: "Width of each signature in pixels.",
+          },
+          {
+            name: "inks",
+            type: "{ black?, blue?, violet? }",
+            description: "Fill per ink. Black follows the text colour.",
+          },
+          {
+            name: "emptyText",
+            type: "ReactNode",
+            default: '"No signatures yet. Be the first."',
+            description: "Shown on an empty wall.",
+          },
+          {
+            name: "labels",
+            type: "{ sign?, title?, description?, name?, submit?, saving?, remove? }",
+            description: "Button and dialog text, for other languages.",
+          },
+          CLASS_NAME,
+        ],
+      },
+    ],
+    notes: [
+      "Built on the uiarc signature pad, which the install adds for you.",
+      "The wall only draws what you pass in. Keep the entries wherever you like and check edits on your server, for example with an edit token per signature.",
+    ],
+  },
 };

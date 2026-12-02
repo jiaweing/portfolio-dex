@@ -13,7 +13,7 @@ export interface PropTable {
 
 export interface ComponentDocExtra {
   /** Sidebar group */
-  group: "Print" | "Motion" | "Interface";
+  group: "Print" | "Motion" | "Interface" | "Decor";
   usage: { imports: string; code: string };
   props: PropTable[];
   /** Setup the component needs beyond installing it */
