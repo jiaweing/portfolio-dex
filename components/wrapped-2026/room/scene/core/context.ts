@@ -21,6 +21,7 @@ import type { Book } from "./book";
 import type { Ease } from "./loop";
 import type { RoomState } from "./state";
 import type { Pose, RoomOptions } from "./types";
+import type { WindowLight } from "./window-light";
 
 /** Where the camera is, or is heading */
 export interface View {
@@ -76,6 +77,8 @@ export interface Core {
   sun: DirectionalLight;
   strip: PointLight;
   desk: PointLight;
+  /** The light through the window, with the room's own lights off */
+  windowLight: WindowLight;
   applyLight: (time: number) => void;
 
   // Confetti (confetti.ts)

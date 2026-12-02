@@ -10,11 +10,15 @@ import { ROOM } from "../builders/base";
 import { FOIL_SPEED, foilAt, oklch } from "../kit";
 import type { Core } from "./context";
 import { switchedLight } from "./switched";
+import { createWindowLight } from "./window-light";
 
 /** Day and night: the sky light, the sun, and the two lamps */
 export function createLight(
   c: Core
-): Pick<Core, "hemi" | "sun" | "strip" | "desk" | "applyLight"> {
+): Pick<
+  Core,
+  "hemi" | "sun" | "strip" | "desk" | "windowLight" | "applyLight"
+> {
   const { room, screens, scene, st } = c;
 
   /* ---------- Light ---------- */
@@ -40,6 +44,9 @@ export function createLight(
   const desk = new PointLight(0xff_ff_ff, 0, 5, 1.5);
   desk.position.set(1.4, 1.5, 0.62);
   scene.add(hemi, sun, sun.target, strip, desk);
+  // What comes in through the window once the lights are off
+  const north = room.walls.find((w) => w.id === "n");
+  const windowLight = createWindowLight(scene, north?.node ?? room.root);
 
   /* A surface shows its own colour when what falls on it adds up to pi:
      three.js divides by pi. The sky light and the sun together stay just
@@ -65,7 +72,11 @@ export function createLight(
     desk: 1.5,
   };
   // The light switch and the curtains, laid over the numbers above
-  const switched = switchedLight({ hemi, sun, strip, desk }, room.power, DAY);
+  const switched = switchedLight(
+    { hemi, sun, strip, desk, window: windowLight },
+    room.power,
+    DAY
+  );
   let skyAt = 0;
   const applyLight = (time: number) => {
     hemi.color.copy(DAY.sky).lerp(NIGHT.sky, st.night);
@@ -93,5 +104,5 @@ export function createLight(
     switched(time, st.sky);
   };
 
-  return { hemi, sun, strip, desk, applyLight };
+  return { hemi, sun, strip, desk, windowLight, applyLight };
 }

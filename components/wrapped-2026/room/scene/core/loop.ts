@@ -43,6 +43,7 @@ export function createLoop(
     sun,
     strip,
     desk,
+    windowLight,
     applyLight,
     confetti,
     bits,
@@ -59,6 +60,8 @@ export function createLoop(
   } = c;
 
   /* ---------- The loop ---------- */
+
+  const north = room.walls.find((w) => w.id === "n");
 
   let last = 0;
   let slowSum = 0;
@@ -207,6 +210,8 @@ export function createLoop(
     const light = (fx?.light ?? 1) * mood.light;
     hemi.intensity *= light;
     sun.intensity *= light;
+    // The window light goes with the window wall when it drops out of the way
+    windowLight.dim(light * (north?.up ?? 1));
     const glow = (fx?.glow ?? 0) + mood.glow;
     strip.intensity += glow;
     desk.intensity += glow * 0.7;
