@@ -1,0 +1,385 @@
+"use client";
+
+import { useQueryClient } from "@tanstack/react-query";
+import Link from "next/link";
+import { useEffect, useState } from "react";
+import {
+  createAd,
+  forgetMine,
+  MINE_KEY,
+  type Mine,
+  type MyState,
+  readMine,
+  SPONSORS_KEY,
+  updateAd,
+  useMine,
+  useSponsors,
+  writeMine,
+} from "@/components/sponsors/sponsor-api";
+import { SponsorCard } from "@/components/sponsors/sponsor-card";
+import { AdForm } from "@/components/sponsors/sponsor-form";
+import { Button, buttonVariants } from "@/components/ui/button";
+import { CircularLoader } from "@/components/ui/loader";
+import { type AdInput, SPONSOR_OFFER } from "@/lib/sponsor-config";
+import { cn } from "@/lib/utils";
+
+/* The self checkout on the sponsor page. A visitor writes an ad, pays on
+   Polar and lands back here; the page then waits the few seconds until
+   Polar confirms, and shows the ad live. The same browser can change the ad
+   later. */
+
+const PRICE = `$${SPONSOR_OFFER.priceUsd} a month`;
+/** After this long a payment is called slow, and the page says so */
+const SLOW_MS = 45_000;
+
+const mailto = `mailto:${SPONSOR_OFFER.contactEmail}`;
+
+function Note({ children }: { children: React.ReactNode }) {
+  return (
+    <p className="text-muted-foreground text-sm leading-relaxed">{children}</p>
+  );
+}
+
+function Panel({
+  title,
+  children,
+}: {
+  title: string;
+  children: React.ReactNode;
+}) {
+  return (
+    <div className="space-y-4" data-sponsor-panel>
+      <p className="font-semibold">{title}</p>
+      {children}
+    </div>
+  );
+}
+
+const endDate = (iso: string) =>
+  new Date(iso).toLocaleDateString("en-GB", {
+    day: "numeric",
+    month: "long",
+    year: "numeric",
+  });
+
+/** What Polar adds to the address on the way back. The second one signs
+    its bearer in to Polar's customer portal, so it must not stay there. */
+const RETURN_PARAMS = ["checkout_id", "customer_session_token"];
+
+/** Takes Polar's parameters off the address. Answers whether the visitor
+    just came back from the checkout. */
+function takeReturnParams() {
+  const url = new URL(window.location.href);
+  const returned = url.searchParams.has("checkout_id");
+  if (RETURN_PARAMS.some((name) => url.searchParams.has(name))) {
+    for (const name of RETURN_PARAMS) {
+      url.searchParams.delete(name);
+    }
+    window.history.replaceState(window.history.state, "", url);
+  }
+  return returned;
+}
+
+/** The ad with a way to change it, for whoever wrote it */
+function EditAd({ mine, state }: { mine: Mine; state: MyState }) {
+  const queryClient = useQueryClient();
+  const [saved, setSaved] = useState(false);
+
+  async function save(ad: AdInput) {
+    const next = await updateAd(mine, ad);
+    queryClient.setQueryData([...MINE_KEY, mine.id], next);
+    await queryClient.invalidateQueries({
+      queryKey: SPONSORS_KEY,
+      exact: true,
+    });
+    setSaved(true);
+  }
+
+  return (
+    <details className="group rounded-2xl bg-muted/30 p-4">
+      <summary className="cursor-pointer select-none font-medium text-sm">
+        Change the ad
+      </summary>
+      <div className="mt-4 space-y-3">
+        <AdForm
+          busyLabel="Saving"
+          initial={state.sponsor}
+          key={`${state.sponsor.name}|${state.sponsor.url}|${state.sponsor.tagline}`}
+          onSubmit={save}
+          submitLabel="Save changes"
+        />
+        {saved ? (
+          <output className="block text-muted-foreground text-sm">
+            Saved. The site shows the new ad now.
+          </output>
+        ) : null}
+      </div>
+    </details>
+  );
+}
+
+function PayButton({ href, label }: { href: string; label: string }) {
+  return (
+    <a
+      className={cn(buttonVariants({ size: "lg" }), "normal-case")}
+      href={href}
+    >
+      {label}
+    </a>
+  );
+}
+
+/** What the author of an ad sees, by where the ad stands */
+function MyAd({
+  mine,
+  state,
+  waiting,
+  slow,
+  onStartOver,
+}: {
+  mine: Mine;
+  state: MyState;
+  waiting: boolean;
+  slow: boolean;
+  onStartOver: () => void;
+}) {
+  if (state.status === "active") {
+    return (
+      <Panel title="You're live. Thank you!">
+        <SponsorCard sponsor={state.sponsor} />
+        <Note>
+          {state.endsAt
+            ? `Your sponsorship is cancelled and the ad stays up until ${endDate(state.endsAt)}. `
+            : `Your ad is on the home page and on every blog post now, for ${PRICE}. `}
+          <Link className="text-foreground underline" href="/">
+            See it on the home page
+          </Link>
+          .
+        </Note>
+        <EditAd mine={mine} state={state} />
+        <Note>
+          Invoices, card and cancelling are in{" "}
+          <a
+            className="text-foreground underline"
+            href={SPONSOR_OFFER.portalUrl}
+            rel="noopener noreferrer"
+            target="_blank"
+          >
+            the Polar customer portal
+          </a>
+          . Sign in there with the email you paid with. Changes to the ad work
+          from this browser; anywhere else,{" "}
+          <a className="text-foreground underline" href={mailto}>
+            email me
+          </a>
+          .
+        </Note>
+      </Panel>
+    );
+  }
+
+  if (state.status === "pending" && waiting) {
+    return (
+      <Panel title="Putting your ad up">
+        <output className="flex items-center gap-3">
+          <CircularLoader size="sm" />
+          <Note>
+            {slow
+              ? "Polar is taking longer than usual to confirm the payment. This page keeps checking, so you can leave it open."
+              : "Waiting for Polar to confirm the payment. This takes a few seconds."}
+          </Note>
+        </output>
+        <SponsorCard sponsor={state.sponsor} />
+        {slow ? (
+          <Note>
+            Still nothing after a few minutes?{" "}
+            <a className="text-foreground underline" href={mailto}>
+              Email me
+            </a>{" "}
+            and I'll sort it out.
+          </Note>
+        ) : null}
+      </Panel>
+    );
+  }
+
+  const ended = state.status === "ended";
+  return (
+    <Panel
+      title={
+        ended ? "Your sponsorship has ended" : "Your ad is saved, not paid"
+      }
+    >
+      <Note>
+        {ended
+          ? "The ad is off the site. Renew and it goes back up right away."
+          : "It goes on the site the moment the payment goes through."}
+      </Note>
+      <SponsorCard sponsor={state.sponsor} />
+      <div className="flex flex-wrap items-center gap-3">
+        {state.checkoutUrl ? (
+          <PayButton
+            href={state.checkoutUrl}
+            label={ended ? `Renew for ${PRICE}` : `Pay ${PRICE}`}
+          />
+        ) : null}
+        <Button
+          className="normal-case"
+          onClick={onStartOver}
+          size="lg"
+          variant="ghost"
+        >
+          Start over
+        </Button>
+      </div>
+      <EditAd mine={mine} state={state} />
+    </Panel>
+  );
+}
+
+export function SponsorCheckout() {
+  const queryClient = useQueryClient();
+  // undefined until the browser's saved ad has been read
+  const [mine, setMine] = useState<Mine | null | undefined>(undefined);
+  const [returned, setReturned] = useState(false);
+  const [slow, setSlow] = useState(false);
+
+  useEffect(() => {
+    const sync = () => {
+      setMine(readMine());
+      // Once back, the page keeps waiting until the visitor leaves it
+      if (takeReturnParams()) {
+        setReturned(true);
+      }
+    };
+    sync();
+    // Coming back from the checkout with the back button can restore this
+    // page as it was, so read the saved ad again
+    window.addEventListener("pageshow", sync);
+    return () => window.removeEventListener("pageshow", sync);
+  }, []);
+
+  const my = useMine(mine ?? null, { watch: returned });
+  // Paid in another browser: the ad cannot be matched to this one, so watch
+  // the public list for it instead
+  const list = useSponsors({ watch: returned && mine === null });
+
+  const state = my.data;
+  const waiting = returned && state?.status === "pending";
+
+  // The server dropped the ad (never paid for, cleaned up after a week)
+  useEffect(() => {
+    if (mine && my.isSuccess && state === null) {
+      forgetMine();
+      setMine(null);
+    }
+  }, [mine, my.isSuccess, state]);
+
+  // The moment the payment lands: refresh the ads on the page
+  useEffect(() => {
+    if (returned && state?.status === "active") {
+      queryClient.invalidateQueries({ queryKey: SPONSORS_KEY, exact: true });
+    }
+  }, [returned, state?.status, queryClient]);
+
+  useEffect(() => {
+    if (!waiting) {
+      return;
+    }
+    const timer = setTimeout(() => setSlow(true), SLOW_MS);
+    return () => clearTimeout(timer);
+  }, [waiting]);
+
+  async function start(ad: AdInput) {
+    const created = await createAd(ad);
+    const saved = { id: created.id, token: created.token };
+    writeMine(saved);
+    // Off to Polar. Until the browser leaves, the page shows the saved ad.
+    window.location.assign(created.checkoutUrl);
+    setMine(saved);
+  }
+
+  function startOver() {
+    forgetMine();
+    setMine(null);
+    setReturned(false);
+  }
+
+  if (mine === undefined || (mine && my.isPending)) {
+    return (
+      <output aria-label="Loading" className="flex h-24 items-center">
+        <CircularLoader size="sm" />
+      </output>
+    );
+  }
+
+  if (mine && my.isError) {
+    return (
+      <Panel title="Couldn't load your ad">
+        <Note>Check your connection and try again.</Note>
+        <Button className="normal-case" onClick={() => my.refetch()}>
+          Try again
+        </Button>
+      </Panel>
+    );
+  }
+
+  if (mine && state) {
+    return (
+      <MyAd
+        mine={mine}
+        onStartOver={startOver}
+        slow={slow}
+        state={state}
+        waiting={waiting}
+      />
+    );
+  }
+
+  if (list.data && !list.data.accepting) {
+    return (
+      <Panel title="Opening soon">
+        <Note>
+          Checkout isn't switched on yet.{" "}
+          <a className="text-foreground underline" href={mailto}>
+            Email me
+          </a>{" "}
+          and I'll tell you when it is.
+        </Note>
+      </Panel>
+    );
+  }
+
+  if (list.data && list.data.slots.open === 0) {
+    return (
+      <Panel title="Every slot is taken">
+        <Note>
+          All {list.data.slots.total} sponsor slots are in use.{" "}
+          <a className="text-foreground underline" href={mailto}>
+            Email me
+          </a>{" "}
+          and you get the next one that opens.
+        </Note>
+      </Panel>
+    );
+  }
+
+  return (
+    <div className="space-y-4">
+      {returned ? (
+        <Note>
+          Thanks for sponsoring! Your ad shows in the list below as soon as
+          Polar confirms the payment.
+        </Note>
+      ) : null}
+      <AdForm
+        busyLabel="Opening checkout"
+        onSubmit={start}
+        submitLabel={`Continue to checkout, ${PRICE}`}
+      />
+      <Note>
+        You pay on Polar, then land back here with your ad already live.
+      </Note>
+    </div>
+  );
+}

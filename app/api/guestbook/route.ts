@@ -2,6 +2,7 @@ import { randomUUID } from "node:crypto";
 import { type NextRequest, NextResponse } from "next/server";
 import {
   allowSigning,
+  clientIp,
   createEntry,
   getDb,
   listEntries,
@@ -76,9 +77,7 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({ error: message }, { status: 400 });
   }
 
-  const ip =
-    request.headers.get("x-forwarded-for")?.split(",")[0]?.trim() ?? "unknown";
-  if (!(await allowSigning(db, ip))) {
+  if (!(await allowSigning(db, clientIp(request.headers)))) {
     return NextResponse.json(
       { error: "Too many signatures, try again later" },
       { status: 429 }
