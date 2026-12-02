@@ -296,11 +296,10 @@ export function InteractiveBook({
         >
           {width > 0 && (
             <motion.div
-              animate={{ x: twoUp && open ? width / 2 : 0 }}
+              animate={{ x: twoUp && open ? width / 2 : 0, width, height }}
               className="relative [transform-style:preserve-3d]"
               initial={false}
               onClick={onPress}
-              style={{ width, height }}
               transition={{ duration: OPEN_S, ease: OPEN_EASE }}
             >
               {/* The cover: its front, and the first page inside it */}

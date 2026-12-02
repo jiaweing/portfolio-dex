@@ -35,15 +35,29 @@ interface Spot {
   y: number;
   width: number;
   size: number;
+  /** The free band, top and bottom, that a two line city must fit in */
+  room?: [number, number];
 }
+
+// A capital's height and the gap between lines, in ems
+const CAP_HEIGHT = 0.72;
+const LEAD = 1.02;
 
 function City({ city, spot }: { city: string; spot: Spot }) {
   const lines = cityLines(city);
   const longest = lines.reduce((a, b) => (b.length > a.length ? b : a), "");
-  const size = fitSize(longest, spot.width, spot.size);
-  const lead = size * 1.02;
-  // The baseline sits a third of an em below the middle to centre capitals
-  const first = spot.y - ((lines.length - 1) * lead) / 2 + size * 0.36;
+  const gaps = lines.length - 1;
+  let size = fitSize(longest, spot.width, spot.size);
+  let middle = spot.y;
+  if (gaps > 0 && spot.room) {
+    // Two lines shrink to clear the country and the date, with some air
+    const [top, bottom] = spot.room;
+    size = Math.min(size, ((bottom - top) * 0.9) / (gaps * LEAD + CAP_HEIGHT));
+    middle = (top + bottom) / 2;
+  }
+  const lead = size * LEAD;
+  // The baseline sits half a capital below the middle to centre capitals
+  const first = middle - (gaps * lead) / 2 + (size * CAP_HEIGHT) / 2;
   return (
     <text
       className="pp-city"
@@ -102,7 +116,7 @@ function layoutFor(shape: StampShape): Layout {
             <circle className="pp-fill" cx={181} cy={100} r={4} />
           </>
         ),
-        city: { x: 100, y: 100, width: 108, size: 30 },
+        city: { x: 100, y: 100, width: 108, size: 30, room: [46, 154] },
       };
     case "circle-dots":
       return {
@@ -123,7 +137,7 @@ function layoutFor(shape: StampShape): Layout {
           </>
         ),
         country: { x: 100, y: 66, width: 100, size: 13 },
-        city: { x: 100, y: 102, width: 124, size: 28 },
+        city: { x: 100, y: 102, width: 124, size: 28, room: [70, 132] },
         date: { x: 100, y: 146, width: 40, size: 16 },
       };
     case "oval":
@@ -137,7 +151,7 @@ function layoutFor(shape: StampShape): Layout {
           </>
         ),
         country: { x: 130, y: 52, width: 150, size: 14 },
-        city: { x: 130, y: 88, width: 180, size: 34 },
+        city: { x: 130, y: 88, width: 180, size: 34, room: [57, 117] },
         date: { x: 130, y: 131, width: 44, size: 15 },
       };
     case "rect":
@@ -158,7 +172,7 @@ function layoutFor(shape: StampShape): Layout {
           </>
         ),
         country: { x: 120, y: 40, width: 186, size: 14 },
-        city: { x: 120, y: 81, width: 192, size: 34 },
+        city: { x: 120, y: 81, width: 192, size: 34, room: [54, 108] },
         date: { x: 120, y: 131, width: 50, size: 15 },
       };
     case "rect-band":
@@ -171,7 +185,7 @@ function layoutFor(shape: StampShape): Layout {
             <rect className="pp-fill" height={34} width={230} x={5} y={5} />
           </>
         ),
-        city: { x: 120, y: 86, width: 196, size: 36 },
+        city: { x: 120, y: 86, width: 196, size: 36, room: [43, 117] },
         date: { x: 120, y: 132, width: 50, size: 16 },
       };
     case "ticket":
@@ -194,7 +208,7 @@ function layoutFor(shape: StampShape): Layout {
           </>
         ),
         country: { x: 120, y: 42, width: 168, size: 13 },
-        city: { x: 120, y: 76, width: 176, size: 32 },
+        city: { x: 120, y: 76, width: 176, size: 32, room: [49, 94] },
         date: { x: 120, y: 112, width: 44, size: 15 },
       };
     case "triangle":
@@ -207,7 +221,7 @@ function layoutFor(shape: StampShape): Layout {
           </>
         ),
         date: { x: 120, y: 100, width: 50, size: 15 },
-        city: { x: 120, y: 142, width: 100, size: 28 },
+        city: { x: 120, y: 142, width: 100, size: 28, room: [105, 170] },
         country: { x: 120, y: 180, width: 140, size: 12 },
       };
     case "hexagon":
@@ -220,7 +234,7 @@ function layoutFor(shape: StampShape): Layout {
           </>
         ),
         country: { x: 115, y: 52, width: 104, size: 13 },
-        city: { x: 115, y: 101, width: 160, size: 32 },
+        city: { x: 115, y: 101, width: 160, size: 32, room: [56, 144] },
         date: { x: 115, y: 158, width: 48, size: 15 },
       };
     default:
@@ -238,7 +252,7 @@ function layoutFor(shape: StampShape): Layout {
           </>
         ),
         country: { x: 100, y: 58, width: 116, size: 13 },
-        city: { x: 100, y: 101, width: 140, size: 30 },
+        city: { x: 100, y: 101, width: 140, size: 30, room: [75, 127] },
         date: { x: 100, y: 154, width: 46, size: 15 },
       };
   }

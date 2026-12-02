@@ -5,6 +5,7 @@ import {
   type ReactNode,
   useCallback,
   useEffect,
+  useLayoutEffect,
   useRef,
   useState,
 } from "react";
@@ -29,18 +30,42 @@ export interface Chapter {
 /** A page's height over its width, a passport's own proportions */
 const ASPECT = 125 / 88;
 
-/** The tallest a page may be so the book, its tabs and some map all fit */
-function usePageHeight() {
-  const [height, setHeight] = useState<number>();
-  useEffect(() => {
-    const measure = () =>
-      setHeight(Math.max(360, Math.min(640, window.innerHeight - 200)));
+/** The tallest a page may be. Shut on a wide screen, the cover fits under
+    the header so it and its button show on the first screen. Open, the
+    stage scrolls to the top and the spread takes the screen. Phones are
+    narrow enough that the width sets the size. */
+function usePageHeight(
+  stage: React.RefObject<HTMLDivElement | null>,
+  open: boolean
+) {
+  const [room, setRoom] = useState<{ shut: number; open: number }>();
+  // Measured before paint, so the book never shows at a size and then moves
+  useLayoutEffect(() => {
+    const measure = () => {
+      const top =
+        (stage.current?.getBoundingClientRect().top ?? 0) + window.scrollY;
+      const screen = window.innerHeight;
+      const wide = window.innerWidth >= WIDE;
+      setRoom({
+        shut: wide ? clamp(screen - top - 150, 340, 640) : 640,
+        open: clamp(screen - 200, 360, 640),
+      });
+    };
     measure();
     window.addEventListener("resize", measure);
     return () => window.removeEventListener("resize", measure);
-  }, []);
-  return height;
+  }, [stage]);
+  if (!room) {
+    return undefined;
+  }
+  return open ? room.open : Math.min(room.shut, room.open);
 }
+
+/** From here up the shut cover is fitted to the first screen */
+const WIDE = 900;
+
+const clamp = (n: number, low: number, high: number) =>
+  Math.max(low, Math.min(high, n));
 
 export function PassportScene({
   header,
@@ -78,7 +103,7 @@ export function PassportScene({
     }
     wasOpen.current = place.open;
   }, [place.open]);
-  const pageHeight = usePageHeight();
+  const pageHeight = usePageHeight(stage, place.open);
 
   const current = chapters.findIndex((chapter) =>
     chapter.pages.some((page) => place.shown.includes(page))

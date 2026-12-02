@@ -84,7 +84,7 @@ const GROUPS: Raw[][] = [
     raw("Venice", "Italy", "triangle", "violet", 7),
     raw("Murano", "Italy", "ticket", "magenta", -13),
     raw("Burano", "Italy", "octagon", "orange", -6),
-    raw("Florence", "Italy", "rect-band", "black", -3),
+    raw("Florence", "Italy", "rect-band", "indigo", -3),
   ],
   [
     raw("Pisa", "Italy", "triangle", "blue", 10),
