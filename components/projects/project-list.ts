@@ -11,7 +11,7 @@ export interface ProjectListProps<T extends Project = Project> {
 
 // Newest year first; projects without a year count as year 0
 export function sortByYearDesc<T extends Project>(projects: T[]): T[] {
-  return [...projects].sort(
+  return projects.toSorted(
     (a, b) =>
       Number.parseInt(b.year || "0", 10) - Number.parseInt(a.year || "0", 10)
   );

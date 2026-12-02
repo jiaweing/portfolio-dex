@@ -79,7 +79,7 @@ export function sortSection(
 
 export function sectionCategories(items: StackItem[]): string[] {
   const seen: string[] = [];
-  for (const item of [...items].sort(
+  for (const item of items.toSorted(
     (a, b) => categoryRank(a) - categoryRank(b)
   )) {
     if (!seen.includes(item.category)) seen.push(item.category);

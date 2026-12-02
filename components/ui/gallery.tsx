@@ -78,7 +78,7 @@ export const PhotoGallery = ({
 
   useEffect(() => {
     // Shuffle images on mount
-    const shuffledImages = [...imageSources].sort(() => Math.random() - 0.5);
+    const shuffledImages = imageSources.toSorted(() => Math.random() - 0.5);
 
     // Combine layout with shuffled images
     const combinedPhotos = layout.map((item, index) => ({
@@ -192,7 +192,7 @@ export const PhotoGallery = ({
             >
               <div className="relative h-[220px] w-[220px]">
                 {/* Render photos in reverse order so that higher z-index photos are rendered later in the DOM */}
-                {[...photos].reverse().map((photo) => (
+                {photos.toReversed().map((photo) => (
                   <motion.div
                     className="absolute top-0 left-0"
                     custom={{
