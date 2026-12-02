@@ -2,10 +2,12 @@
 
 import type { Vars } from "../../parts";
 import { FIGURE_COUNT } from "../figure-ids";
+import type { LiveName } from "../live";
 import { MusicToggle } from "../music-toggle";
 import type { SecretId } from "../secrets";
 import { FigureFace, GLYPH_STROKE } from "./glyphs";
 import { LightsToggle } from "./lights-toggle";
+import { LivePill } from "./live-pill";
 import { SecretsPill } from "./secrets-pill";
 
 export function Meter({
@@ -13,6 +15,7 @@ export function Meter({
   total,
   figures,
   secrets,
+  events,
   sound,
   onSound,
   lights,
@@ -24,6 +27,8 @@ export function Meter({
   figures: number;
   /** The secrets that are out; their count stays a secret the same way */
   secrets: SecretId[];
+  /** The live events this visitor was there for, on any visit */
+  events: LiveName[];
   sound: boolean;
   onSound: () => void;
   /** The room's lights, and the button that flips them */
@@ -59,6 +64,7 @@ export function Meter({
         </p>
       ) : null}
       {secrets.length > 0 ? <SecretsPill found={secrets} /> : null}
+      {events.length > 0 ? <LivePill seen={events} /> : null}
       <LightsToggle on={lights} onToggle={onLights} />
       <MusicToggle />
       <button

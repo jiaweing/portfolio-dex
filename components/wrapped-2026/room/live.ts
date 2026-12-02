@@ -148,6 +148,40 @@ export function livePick(seen: LiveName[] = liveSeen()): LiveName {
   return pool[Math.floor(Math.random() * pool.length)];
 }
 
+/** The events as a set to collect: what each is called, a line for one
+    seen, and a nudge for one still to see. The order is the list's. */
+export const LIVE_SHELF: {
+  name: LiveName;
+  title: string;
+  seen: string;
+  hint: string;
+}[] = [
+  {
+    name: "strike",
+    title: "Meteor Storm",
+    seen: "The shield took nine, then the room shot the big one down.",
+    hint: "Stay a while. Something might fall out of the sky.",
+  },
+  {
+    name: "launch",
+    title: "Liftoff",
+    seen: "Up through the asteroids, home at warp speed, a clean landing.",
+    hint: "Stay long enough and the room might go somewhere.",
+  },
+  {
+    name: "rift",
+    title: "The Rift",
+    seen: "The room got swallowed whole and came back with a bang.",
+    hint: "Some visitors see the sky over the room tear open.",
+  },
+  {
+    name: "newyear",
+    title: "New Year",
+    seen: "You saw a new year in from the room.",
+    hint: "Be in the room when the clock strikes midnight.",
+  },
+];
+
 /** What the cards and notes say for an event. New Year's words depend on
     whose midnight it is. */
 export const liveLines = (name: LiveName): LiveLines =>

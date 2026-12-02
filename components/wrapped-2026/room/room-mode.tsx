@@ -199,7 +199,14 @@ export function RoomMode({
     setToast,
   });
 
-  const { onLive, onBeat, call, playLive, skipLive } = useLiveEvents({
+  const {
+    onLive,
+    onBeat,
+    call,
+    playLive,
+    skipLive,
+    seen: liveSeenList,
+  } = useLiveEvents({
     handle,
     audio,
     stage,
@@ -418,6 +425,7 @@ export function RoomMode({
         </div>
         {status === "failed" ? null : (
           <Meter
+            events={liveSeenList}
             figures={figures.length}
             found={found.length}
             lights={lights}
