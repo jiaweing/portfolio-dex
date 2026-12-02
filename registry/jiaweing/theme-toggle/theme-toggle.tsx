@@ -2,7 +2,7 @@
 
 import { Monitor, Moon, Sun } from "lucide-react";
 import { useTheme } from "next-themes";
-import { type ComponentProps, useEffect, useState } from "react";
+import { type ComponentProps, useSyncExternalStore } from "react";
 
 import { cn } from "@/lib/utils";
 
@@ -27,6 +27,8 @@ type ThemeToggleProps = Omit<ComponentProps<"button">, "onClick"> & {
   onThemeChange?: (theme: Theme) => void;
 };
 
+const subscribeNothing = () => () => undefined;
+
 function nextTheme(current: string | undefined): Theme {
   const index = ORDER.indexOf((current as Theme) ?? "system");
   return ORDER[(index + 1) % ORDER.length] ?? "system";
@@ -45,12 +47,13 @@ function ThemeToggle({
   ...props
 }: ThemeToggleProps) {
   const { theme, setTheme } = useTheme();
-  const [mounted, setMounted] = useState(false);
+  // False on the server and during hydration, true after, with no extra render
+  const mounted = useSyncExternalStore(
+    subscribeNothing,
+    () => true,
+    () => false
+  );
   const labels = { ...DEFAULT_LABELS, ...labelsProp };
-
-  useEffect(() => {
-    setMounted(true);
-  }, []);
 
   const current: Theme = mounted ? ((theme as Theme) ?? "system") : "system";
   const Icon = ICONS[current] ?? Monitor;

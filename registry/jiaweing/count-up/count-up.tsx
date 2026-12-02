@@ -74,28 +74,28 @@ function CountUp({
           }
         } else if (repeat) {
           setInView(false);
+          setValue(from);
         }
       },
       { threshold }
     );
     observer.observe(el);
     return () => observer.disconnect();
-  }, [threshold, repeat]);
+  }, [threshold, repeat, from]);
 
   useEffect(() => {
     if (!inView) {
-      setValue(from);
       return;
     }
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
-      setValue(to);
-      return;
-    }
+    // Reduced motion lands on the final number in the first frame
+    const reduced = window.matchMedia(
+      "(prefers-reduced-motion: reduce)"
+    ).matches;
     let frame = 0;
     const start = performance.now();
     const factor = 10 ** decimals;
     const tick = (now: number) => {
-      const t = Math.min(1, (now - start) / duration);
+      const t = reduced ? 1 : Math.min(1, (now - start) / duration);
       const eased = 1 - (1 - t) ** 4;
       setValue(Math.round((from + (to - from) * eased) * factor) / factor);
       if (t < 1) {
@@ -120,7 +120,7 @@ function CountUp({
       </span>
       <span aria-hidden="true">
         {prefix}
-        {format.format(value)}
+        {format.format(inView ? value : from)}
         {suffix}
       </span>
     </span>

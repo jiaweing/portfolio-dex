@@ -1,0 +1,5 @@
+# Registry sources are embedded in public/r as JSON strings, so they must stay
+# LF on every OS. Otherwise a build on Windows ships CRLF files to installers.
+registry/** text eol=lf
+registry.json text eol=lf
+public/r/** text eol=lf

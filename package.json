@@ -10,7 +10,9 @@
     "shots:sites": "bun --preload ./scripts/fumadocs-preload.ts scripts/capture-site-shots.ts",
     "start": "next start",
     "lint": "next lint",
-    "registry:build": "shadcn build",
+    "registry:build": "shadcn build && biome format --write public/r",
+    "registry:validate": "shadcn registry validate",
+    "registry:check": "bun run registry:validate && bun run registry:build && git diff --exit-code -- public/r",
     "check:lines": "bun scripts/check-file-lines.ts --all",
     "prepare": "husky",
     "postinstall": "fumadocs-mdx"
@@ -85,7 +87,6 @@
     "react-snowfall": "^2.4.0",
     "react-use-measure": "^2.1.7",
     "recharts": "3.8.0",
-    "shadcn": "^4.4.0",
     "shiki": "^4.0.1",
     "sileo": "^0.1.5",
     "sonner": "^2.0.7",
@@ -115,6 +116,7 @@
     "lint-staged": "^16.2.7",
     "puppeteer": "^24.34.0",
     "react-grab": "^0.1.26",
+    "shadcn": "^4.23.0",
     "tailwindcss": "^4",
     "typescript": "^5",
     "ultracite": "6.5.0"
