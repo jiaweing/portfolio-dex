@@ -319,9 +319,10 @@ export function PassportStamp({
 }
 
 /** Ink grain for the stamps: three seeds so no two neighbours wear alike */
-export function InkFilters() {
+export function InkFilters({ children }: { children?: ReactNode }) {
   return (
     <svg aria-hidden="true" className="pp-defs" focusable="false">
+      {children}
       <defs>
         {[3, 11, 27].map((seed, i) => (
           <filter id={`pp-ink-${i}`} key={seed}>
