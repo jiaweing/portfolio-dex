@@ -75,8 +75,8 @@ const PAGES = [
     description: "My gear & tools",
   },
   {
-    name: "Components",
-    href: "/components",
+    name: "UI",
+    href: "/ui",
     icon: Puzzle,
     description: "Install them with shadcn",
   },

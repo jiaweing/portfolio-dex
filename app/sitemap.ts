@@ -64,7 +64,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       lastModified: new Date("2026-11-29"),
     },
     ...COMPONENT_DOCS.map((doc) => ({
-      url: `${publicBaseUrl}/components/${doc.name}`,
+      url: `${publicBaseUrl}/ui/${doc.name}`,
       lastModified: new Date("2026-11-29"),
     })),
     {

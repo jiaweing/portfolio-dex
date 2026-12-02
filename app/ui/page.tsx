@@ -19,9 +19,9 @@ const DESCRIPTION =
   "Components from this site, published as a shadcn registry. Install them with the shadcn CLI and make them yours.";
 
 export const metadata = componentDocsMetadata({
-  title: "Components",
+  title: "UI",
   description: DESCRIPTION,
-  url: "/components",
+  url: "/ui",
 });
 
 const REGISTRIES_JSON = `{
@@ -42,7 +42,7 @@ export default async function ComponentsPage() {
   return (
     <article className="space-y-10 pb-10">
       <header className="space-y-3">
-        <h1 className="font-semibold text-3xl tracking-tight">Components</h1>
+        <h1 className="font-semibold text-3xl tracking-tight">UI</h1>
         <p className="max-w-prose text-muted-foreground">{DESCRIPTION}</p>
         <p className="max-w-prose text-muted-foreground text-sm">
           Every component is free and open source under the{" "}
@@ -92,7 +92,7 @@ export default async function ComponentsPage() {
             {COMPONENT_DOCS.filter((doc) => doc.group === group).map((doc) => (
               <Link
                 className="group rounded-2xl border bg-muted/20 p-4 transition-colors hover:bg-muted/50"
-                href={`/components/${doc.name}`}
+                href={`/ui/${doc.name}`}
                 key={doc.name}
               >
                 <p className="font-medium">{doc.title}</p>

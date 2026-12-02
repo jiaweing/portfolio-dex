@@ -12,10 +12,10 @@ const PAGES = [
   ["guestbook", "/guestbook", 3000],
   ["books", "/books", 3000],
   ["projects", "/projects", 3000],
-  ["components", "/components", 3000],
+  ["ui", "/ui", 3000],
   ["setup", "/setup", 3000],
   ["wrapped-2025", "/2025", 4000],
-  ["component-signature-pad", "/components/signature-pad", 3000],
+  ["component-signature-pad", "/ui/signature-pad", 3000],
   ["wrapped-2026", "/2026", 5000],
   ["room", "/2026#room", 15_000],
 ];

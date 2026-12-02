@@ -46,7 +46,7 @@ export async function generateMetadata(props: RouteProps<"name">) {
   return componentDocsMetadata({
     title: `${doc.title} component`,
     description: doc.description,
-    url: `/components/${doc.name}`,
+    url: `/ui/${doc.name}`,
   });
 }
 
@@ -211,8 +211,8 @@ export default async function ComponentDocPage(props: RouteProps<"name">) {
     <article className="space-y-10 pb-10">
       <header className="space-y-3">
         <p className="text-muted-foreground text-sm">
-          <Link className="hover:text-foreground" href="/components">
-            Components
+          <Link className="hover:text-foreground" href="/ui">
+            UI
           </Link>{" "}
           / {doc.group}
         </p>
@@ -242,7 +242,7 @@ export default async function ComponentDocPage(props: RouteProps<"name">) {
                 With the{" "}
                 <Link
                   className="text-foreground underline underline-offset-4"
-                  href="/components"
+                  href="/ui"
                 >
                   {REGISTRY_NAMESPACE} namespace
                 </Link>{" "}
@@ -287,7 +287,7 @@ export default async function ComponentDocPage(props: RouteProps<"name">) {
         {prev ? (
           <Link
             className="inline-flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-sm transition-colors hover:bg-muted"
-            href={`/components/${prev.name}`}
+            href={`/ui/${prev.name}`}
           >
             <ArrowLeft className="size-3.5" />
             {prev.title}
@@ -298,7 +298,7 @@ export default async function ComponentDocPage(props: RouteProps<"name">) {
         {next ? (
           <Link
             className="inline-flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-sm transition-colors hover:bg-muted"
-            href={`/components/${next.name}`}
+            href={`/ui/${next.name}`}
           >
             {next.title}
             <ArrowRight className="size-3.5" />
