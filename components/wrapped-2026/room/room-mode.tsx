@@ -13,6 +13,8 @@ import {
 import { findEgg } from "@/lib/easter-eggs";
 import type { Vars } from "../parts";
 import type { WrappedData } from "../types";
+import { withMusicDip } from "./ambient-music/dip";
+import { RoomMusicControl } from "./ambient-music/room-music";
 import { FIGURE_COUNT, FIGURE_IDS } from "./figure-ids";
 import { type RoomItem, roomItems } from "./items";
 import type { Arrival } from "./mini-bridge";
@@ -652,7 +654,7 @@ export function RoomMode({
     figuresRef.current = figs;
     setFigures(figs);
     setSound(window.localStorage.getItem(STORE_SOUND) !== "off");
-    audio.current = createSound();
+    audio.current = withMusicDip(createSound());
     stage.current?.focus({ preventScroll: true });
     return () => audio.current?.dispose();
   }, [ids]);
@@ -927,6 +929,8 @@ export function RoomMode({
           />
         )}
       </header>
+
+      <RoomMusicControl />
 
       <Standby items={items} quiet={arrival === "mini"} status={status} />
 

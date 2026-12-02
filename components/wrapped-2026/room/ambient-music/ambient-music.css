@@ -1,0 +1,187 @@
+/* The room's music switch, printed like the rest of the room: cream paper,
+   ink outline, a hard offset shadow, no hard corners. */
+
+.u26-music {
+  position: absolute;
+  top: 76px;
+  right: 18px;
+  z-index: 4;
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  max-width: calc(100% - 36px);
+  padding: 4px;
+  color: var(--ink);
+  background: var(--paper-3);
+  border: 2.5px solid var(--ink);
+  border-radius: 999px;
+  box-shadow: 3px 3px 0 var(--ink);
+}
+
+.u26-music-toggle {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  min-width: 0;
+  padding: 0 10px 0 0;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  background: none;
+  border: 0;
+  border-radius: 999px;
+}
+
+.u26-music-toggle:focus-visible,
+.u26-music-levels button:focus-visible {
+  outline: 2.5px solid var(--pink);
+  outline-offset: 2px;
+}
+
+.u26-music-badge {
+  position: relative;
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  background: var(--grey);
+  border: 2px solid var(--ink);
+  border-radius: 50%;
+  transition:
+    background-color 160ms ease,
+    translate 140ms ease;
+}
+
+.u26-music-toggle:active .u26-music-badge {
+  translate: 1px 1px;
+}
+
+.u26-music[data-on="true"] .u26-music-badge {
+  background: var(--lime);
+}
+
+.u26-music-icon {
+  width: 18px;
+  height: 18px;
+}
+
+.u26-music-text {
+  display: grid;
+  min-width: 0;
+  line-height: 1.1;
+}
+
+.u26-music-text .u26-kicker {
+  font-size: 0.6rem;
+  opacity: 0.7;
+}
+
+.u26-music-text .u26-hand {
+  font-size: 0.95rem;
+  color: var(--ink);
+}
+
+.u26-music-name {
+  overflow: hidden;
+  font-size: 0.82rem;
+  font-weight: 800;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+/* Left on last time: a soft ring asks for the tap */
+.u26-music[data-resume="true"] .u26-music-badge {
+  background: var(--amber);
+}
+
+.u26-music[data-resume="true"] .u26-music-badge::after {
+  position: absolute;
+  inset: -5px;
+  border: 2px solid var(--ink);
+  border-radius: 50%;
+  content: "";
+  animation: u26-music-ring 1.8s ease-out infinite;
+}
+
+@keyframes u26-music-ring {
+  from {
+    scale: 0.85;
+    opacity: 0.8;
+  }
+
+  to {
+    scale: 1.35;
+    opacity: 0;
+  }
+}
+
+/* Three steps of volume, as bars of rising height */
+.u26-music-levels {
+  display: flex;
+  gap: 2px;
+  align-items: flex-end;
+  min-width: 0;
+  margin: 0;
+  padding: 0 8px 0 4px;
+  border: 0;
+  border-left: 2px dashed color-mix(in oklch, var(--ink) 35%, transparent);
+}
+
+.u26-music-levels button {
+  display: grid;
+  align-items: end;
+  justify-items: center;
+  width: 16px;
+  height: 30px;
+  padding: 0 0 5px;
+  cursor: pointer;
+  background: none;
+  border: 0;
+  border-radius: 6px;
+}
+
+.u26-music-levels i {
+  display: block;
+  width: 8px;
+  height: calc(6px * var(--step, 1));
+  background: var(--paper-2);
+  border: 2px solid var(--ink);
+  border-radius: 3px;
+}
+
+.u26-music-levels [data-step="1"] i {
+  --step: 1.4;
+}
+
+.u26-music-levels [data-step="2"] i {
+  --step: 2.4;
+}
+
+.u26-music-levels [data-step="3"] i {
+  --step: 3.4;
+}
+
+.u26-music-levels [data-lit="true"] i {
+  background: var(--ink);
+}
+
+@media (max-width: 899px) {
+  .u26-music {
+    top: 64px;
+    right: 12px;
+    max-width: min(260px, calc(100% - 24px));
+  }
+
+  .u26-music-name {
+    font-size: 0.76rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .u26-music[data-resume="true"] .u26-music-badge::after {
+    animation: none;
+    opacity: 0.5;
+  }
+}
