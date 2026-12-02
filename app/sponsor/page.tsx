@@ -18,7 +18,7 @@ const FROM = `from $${TIER_OFFERS.post.priceUsd}`;
 
 export const metadata = generateMetadata({
   title: "Sponsor",
-  description: `Put your product on jiaweing.com: a bar on every page, the top of the home page or every blog post, ${FROM} a month. Self checkout, live in seconds.`,
+  description: `Put your product on jiaweing.com: a bar on every page, a card on the home page or a spot under every blog post, ${FROM} a month. Self checkout, live in seconds.`,
   url: "/sponsor",
   image: dynamicOgImage({
     title: "Sponsor this site",

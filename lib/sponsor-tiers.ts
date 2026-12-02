@@ -33,22 +33,22 @@ export const TIER_OFFERS: Record<SponsorTier, TierOffer> = {
     name: "Home",
     priceUsd: 49,
     slots: 3,
-    summary: "A large card at the top of the home page.",
+    summary: "A large card on the home page, right under the intro.",
     placements: ["homeCard", "post"],
   },
   post: {
     name: "Blog",
     priceUsd: 29,
     slots: 6,
-    summary: "Under every blog post, and named at the top of the home page.",
+    summary: "Under every blog post, and named on the home page.",
     placements: ["homeList", "post"],
   },
 };
 
 export const PLACEMENT_LABELS: Record<Placement, string> = {
   header: "Bar at the top of every page",
-  homeCard: "Large card at the top of the home page",
-  homeList: "Name and link at the top of the home page",
+  homeCard: "Large card on the home page, right under the intro",
+  homeList: "Name and link on the home page, right under the intro",
   post: "Under every blog post",
 };
 
@@ -61,6 +61,11 @@ export const tierHas = (tier: SponsorTier, placement: Placement) =>
 
 export const tierPrice = (tier: SponsorTier) =>
   `$${TIER_OFFERS[tier].priceUsd} a month`;
+
+/** A tier's odds for the slot under a blog post, which every sponsor
+    shares: its price, so a Header sponsor shows there more often than a
+    Blog one */
+export const postWeight = (tier: SponsorTier) => TIER_OFFERS[tier].priceUsd;
 
 /** The order tiers are listed in, highest first */
 export const tierRank = (tier: SponsorTier) => SPONSOR_TIERS.indexOf(tier);

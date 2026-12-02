@@ -6,6 +6,7 @@ import { useSponsors } from "@/components/sponsors/sponsor-api";
 import { SponsorCard, SponsorLink } from "@/components/sponsors/sponsor-card";
 import type { Sponsor, SponsorList } from "@/lib/sponsor-config";
 import {
+  postWeight,
   SPONSOR_TIERS,
   TIER_OFFERS,
   tierHas,
@@ -13,8 +14,8 @@ import {
 } from "@/lib/sponsor-tiers";
 import { cn } from "@/lib/utils";
 
-/* Where the ads show, besides the header bar: the sponsors section at the
-   top of the home page (and on the sponsor page), and one sponsor under each
+/* Where the ads show, besides the header bar: the sponsors section right
+   under the intro on the home page (and on the sponsor page), and one sponsor under each
    blog post. They are fetched in the browser, so an ad appears the moment
    it is paid for, without a rebuild. Until the answer is in, and when
    sponsoring is switched off, the slots draw nothing. */
@@ -73,7 +74,7 @@ function openLine(list: SponsorList) {
 /** One sponsor for a blog post, picked with odds by tier price, so a Header
     sponsor shows under posts more often than a Blog one */
 function pickForPost(sponsors: Sponsor[], draw: number) {
-  const weights = sponsors.map((s) => TIER_OFFERS[s.tier].priceUsd);
+  const weights = sponsors.map((s) => postWeight(s.tier));
   let left = draw * weights.reduce((sum, w) => sum + w, 0);
   for (const [index, sponsor] of sponsors.entries()) {
     left -= weights[index] ?? 0;
@@ -161,6 +162,8 @@ export function SponsorsSection({
     return null;
   }
   const taken = data.sponsors.length;
+  // Cards that take half a row
+  const halves = cards.filter((s) => s.tier !== "header").length;
   const total = SPONSOR_TIERS.reduce((sum, t) => sum + data.slots[t].total, 0);
 
   return (
@@ -188,12 +191,14 @@ export function SponsorsSection({
       </div>
       {cards.length > 0 ? (
         <div className="grid gap-3 sm:grid-cols-2">
-          {cards.map((sponsor) => (
+          {cards.map((sponsor, index) => (
             <SponsorCard
               className={cn(
                 "p-5",
-                // The Header sponsor leads with a full width card
-                (sponsor.tier === "header" || cards.length === 1) &&
+                // The Header sponsor leads with a full width card, and so
+                // does a card that would end a row alone
+                (sponsor.tier === "header" ||
+                  (index === cards.length - 1 && halves % 2 === 1)) &&
                   "sm:col-span-2"
               )}
               key={sponsor.id}

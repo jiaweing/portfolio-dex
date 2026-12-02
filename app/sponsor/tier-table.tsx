@@ -3,19 +3,21 @@ import { shortCount } from "@/lib/site-stats-format";
 import {
   PLACEMENT_LABELS,
   type Placement,
+  postWeight,
   SPONSOR_TIERS,
   type SponsorTier,
   TIER_OFFERS,
   tierHas,
 } from "@/lib/sponsor-tiers";
 
-/* The three tiers side by side: price, spots, how many pageviews a month the
-   places they show on get, and which places those are. Each tier's "book"
-   link opens the checkout form with that tier picked. */
+/* The three tiers side by side: price, spots, which places each one shows
+   in with the pageviews a month those pages get, and how often it shows
+   under a blog post. Each tier's "book" link opens the checkout form with
+   that tier picked. */
 
 const PLACEMENTS: Placement[] = ["header", "homeCard", "homeList", "post"];
 
-/** Which pages each placement shows on */
+/** The pages each placement shows on */
 const PLACEMENT_PAGES: Record<Placement, "all" | "home" | "blog"> = {
   header: "all",
   homeCard: "home",
@@ -23,20 +25,27 @@ const PLACEMENT_PAGES: Record<Placement, "all" | "home" | "blog"> = {
   post: "blog",
 };
 
-/** Pageviews a month across every page a tier shows on, or 0 when the site
+const PAGE_NAMES = {
+  all: "All pages",
+  home: "Home page",
+  blog: "Blog posts",
+} as const;
+
+/** Pageviews a month on the pages a placement shows on, or 0 when the site
     doesn't know them */
-function reach(tier: SponsorTier, stats: SiteStats) {
-  const pages = new Set(
-    TIER_OFFERS[tier].placements.map((p) => PLACEMENT_PAGES[p])
-  );
-  if (pages.has("all")) {
-    return stats.pageviews / 12;
-  }
-  const { home, blog } = stats.pagePageviews;
-  if ((pages.has("home") && home <= 0) || (pages.has("blog") && blog <= 0)) {
-    return 0;
-  }
-  return ((pages.has("home") ? home : 0) + (pages.has("blog") ? blog : 0)) / 12;
+function monthlyViews(placement: Placement, stats: SiteStats) {
+  const yearly = {
+    all: stats.pageviews,
+    home: stats.pagePageviews.home,
+    blog: stats.pagePageviews.blog,
+  }[PLACEMENT_PAGES[placement]];
+  return yearly / 12;
+}
+
+/** "3.4x": how often a tier shows under a blog post next to a Blog sponsor */
+function postOdds(tier: SponsorTier) {
+  const times = postWeight(tier) / postWeight("post");
+  return `${Number(times.toFixed(1))}x`;
 }
 
 function Cell({ children }: { children: React.ReactNode }) {
@@ -44,9 +53,6 @@ function Cell({ children }: { children: React.ReactNode }) {
 }
 
 export function TierTable({ stats }: { stats: SiteStats }) {
-  const reaches = SPONSOR_TIERS.map((tier) => reach(tier, stats));
-  const knowsReach = reaches.every((n) => n > 0);
-
   return (
     <div className="-mx-3 overflow-x-auto">
       <table className="w-full min-w-[30rem] text-sm">
@@ -79,34 +85,44 @@ export function TierTable({ stats }: { stats: SiteStats }) {
               <Cell key={tier}>{TIER_OFFERS[tier].slots}</Cell>
             ))}
           </tr>
-          {knowsReach ? (
-            <tr className="bg-muted/30">
-              <th className="px-3 py-2.5 text-left font-normal">
-                Pageviews a month where it shows
-              </th>
-              {reaches.map((n, i) => (
-                <Cell key={SPONSOR_TIERS[i]}>
-                  <span className="text-foreground">{shortCount(n)}</span>
-                </Cell>
-              ))}
-            </tr>
-          ) : null}
-          {PLACEMENTS.map((placement) => (
-            <tr key={placement}>
-              <th className="px-3 py-2.5 text-left font-normal">
-                {PLACEMENT_LABELS[placement]}
-              </th>
-              {SPONSOR_TIERS.map((tier) => (
-                <Cell key={tier}>
-                  {tierHas(tier, placement) ? (
-                    <span className="text-foreground">✓</span>
-                  ) : (
-                    "—"
-                  )}
-                </Cell>
-              ))}
-            </tr>
-          ))}
+          {PLACEMENTS.map((placement) => {
+            const views = monthlyViews(placement, stats);
+            return (
+              <tr key={placement}>
+                <th className="px-3 py-2.5 text-left font-normal">
+                  {PLACEMENT_LABELS[placement]}
+                  {views > 0 ? (
+                    <span className="block text-xs tabular-nums">
+                      {PAGE_NAMES[PLACEMENT_PAGES[placement]]}: about{" "}
+                      {shortCount(views)} pageviews a month
+                    </span>
+                  ) : null}
+                </th>
+                {SPONSOR_TIERS.map((tier) => (
+                  <Cell key={tier}>
+                    {tierHas(tier, placement) ? (
+                      <span className="text-foreground">✓</span>
+                    ) : (
+                      "—"
+                    )}
+                  </Cell>
+                ))}
+              </tr>
+            );
+          })}
+          <tr className="bg-muted/30">
+            <th className="px-3 py-2.5 text-left font-normal">
+              Odds for the spot under a post
+              <span className="block text-xs">
+                Every sponsor shares that spot. Shown against a Blog sponsor.
+              </span>
+            </th>
+            {SPONSOR_TIERS.map((tier) => (
+              <Cell key={tier}>
+                <span className="text-foreground">{postOdds(tier)}</span>
+              </Cell>
+            ))}
+          </tr>
           <tr>
             <th className="px-3 py-2.5">
               <span className="sr-only">Book</span>
