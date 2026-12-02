@@ -63,7 +63,8 @@ export function armedMonitor(
     bar * 1.6,
     0.36,
     [0, 0.0028, 0.17],
-    [-TURN, 0, 0]
+    [-TURN, 0, 0],
+    "lamp"
   );
   pool.color.copy(oklch(0.86, 0.11, 75));
   k.idles.push((time) => {

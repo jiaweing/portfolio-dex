@@ -57,7 +57,7 @@ export function buildShelfCorner(k: Kit) {
           C.white,
           [px, px, 0.001],
           [(c - 2) * px, 0.178 - r * px, 0.0292],
-          { glow: true }
+          { glow: "screen" }
         );
       }
     });
@@ -161,7 +161,14 @@ export function buildShelfCorner(k: Kit) {
   const cold = group(lava, [0, 0, 0], true);
   cyl(cold, C.coal, [0.019, 0.034, 0.15], [0, 0.07, 0]);
   cold.visible = false;
-  const halo = wash(w, 0.7, 0.7, [0.004, top + 0.17, 0.99], [0, TURN, 0]);
+  const halo = wash(
+    w,
+    0.7,
+    0.7,
+    [0.004, top + 0.17, 0.99],
+    [0, TURN, 0],
+    "lamp"
+  );
   let lavaOn = true;
   let lit = 1;
   idles.push((time, dt) => {

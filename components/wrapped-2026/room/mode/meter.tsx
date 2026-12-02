@@ -5,6 +5,7 @@ import { FIGURE_COUNT } from "../figure-ids";
 import { MusicToggle } from "../music-toggle";
 import type { SecretId } from "../secrets";
 import { FigureFace, GLYPH_STROKE } from "./glyphs";
+import { LightsToggle } from "./lights-toggle";
 import { SecretsPill } from "./secrets-pill";
 
 export function Meter({
@@ -14,6 +15,8 @@ export function Meter({
   secrets,
   sound,
   onSound,
+  lights,
+  onLights,
 }: {
   found: number;
   total: number;
@@ -23,6 +26,9 @@ export function Meter({
   secrets: SecretId[];
   sound: boolean;
   onSound: () => void;
+  /** The room's lights, and the button that flips them */
+  lights: boolean;
+  onLights: () => void;
 }) {
   const all = found === total && total > 0;
   const meter: Vars = { "--have": found / Math.max(1, total) };
@@ -53,6 +59,7 @@ export function Meter({
         </p>
       ) : null}
       {secrets.length > 0 ? <SecretsPill found={secrets} /> : null}
+      <LightsToggle on={lights} onToggle={onLights} />
       <MusicToggle />
       <button
         aria-label={sound ? "Turn sound effects off" : "Turn sound effects on"}

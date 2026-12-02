@@ -1,6 +1,6 @@
 import {
   CatmullRomCurve3,
-  type Color,
+  Color,
   ExtrudeGeometry,
   InstancedMesh,
   Matrix4,
@@ -19,8 +19,9 @@ import { ALEX_TOP } from "./builders/cabinets";
 import { toy } from "./builders/toys";
 import { group, spun } from "./builders/util";
 import { ball, box, cyl, INK, INK_LIST, oklch, shape, type V3 } from "./kit";
+import { ownLight } from "./lights-out";
 import { approach, arc } from "./motion";
-import { UNLIT } from "./power";
+import { type Power, unlit } from "./power";
 import { traced } from "./soft";
 
 /* December in the room. A tree with presents by the door-side wall, fairy
@@ -38,18 +39,21 @@ const X = {
 /** The colours the lamps come in */
 const LAMPS = [INK.amber, INK.pink, INK.cyan, INK.lime, X.red];
 
-/** `lit` runs 0 to 1: at 0 the switch by the door has them off */
+/** `lit` runs 0 to 1: at 0 the light switch has them off */
 type Glow = (time: number, rate?: number, lit?: number) => void;
 
-/** Small lamps that take turns to glow. Three draw calls, however many. */
-function lamps(parent: Object3D, spots: V3[], r: number): Glow {
+/** Small lamps that take turns to glow. Three draw calls, however many.
+    Off, they are only as bright as the light from outside lets them be. */
+function lamps(parent: Object3D, spots: V3[], r: number, power: Power): Glow {
   const turns: { at: V3; ink: Color }[][] = [[], [], []];
   spots.forEach((at, i) => {
     turns[i % 3].push({ at, ink: LAMPS[i % LAMPS.length] });
   });
   const m = new Matrix4();
-  const paints = turns.map((turn) => {
+  const meshes = turns.map((turn) => {
     const paint = new MeshBasicMaterial();
+    // They go out with the switch themselves, below
+    ownLight(paint);
     const mesh = new InstancedMesh(
       new SphereGeometry(r, 10, 8),
       paint,
@@ -61,12 +65,29 @@ function lamps(parent: Object3D, spots: V3[], r: number): Glow {
     });
     mesh.frustumCulled = false;
     parent.add(mesh);
-    return paint;
+    return { mesh, paint, turn };
   });
+  // An unlit bulb is grey glass: each one's own colour fades out with it
+  const tint = new Color();
+  let tinted = 1;
+  const recolour = (lit: number) => {
+    for (const { mesh, turn } of meshes) {
+      turn.forEach((lamp, i) => {
+        mesh.setColorAt(i, tint.setScalar(1).lerp(lamp.ink, lit));
+      });
+      if (mesh.instanceColor) {
+        mesh.instanceColor.needsUpdate = true;
+      }
+    }
+    tinted = lit;
+  };
   return (time, rate = 1, lit = 1) => {
-    paints.forEach((paint, i) => {
+    if (Math.abs(lit - tinted) > 0.002) {
+      recolour(lit > 0.998 ? 1 : lit);
+    }
+    meshes.forEach(({ paint }, i) => {
       const on = 0.66 + 0.34 * Math.sin(time * 2.2 * rate + i * 2.1);
-      paint.color.setScalar(lerp(UNLIT, on, lit));
+      paint.color.setScalar(lerp(unlit(power), on, lit));
     });
   };
 }
@@ -78,7 +99,8 @@ function strand(
   to: V3,
   loops: number,
   sag: number,
-  perLoop: number
+  perLoop: number,
+  power: Power
 ) {
   const at = (t: number, drop = 0): V3 => [
     lerp(from[0], to[0], t),
@@ -101,7 +123,8 @@ function strand(
   return lamps(
     parent,
     Array.from({ length: count }, (_, i) => at((i + 0.5) / count, 0.028)),
-    0.026
+    0.026,
+    power
   );
 }
 
@@ -194,7 +217,7 @@ function buildTree(k: Kit) {
       spots.push(side(((b + 0.5) / lit) * Math.PI * 2 + i * 0.9, 0.5, 0.014));
     }
   }
-  const glow = lamps(tree, spots, 0.024);
+  const glow = lamps(tree, spots, 0.024, k.power);
 
   const star = foil(tree, starShape(0.105, 0.046, 0.034), [0, 1.52, 0], 0, 0.5);
 
@@ -237,7 +260,7 @@ function buildLights(k: Kit) {
   ];
   runs.forEach(([id, from, to, loops, sag, perLoop], i) => {
     const run = group(n, [0, 0, 0], true);
-    const glow = strand(run, from, to, loops, sag, perLoop);
+    const glow = strand(run, from, to, loops, sag, perLoop, k.power);
     // A press sets them racing, and they settle again
     let rush = 1;
     let lit = 1;

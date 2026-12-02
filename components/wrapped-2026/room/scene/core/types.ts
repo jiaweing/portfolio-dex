@@ -41,6 +41,8 @@ export interface RoomOptions {
   onLive?: (step: LiveStep, name: LiveName) => void;
   /** A moment of a live event: a word to stamp over the room, a sound */
   onLiveBeat?: (beat: LiveBeat, name: LiveName) => void;
+  /** The light switch in the room was pressed: the lights are now on, or off */
+  onLights?: (on: boolean) => void;
 }
 
 /** Where the miniature sits on the canvas, in CSS pixels */
@@ -79,6 +81,8 @@ export interface RoomHandle {
   /** Look at one thing and set it off, or pass null to step back */
   select: (id: string | null) => void;
   setDark: (dark: boolean) => void;
+  /** Every light in the room on or off, as the switch on the wall does it */
+  setLights: (on: boolean) => void;
   /** Draws a fresh frame, after the finds change */
   redraw: () => void;
   /** Room taken by the card, in pixels, so the camera can frame around it */

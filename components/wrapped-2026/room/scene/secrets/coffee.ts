@@ -11,6 +11,7 @@ import { C, type Kit } from "../builders/base";
 import { STEM } from "../builders/flowers";
 import { group, part, plain } from "../builders/util";
 import { ball, INK, oklch, shape, type V3 } from "../kit";
+import { ownLight } from "../lights-out";
 import { arc, easeBack } from "../motion";
 import { pair } from "./hub";
 
@@ -151,9 +152,12 @@ function spilled(k: Kit) {
   const hub = k.secrets;
   const { root, screens } = k;
   const LENGTH = 3.6;
-  const mats = [INK.amber, INK.cyan, INK.paper3].map(
-    (color) => new MeshBasicMaterial({ color })
-  );
+  // Sparks: as bright with the lights off as on
+  const mats = [INK.amber, INK.cyan, INK.paper3].map((color) => {
+    const mat = new MeshBasicMaterial({ color });
+    ownLight(mat);
+    return mat;
+  });
   const geo = new SphereGeometry(0.016, 8, 6);
   const sparks: { mesh: Mesh; a: number; far: number; high: number }[] =
     Array.from({ length: 14 }, (_, i) => {

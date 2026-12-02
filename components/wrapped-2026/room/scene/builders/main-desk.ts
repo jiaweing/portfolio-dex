@@ -44,7 +44,14 @@ export function buildMainDesk(k: Kit) {
     backlight,
     [0.06, 0.032, 0.066]
   );
-  const under = wash(root, 0.46, 0.26, [1.32, 0.7724, 0.68], [-TURN, 0, 0]);
+  const under = wash(
+    root,
+    0.46,
+    0.26,
+    [1.32, 0.7724, 0.68],
+    [-TURN, 0, 0],
+    "lamp"
+  );
   under.color.copy(INK.cyan);
   k.idles.push((time) => {
     const b = breathe(time, 1.3, 0.4);

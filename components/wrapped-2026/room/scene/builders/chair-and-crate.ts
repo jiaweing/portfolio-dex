@@ -76,12 +76,10 @@ export function buildSupplyCrate(k: Kit) {
   }
   const prize = turned(crate, [0, 0.3, 0], HOME_AZ + 0.3);
   foil(prize, new CircleGeometry(0.32, 28), [0, 0, -0.01], 0.05, 0.5);
-  plain(
-    prize,
-    new CircleGeometry(0.27, 28),
-    new MeshBasicMaterial({ color: INK.paper3 }),
-    [0, 0, 0]
-  );
+  // Paper, not a light: with the lights off it is as bright as the room
+  const card = new MeshBasicMaterial({ color: INK.paper3 });
+  card.userData.light = "print";
+  plain(prize, new CircleGeometry(0.27, 28), card, [0, 0, 0]);
   if (logos.ryu) {
     picture(prize, logos.ryu, 0.38, 0.38, [0, 0, 0.01], 0, true);
   }

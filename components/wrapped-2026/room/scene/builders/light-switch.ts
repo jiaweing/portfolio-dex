@@ -1,50 +1,80 @@
-import { ball, box, INK } from "../kit";
-import { C, D, DOOR_X, type Kit } from "./base";
-import { group } from "./util";
+import { MeshBasicMaterial, SphereGeometry } from "three";
+import { box, INK, oklch } from "../kit";
+import { ownLight } from "../lights-out";
+import { flip } from "../power";
+import { C, type Kit } from "./base";
+import { group, plain } from "./util";
 
 /** How far the rocker tips one way or the other */
 const TIP = 0.16;
+/** The plate: square, the way switches are here, a little over life size so
+    it reads from across the room */
+const PLATE = 0.1;
+/** Where it sits on the window wall: by the main desk, just right of the
+    light stick in the corner, at the height a hand reaches for it */
+const AT: [number, number, number] = [0.52, 1.28, 0];
 
-/* The light switch on the door wall, just past the door frame on the side
-   the door opens from, under the TV. A press turns the room's own lights off:
-   the ceiling strip, the desk lamp, the light stick and the fairy lights.
-   What is left comes in from outside, by the visitor's own clock (see
-   core/light.ts). The screens, the neon and the fans glow on regardless. A
-   small amber dot lights on the plate while they are off, so it can be found
-   again in the dark. */
+/* The light switch, on the window wall by the main desk, where the home view
+   looks straight at it: a dark square plate with one white rocker, standing
+   out on the cream wall. A press turns every light in the room off, or back
+   on: the ceiling strip, the lamps, the light stick, the fairy lights, the
+   neon, the light bars and the LEDs on the gear, with the screens turned
+   down to a soft glow (lights-out.ts). What is left comes in from outside,
+   by the visitor's own clock (core/switched.ts). The lights button over the
+   room does the same, and the rocker follows it. A small amber light comes
+   on in the plate while the room is dark, so the switch can be found again;
+   it is the one light the switch never turns down. */
 export function buildLightSwitch(k: Kit) {
-  const { walls, power, add } = k;
-  const s = walls.s.node;
-  // On the wall, facing into the room: the room is on the -z side of it
-  const plate = group(s, [DOOR_X + 0.63, 1.0, D], true);
-  box(plate, C.trim, [0.086, 0.12, 0.012], [0, -0.06, -0.006], {
+  const { walls, power, add, idles } = k;
+  const n = walls.n.node;
+  // On the wall, facing into the room: the room is on the +z side of it
+  const plate = group(n, AT, true);
+  box(plate, C.black, [PLATE, PLATE, 0.012], [0, -PLATE / 2, 0.006], {
     r: 0.004,
-    corner: 0.012,
+    corner: 0.014,
   });
-  const rocker = group(plate, [0, 0, -0.012], true);
-  box(rocker, C.white, [0.036, 0.064, 0.01], [0, -0.032, -0.005], {
+  box(
+    plate,
+    oklch(0.36, 0.014, 280),
+    [PLATE - 0.012, PLATE - 0.012, 0.002],
+    [0, -(PLATE - 0.012) / 2, 0.012]
+  );
+  const rocker = group(plate, [0, 0, 0.013], true);
+  box(rocker, C.white, [0.034, 0.058, 0.01], [0, -0.029, 0.005], {
     r: 0.003,
     corner: 0.006,
   });
-  const dot = group(plate, [0, 0, 0], true);
-  ball(dot, INK.amber, 0.0045, [0, 0.042, -0.013], { glow: true });
+  const amber = new MeshBasicMaterial({ color: INK.amber });
+  ownLight(amber);
+  const dot = plain(plate, new SphereGeometry(0.005, 10, 8), amber, [
+    0,
+    PLATE / 2 - 0.013,
+    0.014,
+  ]);
+  let shown: boolean | null = null;
   const show = () => {
-    rocker.rotation.x = power.on ? -TIP : TIP;
+    shown = power.on;
+    rocker.rotation.x = power.on ? TIP : -TIP;
     dot.visible = !power.on;
   };
   show();
+  // The lights button over the room can flip it too: the rocker follows
+  idles.push(() => {
+    if (shown !== power.on) {
+      show();
+    }
+  });
   add("lightSwitch", plate, {
     collect: false,
     fixed: true,
-    hit: [0.14, 0.2, 0.08],
-    hitAt: [0, 0, -0.03],
-    top: 0.16,
+    hit: [0.18, 0.2, 0.08],
+    hitAt: [0, 0, 0.03],
+    top: 0.14,
     zoom: 3,
-    az: -150,
-    wall: "s",
+    wall: "n",
     dur: 0.3,
     tap: () => {
-      power.on = !power.on;
+      flip(power);
       show();
     },
     cue: () => (power.on ? "lightSwitch" : "lightSwitchOff"),
