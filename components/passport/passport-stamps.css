@@ -1,0 +1,82 @@
+/* The rubber stamps on the visa pages, in the inks set in passport.css */
+
+.pp-stamp-list {
+  position: absolute;
+  inset: 0;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.pp-stamp {
+  position: absolute;
+  color: var(--ink);
+  opacity: 0.9;
+  mix-blend-mode: var(--pp-blend);
+}
+
+.pp-ink-red {
+  --ink: var(--pp-red);
+}
+.pp-ink-blue {
+  --ink: var(--pp-blue);
+}
+.pp-ink-green {
+  --ink: var(--pp-green);
+}
+.pp-ink-violet {
+  --ink: var(--pp-violet);
+}
+.pp-ink-teal {
+  --ink: var(--pp-teal);
+}
+.pp-ink-magenta {
+  --ink: var(--pp-magenta);
+}
+.pp-ink-orange {
+  --ink: var(--pp-orange);
+}
+.pp-ink-black {
+  --ink: var(--pp-black);
+}
+.pp-ink-indigo {
+  --ink: var(--pp-indigo);
+}
+
+.pp-stamp-art {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+}
+
+.pp-lines {
+  fill: none;
+  stroke: currentColor;
+}
+
+.pp-fill {
+  fill: currentColor;
+  stroke: none;
+}
+
+.pp-city,
+.pp-small {
+  fill: currentColor;
+  font-family: var(--font-u26-body), ui-sans-serif, system-ui, sans-serif;
+  font-variation-settings: "wdth" 80;
+}
+
+.pp-city {
+  font-weight: 800;
+  letter-spacing: 0.04em;
+}
+
+.pp-small {
+  font-weight: 700;
+  letter-spacing: 0.08em;
+}
+
+.pp-knock {
+  fill: var(--pp-paper);
+}

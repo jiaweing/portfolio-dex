@@ -9,7 +9,8 @@
    Changed for this site: it sizes itself to the space it has, and on a
    narrow screen it shows one page at a time, letting turned pages fall
    away. It takes any cover and any pages, can be sent to a page, and its
-   paper and controls follow the site's theme. */
+   paper and controls follow the site's theme. A page that wants its own
+   controls turns ours off and drives the book through its handle. */
 
 import { MotionConfig, motion } from "framer-motion";
 import { ChevronLeft, ChevronRight, X } from "lucide-react";
@@ -41,6 +42,17 @@ export interface BookHandle {
   /** Open the book at a page, counted from 0 in `pages` */
   showPage: (page: number) => void;
   close: () => void;
+  next: () => void;
+  prev: () => void;
+}
+
+/** Where the reader is, told to `onTurn` */
+export interface BookPlace {
+  open: boolean;
+  /** The last page is in view, so there is nothing left to turn */
+  atEnd: boolean;
+  /** The pages in view, as indexes into `pages` */
+  shown: number[];
 }
 
 export interface InteractiveBookProps {
@@ -58,6 +70,12 @@ export interface InteractiveBookProps {
   /** A page's height over its width */
   aspect?: number;
   maxPageWidth?: number;
+  /** A cap on a page's height, for a book that must fit the screen */
+  maxPageHeight?: number;
+  /** False hides the buttons under the book */
+  controls?: boolean;
+  /** Called when the book opens, turns or shuts. Keep it stable. */
+  onTurn?: (place: BookPlace) => void;
   /** Put on every page and on the inside of both covers: the paper */
   pageClassName?: string;
   coverClassName?: string;
@@ -175,6 +193,9 @@ export function InteractiveBook({
   openLabel = "Open the book",
   aspect = 1.4,
   maxPageWidth = 420,
+  maxPageHeight,
+  controls = true,
+  onTurn,
   pageClassName,
   coverClassName,
   className,
@@ -189,7 +210,10 @@ export function InteractiveBook({
   const twoUp = room >= MIN_TWO_UP_PAGE * 2;
   useKeepPage(twoUp, setAt);
 
-  const width = Math.floor(Math.min(maxPageWidth, twoUp ? room / 2 : room));
+  const tallest = maxPageHeight ? maxPageHeight / aspect : maxPageWidth;
+  const width = Math.floor(
+    Math.min(maxPageWidth, tallest, twoUp ? room / 2 : room)
+  );
   const height = Math.round(width * aspect);
 
   const { inside, leaves } = bind(pages, twoUp);
@@ -211,8 +235,10 @@ export function InteractiveBook({
         go(twoUp ? Math.floor(p / 2) + 1 : p + 1);
       },
       close: () => go(0),
+      next,
+      prev,
     }),
-    [go, pages.length, twoUp]
+    [go, next, prev, pages.length, twoUp]
   );
 
   useBookKeys(open, next, prev, go);
@@ -236,7 +262,16 @@ export function InteractiveBook({
     }
   };
 
-  const where = describe(at, inView(at, twoUp, pages.length), pages.length);
+  const shown = inView(at, twoUp, pages.length);
+  const where = describe(at, shown, pages.length);
+  const shownKey = shown.join(" ");
+  useEffect(() => {
+    onTurn?.({
+      open,
+      atEnd: at >= last,
+      shown: shownKey ? shownKey.split(" ").map(Number) : [],
+    });
+  }, [onTurn, open, at, last, shownKey]);
   let coverAngle = 0;
   if (open) {
     coverAngle = -180;
@@ -291,6 +326,7 @@ export function InteractiveBook({
                     "cursor-pointer rounded-r-lg rounded-l-sm shadow-2xl",
                     coverClassName
                   )}
+                  data-book-face="cover"
                   data-turn={open ? undefined : "open"}
                   style={{ transform: "translateZ(0.5px)" }}
                 >
@@ -302,6 +338,7 @@ export function InteractiveBook({
                     "rounded-r-sm rounded-l-lg shadow-xl",
                     pageClassName
                   )}
+                  data-book-face="inside"
                   data-turn="prev"
                   style={{ transform: "rotateY(180deg) translateZ(0.5px)" }}
                 >
@@ -338,6 +375,7 @@ export function InteractiveBook({
                         "cursor-pointer rounded-r-lg rounded-l-sm shadow-sm",
                         pageClassName
                       )}
+                      data-book-face="leaf"
                       data-turn="next"
                       style={{ transform: "translateZ(0.5px)" }}
                     >
@@ -350,6 +388,7 @@ export function InteractiveBook({
                         "cursor-pointer rounded-r-sm rounded-l-lg",
                         pageClassName
                       )}
+                      data-book-face="leaf"
                       data-turn="prev"
                       style={{
                         transform: "rotateY(180deg) translateZ(0.5px)",
@@ -369,6 +408,7 @@ export function InteractiveBook({
                   "rounded-r-lg rounded-l-sm shadow-xl",
                   pageClassName
                 )}
+                data-book-face="end"
                 data-turn="prev"
                 style={{ transform: "translateZ(-1px)" }}
               >
@@ -379,7 +419,13 @@ export function InteractiveBook({
           )}
         </div>
 
-        <div className="flex items-center gap-2 text-sm" data-book-keep>
+        <div
+          className={cn(
+            "items-center gap-2 text-sm",
+            controls ? "flex" : "hidden"
+          )}
+          data-book-keep
+        >
           {open ? (
             <>
               <Round label="Turn back a page" onClick={prev}>
