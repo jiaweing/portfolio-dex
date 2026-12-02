@@ -1,4 +1,5 @@
-import { type SiteStats, shortCount } from "@/lib/plausible";
+import type { SiteStats } from "@/lib/plausible";
+import { shortCount } from "@/lib/site-stats-format";
 import {
   PLACEMENT_LABELS,
   type Placement,

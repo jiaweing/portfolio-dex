@@ -1,12 +1,13 @@
 import { TierTable } from "@/app/sponsor/tier-table";
-import { SiteStatsNotes } from "@/components/SiteVisitors";
+import { SiteStatsNotes } from "@/components/site-stats-notes";
 import { SponsorCheckout } from "@/components/sponsors/sponsor-checkout";
 import { SponsorsSection } from "@/components/sponsors/sponsor-slots";
 import { StatRow } from "@/components/stat-row";
 import { FadeIn } from "@/components/ui/fade-in";
 import { getBlogPosts } from "@/lib/content";
 import { dynamicOgImage, generateMetadata } from "@/lib/metadata";
-import { getSiteStats, shortCount } from "@/lib/plausible";
+import { getSiteStats } from "@/lib/plausible";
+import { shortCount } from "@/lib/site-stats-format";
 import { SPONSOR_OFFER } from "@/lib/sponsor-config";
 import { TIER_OFFERS } from "@/lib/sponsor-tiers";
 

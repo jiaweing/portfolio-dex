@@ -234,12 +234,3 @@ export async function getSiteStats(): Promise<SiteStats> {
     return SAVED_SITE_STATS;
   }
 }
-
-/** 24300 as "24.3k" */
-export function shortCount(n: number) {
-  if (n < 1000) {
-    return String(Math.round(n));
-  }
-  const k = Math.round(n / 100) / 10;
-  return `${k % 1 === 0 ? k.toFixed(0) : k.toFixed(1)}k`;
-}

@@ -6,13 +6,14 @@ import { groupByMonth } from "@/components/blog/post-list/post-months";
 import { RssFeedLink } from "@/components/blog/rss-feed-link";
 import { ExperienceSection } from "@/components/ExperienceSection";
 import { ProfileBio } from "@/components/ProfileBio";
-import { SiteVisitors } from "@/components/SiteVisitors";
 import { StatsBento } from "@/components/StatsBento";
+import { SiteStatsChip } from "@/components/site-stats-chip";
 import { SponsorsSection } from "@/components/sponsors/sponsor-slots";
 import { FadeIn } from "@/components/ui/fade-in";
 import { PhotoGallery } from "@/components/ui/gallery";
 import { getBlogPosts, getProjects } from "@/lib/content";
 import { generateMetadata } from "@/lib/metadata";
+import { getSiteStats } from "@/lib/plausible";
 
 // Rebuilt hourly so the Plausible visitor numbers go live within an hour of
 // a deploy (the keys only exist at runtime, not at build time).
@@ -26,9 +27,10 @@ export const metadata = generateMetadata({
 });
 
 export default async function Home() {
-  const [projects, allPosts] = await Promise.all([
+  const [projects, allPosts, siteStats] = await Promise.all([
     getProjects(),
     getBlogPosts(),
+    getSiteStats(),
   ]);
   const recentPosts = allPosts.slice(0, 5);
   const groups = groupByMonth(recentPosts);
@@ -51,7 +53,7 @@ export default async function Home() {
       <div className="relative">
         <div className="relative z-10">
           {/* Temporarily hidden. Restore import when bringing this banner back. */}
-          <ProfileBio />
+          <ProfileBio stats={<SiteStatsChip stats={siteStats} />} />
           <SponsorsSection className="mt-12" />
           <FadeIn delay={0.2}>
             <div className="mt-16">
@@ -120,9 +122,6 @@ export default async function Home() {
           )}
           <FadeIn delay={0.4}>
             <ExperienceSection projects={projects} />
-          </FadeIn>
-          <FadeIn delay={0.4}>
-            <SiteVisitors />
           </FadeIn>
         </div>
       </div>

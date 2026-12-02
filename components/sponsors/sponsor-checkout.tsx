@@ -25,7 +25,11 @@ import { HeaderBarPreview } from "@/components/sponsors/sponsor-header";
 import { firstOpenTier, TierPicker } from "@/components/sponsors/tier-picker";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { CircularLoader } from "@/components/ui/loader";
-import { type AdInput, SPONSOR_OFFER } from "@/lib/sponsor-config";
+import {
+  type AdInput,
+  SPONSOR_OFFER,
+  type SponsorList,
+} from "@/lib/sponsor-config";
 import {
   isSponsorTier,
   PLACEMENT_LABELS,
@@ -273,6 +277,40 @@ function MyAd({
   );
 }
 
+/** Why nothing can be booked right now, or null while a spot is open */
+function closedPanel(list: SponsorList | undefined) {
+  if (!list) {
+    return null;
+  }
+  if (!list.accepting) {
+    return (
+      <Panel title="Opening soon">
+        <Note>
+          Checkout isn't switched on yet.{" "}
+          <a className="text-foreground underline" href={mailto}>
+            Email me
+          </a>{" "}
+          and I'll tell you when it is.
+        </Note>
+      </Panel>
+    );
+  }
+  if (SPONSOR_TIERS.every((tier) => list.slots[tier].open === 0)) {
+    return (
+      <Panel title="Every spot is taken">
+        <Note>
+          Every sponsor spot is in use.{" "}
+          <a className="text-foreground underline" href={mailto}>
+            Email me
+          </a>{" "}
+          and you get the next one that opens.
+        </Note>
+      </Panel>
+    );
+  }
+  return null;
+}
+
 export function SponsorCheckout() {
   const queryClient = useQueryClient();
   // undefined until the browser's saved ad has been read
@@ -383,33 +421,9 @@ export function SponsorCheckout() {
     );
   }
 
-  if (list.data && !list.data.accepting) {
-    return (
-      <Panel title="Opening soon">
-        <Note>
-          Checkout isn't switched on yet.{" "}
-          <a className="text-foreground underline" href={mailto}>
-            Email me
-          </a>{" "}
-          and I'll tell you when it is.
-        </Note>
-      </Panel>
-    );
-  }
-
-  const slots = list.data?.slots;
-  if (slots && SPONSOR_TIERS.every((t) => slots[t].open === 0)) {
-    return (
-      <Panel title="Every spot is taken">
-        <Note>
-          Every sponsor spot is in use.{" "}
-          <a className="text-foreground underline" href={mailto}>
-            Email me
-          </a>{" "}
-          and you get the next one that opens.
-        </Note>
-      </Panel>
-    );
+  const closed = closedPanel(list.data);
+  if (closed) {
+    return closed;
   }
 
   return (

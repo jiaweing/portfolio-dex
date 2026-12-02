@@ -2,7 +2,7 @@
 
 import { ArrowUpRight } from "lucide-react";
 import { usePathname } from "next/navigation";
-import { useRef } from "react";
+import { useRef, useState } from "react";
 import { useSponsors } from "@/components/sponsors/sponsor-api";
 import { SponsorLink } from "@/components/sponsors/sponsor-card";
 import { Favicon } from "@/components/ui/Favicon";
@@ -11,8 +11,8 @@ import { useSiteBar } from "@/lib/use-site-bar";
 import { cn } from "@/lib/utils";
 
 /* The Header tier: one slim bar across the top of every page, under the
-   site's announcement bar. It shows the longest running Header sponsor and
-   draws nothing while there is none. The Wrapped pages are full screen
+   site's announcement bar. It shows the Header sponsor and draws nothing
+   while there is none. The Wrapped pages are full screen
    stories, so they carry no bar. */
 
 const BAR =
@@ -81,11 +81,16 @@ function LiveBar({ sponsor }: { sponsor: Sponsor }) {
   );
 }
 
-/** The live bar, mounted once in the root layout */
+/** The live bar, mounted once in the root layout. The tier has one spot;
+    should two payments ever land on it at once, both sponsors paid for the
+    bar, so they share it: each visit shows one of them. */
 export function HeaderSponsor() {
   const pathname = usePathname();
   const { data } = useSponsors();
-  const sponsor = data?.sponsors.find((s) => s.tier === "header");
+  // One draw per visit
+  const [draw] = useState(() => Math.random());
+  const paid = data?.sponsors.filter((s) => s.tier === "header") ?? [];
+  const sponsor = paid[Math.floor(draw * paid.length)];
   if (!sponsor || pathname.startsWith("/2026")) {
     return null;
   }
