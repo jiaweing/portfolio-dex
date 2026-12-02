@@ -42,8 +42,8 @@ function CustomTooltip({
     <div className="rounded-xl border border-border bg-background/95 p-3 shadow-lg backdrop-blur-sm">
       <p className="mb-2 font-medium text-foreground text-sm">{label}</p>
       <div className="space-y-1">
-        {[...payload]
-          .sort((a, b) => b.value - a.value)
+        {payload
+          .toSorted((a, b) => b.value - a.value)
           .map((entry) => (
             <div
               className="flex items-center justify-between gap-4 text-xs"

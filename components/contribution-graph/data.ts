@@ -17,7 +17,7 @@ const fillHoles = (activities: Activity[]): Activity[] => {
     return [];
   }
 
-  const sortedActivities = [...activities].sort((a, b) =>
+  const sortedActivities = activities.toSorted((a, b) =>
     a.date.localeCompare(b.date)
   );
 

@@ -122,7 +122,7 @@ const TURNS: Record<Axis, (v: number[], i: number) => void> = {
 
 function pickAxis(size: V3): Axis {
   const [w, h] = size;
-  const sorted = [...size].sort((p, q) => p - q);
+  const sorted = size.toSorted((p, q) => p - q);
   if (sorted[0] >= sorted[1] * 0.45 || sorted[0] === h) {
     return "y";
   }

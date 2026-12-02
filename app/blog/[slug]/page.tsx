@@ -79,7 +79,7 @@ export default async function BlogPostPage({ params }: RouteProps) {
   }
 
   // Sort posts by date descending (same order as blog list)
-  const sortedPosts = [...allPosts].sort(
+  const sortedPosts = allPosts.toSorted(
     (a, b) => new Date(b.date).getTime() - new Date(a.date).getTime()
   );
   const currentIndex = sortedPosts.findIndex((p) => p.slug === post.slug);
