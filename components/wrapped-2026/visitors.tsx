@@ -1,5 +1,6 @@
 import Link from "next/link";
-import { getSiteStats, shortCount } from "@/lib/plausible";
+import { getSiteStats } from "@/lib/plausible";
+import { shortCount } from "@/lib/site-stats-format";
 import { type BoardRow, Rise, Scoreboard } from "./parts";
 
 /* The people who came to the site, from Plausible: one big number and a

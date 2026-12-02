@@ -1,32 +1,6 @@
 import Link from "next/link";
-import { StatRow } from "@/components/stat-row";
-import { getSiteStats, type SiteStats, shortCount } from "@/lib/plausible";
-
-/* A quiet line of the site's own visitor numbers for the landing page, from
-   Plausible (saved numbers unless the server can read it live). */
-
-export async function SiteVisitors() {
-  const s = await getSiteStats();
-  const items = [
-    { value: shortCount(s.visitors), label: "visitors" },
-    { value: shortCount(s.visits), label: "visits" },
-    { value: shortCount(s.pageviews), label: "pageviews" },
-    { value: `${s.visitSeconds}s`, label: "average visit" },
-  ];
-
-  return (
-    <section aria-labelledby="site-visitors-title" className="mt-16">
-      <div className="mb-4 flex items-baseline justify-between gap-4">
-        <h3 className="font-semibold" id="site-visitors-title">
-          this site
-        </h3>
-        <p className="text-muted-foreground text-xs">{s.label}</p>
-      </div>
-      <StatRow items={items} />
-      <SiteStatsNotes stats={s} />
-    </section>
-  );
-}
+import type { SiteStats } from "@/lib/plausible";
+import { shortCount } from "@/lib/site-stats-format";
 
 /** The sentence under the numbers: the busiest month, what Google sent and
     the most read post */
