@@ -34,6 +34,11 @@ jobs:
       - name: Type check
         run: bunx tsc --noEmit
 
+      # shadcn registry validate, then rebuild public/r and fail if the
+      # committed JSON is stale
+      - name: Component registry
+        run: bun run registry:check
+
       - name: Production build
         run: bun run build
         env:

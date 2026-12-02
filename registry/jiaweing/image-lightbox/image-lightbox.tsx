@@ -106,11 +106,14 @@ function ImageLightbox({
     return () => stage.removeEventListener("wheel", onWheel);
   }, [stage, zoomBy, zoomStep]);
 
-  useEffect(() => {
-    if (!open) {
+  // Every close starts the next open at the fitted size
+  const changeOpen = (next: boolean) => {
+    setOpen(next);
+    if (!next) {
       reset();
+      setDragging(false);
     }
-  }, [open, reset]);
+  };
 
   const startDrag = (point: Point) => {
     if (zoom <= 1) {
@@ -156,7 +159,7 @@ function ImageLightbox({
         />
       </button>
 
-      <Dialog onOpenChange={setOpen} open={open}>
+      <Dialog onOpenChange={changeOpen} open={open}>
         <DialogContent
           className="inset-0 top-0 left-0 block h-dvh max-h-dvh w-screen max-w-none translate-x-0 translate-y-0 rounded-none border-none bg-background/95 p-0 shadow-none ring-0 backdrop-blur-xs sm:max-w-none"
           data-slot="image-lightbox"
@@ -204,7 +207,7 @@ function ImageLightbox({
                 controlClass,
                 "size-10 bg-background/80 shadow-md backdrop-blur-sm"
               )}
-              onClick={() => setOpen(false)}
+              onClick={() => changeOpen(false)}
               type="button"
             >
               <X className="size-4" />
@@ -222,7 +225,7 @@ function ImageLightbox({
             onClick={(event) => {
               // Only a click on the backdrop itself closes it
               if (event.target === event.currentTarget) {
-                setOpen(false);
+                changeOpen(false);
               }
             }}
             onMouseDown={(event) =>
