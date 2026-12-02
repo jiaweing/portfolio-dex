@@ -54,6 +54,7 @@ export default async function Home() {
         <div className="relative z-10">
           {/* Temporarily hidden. Restore import when bringing this banner back. */}
           <ProfileBio stats={<SiteStatsChip stats={siteStats} />} />
+          <SponsorsSection className="mt-12" />
           <FadeIn delay={0.2}>
             <div className="mt-16">
               <PhotoGallery />
@@ -122,7 +123,6 @@ export default async function Home() {
           <FadeIn delay={0.4}>
             <ExperienceSection projects={projects} />
           </FadeIn>
-          <SponsorsSection className="mt-16" />
         </div>
       </div>
     </>

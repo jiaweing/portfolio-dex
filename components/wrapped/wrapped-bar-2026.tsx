@@ -3,10 +3,11 @@
 import { motion } from "framer-motion";
 import { ArrowRight, XIcon } from "lucide-react";
 import Link from "next/link";
-import { useEffect, useRef, useState } from "react";
+import { useRef, useState } from "react";
 import { WRAPPED_2026_COLORS } from "@/components/wrapped/wrapped-colors";
 import { WrappedPageGlow } from "@/components/wrapped/wrapped-page-border";
 import { FONT_CLASSES } from "@/components/wrapped-2026/fonts";
+import { useSiteBar } from "@/lib/use-site-bar";
 import { cn } from "@/lib/utils";
 import "./wrapped-banner-2026.css";
 
@@ -26,8 +27,8 @@ function Spark({ className }: { className?: string }) {
 /**
  * The 2026 Wrapped announcement as a full width bar at the top of the page,
  * printed like the page it opens. It sits in the page flow, so the content
- * starts under it. The header controls are fixed, so the bar publishes how
- * much of it is still on screen as --site-bar and they move down by that.
+ * starts under it. It counts as a site bar, so the fixed header controls
+ * move down below it (lib/use-site-bar.ts).
  */
 export function WrappedBar2026({
   before,
@@ -45,36 +46,7 @@ export function WrappedBar2026({
   const ref = useRef<HTMLDivElement>(null);
   const [hovered, setHovered] = useState(false);
 
-  useEffect(() => {
-    const el = ref.current;
-    if (!el) {
-      return;
-    }
-    const root = document.documentElement;
-    let frame = 0;
-    const update = () => {
-      frame = 0;
-      const visible = Math.max(0, el.getBoundingClientRect().bottom);
-      root.style.setProperty("--site-bar", `${Math.round(visible)}px`);
-    };
-    const queue = () => {
-      if (!frame) {
-        frame = requestAnimationFrame(update);
-      }
-    };
-    update();
-    const observer = new ResizeObserver(queue);
-    observer.observe(el);
-    window.addEventListener("scroll", queue, { passive: true });
-    window.addEventListener("resize", queue);
-    return () => {
-      cancelAnimationFrame(frame);
-      observer.disconnect();
-      window.removeEventListener("scroll", queue);
-      window.removeEventListener("resize", queue);
-      root.style.removeProperty("--site-bar");
-    };
-  }, []);
+  useSiteBar(ref);
 
   return (
     <>

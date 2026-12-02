@@ -1,13 +1,14 @@
 import { createHmac, timingSafeEqual } from "node:crypto";
 import { z } from "zod";
+import type { SponsorTier } from "@/lib/sponsor-tiers";
 import type { SubscriptionChange } from "@/lib/sponsors";
 
 /* Reads Polar's webhook calls: checks that Polar signed them, then works out
    what a subscription event means for a sponsor. Server only.
 
-   POLAR_WEBHOOK_SECRET is the endpoint's signing secret from Polar.
-   POLAR_SPONSOR_PRODUCT_ID is the sponsorship product; events about any
-   other product in the same Polar organization are left alone. */
+   POLAR_WEBHOOK_SECRET is the endpoint's signing secret from Polar. Only
+   the sponsor tier products count; events about any other product in the
+   same Polar organization are left alone. */
 
 /** How far a call's timestamp may be from now, either way */
 const TOLERANCE_SECONDS = 300;
@@ -87,10 +88,11 @@ const LIVE = new Set(["active", "trialing", "past_due"]);
 const UNDECIDED = new Set(["incomplete"]);
 
 /** What a webhook body says about a sponsorship, or null when it is not a
-    subscription event for the sponsorship product */
+    subscription event for one of the sponsor tier products. `tierOf` names
+    the tier a product pays for. */
 export function readSubscriptionChange(
   body: string,
-  productId: string
+  tierOf: (productId: string) => SponsorTier | null
 ): SubscriptionChange | null {
   let json: unknown;
   try {
@@ -103,7 +105,8 @@ export function readSubscriptionChange(
     return null;
   }
   const { data, timestamp } = parsed.data;
-  if (data.product_id !== productId || UNDECIDED.has(data.status)) {
+  const tier = tierOf(data.product_id);
+  if (!tier || UNDECIDED.has(data.status)) {
     return null;
   }
   const live = LIVE.has(data.status);
@@ -114,6 +117,7 @@ export function readSubscriptionChange(
   return {
     sponsorId: typeof reference === "string" ? reference : null,
     subscriptionId: data.id,
+    tier,
     live,
     endsAt: (live ? (data.ends_at ?? ending) : data.ended_at) ?? null,
     at: timestamp,

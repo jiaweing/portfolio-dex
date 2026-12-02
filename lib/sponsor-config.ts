@@ -1,14 +1,10 @@
 import { z } from "zod";
+import { SPONSOR_TIERS, type SponsorTier } from "@/lib/sponsor-tiers";
 
-/* The sponsor offer and the shape of an ad. Safe for the browser: no keys
-   live here. The price is charged by Polar, so a change to the product's
-   price there needs the same change here. */
+/* The shape of an ad and where sponsors manage it. Safe for the browser: no
+   keys live here. Tiers, prices and slots are in lib/sponsor-tiers.ts. */
 
 export const SPONSOR_OFFER = {
-  /** US dollars a month, as charged by the Polar product */
-  priceUsd: 29,
-  /** How many sponsors the site carries at once */
-  slots: 6,
   /** Where a sponsor changes their card, gets invoices or cancels */
   portalUrl: "https://polar.sh/amajor/portal",
   contactEmail: "hey@jiaweing.com",
@@ -91,9 +87,13 @@ export const adInput = z.object({
 
 export type AdInput = z.infer<typeof adInput>;
 
+/** A new ad: the ad and the tier it is for */
+export const newAdInput = adInput.extend({ tier: z.enum(SPONSOR_TIERS) });
+
 /** An ad as the site shows it */
 export interface Sponsor extends AdInput {
   id: string;
+  tier: SponsorTier;
 }
 
 export type SponsorStatus = "pending" | "active" | "ended";
@@ -109,7 +109,8 @@ export interface SponsorState {
 /** What GET /api/sponsors answers */
 export interface SponsorList {
   sponsors: Sponsor[];
-  slots: { total: number; open: number };
+  /** Open slots per tier */
+  slots: Record<SponsorTier, { total: number; open: number }>;
   /** False while the server cannot take a payment, so nothing is offered */
   accepting: boolean;
 }
@@ -122,6 +123,9 @@ export function adError(error: z.ZodError) {
   }
   if (issue?.path[0] === "url") {
     return "Use a full https link, like https://yoursite.com";
+  }
+  if (issue?.path[0] === "tier") {
+    return "Pick a tier";
   }
   if (issue?.path[0] === "name") {
     return `Name needs 2 to ${AD_LIMITS.name} characters`;

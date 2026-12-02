@@ -31,7 +31,7 @@ const answer = (state: SponsorState) =>
     {
       ...state,
       checkoutUrl:
-        state.status === "active" ? null : checkoutUrl(state.sponsor.id),
+        state.status === "active" ? null : checkoutUrl(state.sponsor),
     },
     { headers: NO_STORE }
   );
