@@ -152,6 +152,23 @@ export async function listRecent(
   return rows.map(toPublic);
 }
 
+/** A run of signatures in the order they were signed, and how many there
+    are in all: the pages of the guestbook in the room. A negative `from`
+    counts back from the newest, so -6 is the last six. */
+export async function listSlice(db: Pool, from: number, count: number) {
+  const { rows: all } = await db.query<{ count: number }>(
+    "SELECT count(*)::int AS count FROM guestbook_entries"
+  );
+  const total = all[0]?.count ?? 0;
+  const start = Math.max(0, from < 0 ? total + from : from);
+  const { rows } = await db.query<EntryRow>(
+    `SELECT ${PUBLIC_COLUMNS} FROM guestbook_entries
+     ORDER BY created_at, id OFFSET $1 LIMIT $2`,
+    [start, count]
+  );
+  return { entries: rows.map(toPublic), from: start, total };
+}
+
 /** True when this IP is still within its signing allowance */
 export async function allowSigning(db: Pool, ip: string) {
   await db.query("DELETE FROM guestbook_rate_limits WHERE expires_at < now()");

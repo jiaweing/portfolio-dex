@@ -1,4 +1,6 @@
+import type { InkColor, InkStroke } from "@/components/arc/signature-pad/ink";
 import type { WrappedData } from "../../../types";
+import type { BookNow } from "../../book-pages";
 import type { LiveBeat, LiveName, LiveStep, LiveWhen } from "../../live";
 import type { SecretId } from "../../secrets";
 import type { Fonts } from "../screens/canvas";
@@ -35,6 +37,8 @@ export interface RoomOptions {
   onSecret?: (id: SecretId) => void;
   /** A sound the room makes on its own, not as the answer to a press */
   onCue?: (cue: Cue) => void;
+  /** The guestbook changed: another page, the pen picked up, a stroke */
+  onBook?: (now: BookNow) => void;
   /** The live events this visitor has seen: each leaves a souvenir */
   souvenirs?: LiveName[];
   /** A live event got going, began to wind up, or is over */
@@ -88,5 +92,20 @@ export interface RoomHandle {
   /** Room taken by the card, in pixels, so the camera can frame around it */
   setInsets: (left: number, bottom: number) => void;
   celebrate: () => void;
+  /** The guestbook, once it is picked up with `select("guestbook")` */
+  book: {
+    /** Turns on by a page, or a spread where two show; -1 turns back */
+    flip: (by: 1 | -1) => void;
+    /** Hands the visitor the pen, or takes it back and wipes the line */
+    sign: (on: boolean) => void;
+    ink: (color: InkColor) => void;
+    /** Takes back the last stroke */
+    undo: () => void;
+    /** The name under the line, as it is typed */
+    name: (text: string) => void;
+    strokes: () => InkStroke[];
+    /** Pixels the interface takes at the bottom of the room */
+    setClear: (bottom: number) => void;
+  };
   dispose: () => void;
 }

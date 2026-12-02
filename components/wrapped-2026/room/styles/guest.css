@@ -1,44 +1,105 @@
 /* ---------- The corner by the door: the guestbook and the live screen ---------- */
 
-/* Taller than a find's card: the signatures and the pad scroll inside it */
+/* The live screen's card is taller than a find's: it scrolls inside */
 .u26-room-card.u26-room-guest {
   overflow-y: auto;
   overscroll-behavior: contain;
 }
 
-.u26-room-sigs {
+/* The guestbook is read and signed on the book in the room, so its
+   controls are one strip under it, out of the way of the pages */
+.u26-room-book {
+  position: absolute;
+  bottom: 16px;
+  left: 50%;
+  z-index: 5;
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 8px;
-  padding: 0;
+  gap: 10px;
+  justify-items: center;
+  width: max-content;
+  max-width: calc(100% - 20px);
+  translate: -50% 0;
+  animation: u26-room-card-up 380ms cubic-bezier(0.2, 0.9, 0.25, 1.15) both;
+}
+
+.u26-room-book-strip {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px 12px;
+  align-items: center;
+  justify-content: center;
+  padding: 10px 14px 12px 12px;
+  border-radius: 24px;
+}
+
+.u26-room-book-where {
+  min-width: 11.5em;
   margin: 0;
-  list-style: none;
+  font-weight: 800;
+  font-stretch: 90%;
+  text-align: center;
 }
 
-.u26-room-sigs li {
-  display: grid;
-  gap: 2px;
-  place-items: center;
-  min-width: 0;
-  padding: 8px 10px 6px;
-  color: var(--fg);
-  background: oklch(from var(--ink) l c h / 0.06);
-  border-radius: 12px;
+.u26-room-book-note {
+  --tilt: -1deg;
+
+  margin: 0;
+  font-size: 0.8rem;
+  letter-spacing: 0.04em;
+  text-transform: none;
 }
 
-.u26-room-sigs svg {
-  width: 100%;
-  height: 56px;
+.u26-room-book .u26-btn {
+  padding: 0.6em 1em;
+  font-family: inherit;
+  font-size: 0.92rem;
 }
 
-.u26-room-sigs span {
-  max-width: 100%;
-  overflow: hidden;
-  color: var(--fg-dim);
-  font-size: 0.78rem;
-  font-weight: 700;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+.dark .u26 .u26-room-book .u26-btn {
+  --btn-shade: var(--paper);
+}
+
+.u26-room-book .u26-btn:disabled,
+.u26-room-book .u26-room-x:disabled {
+  cursor: default;
+  opacity: 0.4;
+}
+
+.u26-room-book .u26-tag {
+  --tilt: -3deg;
+}
+
+.u26-room-book-name {
+  width: 13em;
+}
+
+/* The three inks of the signing pad, as dots */
+.u26-room-book-inks {
+  display: flex;
+  gap: 8px;
+}
+
+.u26-room-book-inks button {
+  width: 30px;
+  height: 30px;
+  padding: 0;
+  cursor: pointer;
+  background: var(--dot);
+  border: 2.5px solid var(--paper-3);
+  border-radius: 50%;
+  box-shadow: 0 0 0 2.5px var(--line);
+  transition: scale 140ms ease;
+}
+
+.u26-room-book-inks button[aria-pressed="true"] {
+  box-shadow: 0 0 0 3.5px var(--accent);
+  scale: 1.12;
+}
+
+/* With the book in hand the finds are put away: the pages get the room */
+.u26-room[data-book="true"] .u26-room-tray,
+.u26-room[data-book="true"] .u26-room-hint {
+  display: none;
 }
 
 .u26-room-input {
@@ -89,11 +150,36 @@
 }
 
 @media (max-width: 899px) {
-  .u26-room-sigs svg {
-    height: 44px;
-  }
-
   .u26-room-card.u26-room-guest {
     max-height: 56%;
+  }
+
+  .u26-room-book {
+    bottom: 10px;
+  }
+
+  .u26-room-book-strip {
+    gap: 8px;
+    padding: 8px 10px 10px 8px;
+    border-radius: 20px;
+  }
+
+  .u26-room-book-where {
+    min-width: 6.5em;
+    font-size: 0.9rem;
+  }
+
+  .u26-room-book .u26-btn {
+    padding: 0.55em 0.8em;
+    font-size: 0.86rem;
+  }
+
+  /* The wall is the guestbook's own page: one tap away from the menu */
+  .u26-room-book-wall {
+    display: none;
+  }
+
+  .u26-room-book-name {
+    flex: 1 1 100%;
   }
 }

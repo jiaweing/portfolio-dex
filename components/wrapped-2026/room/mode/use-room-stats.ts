@@ -5,9 +5,11 @@ import {
   useRef,
   useState,
 } from "react";
+import { readOwned } from "@/components/guestbook/owned";
 import type { GuestbookEntry } from "@/lib/guestbook";
 import { loadItem, loadList, saveItem, saveList } from "@/lib/storage";
-import { feedRecent, feedStats } from "../guest-feed";
+import { LINES } from "../book-pages";
+import { feedEntries, feedMine, feedStats, guestFeed } from "../guest-feed";
 import type { RoomHandle } from "../scene/core/types";
 import type { RoomStats, StatEvent } from "../stat-ids";
 
@@ -15,12 +17,16 @@ import type { RoomStats, StatEvent } from "../stat-ids";
    its own, and tells the server once about each thing it reaches: opening
    the room, each find, figure and secret, and clearing the room. What was
    told already is kept, so nothing is sent twice. The totals that come
-   back, and the newest signatures, go to the scene's screen and book. */
+   back go to the scene's screen, and the guestbook's signatures to its
+   book: the last pages when the room opens, and older ones as the visitor
+   turns back to them. */
 
 const STORE_BROWSER = "u26-room-browser";
 const STORE_TOLD = "u26-room-told";
 /** How often the screen asks for the latest totals while it is in view */
 const POLL_MS = 45_000;
+/** Signatures fetched at a time: the two pages of one spread */
+const RUN = LINES * 2;
 
 const UUID =
   /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
@@ -57,39 +63,73 @@ export function useRoomStats({
   handle: RefObject<RoomHandle | null>;
 }) {
   const [stats, setStats] = useState<RoomStats | null>(null);
-  const [recent, setRecent] = useState<GuestbookEntry[] | null>(null);
   const sending = useRef(false);
+  /** The runs of signatures being fetched, so none is asked for twice */
+  const asked = useRef(new Set<number>());
+
+  /** A run of the guestbook's signatures from a place in the book. A
+      negative place counts back from the newest. */
+  const loadPages = useCallback(
+    async (from: number) => {
+      if (asked.current.has(from)) {
+        return;
+      }
+      asked.current.add(from);
+      try {
+        const res = await fetch(`/api/guestbook?from=${from}&count=${RUN}`);
+        if (!res.ok) {
+          throw new Error(String(res.status));
+        }
+        const data = (await res.json()) as {
+          entries: GuestbookEntry[];
+          from: number;
+          total: number;
+        };
+        feedEntries(data.entries, data.from, data.total);
+        // The ones this browser signed, as far as they have been fetched
+        const owned = readOwned();
+        const mine = data.entries.filter((e) => owned[e.id]).map((e) => e.id);
+        if (mine.length > 0) {
+          feedMine([...guestFeed.mine, ...mine]);
+        }
+        handle.current?.redraw();
+      } catch {
+        // The page stays as it is: the book asks again when it is turned to
+      } finally {
+        asked.current.delete(from);
+      }
+    },
+    [handle]
+  );
+
+  /** The pages the book lies open at: the last ones */
+  const loadBook = useCallback(() => loadPages(-RUN), [loadPages]);
 
   const take = useCallback(
     (next: RoomStats) => {
       setStats(next);
       feedStats(next);
+      // Somebody signed since the book was fetched: bring its pages up to date
+      if (guestFeed.total !== null && guestFeed.total !== next.signatures) {
+        loadBook();
+      }
       handle.current?.redraw();
     },
-    [handle]
+    [handle, loadBook]
   );
 
-  /** The newest signatures, for the book and the guestbook's card */
-  const loadRecent = useCallback(async () => {
-    try {
-      const res = await fetch("/api/guestbook?recent=8");
-      if (!res.ok) {
-        throw new Error(String(res.status));
-      }
-      const data = (await res.json()) as { entries: GuestbookEntry[] };
-      setRecent(data.entries);
-      feedRecent(data.entries);
-      handle.current?.redraw();
-    } catch {
-      setRecent((was) => was ?? []);
-    }
-  }, [handle]);
-
   useEffect(() => {
-    if (ready) {
-      loadRecent();
+    if (!ready) {
+      return;
     }
-  }, [ready, loadRecent]);
+    guestFeed.want = (from) => {
+      loadPages(from);
+    };
+    loadBook();
+    return () => {
+      guestFeed.want = null;
+    };
+  }, [ready, loadPages, loadBook]);
 
   // Tell the server what is new since last time, a moment after it happens
   useEffect(() => {
@@ -171,5 +211,5 @@ export function useRoomStats({
     return () => window.clearInterval(id);
   }, [ready, take]);
 
-  return { stats, recent, loadRecent };
+  return { stats };
 }

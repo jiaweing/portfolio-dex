@@ -15,6 +15,7 @@ import {
   type Logos,
   WINDOW,
 } from "./builders/base";
+import { createBook } from "./core/book";
 import { createCamera } from "./core/camera";
 import { createChecking } from "./core/checking";
 import { createConfetti } from "./core/confetti";
@@ -165,6 +166,11 @@ export async function createRoom(o: RoomOptions): Promise<RoomHandle> {
     },
   };
 
+  /* ---------- The guestbook ---------- */
+
+  Object.assign(c, createBook(c));
+  const { book } = c;
+
   /* ---------- Pointer ---------- */
 
   Object.assign(c, createPointer(c));
@@ -305,6 +311,7 @@ export async function createRoom(o: RoomOptions): Promise<RoomHandle> {
       st.partyAt = st.time;
       wake();
     },
+    book,
     dispose() {
       st.dead = true;
       cancelAnimationFrame(st.raf);

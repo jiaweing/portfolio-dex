@@ -12,6 +12,7 @@ import type { Power } from "../power";
 import type { Screens } from "../screens";
 import type { Hub } from "../secrets/hub";
 import type { Cue } from "../sound/types";
+import type { BookRig } from "./guest-book";
 
 /* The room's shared shapes: its size, its walls, its colours, the kit every
    builder is handed, and where the big pieces stand. */
@@ -111,7 +112,13 @@ export interface Kit {
   /** True in December, when the room is dressed up */
   festive: boolean;
   /** Things a later builder may want to dress up */
-  refs: { bigPlush?: Group; monitor?: Group; door?: Group; plant?: Group };
+  refs: {
+    bigPlush?: Group;
+    monitor?: Group;
+    door?: Group;
+    plant?: Group;
+    book?: BookRig;
+  };
   /** Where the room's secrets listen, and say they are out */
   secrets: Hub;
   /** The light switch by the door, and how far the curtains let light in */

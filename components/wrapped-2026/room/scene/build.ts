@@ -226,6 +226,8 @@ export function buildRoom(
     power,
     /** The room's own glow, which the figures count as solid */
     glow: lit.glow,
+    /** The guestbook on its lectern */
+    book: k.refs.book,
     /** Things that move without being asked */
     idle: (time: number, dt: number) => {
       for (const fn of idles) {

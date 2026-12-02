@@ -17,6 +17,7 @@ import type { Figure } from "../figures/hides";
 import type { Mats } from "../kit";
 import type { Live } from "../live-event";
 import type { Screens } from "../screens";
+import type { Book } from "./book";
 import type { Ease } from "./loop";
 import type { RoomState } from "./state";
 import type { Pose, RoomOptions } from "./types";
@@ -124,6 +125,9 @@ export interface Core {
   // Live events (live.ts)
   loadLive: () => Promise<Live>;
   showSouvenirs: (names: LiveName[]) => void;
+
+  // The guestbook in hand (book.ts)
+  book: Book;
 
   // Pointer (pointer.ts)
   setHover: (id: string | null) => void;

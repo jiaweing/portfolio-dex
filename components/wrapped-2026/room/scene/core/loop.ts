@@ -247,6 +247,8 @@ export function createLoop(
     moveFigures();
     moveConfetti();
     c.claimHandles();
+    // After the camera is placed: the book in hand is held up to it
+    c.book?.step(still ? 0 : dt, ease);
     moveLabel();
 
     renderer.render(scene, camera);
