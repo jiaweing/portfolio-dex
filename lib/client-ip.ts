@@ -59,7 +59,11 @@ function parseV6(text: string): bigint | null {
     return null;
   }
   let value = BigInt(0);
-  for (const group of [...head, ...Array(Math.max(0, missing)).fill("0"), ...tail]) {
+  for (const group of [
+    ...head,
+    ...Array(Math.max(0, missing)).fill("0"),
+    ...tail,
+  ]) {
     if (!/^[\da-f]{1,4}$/i.test(group)) {
       return null;
     }
@@ -70,7 +74,10 @@ function parseV6(text: string): bigint | null {
 
 /** Reads an IPv4 or IPv6 address; an IPv4-mapped IPv6 one counts as IPv4 */
 function parseAddress(raw: string): Address | null {
-  const text = raw.trim().toLowerCase().replace(/^::ffff:(?=\d+\.)/, "");
+  const text = raw
+    .trim()
+    .toLowerCase()
+    .replace(/^::ffff:(?=\d+\.)/, "");
   const v4 = parseV4(text);
   if (v4 !== null) {
     return { value: v4, bits: 32 };

@@ -6,8 +6,8 @@ import { groupByMonth } from "@/components/blog/post-list/post-months";
 import { RssFeedLink } from "@/components/blog/rss-feed-link";
 import { ExperienceSection } from "@/components/ExperienceSection";
 import { ProfileBio } from "@/components/ProfileBio";
-import { SiteStatsChip } from "@/components/site-stats-chip";
 import { StatsBento } from "@/components/StatsBento";
+import { SiteStatsChip } from "@/components/site-stats-chip";
 import { SponsorsSection } from "@/components/sponsors/sponsor-slots";
 import { FadeIn } from "@/components/ui/fade-in";
 import { PhotoGallery } from "@/components/ui/gallery";
@@ -54,6 +54,7 @@ export default async function Home() {
         <div className="relative z-10">
           {/* Temporarily hidden. Restore import when bringing this banner back. */}
           <ProfileBio stats={<SiteStatsChip stats={siteStats} />} />
+          <SponsorsSection className="mt-12" />
           <FadeIn delay={0.2}>
             <div className="mt-16">
               <PhotoGallery />
@@ -122,7 +123,6 @@ export default async function Home() {
           <FadeIn delay={0.4}>
             <ExperienceSection projects={projects} />
           </FadeIn>
-          <SponsorsSection className="mt-16" />
         </div>
       </div>
     </>

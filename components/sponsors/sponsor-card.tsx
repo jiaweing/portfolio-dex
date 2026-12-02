@@ -44,38 +44,73 @@ function CardBody({ ad }: { ad: AdInput }) {
   );
 }
 
-/** A live ad: opens the sponsor's site in a new tab */
-export function SponsorCard({
+/** A link to a sponsor's site: marked as paid for search engines, opened in
+    a new tab, and counted in Plausible as a "Sponsor Click" with the place
+    it was clicked */
+export function SponsorLink({
   sponsor,
+  placement,
   className,
+  children,
 }: {
   sponsor: AdInput;
+  placement: string;
   className?: string;
+  children: React.ReactNode;
 }) {
   const plausible = usePlausible();
   return (
     <a
-      className={cn(CARD, "hover:bg-muted/50", className)}
+      className={className}
       href={sponsor.url}
       onClick={() =>
-        plausible("Sponsor Click", { props: { sponsor: adHost(sponsor.url) } })
+        plausible("Sponsor Click", {
+          props: { sponsor: adHost(sponsor.url), placement },
+        })
       }
       rel="sponsored nofollow noopener noreferrer"
       target="_blank"
+    >
+      {children}
+    </a>
+  );
+}
+
+/** A live ad: opens the sponsor's site in a new tab */
+export function SponsorCard({
+  sponsor,
+  placement,
+  className,
+}: {
+  sponsor: AdInput;
+  placement: string;
+  className?: string;
+}) {
+  return (
+    <SponsorLink
+      className={cn(CARD, "hover:bg-muted/50", className)}
+      placement={placement}
+      sponsor={sponsor}
     >
       <CardBody ad={sponsor} />
       <ArrowUpRight
         aria-hidden
         className="h-4 w-4 shrink-0 text-muted-foreground transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5 motion-reduce:transform-none"
       />
-    </a>
+    </SponsorLink>
   );
 }
 
 /** The same card with nothing to click: the preview while writing an ad */
-export function SponsorCardPreview({ ad }: { ad: AdInput }) {
+export function SponsorCardPreview({
+  ad,
+  className,
+}: {
+  ad: AdInput;
+  className?: string;
+}) {
   return (
-    <div className={CARD}>
+    <div className={cn(CARD, className)}>
       <CardBody ad={ad} />
     </div>
   );

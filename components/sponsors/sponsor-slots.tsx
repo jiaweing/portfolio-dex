@@ -3,16 +3,22 @@
 import Link from "next/link";
 import { useState } from "react";
 import { useSponsors } from "@/components/sponsors/sponsor-api";
-import { SponsorCard } from "@/components/sponsors/sponsor-card";
-import { SPONSOR_OFFER } from "@/lib/sponsor-config";
+import { SponsorCard, SponsorLink } from "@/components/sponsors/sponsor-card";
+import type { Sponsor, SponsorList } from "@/lib/sponsor-config";
+import {
+  postWeight,
+  SPONSOR_TIERS,
+  TIER_OFFERS,
+  tierHas,
+  tierPrice,
+} from "@/lib/sponsor-tiers";
 import { cn } from "@/lib/utils";
 
-/* Where the ads show: one under each blog post, all of them on the landing
-   page and on the sponsor page. They are fetched in the browser, so an ad
-   appears the moment it is paid for, without a rebuild. Until the answer is
-   in, and when sponsoring is switched off, the slots draw nothing. */
-
-const PRICE = `$${SPONSOR_OFFER.priceUsd} a month`;
+/* Where the ads show, besides the header bar: the sponsors section right
+   under the intro on the home page (and on the sponsor page), and one sponsor under each
+   blog post. They are fetched in the browser, so an ad appears the moment
+   it is paid for, without a rebuild. Until the answer is in, and when
+   sponsoring is switched off, the slots draw nothing. */
 
 /** An empty slot: the invitation to take it */
 function OpenSlot({
@@ -50,33 +56,62 @@ function OpenSlot({
   );
 }
 
+/** "Header and Blog spots open, from $29 a month", or null when all full */
+function openLine(list: SponsorList) {
+  const open = SPONSOR_TIERS.filter((tier) => list.slots[tier].open > 0);
+  if (!list.accepting || open.length === 0) {
+    return null;
+  }
+  const names = open.map((tier) => TIER_OFFERS[tier].name);
+  const listed =
+    names.length > 1
+      ? `${names.slice(0, -1).join(", ")} and ${names.at(-1)}`
+      : names[0];
+  const cheapest = Math.min(...open.map((tier) => TIER_OFFERS[tier].priceUsd));
+  return `${listed} spots open, from $${cheapest} a month.`;
+}
+
+/** One sponsor for a blog post, picked with odds by tier price, so a Header
+    sponsor shows under posts more often than a Blog one */
+function pickForPost(sponsors: Sponsor[], draw: number) {
+  const weights = sponsors.map((s) => postWeight(s.tier));
+  let left = draw * weights.reduce((sum, w) => sum + w, 0);
+  for (const [index, sponsor] of sponsors.entries()) {
+    left -= weights[index] ?? 0;
+    if (left < 0) {
+      return sponsor;
+    }
+  }
+  return sponsors.at(-1);
+}
+
 /** The slot under a blog post: one sponsor, a different one on each visit
-    when there are several, or the invitation while every slot is free */
+    when there are several, or the invitation while there is none */
 export function PostSponsor() {
   const { data } = useSponsors();
-  // One draw per page view, shared fairly between the sponsors
+  // One draw per page view
   const [draw] = useState(() => Math.random());
   if (!data || (data.sponsors.length === 0 && !data.accepting)) {
     return null;
   }
-  const { sponsors, slots } = data;
-  const sponsor = sponsors[Math.floor(draw * sponsors.length)];
+  const sponsor = pickForPost(data.sponsors, draw);
+  const invite = data.accepting && data.slots.post.open > 0;
 
   return (
     <aside aria-label="Sponsor" data-sponsor-slot="post">
       <div className="mb-2 flex items-baseline justify-between gap-3 text-muted-foreground text-xs">
         <span>{sponsor ? "sponsored by" : "sponsor"}</span>
-        {sponsor && slots.open > 0 ? (
+        {sponsor && invite ? (
           <Link className="hover:text-foreground" href="/sponsor">
             your ad here →
           </Link>
         ) : null}
       </div>
       {sponsor ? (
-        <SponsorCard sponsor={sponsor} />
+        <SponsorCard placement="post" sponsor={sponsor} />
       ) : (
         <OpenSlot
-          line={`Your name, line and link under every post, ${PRICE}.`}
+          line={`Your name, line and link under every post, ${tierPrice("post")}.`}
           title="Sponsor this blog"
         />
       )}
@@ -84,9 +119,31 @@ export function PostSponsor() {
   );
 }
 
-/** Every sponsor under a "sponsors" heading, and the open slot while there
-    is one. `invite` adds the links to the sponsor page; the sponsor page
-    itself leaves them out. */
+/** Blog sponsors by name: a quiet line under the large cards */
+function NamedSponsors({ sponsors }: { sponsors: Sponsor[] }) {
+  return (
+    <p className="text-muted-foreground text-sm leading-relaxed">
+      Also backed by{" "}
+      {sponsors.map((sponsor, index) => (
+        <span key={sponsor.id}>
+          <SponsorLink
+            className="text-foreground underline decoration-border underline-offset-4 hover:decoration-foreground"
+            placement="homeList"
+            sponsor={sponsor}
+          >
+            {sponsor.name}
+          </SponsorLink>
+          {index < sponsors.length - 1 ? ", " : "."}
+        </span>
+      ))}
+    </p>
+  );
+}
+
+/** Every sponsor under a "sponsors" heading: Header and Home sponsors as
+    large cards, Blog sponsors by name, and an open slot while there is one.
+    `invite` adds the links to the sponsor page; the sponsor page itself
+    leaves them out. */
 export function SponsorsSection({
   invite = true,
   className,
@@ -98,16 +155,21 @@ export function SponsorsSection({
   if (!data) {
     return null;
   }
-  const { sponsors, slots } = data;
-  const offer = invite && slots.open > 0;
-  if (sponsors.length === 0 && !offer) {
+  const cards = data.sponsors.filter((s) => tierHas(s.tier, "homeCard"));
+  const named = data.sponsors.filter((s) => tierHas(s.tier, "homeList"));
+  const open = invite ? openLine(data) : null;
+  if (data.sponsors.length === 0 && !open) {
     return null;
   }
+  const taken = data.sponsors.length;
+  // Cards that take half a row
+  const halves = cards.filter((s) => s.tier !== "header").length;
+  const total = SPONSOR_TIERS.reduce((sum, t) => sum + data.slots[t].total, 0);
 
   return (
     <section
       aria-labelledby="sponsors-title"
-      className={className}
+      className={cn("space-y-3", className)}
       data-sponsor-slot="list"
     >
       <div className="mb-4 flex items-baseline justify-between gap-4">
@@ -123,21 +185,31 @@ export function SponsorsSection({
           </Link>
         ) : (
           <p className="text-muted-foreground text-xs tabular-nums">
-            {sponsors.length} of {slots.total} slots taken
+            {taken} of {total} spots taken
           </p>
         )}
       </div>
-      <div className="grid gap-3 sm:grid-cols-2">
-        {sponsors.map((sponsor) => (
-          <SponsorCard key={sponsor.id} sponsor={sponsor} />
-        ))}
-        {offer ? (
-          <OpenSlot
-            line={`${slots.open} of ${slots.total} slots open, ${PRICE}.`}
-            title="Your brand here"
-          />
-        ) : null}
-      </div>
+      {cards.length > 0 ? (
+        <div className="grid gap-3 sm:grid-cols-2">
+          {cards.map((sponsor, index) => (
+            <SponsorCard
+              className={cn(
+                "p-5",
+                // The Header sponsor leads with a full width card, and so
+                // does a card that would end a row alone
+                (sponsor.tier === "header" ||
+                  (index === cards.length - 1 && halves % 2 === 1)) &&
+                  "sm:col-span-2"
+              )}
+              key={sponsor.id}
+              placement="homeCard"
+              sponsor={sponsor}
+            />
+          ))}
+        </div>
+      ) : null}
+      {named.length > 0 ? <NamedSponsors sponsors={named} /> : null}
+      {open ? <OpenSlot line={open} title="Your brand here" /> : null}
     </section>
   );
 }

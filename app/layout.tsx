@@ -34,6 +34,7 @@ import { EasterEggs } from "@/components/easter-eggs/EasterEggs";
 import { OpenSourceToast } from "@/components/open-source-toast";
 import { QueryProvider } from "@/components/QueryProvider";
 import { SileoToaster } from "@/components/SileoToaster";
+import { HeaderSponsor } from "@/components/sponsors/sponsor-header";
 import { WebMCPProvider } from "@/components/WebMCPProvider";
 import { YouTubeLiveFloat } from "@/components/YouTubeLiveFloat";
 import { getCachedContributions } from "@/lib/get-cached-contributions";
@@ -183,6 +184,8 @@ export default function RootLayout({
                   <section className="relative z-10 min-h-screen bg-background lg:mb-[560px]">
                     {/* The Wrapped announcement bar sits in the flow and pushes the page down */}
                     <WrappedBanner placement="bar" />
+                    {/* The Header sponsor tier: a bar on every page */}
+                    <HeaderSponsor />
                     <LayoutWidthWrapper>
                       <div className="relative z-[100] mx-auto max-w-2xl space-y-4 leading-relaxed">
                         <SiteHeader />
