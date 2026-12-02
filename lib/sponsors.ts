@@ -210,7 +210,9 @@ export async function applySubscription(db: Pool, change: SubscriptionChange) {
   // when it has the shape of one of ours
   const sponsorId = isSponsorId(change.sponsorId) ? change.sponsorId : null;
   // A paid checkout claims the ad it was started for, unless another
-  // subscription already keeps that ad on the site
+  // subscription already keeps that ad on the site. The time check applies
+  // to every subscription: a late copy of an old subscription's event must
+  // not put an ad back up after a newer subscription has ended.
   const { rowCount } = await db.query(
     `UPDATE sponsors SET status = 'active', subscription_id = $1,
        ends_at = $3, event_at = $4,
@@ -220,10 +222,7 @@ export async function applySubscription(db: Pool, change: SubscriptionChange) {
          subscription_id = $1
          OR (id = $2 AND (subscription_id IS NULL OR status <> 'active'))
        )
-       AND (
-         event_at IS NULL OR event_at <= $4
-         OR subscription_id IS DISTINCT FROM $1
-       )`,
+       AND (event_at IS NULL OR event_at <= $4)`,
     [subscriptionId, sponsorId, endsAt, at]
   );
   return rowCount ?? 0;
