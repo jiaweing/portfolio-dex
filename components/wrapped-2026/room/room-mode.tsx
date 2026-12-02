@@ -74,6 +74,8 @@ export function RoomMode({
   const [fresh, setFresh] = useState<string | null>(null);
   const [hover, setHover] = useState<string | null>(null);
   const [sound, setSound] = useState(true);
+  /** The room's lights: the switch on the wall and the button over the room */
+  const [lights, setLights] = useState(true);
   const [touched, setTouched] = useState(false);
   const [done, setDone] = useState(false);
   const [festive, setFestive] = useState(false);
@@ -269,7 +271,16 @@ export function RoomMode({
     setTouched,
     setFestive,
     setStatus,
+    setLights,
   });
+
+  // The button and the switch on the wall share one state; a rebuilt room
+  // picks it up too
+  useEffect(() => {
+    if (status === "ready") {
+      handle.current?.setLights(lights);
+    }
+  }, [lights, status]);
 
   useCardInsets(handle, card, selected, status === "ready");
 
@@ -325,6 +336,13 @@ export function RoomMode({
       saveSound(!on);
       return !on;
     });
+  };
+
+  const toggleLights = () => {
+    const next = !lights;
+    setLights(next);
+    setTouched(true);
+    audio.current?.play(next ? "lightSwitch" : "lightSwitchOff");
   };
 
   const current = items.find((i) => i.id === selected);
@@ -388,6 +406,8 @@ export function RoomMode({
           <Meter
             figures={figures.length}
             found={found.length}
+            lights={lights}
+            onLights={toggleLights}
             onSound={toggleSound}
             secrets={secrets}
             sound={sound}

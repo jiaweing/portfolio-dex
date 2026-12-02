@@ -43,6 +43,7 @@ export function createFigures(
       mesh.isMesh &&
       (mesh.material === mats.solid ||
         mesh.material === mats.glow ||
+        mesh.material === room.glow ||
         mesh.userData.fig)
     ) {
       solids.push(mesh);

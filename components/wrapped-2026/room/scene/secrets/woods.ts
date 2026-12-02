@@ -2,6 +2,7 @@ import { C, type Kit } from "../builders/base";
 import { swinger } from "../builders/toys";
 import { group } from "../builders/util";
 import { box, INK } from "../kit";
+import { outdoors } from "../lights-out";
 import { buildDeepWoods } from "./woods-deep";
 
 /* Further in. The wardrobe's rail of shirts, and what is behind them. Slide
@@ -31,6 +32,8 @@ export function buildWoods(k: Kit, face: number, z0: number) {
   // (woods-deep.ts). It sits just in front of the dark of the cupboard.
   const beyond = buildDeepWoods(root, x(0.0075), mid);
   const { woods } = beyond;
+  // Its own night and its own lamp post, whatever the room's lights do
+  outdoors(woods);
 
   // The shirts: each its own piece, so they can be pushed apart
   const rail = group(root, [0, 0, 0], true);

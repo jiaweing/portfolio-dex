@@ -26,6 +26,7 @@ import { buildShell } from "./builders/shell";
 import { dice, group, plain } from "./builders/util";
 import { buildWindowWall } from "./builders/window-wall";
 import { foilSlice, type Mats, weld } from "./kit";
+import { lightsOut, outdoors } from "./lights-out";
 import { createPower } from "./power";
 import type { Screens } from "./screens";
 import { buildSecrets } from "./secrets";
@@ -78,8 +79,16 @@ export function buildRoom(
     w: wall("w", -1, 0),
   };
 
+  // The room's own glow and foil, so lights off can turn them down without
+  // touching the figures, the sparks or a live event, which share the rest
+  const lit: Mats = {
+    ...mats,
+    glow: mats.glow.clone(),
+    foil: mats.foil.clone(),
+  };
+
   const foil: Kit["foil"] = (parent, geo, at, from, to, rot) =>
-    plain(parent, foilSlice(geo, from, to), mats.foil, at, rot);
+    plain(parent, foilSlice(geo, from, to), lit.foil, at, rot);
 
   const add: Kit["add"] = (id, node, o) => {
     if (o.markAt) {
@@ -124,7 +133,7 @@ export function buildRoom(
     root,
     festive: Boolean(decorate),
     refs: {},
-    mats,
+    mats: lit,
     screens,
     logos,
     walls,
@@ -161,7 +170,35 @@ export function buildRoom(
   // What is fixed to the standing desks rides with their tops
   liftDesks(k);
 
-  weld(root, mats);
+  weld(root, lit);
+
+  // Lights off reaches everything that shines by itself, after each thing
+  // has set its own colour for the frame
+  outdoors(glass);
+  idles.push(
+    lightsOut(root, power, {
+      screens: new Set([
+        screens.left,
+        screens.right,
+        ...[
+          screens.tv,
+          screens.posts,
+          screens.code,
+          screens.hills,
+          screens.phone,
+          screens.galaxy,
+          screens.guestStats,
+        ].map((s) => s.tex),
+      ]),
+      lamps: new Set(
+        [lit.foil.map, screens.hello.tex, screens.dream.tex].filter(
+          (t) => t !== null
+        )
+      ),
+      colourOnly: new Set([lit.foil.map].filter((t) => t !== null)),
+      lift: () => secrets.mood.glow,
+    })
+  );
 
   /* Work out where each name tag sits and where the camera should look */
   root.updateMatrixWorld(true);
@@ -187,6 +224,8 @@ export function buildRoom(
     holdCurtains,
     secrets,
     power,
+    /** The room's own glow, which the figures count as solid */
+    glow: lit.glow,
     /** Things that move without being asked */
     idle: (time: number, dt: number) => {
       for (const fn of idles) {

@@ -36,6 +36,7 @@ import { clamp, hash, lerp } from "@/lib/math";
 import { C, type Kit, T } from "../builders/base";
 import { group } from "../builders/util";
 import { oklch, type V3 } from "../kit";
+import { outdoors } from "../lights-out";
 import { type Slide, slideFor } from "./common";
 import { BALL_SHADE, BOX_SHADE, shaded } from "./shaded";
 
@@ -92,6 +93,8 @@ export function buildDoorVoid(k: Kit, wall: Object3D, o: Opening) {
   const portal = group(wall, [o.x, 0, o.z]);
   portal.rotation.y = Math.PI;
   portal.visible = false;
+  // The night out there keeps its own light when the room's go off
+  outdoors(portal);
 
   /* ---------- The doorway marks its pixels ---------- */
 

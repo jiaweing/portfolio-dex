@@ -64,7 +64,7 @@ export function createLight(
     strip: 2.4,
     desk: 1.5,
   };
-  // The switch by the door and the curtains, laid over the numbers above
+  // The light switch and the curtains, laid over the numbers above
   const switched = switchedLight({ hemi, sun, strip, desk }, room.power, DAY);
   let skyAt = 0;
   const applyLight = (time: number) => {

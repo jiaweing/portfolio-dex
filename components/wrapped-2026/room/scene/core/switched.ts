@@ -25,12 +25,14 @@ const SLIVER = 0.22;
 const FLICK = 9;
 const DRAW = 3.4;
 
-/* The switch by the door, laid over the light the theme sets (light.ts).
-   On, nothing changes. Off, the ceiling strip and the desk lamp go out and
-   what is left comes in from outside, by the visitor's own clock: daylight
+/* The light switch, laid over the light the theme sets (light.ts). On,
+   nothing changes. Off, the ceiling strip and the desk lamp go out and what
+   is left comes in from outside, by the visitor's own clock: daylight
    through the window by day, blue at dusk, next to nothing at night. Shut
    curtains cut that down to a sliver. Only strengths and colours move: no
-   new lights, nothing new casting shadows. */
+   new lights, nothing new casting shadows. How far off the lights are and
+   how much comes in from outside go back on `power`, for the things in the
+   room that shine by themselves (lights-out.ts). */
 export function switchedLight(
   lights: {
     hemi: HemisphereLight;
@@ -72,6 +74,7 @@ export function switchedLight(
       sunPower: day.sunPower * 0.03,
     },
   };
+  const full = day.hemi + day.sunPower;
   let lit = power.on ? 1 : 0;
   let open = power.open ? 1 : SLIVER;
   let at = -1;
@@ -82,13 +85,15 @@ export function switchedLight(
     at = time;
     lit = approach(lit, power.on ? 1 : 0, dt, FLICK);
     open = approach(open, power.open ? 1 : SLIVER, dt, DRAW);
+    const out = outside[sky];
+    power.lit = lit;
+    power.outside = ((out.hemi + out.sunPower) * open) / full;
     strip.intensity *= lit;
     desk.intensity *= lit;
     const off = 1 - lit;
     if (off < 0.001) {
       return;
     }
-    const out = outside[sky];
     hemi.color.lerp(out.sky, off);
     hemi.groundColor.lerp(out.ground, off);
     hemi.intensity = lerp(hemi.intensity, out.hemi * open, off);

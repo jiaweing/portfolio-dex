@@ -42,6 +42,10 @@ function washTexture() {
   return washTex;
 }
 
+/** True for the material of a wash: light thrown onto a surface */
+export const isWash = (mat: MeshBasicMaterial) =>
+  Boolean(washTex) && mat.map === washTex;
+
 /** A wash of light, w by h, facing +z until it is turned */
 export function wash(parent: Object3D, w: number, h: number, at: V3, rot?: V3) {
   const mat = new MeshBasicMaterial({

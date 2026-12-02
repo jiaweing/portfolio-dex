@@ -195,6 +195,8 @@ export async function createRoom(o: RoomOptions): Promise<RoomHandle> {
     canvas.addEventListener("contextmenu", onMenu);
   }
   document.addEventListener("visibilitychange", onShow);
+  // The switch on the wall tells the lights button over the room
+  room.power.told = (on) => o.onLights?.(on);
 
   // Let the first frame settle before the room is shown
   if (still) {
@@ -232,6 +234,10 @@ export async function createRoom(o: RoomOptions): Promise<RoomHandle> {
       if (still) {
         st.night = value ? 1 : 0;
       }
+      wake();
+    },
+    setLights(on) {
+      room.power.on = on;
       wake();
     },
     redraw() {
