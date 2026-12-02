@@ -49,20 +49,27 @@ function postOdds(tier: SponsorTier) {
 }
 
 function Cell({ children }: { children: React.ReactNode }) {
-  return <td className="px-3 py-2.5 text-center tabular-nums">{children}</td>;
+  return (
+    <td className="px-1.5 py-2.5 text-center tabular-nums sm:px-3">
+      {children}
+    </td>
+  );
 }
 
 export function TierTable({ stats }: { stats: SiteStats }) {
   return (
-    <div className="-mx-3 overflow-x-auto">
-      <table className="w-full min-w-[30rem] text-sm">
+    <div className="-mx-3">
+      <table className="w-full text-sm">
         <thead>
           <tr className="text-left">
             <th className="px-3 py-2.5 font-normal text-muted-foreground">
               <span className="sr-only">Tier</span>
             </th>
             {SPONSOR_TIERS.map((tier) => (
-              <th className="px-3 py-2.5 text-center font-semibold" key={tier}>
+              <th
+                className="w-16 px-1.5 py-2.5 text-center font-semibold sm:w-24 sm:px-3"
+                key={tier}
+              >
                 {TIER_OFFERS[tier].name}
               </th>
             ))}
@@ -133,7 +140,11 @@ export function TierTable({ stats }: { stats: SiteStats }) {
                   className="text-foreground underline decoration-border underline-offset-4 hover:decoration-foreground"
                   href={`?tier=${tier}#book`}
                 >
-                  Book {TIER_OFFERS[tier].name}
+                  Book
+                  <span className="sr-only sm:not-sr-only">
+                    {" "}
+                    {TIER_OFFERS[tier].name}
+                  </span>
                 </a>
               </Cell>
             ))}
