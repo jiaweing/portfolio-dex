@@ -8,6 +8,7 @@ import { ExperienceSection } from "@/components/ExperienceSection";
 import { ProfileBio } from "@/components/ProfileBio";
 import { SiteVisitors } from "@/components/SiteVisitors";
 import { StatsBento } from "@/components/StatsBento";
+import { SponsorsSection } from "@/components/sponsors/sponsor-slots";
 import { FadeIn } from "@/components/ui/fade-in";
 import { PhotoGallery } from "@/components/ui/gallery";
 import { getBlogPosts, getProjects } from "@/lib/content";
@@ -122,6 +123,7 @@ export default async function Home() {
           <FadeIn delay={0.4}>
             <SiteVisitors />
           </FadeIn>
+          <SponsorsSection className="mt-16" />
         </div>
       </div>
     </>

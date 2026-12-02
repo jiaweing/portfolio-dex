@@ -152,6 +152,12 @@ export function SiteFooter({
             >
               UI
             </Link>
+            <Link
+              className="text-muted-foreground text-xs transition-colors hover:text-foreground"
+              href="/sponsor"
+            >
+              Sponsor
+            </Link>
             <EffectPicker />
             <p className="text-muted-foreground text-xs">
               Designed &amp; built with{" "}

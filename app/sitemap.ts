@@ -87,6 +87,10 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       url: `${publicBaseUrl}/passport`,
       lastModified: new Date("2026-12-01"),
     },
+    {
+      url: `${publicBaseUrl}/sponsor`,
+      lastModified: new Date("2026-12-02"),
+    },
     ...pageUrls,
     ...projectUrls,
     ...postUrls,
