@@ -87,7 +87,12 @@ const FuzzyWrapper = ({
       // Convert SVG to canvas
       const convertSvgToCanvas = () => {
         return new Promise<void>((resolve) => {
-          const svgData = new XMLSerializer().serializeToString(svgElement);
+          // The picture loads on its own, so currentColor would fall back to
+          // black there: carry the page's text colour in, every frame, so
+          // the art follows the theme and the style
+          const frame = svgElement.cloneNode(true) as SVGSVGElement;
+          frame.style.color = getComputedStyle(svgElement).color;
+          const svgData = new XMLSerializer().serializeToString(frame);
           const img = new Image();
           const svgBlob = new Blob([svgData], {
             type: "image/svg+xml;charset=utf-8",
@@ -212,14 +217,14 @@ interface Glitchy404Props {
 export function Glitchy404({
   width = 860,
   height = 232,
-  color = "#fff",
+  color = "currentColor",
 }: Glitchy404Props) {
   return (
     <FuzzyWrapper baseIntensity={1} className="w-full max-w-screen">
       <div className="relative">
         <svg
-          className="cursor-pointer fill-current text-white"
-          fill="white"
+          className="cursor-pointer fill-current text-foreground"
+          fill="currentColor"
           height={height}
           viewBox="0 0 100 29"
           width={width}

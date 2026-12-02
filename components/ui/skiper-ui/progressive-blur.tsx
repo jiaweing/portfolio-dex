@@ -1,6 +1,5 @@
 "use client";
 
-import { useTheme } from "next-themes";
 import { useEffect, useState } from "react";
 
 type ProgressiveBlurProps = {
@@ -29,29 +28,17 @@ const ProgressiveBlur = ({
   const isRight = position === "right";
   const isHorizontal = isLeft || isRight;
 
-  // Get theme context for theme detection
-  const theme = useTheme();
   const [mounted, setMounted] = useState(false);
 
   useEffect(() => {
     setMounted(true);
   }, []);
 
-  // Determine if dark theme is active
-  const isDarkTheme =
-    theme?.theme === "dark" ||
-    (theme?.theme === "system" && theme?.systemTheme === "dark");
-
-  // Get background color based on theme or props
+  // The page colour comes from the --background token, so the fade follows
+  // light and dark and the site style without reading either here
   const getBackgroundColor = () => {
     if (backgroundColor) return backgroundColor;
-    if (useThemeBackground) {
-      // Use exact colors from global.css
-      if (isDarkTheme) {
-        return "oklch(0.141 0.005 285.823)"; // Dark background from global.css
-      }
-      return "oklch(1 0 0)"; // Light background from global.css
-    }
+    if (useThemeBackground) return "var(--background)";
     return "#ffffff"; // default
   };
 

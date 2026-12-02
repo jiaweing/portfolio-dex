@@ -11,6 +11,7 @@ import { useEffect, useMemo, useState } from "react";
 import { EggTracker } from "@/components/easter-eggs/EggTracker";
 import { createBurst, findEgg } from "@/lib/easter-eggs";
 import { CommandPalette } from "./search/command-palette";
+import { StyleToggle } from "./style-toggle";
 import { Button } from "./ui/button";
 
 export function ThemeToggle() {
@@ -99,6 +100,7 @@ export function ThemeToggle() {
         >
           <Search className="h-4 w-4" />
         </button>
+        <StyleToggle />
         <Button
           aria-label={`Current theme: ${getLabel()}. Click to change theme.`}
           data-site-chrome="button"

@@ -1,18 +1,24 @@
-/* Setup pages: a soft grey page with plain cards that the product photos
-   float on. Scoped to routes that render [data-setup], so every other page
-   keeps the site background. */
-html:has([data-setup]) {
+/* Setup pages: plain cards that the product photos float on. Classic gives
+   them a soft grey page and white cards; Wrapped keeps its paper and prints
+   the cards on its card stock. Scoped to routes that render [data-setup],
+   so every other page keeps the site background. */
+html[data-style="classic"]:has([data-setup]) {
   --background: #f2f2f2;
   --background-rgb: 242, 242, 242;
   --setup-card: #ffffff;
   --setup-chip: #ffffff;
 }
 
-html.dark:has([data-setup]) {
+html.dark[data-style="classic"]:has([data-setup]) {
   --background: #0b0b0c;
   --background-rgb: 11, 11, 12;
   --setup-card: #19191b;
   --setup-chip: #19191b;
+}
+
+html[data-style="wrapped"]:has([data-setup]) {
+  --setup-card: var(--card);
+  --setup-chip: var(--card);
 }
 
 .setup-card {

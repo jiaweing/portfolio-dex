@@ -9,6 +9,7 @@ import { ComponentPreview } from "@/components/component-docs/component-preview"
 import { InstallTabs } from "@/components/component-docs/install-tabs";
 import {
   COMPONENT_DOCS,
+  cssToText,
   getComponentDoc,
   installedPath,
   REGISTRY_NAMESPACE,
@@ -119,19 +120,35 @@ async function ManualSteps({ doc }: { doc: ComponentDoc }) {
       ),
     });
   }
-  steps.push({
-    title: "Copy the source into your project",
-    body: files.map((file) => (
-      <CodeBlock
-        code={file.code}
-        html={file.html}
-        key={file.target}
-        maxHeight={420}
-        title={file.target}
-      />
-    )),
-  });
-  steps.push({ title: "Update the import paths to match your project" });
+  if (doc.css) {
+    const css = cssToText(doc.css);
+    steps.push({
+      title: "Add the CSS to your global stylesheet",
+      body: (
+        <CodeBlock
+          code={css}
+          html={await highlightSnippet(css, "css")}
+          maxHeight={420}
+          title="app/globals.css"
+        />
+      ),
+    });
+  }
+  if (files.length > 0) {
+    steps.push({
+      title: "Copy the source into your project",
+      body: files.map((file) => (
+        <CodeBlock
+          code={file.code}
+          html={file.html}
+          key={file.target}
+          maxHeight={420}
+          title={file.target}
+        />
+      )),
+    });
+    steps.push({ title: "Update the import paths to match your project" });
+  }
 
   return (
     <ol className="ml-3 space-y-4">
@@ -202,7 +219,7 @@ export default async function ComponentDocPage(props: RouteProps<"name">) {
   const [demoHtml, importsHtml, usageHtml] = await Promise.all([
     highlightSnippet(demoCode, "tsx"),
     highlightSnippet(doc.usage.imports, "tsx"),
-    highlightSnippet(doc.usage.code, "tsx"),
+    highlightSnippet(doc.usage.code, doc.usage.lang ?? "tsx"),
   ]);
 
   const url = `${REGISTRY_URL}/${doc.name}.json`;
@@ -261,7 +278,11 @@ export default async function ComponentDocPage(props: RouteProps<"name">) {
       <section className="space-y-4">
         <h2 className="font-semibold text-xl tracking-tight">Usage</h2>
         <CodeBlock code={doc.usage.imports} html={importsHtml} title="tsx" />
-        <CodeBlock code={doc.usage.code} html={usageHtml} title="tsx" />
+        <CodeBlock
+          code={doc.usage.code}
+          html={usageHtml}
+          title={doc.usage.lang ?? "tsx"}
+        />
         {doc.notes?.length ? (
           <ul className="list-disc space-y-1.5 pl-5 text-muted-foreground text-sm">
             {doc.notes.map((note) => (
