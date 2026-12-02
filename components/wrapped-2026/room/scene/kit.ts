@@ -171,7 +171,7 @@ export function createMats(): Mats {
 
 interface PartOpts {
   /** Lit by nothing: neon, LEDs. "screen" for a screen, which stays on as a
-      soft glow when the room's lights go off (lights-out.ts) */
+      faint glow when the room's lights go off (lights-out.ts) */
   glow?: boolean | "screen";
   rot?: V3;
 }
@@ -378,7 +378,7 @@ export function weld(root: Object3D, mats: Mats) {
 const screenGlows = new WeakMap<Material, Material>();
 
 /** The glow of the screens drawn without a picture: one material for each
-    glow, tagged so lights off turns it down to a soft glow, not out */
+    glow, tagged so lights off turns it down to a faint glow, not out */
 function screenGlow(glow: Material) {
   let mat = screenGlows.get(glow);
   if (!mat) {

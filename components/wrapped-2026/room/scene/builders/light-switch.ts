@@ -18,9 +18,9 @@ const AT: [number, number, number] = [0.52, 1.28, 0];
    looks straight at it: a dark square plate with one white rocker, standing
    out on the cream wall. A press turns every light in the room off, or back
    on: the ceiling strip, the lamps, the light stick, the fairy lights, the
-   neon, the light bars and the LEDs on the gear, with the screens turned
-   down to a soft glow (lights-out.ts). What is left comes in from outside,
-   by the visitor's own clock (core/switched.ts). The lights button over the
+   neon, the light bars and the LEDs on the gear, with the screens asleep
+   at a faint glow (lights-out.ts). What is left comes in through the
+   window, by the visitor's own clock (core/switched.ts, core/window-light.ts). The lights button over the
    room does the same, and the rocker follows it. A small amber light comes
    on in the plate while the room is dark, so the switch can be found again;
    it is the one light the switch never turns down. */

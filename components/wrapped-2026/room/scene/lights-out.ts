@@ -21,7 +21,7 @@ import { outsideSeen, type Power, unlit } from "./power";
      way: an unlit lamp has no colour of its own. A lamp drawn with a
      rainbow picture (the foil of the ceiling strip) drops the picture too,
      halfway out, so what is left is a plain diffuser;
-   - a screen stays on, turned down to a soft glow;
+   - a screen goes to sleep, down to a faint glow;
    - a print (a photo, a sign, a logo) is only as bright as the light that
      comes in from outside;
    - a wash, the light a screen throws onto a surface, fades with the
@@ -36,10 +36,11 @@ import { outsideSeen, type Power, unlit } from "./power";
 
 type Kind = "lamp" | "screen" | "print" | "wash" | "spill";
 
-/** How bright a screen stays with the lights off */
-const SCREEN_SOFT = 0.36;
+/** How bright a screen stays with the lights off: asleep, a faint glow.
+    Colours here are linear light, so this looks about a seventh as bright. */
+const SCREEN_SOFT = 0.02;
 /** A wash stays at this share of itself, like the screens that throw it */
-const WASH_SOFT = 0.3;
+const WASH_SOFT = 0.02;
 /** A print in a dark room is never quite black */
 const PRINT_FLOOR = 0.012;
 

@@ -6,7 +6,7 @@
 export interface Power {
   /** The switch: every light in the room, the ceiling strip, the lamps, the
       light stick, the fairy lights, the neon, the light bars and the LEDs.
-      The screens stay on, turned down to a soft glow. */
+      The screens go to sleep, down to a faint glow. */
   on: boolean;
   /** Where the curtains are heading: open lets the outside in */
   open: boolean;
