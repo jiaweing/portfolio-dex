@@ -14,7 +14,7 @@ const linkClass = (active: boolean) =>
       : "text-muted-foreground hover:bg-muted/60 hover:text-foreground"
   );
 
-// A link to a docs page, highlighted while on it; `chip` is the bordered
+// A link to a docs page, highlighted while on it; `chip` is the filled
 // phone style
 function DocLink({
   href,
@@ -30,7 +30,7 @@ function DocLink({
     <Link
       className={
         chip
-          ? cn(linkClass(active), "whitespace-nowrap border")
+          ? cn(linkClass(active), "whitespace-nowrap", !active && "bg-muted/45")
           : linkClass(active)
       }
       href={href}

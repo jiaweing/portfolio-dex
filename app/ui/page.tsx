@@ -91,7 +91,7 @@ export default async function ComponentsPage() {
           <div className="grid gap-3 sm:grid-cols-2">
             {COMPONENT_DOCS.filter((doc) => doc.group === group).map((doc) => (
               <Link
-                className="group rounded-2xl border bg-muted/20 p-4 transition-colors hover:bg-muted/50"
+                className="group rounded-2xl bg-muted/50 p-4 transition-colors hover:bg-muted"
                 href={`/ui/${doc.name}`}
                 key={doc.name}
               >

@@ -73,7 +73,7 @@ function Step({
 }) {
   return (
     <li className="relative space-y-3 border-l pb-2 pl-6">
-      <span className="absolute top-0 -left-3 flex size-6 items-center justify-center rounded-full border bg-background font-medium text-xs tabular-nums">
+      <span className="absolute top-0 -left-3 flex size-6 items-center justify-center rounded-full bg-muted font-medium text-xs tabular-nums">
         {n}
       </span>
       <p className="font-medium text-sm leading-6">{title}</p>
@@ -150,9 +150,9 @@ function PropsTables({ doc }: { doc: ComponentDoc }) {
       {doc.props.map((table) => (
         <div className="space-y-2" key={table.of}>
           <p className="font-medium font-mono text-sm">{table.of}</p>
-          <div className="overflow-x-auto rounded-2xl border">
+          <div className="overflow-x-auto rounded-2xl bg-muted/40">
             <table className="w-full min-w-[560px] text-left text-sm">
-              <thead className="bg-muted/40 text-muted-foreground text-xs">
+              <thead className="bg-muted/70 text-muted-foreground text-xs">
                 <tr>
                   <th className="px-4 py-2 font-medium">Prop</th>
                   <th className="px-4 py-2 font-medium">Type</th>
@@ -162,7 +162,7 @@ function PropsTables({ doc }: { doc: ComponentDoc }) {
               </thead>
               <tbody>
                 {table.rows.map((row) => (
-                  <tr className="border-t align-top" key={row.name}>
+                  <tr className="align-top even:bg-muted/40" key={row.name}>
                     <td className="whitespace-nowrap px-4 py-2.5 font-mono text-xs">
                       {row.name}
                     </td>
@@ -282,11 +282,11 @@ export default async function ComponentDocPage(props: RouteProps<"name">) {
 
       <nav
         aria-label="More components"
-        className="flex items-center justify-between gap-3 border-t pt-6"
+        className="flex items-center justify-between gap-3 pt-2"
       >
         {prev ? (
           <Link
-            className="inline-flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-sm transition-colors hover:bg-muted"
+            className="inline-flex items-center gap-1.5 rounded-full bg-muted px-3 py-1.5 text-sm transition-colors hover:bg-muted/60"
             href={`/ui/${prev.name}`}
           >
             <ArrowLeft className="size-3.5" />
@@ -297,7 +297,7 @@ export default async function ComponentDocPage(props: RouteProps<"name">) {
         )}
         {next ? (
           <Link
-            className="inline-flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-sm transition-colors hover:bg-muted"
+            className="inline-flex items-center gap-1.5 rounded-full bg-muted px-3 py-1.5 text-sm transition-colors hover:bg-muted/60"
             href={`/ui/${next.name}`}
           >
             {next.title}
