@@ -169,13 +169,6 @@ export async function listSlice(db: Pool, from: number, count: number) {
   return { entries: rows.map(toPublic), from: start, total };
 }
 
-/** The visitor's address for rate limits. Cloudflare's header comes first:
-    a visitor can write anything into x-forwarded-for, but not into that. */
-export const clientIp = (headers: Headers) =>
-  headers.get("cf-connecting-ip")?.trim() ||
-  headers.get("x-forwarded-for")?.split(",")[0]?.trim() ||
-  "unknown";
-
 /** True when this IP is still within its signing allowance */
 export const allowSigning = (db: Pool, ip: string) =>
   allowWithin(db, ip, RATE_LIMIT);

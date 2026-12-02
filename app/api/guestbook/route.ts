@@ -1,8 +1,8 @@
 import { randomUUID } from "node:crypto";
 import { type NextRequest, NextResponse } from "next/server";
+import { clientIp } from "@/lib/client-ip";
 import {
   allowSigning,
-  clientIp,
   createEntry,
   getDb,
   listEntries,
