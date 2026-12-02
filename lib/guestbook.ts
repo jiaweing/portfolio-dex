@@ -118,7 +118,7 @@ interface EntryRow {
 
 const PUBLIC_COLUMNS = "id, name, paths, view_box, x, y, rotation, created_at";
 
-const hashToken = (token: string) =>
+export const hashToken = (token: string) =>
   createHash("sha256").update(token).digest("hex");
 
 const toPublic = (row: EntryRow): GuestbookEntry => ({
@@ -170,7 +170,16 @@ export async function listSlice(db: Pool, from: number, count: number) {
 }
 
 /** True when this IP is still within its signing allowance */
-export async function allowSigning(db: Pool, ip: string) {
+export const allowSigning = (db: Pool, ip: string) =>
+  allowWithin(db, ip, RATE_LIMIT);
+
+/** Counts one more use of `key` and says whether it is still within `limit`.
+    The key is stored hashed, so an IP address never sits in the table. */
+export async function allowWithin(
+  db: Pool,
+  key: string,
+  limit: { max: number; windowSeconds: number }
+) {
   await db.query("DELETE FROM guestbook_rate_limits WHERE expires_at < now()");
   const { rows } = await db.query<{ count: number }>(
     `INSERT INTO guestbook_rate_limits (key, count, expires_at)
@@ -181,9 +190,9 @@ export async function allowSigning(db: Pool, ip: string) {
        expires_at = CASE WHEN guestbook_rate_limits.expires_at <= now()
          THEN EXCLUDED.expires_at ELSE guestbook_rate_limits.expires_at END
      RETURNING count`,
-    [hashToken(ip), RATE_LIMIT.windowSeconds]
+    [hashToken(key), limit.windowSeconds]
   );
-  return (rows[0]?.count ?? Number.POSITIVE_INFINITY) <= RATE_LIMIT.max;
+  return (rows[0]?.count ?? Number.POSITIVE_INFINITY) <= limit.max;
 }
 
 export async function createEntry(

@@ -15,6 +15,7 @@ import {
 import { ContentRenderer } from "@/components/ContentRenderer";
 import { ScrollProgress } from "@/components/core/scroll-progress";
 import { SeenEgg } from "@/components/easter-eggs/EggTriggers";
+import { PostSponsor } from "@/components/sponsors/sponsor-slots";
 import { Button } from "@/components/ui/button";
 import { FadeIn } from "@/components/ui/fade-in";
 import {
@@ -223,6 +224,7 @@ export default async function BlogPostPage({ params }: RouteProps) {
 
         <FadeIn delay={0.3}>
           <div className="mt-16 space-y-8 text-sm">
+            <PostSponsor />
             {post.postTags && post.postTags.length > 0 && (
               <div className="flex flex-wrap gap-3 text-muted-foreground">
                 {post.postTags.map((tag) => (
