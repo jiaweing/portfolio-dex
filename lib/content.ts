@@ -202,8 +202,8 @@ function toProject(entry: ProjectEntry): Project {
 }
 
 export async function getProjects(): Promise<Project[]> {
-  return [...projectsCollection]
-    .sort((a, b) => a.order - b.order)
+  return projectsCollection
+    .toSorted((a, b) => a.order - b.order)
     .map(toProject);
 }
 

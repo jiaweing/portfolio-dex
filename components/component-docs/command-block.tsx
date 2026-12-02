@@ -46,7 +46,7 @@ export function CommandBlock({
         </div>
         <CopyButton label="Copy command" value={command} />
       </div>
-      <FramePanel className="overflow-x-auto px-4 py-3">
+      <FramePanel className="overflow-x-auto border-0 px-4 py-3 shadow-none before:hidden">
         <code className="whitespace-nowrap font-mono text-[13px]">
           {command}
         </code>

@@ -27,7 +27,7 @@ export function CodeBlock({
         </span>
         <CopyButton value={code} />
       </div>
-      <FramePanel className="overflow-hidden p-0">
+      <FramePanel className="overflow-hidden border-0 p-0 shadow-none before:hidden">
         <div
           className="overflow-auto p-4 text-[13px] leading-relaxed [&_code]:font-mono [&_pre]:m-0! [&_pre]:bg-transparent! [&_pre]:p-0!"
           // biome-ignore lint/security/noDangerouslySetInnerHtml: Shiki output generated on the server from our own source files

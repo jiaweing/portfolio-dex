@@ -24,7 +24,7 @@ export function ComponentPreview({
           label: "Preview",
           content: (
             <div
-              className="relative flex w-full items-center justify-center overflow-hidden rounded-2xl border bg-background p-6 sm:p-10"
+              className="relative flex w-full items-center justify-center overflow-hidden rounded-2xl bg-muted/50 p-6 sm:p-10"
               data-slot="component-preview"
               style={{ minHeight }}
             >
