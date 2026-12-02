@@ -41,7 +41,14 @@ export function buildPC(k: Kit) {
     ]);
     return mat;
   });
-  const floorGlow = wash(root, 0.62, 0.42, [2.04, 0.004, 0.86], [-TURN, 0, 0]);
+  const floorGlow = wash(
+    root,
+    0.62,
+    0.42,
+    [2.04, 0.004, 0.86],
+    [-TURN, 0, 0],
+    "lamp"
+  );
   idles.push((time) => {
     const b = breathe(time, 0.8, 1.1);
     strips.forEach((mat, i) => {

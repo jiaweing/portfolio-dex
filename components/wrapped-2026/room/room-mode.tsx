@@ -76,6 +76,9 @@ export function RoomMode({
   const [sound, setSound] = useState(true);
   /** The room's lights: the switch on the wall and the button over the room */
   const [lights, setLights] = useState(true);
+  /** The same, for a room that is built again while it is open */
+  const lightsRef = useRef(lights);
+  lightsRef.current = lights;
   const [touched, setTouched] = useState(false);
   const [done, setDone] = useState(false);
   const [festive, setFestive] = useState(false);
@@ -272,6 +275,7 @@ export function RoomMode({
     setFestive,
     setStatus,
     setLights,
+    lightsRef,
   });
 
   // The button and the switch on the wall share one state; a rebuilt room

@@ -24,8 +24,9 @@ import { outsideSeen, type Power, unlit } from "./power";
    - a screen stays on, turned down to a soft glow;
    - a print (a photo, a sign, a logo) is only as bright as the light that
      comes in from outside;
-   - a wash, the light a lamp or a screen throws onto a surface, fades with
-     the screens.
+   - a wash, the light a screen throws onto a surface, fades with the
+     screens;
+   - a spill, the light a lamp throws onto a surface, goes out with it.
 
    The things themselves keep moving their own colours as they always have;
    this lays the dimming over whatever they set each frame. Whatever has to
@@ -33,7 +34,7 @@ import { outsideSeen, type Power, unlit } from "./power";
    wardrobe, the switch's own little light) is marked `outside` on its node
    or `ownLight` on its material, and left alone. */
 
-type Kind = "lamp" | "screen" | "print" | "wash";
+type Kind = "lamp" | "screen" | "print" | "wash" | "spill";
 
 /** How bright a screen stays with the lights off */
 const SCREEN_SOFT = 0.36;
@@ -139,6 +140,7 @@ export function lightsOut(
     screen: SCREEN_SOFT,
     print: 0,
     wash: WASH_SOFT,
+    spill: 0,
   };
   /** All the way on last frame, with nothing left to put back */
   let settled = true;
@@ -181,7 +183,7 @@ export function lightsOut(
         continue;
       }
       const f = settled ? 1 : lerp(off[h.kind], 1, on);
-      if (h.kind === "wash") {
+      if (h.kind === "wash" || h.kind === "spill") {
         // A wash is a see-through layer: it fades, it does not go grey
         if (h.mat.opacity !== h.wroteOpacity) {
           h.baseOpacity = h.mat.opacity;

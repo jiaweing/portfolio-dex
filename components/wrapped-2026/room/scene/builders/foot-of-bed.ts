@@ -22,7 +22,7 @@ export function buildFootOfTheBed(k: Kit) {
   box(rg, indigo, [0.092, 0.022, 0.139], [0, 0, 0], { r: 0.01, corner: 0.012 });
   box(rg, C.black, [0.078, 0.001, 0.064], [0, 0.022, -0.03], { corner: 0.004 });
   box(rg, oklch(0.4, 0.06, 240), [0.066, 0.001, 0.05], [0, 0.0228, -0.03], {
-    glow: true,
+    glow: "screen",
   });
   box(rg, C.coal, [0.02, 0.004, 0.006], [-0.026, 0.022, 0.025]);
   box(rg, C.coal, [0.006, 0.004, 0.02], [-0.026, 0.022, 0.025]);

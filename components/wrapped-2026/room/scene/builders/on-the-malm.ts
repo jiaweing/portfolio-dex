@@ -25,7 +25,7 @@ export function buildOnTheMalm(k: Kit) {
   /** A screen that a press turns off and on */
   const lightUp = (parent: Object3D, size: V3, at: V3, ink: Color) => {
     const lit = group(parent, [0, 0, 0], true);
-    box(lit, ink, size, at, { glow: true });
+    box(lit, ink, size, at, { glow: "screen" });
     const dark = group(parent, [0, 0, 0], true);
     box(dark, oklch(0.2, 0.012, 265), size, at);
     dark.visible = false;
@@ -90,10 +90,10 @@ export function buildOnTheMalm(k: Kit) {
   const face = SW.z + SW.t / 2 + 0.0006;
   const lit = group(dock, [0, 0, 0], true);
   box(lit, INK.cyan, [0.156, 0.088, 0.001], [0, SW.y + 0.007, face], {
-    glow: true,
+    glow: "screen",
   });
   box(lit, INK.green, [0.156, 0.03, 0.001], [0, SW.y + 0.007, face + 0.0003], {
-    glow: true,
+    glow: "screen",
   });
   box(
     lit,
@@ -101,12 +101,12 @@ export function buildOnTheMalm(k: Kit) {
     [0.016, 0.016, 0.001],
     [0.05, SW.y + 0.066, face + 0.0003],
     {
-      glow: true,
+      glow: "screen",
       corner: 0.008,
     }
   );
   box(lit, C.red, [0.012, 0.016, 0.001], [-0.03, SW.y + 0.037, face + 0.0006], {
-    glow: true,
+    glow: "screen",
     corner: 0.004,
   });
   const dark = group(dock, [0, 0, 0], true);
@@ -196,7 +196,7 @@ export function buildOnTheMalm(k: Kit) {
     oklch(0.66, 0.11, 225),
     [0.052, 0.029, 0.001],
     [0, 0.0625, 0.0206],
-    { glow: true }
+    { glow: "screen" }
   );
   box(pocket, C.red, [0.005, 0.005, 0.0012], [-0.02, 0.083, 0.0206], {
     glow: true,

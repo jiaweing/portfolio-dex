@@ -1,6 +1,6 @@
 import {
   CatmullRomCurve3,
-  type Color,
+  Color,
   ExtrudeGeometry,
   InstancedMesh,
   Matrix4,
@@ -50,7 +50,7 @@ function lamps(parent: Object3D, spots: V3[], r: number, power: Power): Glow {
     turns[i % 3].push({ at, ink: LAMPS[i % LAMPS.length] });
   });
   const m = new Matrix4();
-  const paints = turns.map((turn) => {
+  const meshes = turns.map((turn) => {
     const paint = new MeshBasicMaterial();
     // They go out with the switch themselves, below
     ownLight(paint);
@@ -65,10 +65,27 @@ function lamps(parent: Object3D, spots: V3[], r: number, power: Power): Glow {
     });
     mesh.frustumCulled = false;
     parent.add(mesh);
-    return paint;
+    return { mesh, paint, turn };
   });
+  // An unlit bulb is grey glass: each one's own colour fades out with it
+  const tint = new Color();
+  let tinted = 1;
+  const recolour = (lit: number) => {
+    for (const { mesh, turn } of meshes) {
+      turn.forEach((lamp, i) => {
+        mesh.setColorAt(i, tint.setScalar(1).lerp(lamp.ink, lit));
+      });
+      if (mesh.instanceColor) {
+        mesh.instanceColor.needsUpdate = true;
+      }
+    }
+    tinted = lit;
+  };
   return (time, rate = 1, lit = 1) => {
-    paints.forEach((paint, i) => {
+    if (Math.abs(lit - tinted) > 0.002) {
+      recolour(lit > 0.998 ? 1 : lit);
+    }
+    meshes.forEach(({ paint }, i) => {
       const on = 0.66 + 0.34 * Math.sin(time * 2.2 * rate + i * 2.1);
       paint.color.setScalar(lerp(unlit(power), on, lit));
     });

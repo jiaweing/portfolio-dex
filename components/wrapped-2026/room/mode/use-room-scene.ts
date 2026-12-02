@@ -44,6 +44,7 @@ export function useRoomScene({
   setFestive,
   setStatus,
   setLights,
+  lightsRef,
 }: {
   data: WrappedData;
   canvas: RefObject<HTMLCanvasElement | null>;
@@ -70,6 +71,8 @@ export function useRoomScene({
   setStatus: Dispatch<SetStateAction<Status>>;
   /** The light switch in the room was pressed */
   setLights: Dispatch<SetStateAction<boolean>>;
+  /** Where the lights are now: a room built again starts the same way */
+  lightsRef: RefObject<boolean>;
 }) {
   // Fetch three.js and the scene, then build the room
   // biome-ignore lint/correctness/useExhaustiveDependencies: the refs and state setters passed in from RoomMode are stable, so the list is the one it had there
@@ -139,6 +142,7 @@ export function useRoomScene({
         }
         made = room;
         handle.current = room;
+        room.setLights(lightsRef.current);
         setStatus("ready");
         readyRef.current?.();
       })

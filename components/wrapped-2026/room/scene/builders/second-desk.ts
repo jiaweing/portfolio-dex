@@ -101,7 +101,14 @@ export function buildSecondDesk(k: Kit) {
       glow: true,
     }
   );
-  const warm = wash(root, 0.74, 0.5, [3.09, 0.7728, 0.5], [-TURN, 0, 0]);
+  const warm = wash(
+    root,
+    0.74,
+    0.5,
+    [3.09, 0.7728, 0.5],
+    [-TURN, 0, 0],
+    "lamp"
+  );
   warm.color.copy(oklch(0.9, 0.09, 80));
   k.idles.push((time) => {
     warm.opacity = 0.3 + 0.03 * breathe(time, 0.5, 2.3);
@@ -173,7 +180,7 @@ export function buildSecondDesk(k: Kit) {
     corner: 0.015,
   });
   box(lid, oklch(0.42, 0.13, 290), [0.284, 0.182, 0.001], [0, 0.01, 0.0035], {
-    glow: true,
+    glow: "screen",
   });
   box(lid, C.black, [0.03, 0.008, 0.001], [0, 0.183, 0.0042]);
   // A press shuts the lid, and the next opens it again

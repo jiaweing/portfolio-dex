@@ -5,6 +5,7 @@ import {
   Float32BufferAttribute,
   LinearFilter,
   LinearSRGBColorSpace,
+  type Material,
   Matrix3,
   Matrix4,
   Mesh,
@@ -169,8 +170,9 @@ export function createMats(): Mats {
 }
 
 interface PartOpts {
-  /** Lit by nothing: screens, neon, LEDs */
-  glow?: boolean;
+  /** Lit by nothing: neon, LEDs. "screen" for a screen, which stays on as a
+      soft glow when the room's lights go off (lights-out.ts) */
+  glow?: boolean | "screen";
   rot?: V3;
 }
 
@@ -320,13 +322,20 @@ export function weld(root: Object3D, mats: Mats) {
   const inv = new Matrix4().copy(root.matrixWorld).invert();
   const solid = new Weld();
   const glow = new Weld();
+  const screen = new Weld();
   const used: Mesh[] = [];
   const m = new Matrix4();
 
   interface Part {
     color: Color;
-    glow?: boolean;
+    glow?: PartOpts["glow"];
   }
+  const into = (data: Part) => {
+    if (data.glow === "screen") {
+      return screen;
+    }
+    return data.glow ? glow : solid;
+  };
 
   const walk = (node: Object3D) => {
     for (const child of [...node.children]) {
@@ -336,7 +345,7 @@ export function weld(root: Object3D, mats: Mats) {
         weld(child, mats);
       } else if (data && mesh.isMesh) {
         m.multiplyMatrices(inv, mesh.matrixWorld);
-        (data.glow ? glow : solid).add(mesh.geometry, m, data.color);
+        into(data).add(mesh.geometry, m, data.color);
         used.push(mesh);
       } else {
         walk(child);
@@ -358,6 +367,26 @@ export function weld(root: Object3D, mats: Mats) {
   if (glow.pos.length > 0) {
     root.add(new Mesh(glow.build(), mats.glow));
   }
+  if (screen.pos.length > 0) {
+    const mesh = new Mesh(screen.build(), screenGlow(mats.glow));
+    // As solid as the rest, for telling whether a figure can be seen
+    mesh.userData.solid = true;
+    root.add(mesh);
+  }
+}
+
+const screenGlows = new WeakMap<Material, Material>();
+
+/** The glow of the screens drawn without a picture: one material for each
+    glow, tagged so lights off turns it down to a soft glow, not out */
+function screenGlow(glow: Material) {
+  let mat = screenGlows.get(glow);
+  if (!mat) {
+    mat = glow.clone();
+    mat.userData.light = "screen";
+    screenGlows.set(glow, mat);
+  }
+  return mat;
 }
 
 /** Squeezes a shape's texture into one slice of the gradient strip */
