@@ -96,9 +96,11 @@
   scale: 1.12;
 }
 
-/* With the book in hand the finds are put away: the pages get the room */
+/* With the book in hand the finds are put away: the pages get the room.
+   The name tag goes too, or on a phone it lands on the signatures */
 .u26-room[data-book="true"] .u26-room-tray,
-.u26-room[data-book="true"] .u26-room-hint {
+.u26-room[data-book="true"] .u26-room-hint,
+.u26-room[data-book="true"] .u26-room-label {
   display: none;
 }
 
