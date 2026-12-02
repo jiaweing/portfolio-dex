@@ -1,5 +1,5 @@
 import { CircleGeometry, type Object3D } from "three";
-import { box, cyl, shape, type V3 } from "../kit";
+import { box, cyl, oklch, shape, type V3 } from "../kit";
 import { arc } from "../motion";
 import { C, DESK_FRONT, type Kit, TURN } from "./base";
 import { group, part } from "./util";
@@ -55,8 +55,10 @@ export function scoop(
 }
 
 /** An ALEX body: the white frame on four black twin-wheel castors, and the
-    shadow inside it that shows as the thin gap round each front */
-export function alexUnit(parent: Object3D, z: number) {
+    shadow inside it that shows as the thin gap round each front. A hollow
+    one is built from real boards round an open front, for a door that
+    opens onto something. */
+export function alexUnit(parent: Object3D, z: number, hollow = false) {
   const unit = group(parent, [ALEX.d / 2, 0, z]);
   for (const x of [-0.235, 0.235]) {
     for (const cz of [-0.125, 0.125]) {
@@ -69,6 +71,10 @@ export function alexUnit(parent: Object3D, z: number) {
         r: 0.008,
       });
     }
+  }
+  if (hollow) {
+    alexCarcass(unit);
+    return unit;
   }
   box(
     unit,
@@ -84,6 +90,56 @@ export function alexUnit(parent: Object3D, z: number) {
     [ALEX.d / 2, ALEX_OPEN.y, 0]
   );
   return unit;
+}
+
+/** The inside of a hollow ALEX is a touch darker than its outside, as it
+    would be with the light only coming in at the front */
+const INSIDE = oklch(0.9, 0.012, 88);
+
+/** Boards round the opening of a hollow ALEX: bottom, top, two sides and
+    a back, each as thick as the frame round the opening, with a darker
+    lining so the inside reads as a space */
+function alexCarcass(unit: Object3D) {
+  const { d, w, h, castor } = ALEX;
+  const side = (w - ALEX_OPEN.w) / 2;
+  const back = 0.016;
+  const board = { r: 0.006 };
+  const top = ALEX_OPEN.y + ALEX_OPEN.h;
+  box(unit, C.white, [d, ALEX_OPEN.y - castor, w], [0, castor, 0], board);
+  box(unit, C.white, [d, h - top, w], [0, top, 0], board);
+  for (const s of [-1, 1]) {
+    box(
+      unit,
+      C.white,
+      [d, ALEX_OPEN.h, side],
+      [0, ALEX_OPEN.y, s * (w / 2 - side / 2)],
+      board
+    );
+  }
+  box(
+    unit,
+    C.white,
+    [back, ALEX_OPEN.h, ALEX_OPEN.w],
+    [-d / 2 + back / 2, ALEX_OPEN.y, 0]
+  );
+  // The lining: back, sides and ceiling of the space, just inside the boards
+  const depth = d - back - 0.004;
+  const mid = back / 2 + 0.002;
+  box(
+    unit,
+    INSIDE,
+    [0.002, ALEX_OPEN.h, ALEX_OPEN.w],
+    [-d / 2 + back + 0.001, ALEX_OPEN.y, 0]
+  );
+  for (const s of [-1, 1]) {
+    box(
+      unit,
+      INSIDE,
+      [depth, ALEX_OPEN.h, 0.002],
+      [mid, ALEX_OPEN.y, s * (ALEX_OPEN.w / 2 - 0.001)]
+    );
+  }
+  box(unit, INSIDE, [depth, 0.002, ALEX_OPEN.w], [mid, top - 0.002, 0]);
 }
 /** The opening in the front of an ALEX frame */
 export const ALEX_OPEN = {
