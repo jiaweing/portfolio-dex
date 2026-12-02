@@ -54,17 +54,17 @@ export function DocsSidebar() {
   return (
     <>
       <nav
-        aria-label="Components"
+        aria-label="UI"
         className="sticky top-24 hidden max-h-[calc(100svh-8rem)] overflow-y-auto pr-2 md:block"
         data-lenis-prevent
       >
         <GroupLabel>Getting started</GroupLabel>
-        <DocLink href="/components">Introduction</DocLink>
+        <DocLink href="/ui">Introduction</DocLink>
         {GROUPS.map((group) => (
           <div className="mt-5" key={group}>
             <GroupLabel>{group}</GroupLabel>
             {COMPONENT_DOCS.filter((doc) => doc.group === group).map((doc) => (
-              <DocLink href={`/components/${doc.name}`} key={doc.name}>
+              <DocLink href={`/ui/${doc.name}`} key={doc.name}>
                 {doc.title}
               </DocLink>
             ))}
@@ -73,15 +73,15 @@ export function DocsSidebar() {
       </nav>
 
       <nav
-        aria-label="Components"
+        aria-label="UI"
         className="-mx-6 overflow-x-auto px-6 pb-1 md:hidden"
       >
         <div className="flex w-max gap-1.5">
-          <DocLink chip href="/components">
+          <DocLink chip href="/ui">
             Introduction
           </DocLink>
           {COMPONENT_DOCS.map((doc) => (
-            <DocLink chip href={`/components/${doc.name}`} key={doc.name}>
+            <DocLink chip href={`/ui/${doc.name}`} key={doc.name}>
               {doc.title}
             </DocLink>
           ))}

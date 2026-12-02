@@ -25,6 +25,16 @@ const nextConfig: NextConfig = {
   async redirects() {
     return [
       {
+        source: "/components",
+        destination: "/ui",
+        permanent: true,
+      },
+      {
+        source: "/components/:name",
+        destination: "/ui/:name",
+        permanent: true,
+      },
+      {
         source: "/index",
         destination: "/",
         permanent: true,

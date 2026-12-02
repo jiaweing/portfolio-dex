@@ -148,9 +148,9 @@ export function SiteFooter({
           <div className="flex items-center gap-3">
             <Link
               className="text-muted-foreground text-xs transition-colors hover:text-foreground"
-              href="/components"
+              href="/ui"
             >
-              Components
+              UI
             </Link>
             <EffectPicker />
             <p className="text-muted-foreground text-xs">

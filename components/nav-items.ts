@@ -19,7 +19,7 @@ export const NAV_ITEMS = [
 
   { href: "/books", icon: FolderLibraryIcon, label: "Books" },
   { href: "/setup", icon: Computer, label: "Setup" },
-  { href: "/components", icon: PuzzleIcon, label: "Components" },
+  { href: "/ui", icon: PuzzleIcon, label: "UI" },
   { href: "/guestbook", icon: BookEditIcon, label: "Guestbook" },
 ];
 
