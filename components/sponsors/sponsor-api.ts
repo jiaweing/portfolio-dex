@@ -1,5 +1,6 @@
 import { useQuery } from "@tanstack/react-query";
 import type { AdInput, SponsorList, SponsorState } from "@/lib/sponsor-config";
+import type { SponsorTier } from "@/lib/sponsor-tiers";
 import { loadJson, removeItem, saveJson } from "@/lib/storage";
 
 /* The browser's side of sponsoring: the ads on the site, and the one this
@@ -39,18 +40,22 @@ async function answer<T>(response: Response): Promise<T> {
   return data;
 }
 
-const send = (method: string, ad: AdInput, token?: string): RequestInit => ({
+const send = (
+  method: string,
+  body: AdInput & { tier?: SponsorTier },
+  token?: string
+): RequestInit => ({
   method,
   headers: {
     "Content-Type": "application/json",
     ...(token ? { "x-sponsor-token": token } : {}),
   },
-  body: JSON.stringify(ad),
+  body: JSON.stringify(body),
 });
 
-/** Saves a new ad; answers its edit token and where to pay */
-export const createAd = (ad: AdInput) =>
-  fetch("/api/sponsors", send("POST", ad)).then((r) =>
+/** Saves a new ad for a tier; answers its edit token and where to pay */
+export const createAd = (ad: AdInput, tier: SponsorTier) =>
+  fetch("/api/sponsors", send("POST", { ...ad, tier })).then((r) =>
     answer<Mine & { checkoutUrl: string }>(r)
   );
 

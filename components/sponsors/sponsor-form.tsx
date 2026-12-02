@@ -13,8 +13,9 @@ import {
   cleanLine,
 } from "@/lib/sponsor-config";
 
-/* The three fields of an ad, with the card drawn live under them as it will
-   show on the site. Used to write a new ad and to edit a running one. */
+/* The three fields of an ad, with the ad drawn live under them as it will
+   show on the site. Used to write a new ad and to edit a running one.
+   `preview` draws the ad another way, such as the Header tier's bar. */
 
 const EMPTY: AdInput = { name: "", tagline: "", url: "" };
 
@@ -51,8 +52,13 @@ export function AdForm({
   submitLabel,
   busyLabel,
   onSubmit,
+  preview: drawPreview = (ad) => <SponsorCardPreview ad={ad} />,
+  children,
 }: {
   initial?: AdInput;
+  preview?: (ad: AdInput) => React.ReactNode;
+  /** Shown above the fields, such as the tier choice */
+  children?: React.ReactNode;
   submitLabel: string;
   busyLabel: string;
   /** Saves the checked ad; a thrown Error's message is shown to the writer */
@@ -95,6 +101,7 @@ export function AdForm({
 
   return (
     <form className="space-y-4" noValidate onSubmit={submit}>
+      {children}
       <div className="grid gap-4 sm:grid-cols-2">
         <Field id={`${id}-name`} label="Name">
           <Input
@@ -140,7 +147,7 @@ export function AdForm({
         <p className="mb-1.5 text-muted-foreground text-xs">
           How it will look. The icon comes from your site.
         </p>
-        <SponsorCardPreview ad={preview} />
+        {drawPreview(preview)}
       </div>
 
       {error ? (

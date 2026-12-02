@@ -30,6 +30,9 @@ export interface SiteStats {
   /** Visitors sent by Google search */
   google: number;
   topPost: { path: string; title?: string; visitors: number };
+  /** Pageviews of the home page and of blog posts: what the sponsor tiers
+      that show there can expect. 0 when not known. */
+  pagePageviews: { home: number; blog: number };
 }
 
 export const SAVED_SITE_STATS: SiteStats = {
@@ -46,6 +49,7 @@ export const SAVED_SITE_STATS: SiteStats = {
     title: "Hermes Agent: OpenClaw Killer?",
     visitors: 1900,
   },
+  pagePageviews: { home: 0, blog: 0 },
 };
 
 const TRAILING_SLASHES = /\/+$/;
@@ -154,7 +158,9 @@ async function readLive(c: Creds): Promise<SiteStats> {
       order_by: [["visitors", "desc"]],
       pagination: { limit: 1, offset: 0 },
     });
-  const [totals, months, sources, posts] = await Promise.all([
+  const pageviewsWhere = (filter: unknown[]) =>
+    query(c, { metrics: ["pageviews"], filters: [filter] });
+  const [totals, months, sources, posts, home, blog] = await Promise.all([
     query(c, {
       metrics: ["visitors", "visits", "pageviews", "visit_duration"],
     }),
@@ -165,6 +171,8 @@ async function readLive(c: Creds): Promise<SiteStats> {
       filters: [["is", "visit:source", ["Google"]]],
     }),
     top("event:page", [["contains", "event:page", ["/blog/"]]]),
+    pageviewsWhere(["is", "event:page", ["/"]]),
+    pageviewsWhere(["contains", "event:page", ["/blog/"]]),
   ]);
   const [visitors, visits, pageviews, duration] = totals[0]?.metrics ?? [];
   if (num(visitors) <= 0) {
@@ -193,6 +201,10 @@ async function readLive(c: Creds): Promise<SiteStats> {
     },
     google: num(sources[0]?.metrics[0]),
     topPost,
+    pagePageviews: {
+      home: num(home[0]?.metrics[0]),
+      blog: num(blog[0]?.metrics[0]),
+    },
   };
 }
 

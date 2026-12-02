@@ -1,6 +1,11 @@
 import { type NextRequest, NextResponse } from "next/server";
 import { isSignedByPolar, readSubscriptionChange } from "@/lib/polar-webhook";
-import { applySubscription, getSponsorDb, polarSponsor } from "@/lib/sponsors";
+import {
+  applySubscription,
+  getSponsorDb,
+  tierOfProduct,
+  webhookSecret,
+} from "@/lib/sponsors";
 
 export const dynamic = "force-dynamic";
 
@@ -15,20 +20,20 @@ const reply = (status: number, note: string) =>
   NextResponse.json({ note }, { status });
 
 export async function POST(request: NextRequest) {
-  const { webhookSecret, productId } = polarSponsor();
-  if (!webhookSecret) {
+  const secret = webhookSecret();
+  if (!secret) {
     return reply(503, "not set up");
   }
 
   const body = await request.text();
   if (
     body.length > MAX_BODY_CHARS ||
-    !isSignedByPolar(body, request.headers, webhookSecret)
+    !isSignedByPolar(body, request.headers, secret)
   ) {
     return reply(403, "bad signature");
   }
 
-  const change = readSubscriptionChange(body, productId);
+  const change = readSubscriptionChange(body, tierOfProduct);
   if (!change) {
     // Signed, but not about a sponsorship: nothing to do, and no retry
     return reply(202, "ignored");

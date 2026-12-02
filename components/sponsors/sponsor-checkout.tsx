@@ -16,11 +16,24 @@ import {
   useSponsors,
   writeMine,
 } from "@/components/sponsors/sponsor-api";
-import { SponsorCard } from "@/components/sponsors/sponsor-card";
+import {
+  SponsorCard,
+  SponsorCardPreview,
+} from "@/components/sponsors/sponsor-card";
 import { AdForm } from "@/components/sponsors/sponsor-form";
+import { HeaderBarPreview } from "@/components/sponsors/sponsor-header";
+import { firstOpenTier, TierPicker } from "@/components/sponsors/tier-picker";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { CircularLoader } from "@/components/ui/loader";
 import { type AdInput, SPONSOR_OFFER } from "@/lib/sponsor-config";
+import {
+  isSponsorTier,
+  PLACEMENT_LABELS,
+  SPONSOR_TIERS,
+  type SponsorTier,
+  TIER_OFFERS,
+  tierPrice,
+} from "@/lib/sponsor-tiers";
 import { cn } from "@/lib/utils";
 
 /* The self checkout on the sponsor page. A visitor writes an ad, pays on
@@ -28,11 +41,29 @@ import { cn } from "@/lib/utils";
    Polar confirms, and shows the ad live. The same browser can change the ad
    later. */
 
-const PRICE = `$${SPONSOR_OFFER.priceUsd} a month`;
 /** After this long a payment is called slow, and the page says so */
 const SLOW_MS = 45_000;
 
 const mailto = `mailto:${SPONSOR_OFFER.contactEmail}`;
+
+/** "bar at the top of every page, under every blog post" */
+const placesLine = (tier: SponsorTier) =>
+  TIER_OFFERS[tier].placements
+    .map((place) => PLACEMENT_LABELS[place].toLowerCase())
+    .join(", ");
+
+/** How a tier's ad is drawn in the form: Header shows its bar too */
+function adPreview(tier: SponsorTier) {
+  if (tier === "post") {
+    return undefined;
+  }
+  return (ad: AdInput) => (
+    <div className="space-y-2">
+      {tier === "header" ? <HeaderBarPreview ad={ad} /> : null}
+      <SponsorCardPreview ad={ad} className="p-5" />
+    </div>
+  );
+}
 
 function Note({ children }: { children: React.ReactNode }) {
   return (
@@ -106,6 +137,7 @@ function EditAd({ mine, state }: { mine: Mine; state: MyState }) {
           initial={state.sponsor}
           key={`${state.sponsor.name}|${state.sponsor.url}|${state.sponsor.tagline}`}
           onSubmit={save}
+          preview={adPreview(state.sponsor.tier)}
           submitLabel="Save changes"
         />
         {saved ? (
@@ -146,11 +178,11 @@ function MyAd({
   if (state.status === "active") {
     return (
       <Panel title="You're live. Thank you!">
-        <SponsorCard sponsor={state.sponsor} />
+        <SponsorCard placement="sponsor-page" sponsor={state.sponsor} />
         <Note>
           {state.endsAt
             ? `Your sponsorship is cancelled and the ad stays up until ${endDate(state.endsAt)}. `
-            : `Your ad is on the home page and on every blog post now, for ${PRICE}. `}
+            : `Your ${TIER_OFFERS[state.sponsor.tier].name} ad is live: ${placesLine(state.sponsor.tier)}. `}
           <Link className="text-foreground underline" href="/">
             See it on the home page
           </Link>
@@ -189,7 +221,7 @@ function MyAd({
               : "Waiting for Polar to confirm the payment. This takes a few seconds."}
           </Note>
         </output>
-        <SponsorCard sponsor={state.sponsor} />
+        <SponsorCard placement="sponsor-page" sponsor={state.sponsor} />
         {slow ? (
           <Note>
             Still nothing after a few minutes?{" "}
@@ -215,12 +247,16 @@ function MyAd({
           ? "The ad is off the site. Renew and it goes back up right away."
           : "It goes on the site the moment the payment goes through."}
       </Note>
-      <SponsorCard sponsor={state.sponsor} />
+      <SponsorCard placement="sponsor-page" sponsor={state.sponsor} />
       <div className="flex flex-wrap items-center gap-3">
         {state.checkoutUrl ? (
           <PayButton
             href={state.checkoutUrl}
-            label={ended ? `Renew for ${PRICE}` : `Pay ${PRICE}`}
+            label={
+              ended
+                ? `Renew for ${tierPrice(state.sponsor.tier)}`
+                : `Pay ${tierPrice(state.sponsor.tier)}`
+            }
           />
         ) : null}
         <Button
@@ -243,10 +279,16 @@ export function SponsorCheckout() {
   const [mine, setMine] = useState<Mine | null | undefined>(undefined);
   const [returned, setReturned] = useState(false);
   const [slow, setSlow] = useState(false);
+  const [picked, setPicked] = useState<SponsorTier | null>(null);
 
   useEffect(() => {
     const sync = () => {
       setMine(readMine());
+      // The tier table links here with ?tier=header
+      const asked = new URL(window.location.href).searchParams.get("tier");
+      if (isSponsorTier(asked)) {
+        setPicked(asked);
+      }
       // Once back, the page keeps waiting until the visitor leaves it
       if (takeReturnParams()) {
         setReturned(true);
@@ -266,6 +308,11 @@ export function SponsorCheckout() {
 
   const state = my.data;
   const waiting = returned && state?.status === "pending";
+  // A tier that filled up since it was picked falls back to an open one
+  const tier =
+    picked && list.data?.slots[picked].open !== 0
+      ? picked
+      : firstOpenTier(list.data);
 
   // The server dropped the ad (never paid for, cleaned up after a week)
   useEffect(() => {
@@ -291,7 +338,7 @@ export function SponsorCheckout() {
   }, [waiting]);
 
   async function start(ad: AdInput) {
-    const created = await createAd(ad);
+    const created = await createAd(ad, tier);
     const saved = { id: created.id, token: created.token };
     writeMine(saved);
     // Off to Polar. Until the browser leaves, the page shows the saved ad.
@@ -350,11 +397,12 @@ export function SponsorCheckout() {
     );
   }
 
-  if (list.data && list.data.slots.open === 0) {
+  const slots = list.data?.slots;
+  if (slots && SPONSOR_TIERS.every((t) => slots[t].open === 0)) {
     return (
-      <Panel title="Every slot is taken">
+      <Panel title="Every spot is taken">
         <Note>
-          All {list.data.slots.total} sponsor slots are in use.{" "}
+          Every sponsor spot is in use.{" "}
           <a className="text-foreground underline" href={mailto}>
             Email me
           </a>{" "}
@@ -375,8 +423,11 @@ export function SponsorCheckout() {
       <AdForm
         busyLabel="Opening checkout"
         onSubmit={start}
-        submitLabel={`Continue to checkout, ${PRICE}`}
-      />
+        preview={adPreview(tier)}
+        submitLabel={`Continue to checkout, ${tierPrice(tier)}`}
+      >
+        <TierPicker list={list.data} onChange={setPicked} value={tier} />
+      </AdForm>
       <Note>
         You pay on Polar, then land back here with your ad already live.
       </Note>

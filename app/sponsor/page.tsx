@@ -1,3 +1,4 @@
+import { TierTable } from "@/app/sponsor/tier-table";
 import { SiteStatsNotes } from "@/components/SiteVisitors";
 import { SponsorCheckout } from "@/components/sponsors/sponsor-checkout";
 import { SponsorsSection } from "@/components/sponsors/sponsor-slots";
@@ -7,19 +8,20 @@ import { getBlogPosts } from "@/lib/content";
 import { dynamicOgImage, generateMetadata } from "@/lib/metadata";
 import { getSiteStats, shortCount } from "@/lib/plausible";
 import { SPONSOR_OFFER } from "@/lib/sponsor-config";
+import { TIER_OFFERS } from "@/lib/sponsor-tiers";
 
 // Rebuilt hourly, like the landing page, so the visitor numbers stay current
 export const revalidate = 3600;
 
-const PRICE = `$${SPONSOR_OFFER.priceUsd}`;
+const FROM = `from $${TIER_OFFERS.post.priceUsd}`;
 
 export const metadata = generateMetadata({
   title: "Sponsor",
-  description: `Put your product on jiaweing.com: the home page and every blog post, ${PRICE} a month. Self checkout, live in seconds.`,
+  description: `Put your product on jiaweing.com: a bar on every page, the top of the home page or every blog post, ${FROM} a month. Self checkout, live in seconds.`,
   url: "/sponsor",
   image: dynamicOgImage({
     title: "Sponsor this site",
-    subtitle: `${PRICE} a month, live in seconds`,
+    subtitle: `${FROM} a month, live in seconds`,
   }),
 });
 
@@ -51,15 +53,16 @@ export default async function SponsorPage() {
   ];
 
   const included = [
-    "Your name, tagline, link and site icon in the sponsors section of the home page.",
-    `The sponsor slot under every blog post, all ${posts.length} of them. With several sponsors, each page view shows one picked at random, so everyone gets an even share.`,
-    `At most ${SPONSOR_OFFER.slots} sponsors at a time.`,
+    "Your name, tagline, link and site icon, in the places your tier covers.",
+    `The sponsor slot under every blog post, all ${posts.length} of them, is shared by every sponsor. Each page view shows one, picked with odds by tier price, so a Header sponsor shows there about three times as often as a Blog one.`,
     "Change your ad whenever you like. The site shows the new one at once.",
+    "Clicks on your ad are counted, without any personal data. Email me for your numbers any time.",
   ];
 
   const terms = [
-    `${PRICE} a month, charged by Polar, which handles the payment, tax and invoices.`,
+    "Charged monthly by Polar, which handles the payment, tax and invoices.",
     "Cancel any time. The ad stays up until the end of the month you paid for.",
+    "To change tier, email me and I'll move your subscription over. The ad keeps running in between.",
     "No adult, gambling or misleading ads. I can take down an ad that doesn't fit the site, and you get that month back.",
     "Links are marked as sponsored, the way search engines ask for paid links.",
   ];
@@ -86,6 +89,10 @@ export default async function SponsorPage() {
           </p>
         </Section>
 
+        <Section title="tiers">
+          <TierTable stats={stats} />
+        </Section>
+
         <Section title="what you get">
           <ul className="list-disc space-y-2 pl-5 text-muted-foreground marker:text-border">
             {included.map((line) => (
@@ -94,9 +101,10 @@ export default async function SponsorPage() {
           </ul>
         </Section>
 
-        <Section title={`book a slot, ${PRICE} a month`}>
+        <section className="mt-14 scroll-mt-24" id="book">
+          <h2 className="mb-4 font-semibold">book a spot</h2>
           <SponsorCheckout />
-        </Section>
+        </section>
 
         <SponsorsSection className="mt-14" invite={false} />
 
