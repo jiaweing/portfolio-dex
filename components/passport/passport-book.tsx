@@ -1,11 +1,13 @@
 import Image from "next/image";
 import Link from "next/link";
+import { InteractiveBook } from "@/components/ui/interactive-book";
 import { OBSERVATIONS, PASSPORT_FACTS, STAMP_PAGES } from "@/lib/passport-data";
 import { InkFilters, PassportStamp } from "./stamp";
 import "./passport.css";
 
-/* The passport on /passport: a cover, then the book open in spreads. On a
-   phone the pages stack one under the other, data page first. */
+/* The passport on /passport: a real book. The cover swings open on the
+   observations and the data page, and every press turns a page of stamps.
+   On a phone it shows one page at a time. */
 
 function Cover() {
   return (
@@ -143,23 +145,41 @@ function EmptyPage({ number }: { number: number }) {
   );
 }
 
+/** The inside of the back cover */
+function BackPage() {
+  return (
+    <section aria-label="Back of the passport" className="pp-page pp-back">
+      <p className="pp-label">Travel record</p>
+      <p className="pp-back-line">
+        {PASSPORT_FACTS.places} places, {PASSPORT_FACTS.countries} countries.
+        More pages to fill.
+      </p>
+    </section>
+  );
+}
+
 export function PassportBook() {
   return (
     <div className="pp-book">
       <InkFilters />
-      <Cover />
-      <div className="pp-spread pp-spread-first">
-        <ObservationsPage />
-        <DataPage />
-      </div>
-      <div className="pp-spread">
-        <StampPage number={3} page={0} />
-        <StampPage number={4} page={1} />
-      </div>
-      <div className="pp-spread">
-        <StampPage number={5} page={2} />
-        <EmptyPage number={6} />
-      </div>
+      <InteractiveBook
+        aspect={7 / 5}
+        cover={<Cover />}
+        coverClassName="pp-cover-face"
+        end={<BackPage />}
+        label="Jia Wei's passport"
+        maxPageWidth={440}
+        openLabel="Open the passport"
+        pageClassName="pp-paper"
+        pages={[
+          <ObservationsPage key="notes" />,
+          <DataPage key="data" />,
+          <StampPage key="s1" number={3} page={0} />,
+          <StampPage key="s2" number={4} page={1} />,
+          <StampPage key="s3" number={5} page={2} />,
+          <EmptyPage key="empty" number={6} />,
+        ]}
+      />
     </div>
   );
 }
