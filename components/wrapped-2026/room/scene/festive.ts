@@ -317,12 +317,22 @@ function buildWreath(k: Kit) {
 function buildHatsAndSnowman(k: Kit) {
   const { root, refs } = k;
 
+  // Each hat is worn, not rested on top: the brim comes down round whatever
+  // is under it, so no gap shows from any side.
   if (refs.bigPlush) {
-    const top = refs.bigPlush.userData.hatAt as V3 | undefined;
-    hat(refs.bigPlush, top ?? [0, 0.49, -0.01], 0.118, [-0.12, 0.4, 0.14]);
+    const { hatAt, underHat } = refs.bigPlush.userData as {
+      hatAt?: V3;
+      underHat?: Object3D[];
+    };
+    // The ears and the tuft go inside the hat
+    for (const tucked of underHat ?? []) {
+      tucked.removeFromParent();
+    }
+    hat(refs.bigPlush, hatAt ?? [0, 0.3, -0.03], 0.118, [-0.12, 0.4, 0.14]);
   }
   if (refs.monitor) {
-    hat(refs.monitor, [-0.29, 0.42, 0], 0.085, [0, 0.3, 0.42]);
+    // Hung on the top left corner of the screen, which pokes up inside it
+    hat(refs.monitor, [-0.303, 0.335, 0], 0.085, [0, 0, 0.45]);
   }
 
   const man = group(root, [2.69, 0.77, 0.58]);
@@ -335,7 +345,7 @@ function buildHatsAndSnowman(k: Kit) {
     ball(man, C.black, 0.007, [side * 0.017, 0.16, 0.039]);
   }
   box(man, X.red, [0.1, 0.02, 0.1], [0, 0.098, 0]);
-  hat(man, [0, 0.178, 0], 0.036, [0, 0, 0.1]);
+  hat(man, [0, 0.172, 0], 0.032, [0, 0, 0.1]);
   toy(k, "snowman", man, {
     hit: [0.15, 0.26, 0.15],
     hitAt: [0, 0.11, 0],
