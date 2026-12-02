@@ -5,18 +5,19 @@ import { type SiteStyle, STYLE_NAMES } from "@/lib/site-style";
 import { Button } from "./ui/button";
 
 const SWATCH: Record<SiteStyle, string> = {
-  // The year's inks
-  y2k: "conic-gradient(from 200deg in oklch, oklch(0.831 0.139 72), oklch(0.699 0.226 351.9), oklch(0.649 0.189 276), oklch(0.878 0.138 202.9), oklch(0.938 0.2 122.8), oklch(0.831 0.139 72))",
+  // The year's inks on a wide strip that drifts, so the dot shows a couple
+  // of them at a time rather than the whole rainbow at once
+  wrapped: "site-style-swatch",
   // Two greys
   classic:
-    "conic-gradient(from 200deg, oklch(0.92 0.004 286) 0 50%, oklch(0.45 0.016 286) 0 100%)",
+    "[background:conic-gradient(from_200deg,oklch(0.92_0.004_286)_0_50%,oklch(0.45_0.016_286)_0_100%)]",
 };
 
-/** Flips the whole site between the Y2K and the Classic style. The swatch
+/** Flips the whole site between the Wrapped and the Classic style. The swatch
     shows the style in use. */
 export function StyleToggle() {
   const [style, setStyle] = useSiteStyle();
-  const next: SiteStyle = style === "y2k" ? "classic" : "y2k";
+  const next: SiteStyle = style === "wrapped" ? "classic" : "wrapped";
   return (
     <Button
       aria-label={`Style: ${STYLE_NAMES[style]}. Switch to ${STYLE_NAMES[next]}.`}
@@ -27,9 +28,8 @@ export function StyleToggle() {
     >
       <span
         aria-hidden="true"
-        className="block size-4 rounded-full"
+        className={`block size-4 rounded-full ${SWATCH[style]}`}
         style={{
-          background: SWATCH[style],
           boxShadow:
             "inset 0 0 0 1.5px color-mix(in oklch, currentColor 35%, transparent)",
         }}

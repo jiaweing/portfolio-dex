@@ -2,13 +2,13 @@ import { CLASS_NAME } from "./common-props";
 import type { ComponentDocExtra } from "./types";
 
 export const STYLE_DOCS: Record<string, ComponentDocExtra> = {
-  "y2k-theme": {
+  "wrapped-theme": {
     group: "Styles",
     usage: {
       imports: `// app/layout.tsx: turn it on for the whole page
-<html data-style="y2k" lang="en">`,
-      code: `<div className="rounded-xl bg-card p-5 in-data-[style=y2k]:shadow-[5px_5px_0_var(--shade)]">
-  <h3 className="font-semibold in-data-[style=y2k]:font-[family-name:var(--font-y2k-display)]">
+<html data-style="wrapped" lang="en">`,
+      code: `<div className="rounded-xl bg-card p-5 in-data-[style=wrapped]:shadow-[5px_5px_0_var(--shade)]">
+  <h3 className="font-semibold in-data-[style=wrapped]:font-[family-name:var(--font-wrapped-display)]">
     Printed
   </h3>
 </div>`,
@@ -41,7 +41,7 @@ export const STYLE_DOCS: Record<string, ComponentDocExtra> = {
               "The colour of a hard offset shadow: ink by day, pink by night.",
           },
           {
-            name: "--font-y2k-body / --font-y2k-display",
+            name: "--font-wrapped-body / --font-wrapped-display",
             type: "font-family",
             description:
               "Bricolage Grotesque to read and Dela Gothic One for titles. The body and every h1 use them.",
@@ -50,9 +50,9 @@ export const STYLE_DOCS: Record<string, ComponentDocExtra> = {
       },
     ],
     notes: [
-      'The tokens only apply under data-style="y2k", so your own theme stays the default everywhere else. Light and dark still come from the .dark class.',
+      'The tokens only apply under data-style="wrapped", so your own theme stays the default everywhere else. Light and dark still come from the .dark class.',
       "Load the two fonts yourself, for example with next/font as --font-bricolage and --font-dela-gothic. Without them it falls back to your sans.",
-      "Install @jiaweing/style-toggle to let visitors switch between Y2K and your own theme.",
+      "Install @jiaweing/style-toggle to let visitors switch between Wrapped and your own theme.",
     ],
   },
   "style-toggle": {
@@ -62,7 +62,7 @@ export const STYLE_DOCS: Record<string, ComponentDocExtra> = {
       code: `// app/layout.tsx
 <html lang="en" suppressHydrationWarning>
   <head>
-    <StyleScript defaultStyle="y2k" />
+    <StyleScript defaultStyle="wrapped" />
   </head>
   <body>
     <StyleToggle />
@@ -77,7 +77,7 @@ export const STYLE_DOCS: Record<string, ComponentDocExtra> = {
           {
             name: "styles",
             type: "{ value, label, swatch }[]",
-            default: "Y2K, Classic",
+            default: "Wrapped, Classic",
             description:
               "The styles to cycle through, in order. value is what data-style is set to.",
           },
@@ -102,13 +102,13 @@ export const STYLE_DOCS: Record<string, ComponentDocExtra> = {
           {
             name: "defaultStyle",
             type: "string",
-            default: '"y2k"',
+            default: '"wrapped"',
             description: "The style for a first visit.",
           },
           {
             name: "styles",
             type: "string[]",
-            default: '["y2k", "classic"]',
+            default: '["wrapped", "classic"]',
             description: "The values a saved choice may take.",
           },
         ],
@@ -127,7 +127,7 @@ export const STYLE_DOCS: Record<string, ComponentDocExtra> = {
     ],
     notes: [
       "StyleScript sets the saved style before the first paint, so a page never flashes the other style. Keep suppressHydrationWarning on <html>, as next-themes asks too.",
-      "Style your components for one style with Tailwind's in-data-[style=y2k]: and in-data-[style=classic]: variants.",
+      "Style your components for one style with Tailwind's in-data-[style=wrapped]: and in-data-[style=classic]: variants.",
     ],
   },
 };

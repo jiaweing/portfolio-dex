@@ -1,20 +1,20 @@
-/* The site's style, Y2K or Classic: a data-style attribute on <html>,
+/* The site's style, Wrapped or Classic: a data-style attribute on <html>,
    remembered in localStorage. Light and dark are separate and sit on top.
    The head script sets it before paint so a page never flashes the other
    style; the toggle changes it after.
 
-   Y2K also prints the site chrome (header buttons, search, footer, the
+   Wrapped also prints the site chrome (header buttons, search, footer, the
    phone bar, toasts). Those sheets, in components/u26-chrome/styles, read a
-   class on <body>, which is on for every page in Y2K and always on for
+   class on <body>, which is on for every page in Wrapped and always on for
    the pages that are printed whatever the style, such as /2026. */
 
-export const SITE_STYLES = ["y2k", "classic"] as const;
+export const SITE_STYLES = ["wrapped", "classic"] as const;
 export type SiteStyle = (typeof SITE_STYLES)[number];
 
-export const DEFAULT_STYLE: SiteStyle = "y2k";
+export const DEFAULT_STYLE: SiteStyle = "wrapped";
 /** What a visitor reads on the toggle and in search */
 export const STYLE_NAMES: Record<SiteStyle, string> = {
-  y2k: "Y2K",
+  wrapped: "Wrapped",
   classic: "Classic",
 };
 export const STYLE_KEY = "site-style";
@@ -31,7 +31,7 @@ export const CHROME_EVENT = "site-chrome-change";
 export const isSiteStyle = (value: unknown): value is SiteStyle =>
   (SITE_STYLES as readonly unknown[]).includes(value);
 
-/** The script in <head>: the saved style, or Y2K */
+/** The script in <head>: the saved style, or Wrapped */
 export const STYLE_SCRIPT = `try{var s=localStorage.getItem(${JSON.stringify(STYLE_KEY)});document.documentElement.dataset.style=s===${JSON.stringify("classic")}?s:${JSON.stringify(DEFAULT_STYLE)}}catch(e){document.documentElement.dataset.style=${JSON.stringify(DEFAULT_STYLE)}}`;
 
 /** The script at the top of <body>: prints the chrome before first paint */
@@ -49,7 +49,7 @@ export const isChromePrinted = () =>
 export function syncChrome() {
   const body = document.body;
   const printed =
-    readSiteStyle() === "y2k" || body.classList.contains(PRINT_PAGE_CLASS);
+    readSiteStyle() === "wrapped" || body.classList.contains(PRINT_PAGE_CLASS);
   if (printed !== body.classList.contains(CHROME_CLASS)) {
     body.classList.toggle(CHROME_CLASS, printed);
   }

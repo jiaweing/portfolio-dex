@@ -1,14 +1,14 @@
 const INKS = ["amber", "pink", "magenta", "indigo", "cyan", "green", "lime"];
 
-// Always printed in Y2K, whatever the page's style, so you can see the
+// Always printed in Wrapped, whatever the page's style, so you can see the
 // tokens next to your own theme
-export default function Y2kThemeDemo() {
+export default function WrappedThemeDemo() {
   return (
     <div
       className="w-full max-w-md space-y-5 rounded-2xl bg-background p-6 text-foreground"
-      data-style="y2k"
+      data-style="wrapped"
       style={{
-        fontFamily: "var(--font-y2k-body)",
+        fontFamily: "var(--font-wrapped-body)",
         backgroundImage:
           "radial-gradient(color-mix(in oklch, var(--foreground) 9%, transparent) 1px, transparent 1.3px)",
         backgroundSize: "16px 16px",
@@ -27,9 +27,9 @@ export default function Y2kThemeDemo() {
       <div className="rounded-xl bg-card p-5 shadow-[5px_5px_0_var(--shade)]">
         <p
           className="text-2xl leading-none"
-          style={{ fontFamily: "var(--font-y2k-display)" }}
+          style={{ fontFamily: "var(--font-wrapped-display)" }}
         >
-          A Major Update
+          2026 Wrapped
         </p>
         <p className="mt-2 text-muted-foreground text-sm">
           Cream paper, warm ink and the year&apos;s seven spot inks.

@@ -1,13 +1,13 @@
-/* The site's two styles. Y2K, the default, is the 2026 Wrapped print:
+/* The site's two styles. Wrapped, the default, is the 2026 Wrapped print:
    cream paper and warm ink by day, ink paper by night, the year's seven
    spot inks and its fonts. Classic is the plain grey look the site had
    before. The style is a data-style attribute on <html>, set before paint
    from the visitor's choice (see lib/site-style.ts); light and dark sit on
    top of either. Only the tokens change here, so everything built on them
    follows. Components add their own touches with the
-   in-data-[style=y2k]: and in-data-[style=classic]: variants. */
+   in-data-[style=wrapped]: and in-data-[style=classic]: variants. */
 
-[data-style="y2k"] {
+[data-style="wrapped"] {
   /* The seven spot inks: the stops of the 2026 gradient */
   --spot-amber: oklch(0.831 0.139 72);
   --spot-pink: oklch(0.699 0.226 351.9);
@@ -77,13 +77,14 @@
   /* Its voices: a grotesque to read and a heavy face for display */
   --font-geist-sans: var(--font-u26-body), ui-sans-serif, system-ui, sans-serif;
   --font-display: var(--font-u26-display), var(--font-geist-sans);
-  /* The same two faces under the names the registry's y2k-theme uses */
-  --font-y2k-body: var(--font-u26-body), ui-sans-serif, system-ui, sans-serif;
-  --font-y2k-display: var(--font-u26-display), var(--font-y2k-body);
+  /* The same two faces under the names the registry's wrapped-theme uses */
+  --font-wrapped-body:
+    var(--font-u26-body), ui-sans-serif, system-ui, sans-serif;
+  --font-wrapped-display: var(--font-u26-display), var(--font-wrapped-body);
 }
 
-.dark[data-style="y2k"],
-.dark [data-style="y2k"] {
+.dark[data-style="wrapped"],
+.dark [data-style="wrapped"] {
   /* Night print */
   --background-rgb: 29, 20, 13;
   --background: oklch(0.2 0.02 62);
@@ -118,7 +119,7 @@
 
 @layer base {
   /* The paper's halftone: a fine dot screen under everything */
-  html[data-style="y2k"] body {
+  html[data-style="wrapped"] body {
     background-image: radial-gradient(
       color-mix(in oklch, var(--foreground) 9%, transparent) 1px,
       transparent 1.3px
@@ -127,14 +128,44 @@
   }
 
   /* Page titles take the display face, as the Wrapped page does */
-  html[data-style="y2k"] h1 {
+  html[data-style="wrapped"] h1 {
     font-family: var(--font-display);
     font-weight: 400;
     letter-spacing: 0.005em;
   }
 
-  html[data-style="y2k"] ::selection {
+  html[data-style="wrapped"] ::selection {
     color: oklch(0.2 0.02 62);
     background: var(--spot-lime);
+  }
+}
+
+/* The style toggle's dot: the year's gradient four times wider than the
+   dot, drifting slowly, so only a couple of inks show at once */
+.site-style-swatch {
+  background-image: linear-gradient(
+    90deg in oklch,
+    oklch(0.831 0.139 72) 0%,
+    oklch(0.699 0.226 351.9) 14%,
+    oklch(0.674 0.289 320.6) 29%,
+    oklch(0.649 0.189 276) 43%,
+    oklch(0.878 0.138 202.9) 57%,
+    oklch(0.896 0.184 152.9) 71%,
+    oklch(0.938 0.2 122.8) 86%,
+    oklch(0.831 0.139 72) 100%
+  );
+  background-size: 400% 100%;
+  animation: site-style-swatch-drift 24s linear infinite;
+}
+
+@keyframes site-style-swatch-drift {
+  to {
+    background-position: 133.333% 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .site-style-swatch {
+    animation: none;
   }
 }

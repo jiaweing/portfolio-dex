@@ -7,8 +7,8 @@ import { cn } from "@/lib/utils";
 /**
  * A site style, separate from light and dark: a `data-style` attribute on
  * <html>, remembered in localStorage. Your CSS scopes tokens to it, as the
- * y2k-theme item does with `[data-style="y2k"]`, and components add their
- * own touches with Tailwind's `in-data-[style=y2k]:` variant.
+ * wrapped-theme item does with `[data-style="wrapped"]`, and components add their
+ * own touches with Tailwind's `in-data-[style=wrapped]:` variant.
  */
 
 const KEY = "site-style";
@@ -25,10 +25,12 @@ type StyleOption = {
 
 const DEFAULT_STYLES: StyleOption[] = [
   {
-    value: "y2k",
-    label: "Y2K",
+    value: "wrapped",
+    label: "Wrapped",
+    // The year's inks on a strip four times the dot's width, so only a
+    // couple of them show at once
     swatch:
-      "conic-gradient(from 200deg in oklch, oklch(0.831 0.139 72), oklch(0.699 0.226 351.9), oklch(0.649 0.189 276), oklch(0.878 0.138 202.9), oklch(0.938 0.2 122.8), oklch(0.831 0.139 72))",
+      "linear-gradient(90deg in oklch, oklch(0.831 0.139 72) 0%, oklch(0.699 0.226 351.9) 14%, oklch(0.674 0.289 320.6) 29%, oklch(0.649 0.189 276) 43%, oklch(0.878 0.138 202.9) 57%, oklch(0.896 0.184 152.9) 71%, oklch(0.938 0.2 122.8) 86%, oklch(0.831 0.139 72) 100%) 12% 0 / 400% 100%",
   },
   {
     value: "classic",

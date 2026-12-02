@@ -143,7 +143,7 @@ export default function RootLayout({
       suppressHydrationWarning
     >
       <head>
-        {/* Sets the saved site style before paint, so Classic never flashes Y2K */}
+        {/* Sets the saved site style before paint, so Classic never flashes Wrapped */}
         <script
           // biome-ignore lint/security/noDangerouslySetInnerHtml: a fixed inline string, no user input
           dangerouslySetInnerHTML={{ __html: STYLE_SCRIPT }}

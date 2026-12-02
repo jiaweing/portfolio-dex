@@ -9,7 +9,7 @@ import { PRINT_PAGE_CLASS, syncChrome } from "@/lib/site-style";
 // The header controls, the search dialog and the egg menu live in the root
 // layout and portal to <body>, outside the page's .u26 root. The sheets in
 // styles/ dress them in the page's print whenever <body> carries the chrome
-// class: on every page in the Y2K style, and on this page whatever the
+// class: on every page in the Wrapped style, and on this page whatever the
 // style, since 2026 Wrapped is always printed. This marks the body as such a
 // page while it is open (lib/site-style.ts turns that into the chrome class),
 // and leaving hands the chrome back to the visitor's style. The sheets load

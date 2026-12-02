@@ -16,11 +16,11 @@ import StatsBentoDemo from "./stats-bento-demo";
 import StyleToggleDemo from "./style-toggle-demo";
 import ThemeToggleDemo from "./theme-toggle-demo";
 import TiltCardDemo from "./tilt-card-demo";
-import Y2kThemeDemo from "./y2k-theme-demo";
+import WrappedThemeDemo from "./wrapped-theme-demo";
 
 // Live previews on /components, keyed by registry item name
 export const DEMOS: Record<string, ComponentType> = {
-  "y2k-theme": Y2kThemeDemo,
+  "wrapped-theme": WrappedThemeDemo,
   "style-toggle": StyleToggleDemo,
   "print-button": PrintButtonDemo,
   "print-card": PrintCardDemo,

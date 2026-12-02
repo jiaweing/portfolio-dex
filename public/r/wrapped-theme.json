@@ -1,11 +1,11 @@
 {
   "$schema": "https://ui.shadcn.com/schema/registry-item.json",
-  "name": "y2k-theme",
-  "title": "Y2K Theme",
+  "name": "wrapped-theme",
+  "title": "Wrapped Theme",
   "author": "jiaweing <https://jiaweing.com>",
-  "description": "The Y2K style as shadcn tokens: cream paper and warm ink by day, ink paper by night, seven spot inks, a halftone dot screen and a heavy display face. Scoped to data-style=\"y2k\", so it sits beside your own theme and light and dark.",
+  "description": "The Wrapped style as shadcn tokens: cream paper and warm ink by day, ink paper by night, seven spot inks, a halftone dot screen and a heavy display face. Scoped to data-style=\"wrapped\", so it sits beside your own theme and light and dark.",
   "css": {
-    "[data-style=\"y2k\"]": {
+    "[data-style=\"wrapped\"]": {
       "--spot-amber": "oklch(0.831 0.139 72)",
       "--spot-pink": "oklch(0.699 0.226 351.9)",
       "--spot-magenta": "oklch(0.674 0.289 320.6)",
@@ -48,10 +48,10 @@
       "--chart-4": "oklch(0.896 0.184 152.9)",
       "--chart-5": "oklch(0.831 0.139 72)",
       "--shade": "oklch(0.2 0.02 62)",
-      "--font-y2k-body": "var(--font-bricolage, \"Bricolage Grotesque\"), ui-sans-serif, system-ui, sans-serif",
-      "--font-y2k-display": "var(--font-dela-gothic, \"Dela Gothic One\"), var(--font-y2k-body)"
+      "--font-wrapped-body": "var(--font-bricolage, \"Bricolage Grotesque\"), ui-sans-serif, system-ui, sans-serif",
+      "--font-wrapped-display": "var(--font-dela-gothic, \"Dela Gothic One\"), var(--font-wrapped-body)"
     },
-    ".dark[data-style=\"y2k\"], .dark [data-style=\"y2k\"]": {
+    ".dark[data-style=\"wrapped\"], .dark [data-style=\"wrapped\"]": {
       "--background-rgb": "29, 20, 13",
       "--background": "oklch(0.2 0.02 62)",
       "--foreground": "oklch(0.955 0.032 88)",
@@ -80,23 +80,23 @@
       "--shade": "oklch(0.699 0.226 351.9)"
     },
     "@layer base": {
-      "html[data-style=\"y2k\"] body": {
-        "font-family": "var(--font-y2k-body)",
+      "html[data-style=\"wrapped\"] body": {
+        "font-family": "var(--font-wrapped-body)",
         "background-image": "radial-gradient(color-mix(in oklch, var(--foreground) 9%, transparent) 1px, transparent 1.3px)",
         "background-size": "16px 16px"
       },
-      "html[data-style=\"y2k\"] h1": {
-        "font-family": "var(--font-y2k-display)",
+      "html[data-style=\"wrapped\"] h1": {
+        "font-family": "var(--font-wrapped-display)",
         "font-weight": "400",
         "letter-spacing": "0.005em"
       },
-      "html[data-style=\"y2k\"] ::selection": {
+      "html[data-style=\"wrapped\"] ::selection": {
         "color": "oklch(0.2 0.02 62)",
         "background": "var(--spot-lime)"
       }
     }
   },
-  "docs": "Add data-style=\"y2k\" to <html>, or install @jiaweing/style-toggle to let visitors switch. Load Bricolage Grotesque and Dela Gothic One, for example with next/font as --font-bricolage and --font-dela-gothic.",
+  "docs": "Add data-style=\"wrapped\" to <html>, or install @jiaweing/style-toggle to let visitors switch. Load Bricolage Grotesque and Dela Gothic One, for example with next/font as --font-bricolage and --font-dela-gothic.",
   "categories": ["theme", "style"],
   "type": "registry:item"
 }

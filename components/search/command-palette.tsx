@@ -153,11 +153,11 @@ const THEMES = [
 
 const STYLES = [
   {
-    style: "y2k",
-    name: "Y2K Style",
+    style: "wrapped",
+    name: "Wrapped Style",
     icon: Palette,
     description: "Paper, ink and the year's colours",
-    value: "style y2k wrapped print theme appearance",
+    value: "style wrapped 2026 print theme appearance",
   },
   {
     style: "classic",
