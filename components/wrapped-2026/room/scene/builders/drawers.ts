@@ -2,6 +2,7 @@ import {
   type Color,
   type Mesh,
   MeshBasicMaterial,
+  type Object3D,
   OctahedronGeometry,
 } from "three";
 import { box, INK } from "../kit";
@@ -24,30 +25,97 @@ import { fan, switchedFan } from "./props";
 import { swinger, toy } from "./toys";
 import { group, part, plain, turned } from "./util";
 
+/** What the open door shows: two shelves running the full depth, and on
+    them storage boxes with handle cut-outs, a row of books and a camera
+    case, all solid things set back on the shelves */
+function stockTheCupboard(store: Object3D) {
+  const back = -ALEX.d / 2 + 0.018;
+  const front = ALEX.d / 2 - 0.004;
+  const shelves = [0.3, 0.52];
+  for (const y of shelves) {
+    box(
+      store,
+      C.white,
+      [front - back - 0.006, 0.016, ALEX_OPEN.w - 0.002],
+      [(front + back) / 2 - 0.003, y, 0],
+      { r: 0.003 }
+    );
+  }
+  const floors = [ALEX_OPEN.y, shelves[0] + 0.016, shelves[1] + 0.016];
+  // colour, which shelf, along it, deep, tall, wide. Each is pushed back
+  // to leave a lip of shelf in front of it.
+  const boxes: [Color, number, number, number, number, number][] = [
+    [INK.amber, 0, -0.105, 0.38, 0.17, 0.21],
+    [C.teal, 0, 0.11, 0.34, 0.12, 0.2],
+    [INK.pink, 1, -0.1, 0.34, 0.15, 0.22],
+    [INK.cyan, 2, -0.115, 0.3, 0.09, 0.19],
+  ];
+  for (const [ink, shelf, z, deep, tall, wide] of boxes) {
+    const x = front - 0.03 - deep / 2;
+    box(store, ink, [deep, tall, wide], [x, floors[shelf], z], { r: 0.008 });
+    // The handle hole in the front of the box
+    box(
+      store,
+      C.black,
+      [0.004, 0.022, wide * 0.36],
+      [x + deep / 2, floors[shelf] + tall * 0.66, z],
+      { r: 0.004 }
+    );
+  }
+  // A lid on the amber box, a shade lighter than its body
+  box(
+    store,
+    INK.paper,
+    [0.39, 0.014, 0.215],
+    [front - 0.03 - 0.19, floors[0] + 0.17, -0.105],
+    { r: 0.006 }
+  );
+  // Books standing on the middle shelf, their spines to the door
+  const books: [Color, number, number][] = [
+    [C.red, 0.17, 0.026],
+    [INK.indigo, 0.16, 0.032],
+    [C.yellow, 0.18, 0.022],
+    [C.coal, 0.15, 0.03],
+  ];
+  let z = 0.03;
+  for (const [ink, tall, thick] of books) {
+    box(
+      store,
+      ink,
+      [0.2, tall, thick],
+      [front - 0.05 - 0.1, floors[1], z + thick / 2],
+      { r: 0.003 }
+    );
+    z += thick + 0.002;
+  }
+  // The last book leans on the others: its foot stands off by as much as
+  // its top tips over, so its top corner rests on the row
+  const tilt = 0.2;
+  const lean = group(store, [front - 0.15, floors[1], z + 0.15 * tilt]);
+  lean.rotation.x = -tilt;
+  box(lean, INK.magenta, [0.19, 0.15, 0.022], [0, 0, 0.011], { r: 0.003 });
+  // A black camera case with a strap loop, on the top shelf
+  const caseX = front - 0.04 - 0.13;
+  box(store, C.black, [0.26, 0.13, 0.17], [caseX, floors[2], 0.1], {
+    r: 0.02,
+  });
+  box(
+    store,
+    C.coal,
+    [0.03, 0.012, 0.08],
+    [caseX + 0.13, floors[2] + 0.13, 0.1],
+    { r: 0.005 }
+  );
+}
+
 export function buildDrawersAndTheFan(k: Kit) {
   const { root, add } = k;
 
   // ALEX storage unit on castors, in the middle: one door, with the scoop on
   // its opening edge a little over half way up
-  const store = alexUnit(root, STORE_Z);
+  const store = alexUnit(root, STORE_Z, true);
   const door = { h: ALEX_OPEN.h - 0.004, w: ALEX_OPEN.w - 0.004 };
-  // What is on its shelves, seen when the door is open: two shelves and a
-  // few boxes
-  const inside = ALEX.d / 2 + 0.0025;
-  for (const y of [0.3, 0.52]) {
-    box(store, C.trim, [0.002, 0.012, ALEX_OPEN.w - 0.01], [inside, y, 0]);
-  }
-  const boxes: [Color, number, number, number, number][] = [
-    // colour, how high it sits, along the shelf, tall, wide
-    [INK.amber, 0.09, -0.11, 0.17, 0.14],
-    [C.teal, 0.09, 0.08, 0.12, 0.2],
-    [INK.pink, 0.312, -0.06, 0.15, 0.26],
-    [C.black, 0.532, 0.1, 0.13, 0.16],
-    [INK.cyan, 0.532, -0.12, 0.1, 0.14],
-  ];
-  for (const [ink, y, z, tall, wide] of boxes) {
-    box(store, ink, [0.002, tall, wide], [inside + 0.0012, y, z], { r: 0.001 });
-  }
+  stockTheCupboard(store);
   // The door hangs on its far edge and swings out into the room
   const leaf = group(
     store,
