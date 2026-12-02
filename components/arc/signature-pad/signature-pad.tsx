@@ -376,4 +376,11 @@ export function SignaturePad({
   );
 }
 
+// The same names the single-file uiarc signature pad exports, so code that
+// imports them from here works with either copy
+export type { InkColor, InkPoint, InkStroke, InkWidth } from "./ink";
+// biome-ignore lint/performance/noBarrelFile: mirrors the uiarc file's exports
+export { PAD_HEIGHT, PAD_WIDTH } from "./ink";
+export { strokePath } from "./stroke-outline";
+
 export default SignaturePad;
