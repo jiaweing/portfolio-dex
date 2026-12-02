@@ -6,7 +6,6 @@ html:has([data-setup]) {
   --background-rgb: 242, 242, 242;
   --setup-card: #ffffff;
   --setup-chip: #ffffff;
-  --setup-glow: transparent;
 }
 
 html.dark:has([data-setup]) {
@@ -14,8 +13,6 @@ html.dark:has([data-setup]) {
   --background-rgb: 11, 11, 12;
   --setup-card: #19191b;
   --setup-chip: #19191b;
-  /* Black gear would sink into a dark card, so the card is lit from behind */
-  --setup-glow: rgba(255, 255, 255, 0.09);
 }
 
 .setup-card {
@@ -25,17 +22,6 @@ html.dark:has([data-setup]) {
 
 .setup-media {
   position: relative;
-  isolation: isolate;
-}
-
-.setup-media::before {
-  content: "";
-  position: absolute;
-  inset: 6%;
-  z-index: -1;
-  border-radius: 50%;
-  background: radial-gradient(closest-side, var(--setup-glow), transparent);
-  pointer-events: none;
 }
 
 .setup-lift {
