@@ -1,0 +1,140 @@
+/* The site's two styles. Y2K, the default, is the 2026 Wrapped print:
+   cream paper and warm ink by day, ink paper by night, the year's seven
+   spot inks and its fonts. Classic is the plain grey look the site had
+   before. The style is a data-style attribute on <html>, set before paint
+   from the visitor's choice (see lib/site-style.ts); light and dark sit on
+   top of either. Only the tokens change here, so everything built on them
+   follows. Components add their own touches with the
+   in-data-[style=y2k]: and in-data-[style=classic]: variants. */
+
+[data-style="y2k"] {
+  /* The seven spot inks: the stops of the 2026 gradient */
+  --spot-amber: oklch(0.831 0.139 72);
+  --spot-pink: oklch(0.699 0.226 351.9);
+  --spot-magenta: oklch(0.674 0.289 320.6);
+  --spot-indigo: oklch(0.649 0.189 276);
+  --spot-cyan: oklch(0.878 0.138 202.9);
+  --spot-green: oklch(0.896 0.184 152.9);
+  --spot-lime: oklch(0.938 0.2 122.8);
+  --foil:
+    radial-gradient(
+      120% 95% at 50% 12%,
+      rgba(255, 255, 255, 0.32) 0%,
+      rgba(255, 255, 255, 0.08) 40%,
+      rgba(255, 255, 255, 0) 58%
+    ),
+    linear-gradient(
+      90deg in oklch,
+      var(--spot-amber) 0%,
+      var(--spot-pink) 14%,
+      var(--spot-magenta) 29%,
+      var(--spot-indigo) 43%,
+      var(--spot-cyan) 57%,
+      var(--spot-green) 71%,
+      var(--spot-lime) 86%,
+      var(--spot-amber) 100%
+    );
+
+  /* Day print */
+  --radius: 0.875rem;
+  --background-rgb: 249, 239, 216;
+  --background: oklch(0.955 0.032 88);
+  --foreground: oklch(0.2 0.02 62);
+  --card: oklch(0.985 0.016 90);
+  --card-foreground: oklch(0.2 0.02 62);
+  --popover: oklch(0.985 0.016 90);
+  --popover-foreground: oklch(0.2 0.02 62);
+  --primary: oklch(0.2 0.02 62);
+  --primary-foreground: oklch(0.985 0.016 90);
+  --secondary: oklch(0.915 0.042 86);
+  --secondary-foreground: oklch(0.2 0.02 62);
+  --muted: oklch(0.925 0.038 86);
+  --muted-foreground: oklch(0.43 0.03 62);
+  --accent: oklch(0.9 0.05 84);
+  --accent-foreground: oklch(0.2 0.02 62);
+  --destructive: oklch(0.58 0.22 27);
+  --border: oklch(0.2 0.02 62 / 14%);
+  --input: oklch(0.2 0.02 62 / 18%);
+  --ring: oklch(0.699 0.226 351.9);
+  --sidebar: oklch(0.935 0.036 87);
+  --sidebar-foreground: oklch(0.2 0.02 62);
+  --sidebar-primary: oklch(0.2 0.02 62);
+  --sidebar-primary-foreground: oklch(0.985 0.016 90);
+  --sidebar-accent: oklch(0.9 0.05 84);
+  --sidebar-accent-foreground: oklch(0.2 0.02 62);
+  --sidebar-border: oklch(0.2 0.02 62 / 14%);
+  --sidebar-ring: oklch(0.699 0.226 351.9);
+  --chart-1: oklch(0.699 0.226 351.9);
+  --chart-2: oklch(0.649 0.189 276);
+  --chart-3: oklch(0.878 0.138 202.9);
+  --chart-4: oklch(0.896 0.184 152.9);
+  --chart-5: oklch(0.831 0.139 72);
+  /* The hard shadow under printed things: ink by day, pink by night */
+  --shade: oklch(0.2 0.02 62);
+  --context-card-border: oklch(0.2 0.02 62 / 14%);
+  --ds-gray-200: oklch(0.915 0.042 86);
+  --ds-background-200: oklch(0.935 0.036 87);
+  /* Its voices: a grotesque to read and a heavy face for display */
+  --font-geist-sans: var(--font-u26-body), ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-u26-display), var(--font-geist-sans);
+  /* The same two faces under the names the registry's y2k-theme uses */
+  --font-y2k-body: var(--font-u26-body), ui-sans-serif, system-ui, sans-serif;
+  --font-y2k-display: var(--font-u26-display), var(--font-y2k-body);
+}
+
+.dark[data-style="y2k"],
+.dark [data-style="y2k"] {
+  /* Night print */
+  --background-rgb: 29, 20, 13;
+  --background: oklch(0.2 0.02 62);
+  --foreground: oklch(0.955 0.032 88);
+  --card: oklch(0.255 0.022 62);
+  --card-foreground: oklch(0.955 0.032 88);
+  --popover: oklch(0.255 0.022 62);
+  --popover-foreground: oklch(0.955 0.032 88);
+  --primary: oklch(0.955 0.032 88);
+  --primary-foreground: oklch(0.2 0.02 62);
+  --secondary: oklch(0.29 0.023 62);
+  --secondary-foreground: oklch(0.955 0.032 88);
+  --muted: oklch(0.27 0.022 62);
+  --muted-foreground: oklch(0.8 0.03 86);
+  --accent: oklch(0.32 0.024 62);
+  --accent-foreground: oklch(0.955 0.032 88);
+  --destructive: oklch(0.7 0.19 22);
+  --border: oklch(0.955 0.032 88 / 12%);
+  --input: oklch(0.955 0.032 88 / 16%);
+  --sidebar: oklch(0.23 0.021 62);
+  --sidebar-foreground: oklch(0.955 0.032 88);
+  --sidebar-primary: oklch(0.699 0.226 351.9);
+  --sidebar-primary-foreground: oklch(0.2 0.02 62);
+  --sidebar-accent: oklch(0.32 0.024 62);
+  --sidebar-accent-foreground: oklch(0.955 0.032 88);
+  --sidebar-border: oklch(0.955 0.032 88 / 12%);
+  --shade: oklch(0.699 0.226 351.9);
+  --context-card-border: oklch(0.955 0.032 88 / 12%);
+  --ds-gray-200: oklch(0.27 0.022 62);
+  --ds-background-200: oklch(0.17 0.018 62);
+}
+
+@layer base {
+  /* The paper's halftone: a fine dot screen under everything */
+  html[data-style="y2k"] body {
+    background-image: radial-gradient(
+      color-mix(in oklch, var(--foreground) 9%, transparent) 1px,
+      transparent 1.3px
+    );
+    background-size: 16px 16px;
+  }
+
+  /* Page titles take the display face, as the Wrapped page does */
+  html[data-style="y2k"] h1 {
+    font-family: var(--font-display);
+    font-weight: 400;
+    letter-spacing: 0.005em;
+  }
+
+  html[data-style="y2k"] ::selection {
+    color: oklch(0.2 0.02 62);
+    background: var(--spot-lime);
+  }
+}

@@ -12,8 +12,11 @@ import { SeasonalSeparator } from "@/components/seasonal-separator";
 import { ThemeProvider } from "@/components/ThemeProvider";
 import { ThemeToggle } from "@/components/ThemeToggle";
 import { TailwindIndicator } from "@/components/tailwind-indicator";
+import { PrintChrome } from "@/components/u26-chrome/print-chrome";
 import { ProgressiveBlur } from "@/components/ui/skiper-ui/progressive-blur";
 import { WrappedBanner } from "@/components/wrapped/wrapped-banner";
+import { FONT_CLASSES } from "@/components/wrapped-2026/fonts";
+import { CHROME_SCRIPT, DEFAULT_STYLE, STYLE_SCRIPT } from "@/lib/site-style";
 import JsonLd from "./jsonld";
 import "./globals.css";
 
@@ -134,11 +137,17 @@ export default function RootLayout({
     // next-themes sets the theme class and color-scheme on <html> before
     // React hydrates, so the mismatch on this one element is expected
     <html
-      className={`${geistSans.variable} ${geistMono.variable}`}
+      className={`${geistSans.variable} ${geistMono.variable} ${FONT_CLASSES.join(" ")}`}
+      data-style={DEFAULT_STYLE}
       lang="en"
       suppressHydrationWarning
     >
       <head>
+        {/* Sets the saved site style before paint, so Classic never flashes Y2K */}
+        <script
+          // biome-ignore lint/security/noDangerouslySetInnerHtml: a fixed inline string, no user input
+          dangerouslySetInnerHTML={{ __html: STYLE_SCRIPT }}
+        />
         {process.env.NODE_ENV === "development" && (
           <Script
             crossOrigin="anonymous"
@@ -169,7 +178,16 @@ export default function RootLayout({
         <link href="/manifest.webmanifest" rel="manifest" />
         <link href="/.well-known/llms.txt" rel="llms" />
       </head>
-      <body className="overflow-x-clip pb-20 antialiased lg:pb-0">
+      {/* The script below adds the chrome class before React hydrates, so
+          the mismatch on this element is expected too */}
+      <body
+        className="overflow-x-clip pb-20 antialiased lg:pb-0"
+        suppressHydrationWarning
+      >
+        <script
+          // biome-ignore lint/security/noDangerouslySetInnerHtml: a fixed inline string, no user input
+          dangerouslySetInnerHTML={{ __html: CHROME_SCRIPT }}
+        />
         <QueryProvider>
           <ThemeProvider
             attribute="class"
@@ -211,6 +229,7 @@ export default function RootLayout({
             <SiteFooter contributions={getCachedContributions("jiaweing")} />
             {modal}
             <ThemeToggle />
+            <PrintChrome />
             <TailwindIndicator />
             <AgentationProvider />
             <SeasonalEffects />

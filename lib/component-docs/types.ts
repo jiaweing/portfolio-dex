@@ -13,11 +13,17 @@ export interface PropTable {
 
 export interface ComponentDocExtra {
   /** Sidebar group */
-  group: "Print" | "Motion" | "Interface" | "Decor";
-  usage: { imports: string; code: string };
+  group: "Styles" | "Print" | "Motion" | "Interface" | "Decor";
+  usage: { imports: string; code: string; lang?: "tsx" | "css" };
   props: PropTable[];
   /** Setup the component needs beyond installing it */
   notes?: string[];
+}
+
+/** CSS rules in a registry item: selectors to declarations, or at-rules
+    wrapping more of the same */
+export interface RegistryCss {
+  [selector: string]: string | RegistryCss;
 }
 
 export interface RegistryItem {
@@ -27,7 +33,8 @@ export interface RegistryItem {
   description: string;
   dependencies?: string[];
   registryDependencies?: string[];
-  files: { path: string; type: string }[];
+  files?: { path: string; type: string }[];
+  css?: RegistryCss;
 }
 
 export interface ComponentDoc extends ComponentDocExtra {
@@ -38,4 +45,5 @@ export interface ComponentDoc extends ComponentDocExtra {
   dependencies: string[];
   registryDependencies: string[];
   files: { path: string; type: string }[];
+  css?: RegistryCss;
 }

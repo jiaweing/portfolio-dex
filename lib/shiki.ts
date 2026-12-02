@@ -116,7 +116,7 @@ async function highlightCode(
 /** Highlighted HTML for a component docs snippet, escaped plain code if that fails */
 export async function highlightSnippet(
   code: string,
-  lang: "tsx" | "ts" | "bash" | "json"
+  lang: "tsx" | "ts" | "bash" | "json" | "css"
 ): Promise<string> {
   try {
     return await toHtml(code, lang);

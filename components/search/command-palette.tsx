@@ -16,8 +16,10 @@ import {
   Mail,
   Monitor,
   Moon,
+  Palette,
   PenLine,
   Puzzle,
+  Square,
   Sun,
 } from "lucide-react";
 import { useRouter } from "next/navigation";
@@ -33,6 +35,7 @@ import {
   CommandList,
   CommandShortcut,
 } from "@/components/ui/command";
+import { useSiteStyle } from "@/hooks/use-site-style";
 import { findEgg } from "@/lib/easter-eggs";
 
 interface CommandPaletteProps {
@@ -148,6 +151,23 @@ const THEMES = [
   },
 ];
 
+const STYLES = [
+  {
+    style: "y2k",
+    name: "Y2K Style",
+    icon: Palette,
+    description: "Paper, ink and the year's colours",
+    value: "style y2k wrapped print theme appearance",
+  },
+  {
+    style: "classic",
+    name: "Classic Style",
+    icon: Square,
+    description: "The plain grey look",
+    value: "style classic plain minimal theme appearance",
+  },
+] as const;
+
 interface PaletteEntry {
   name: string;
   description: string;
@@ -198,6 +218,7 @@ function searchFilter(value: string, search: string): number {
 export function CommandPalette({ open, onOpenChange }: CommandPaletteProps) {
   const router = useRouter();
   const { setTheme } = useTheme();
+  const [, setSiteStyle] = useSiteStyle();
   const [isMobile, setIsMobile] = useState(false);
 
   useEffect(() => {
@@ -290,6 +311,14 @@ export function CommandPalette({ open, onOpenChange }: CommandPaletteProps) {
                 key={theme.theme}
                 onSelect={() => runTheme(theme.theme)}
                 value={theme.value}
+              />
+            ))}
+            {STYLES.map((style) => (
+              <PaletteItem
+                item={style}
+                key={style.style}
+                onSelect={() => setSiteStyle(style.style)}
+                value={style.value}
               />
             ))}
           </CommandGroup>

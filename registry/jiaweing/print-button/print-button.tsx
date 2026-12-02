@@ -2,7 +2,10 @@ import { cva, type VariantProps } from "class-variance-authority";
 import type { ComponentProps } from "react";
 
 import { cn } from "@/lib/utils";
-import { printTokens } from "@/registry/jiaweing/lib/print-tokens";
+import {
+  printClassicType,
+  printTokens,
+} from "@/registry/jiaweing/lib/print-tokens";
 
 /**
  * A screen-printed button: an ink outline, a hard offset shadow and a spot
@@ -12,19 +15,23 @@ const printButtonVariants = cva(
   [
     printTokens,
     "inline-flex shrink-0 cursor-pointer select-none items-center justify-center gap-2 whitespace-nowrap",
-    "border-[2.5px] border-[var(--print-ink)] font-extrabold text-[var(--print-ink)] leading-none tracking-[0.01em]",
+    "border-[2.5px] border-[var(--print-rule)] font-extrabold text-[var(--print-ink)] leading-none tracking-[0.01em]",
     "shadow-[5px_5px_0_var(--print-btn-shade,var(--print-shade))]",
     "transition-[translate,box-shadow,background-position] duration-150 ease-out",
     "hover:-translate-x-0.5 hover:-translate-y-0.5 hover:shadow-[7px_7px_0_var(--print-btn-shade,var(--print-shade))]",
     "active:translate-x-[3px] active:translate-y-[3px] active:shadow-[2px_2px_0_var(--print-btn-shade,var(--print-shade))]",
     "outline-none focus-visible:outline-[3px] focus-visible:outline-[var(--print-cyan)] focus-visible:outline-solid focus-visible:outline-offset-[3px]",
     "disabled:pointer-events-none disabled:opacity-50",
+    // Classic: a flat theme button that keeps its spot ink, with no lift
+    printClassicType,
+    "in-data-[style=classic]:translate-none!",
     "[&_svg:not([class*='size-'])]:size-4 [&_svg]:pointer-events-none [&_svg]:shrink-0",
   ].join(" "),
   {
     variants: {
       tone: {
-        paper: "bg-[var(--print-paper)]",
+        paper:
+          "bg-[var(--print-paper)] in-data-[style=classic]:bg-secondary in-data-[style=classic]:text-secondary-foreground",
         pink: "bg-[var(--print-pink)]",
         lime: "bg-[var(--print-lime)]",
         cyan: "bg-[var(--print-cyan)]",

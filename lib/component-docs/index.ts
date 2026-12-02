@@ -3,7 +3,13 @@ import { DECOR_DOCS } from "./decor";
 import { INTERFACE_DOCS } from "./interface";
 import { MOTION_DOCS } from "./motion";
 import { PRINT_DOCS } from "./print";
-import type { ComponentDoc, ComponentDocExtra, RegistryItem } from "./types";
+import { STYLE_DOCS } from "./styles";
+import type {
+  ComponentDoc,
+  ComponentDocExtra,
+  RegistryCss,
+  RegistryItem,
+} from "./types";
 
 // Docs for the shadcn registry at /components. Files, dependencies and
 // descriptions come from registry.json, so the docs and the published JSON
@@ -13,6 +19,7 @@ export const REGISTRY_URL = "https://jiaweing.com/r";
 export const REGISTRY_NAMESPACE = "@jiaweing";
 
 const EXTRA: Record<string, ComponentDocExtra> = {
+  ...STYLE_DOCS,
   ...PRINT_DOCS,
   ...MOTION_DOCS,
   ...INTERFACE_DOCS,
@@ -34,11 +41,31 @@ export const COMPONENT_DOCS: ComponentDoc[] = (
     type: item.type,
     dependencies: item.dependencies ?? [],
     registryDependencies: item.registryDependencies ?? [],
-    files: item.files,
+    files: item.files ?? [],
+    css: item.css,
   };
 });
 
-export const GROUPS = ["Print", "Motion", "Interface", "Decor"] as const;
+export const GROUPS = [
+  "Styles",
+  "Print",
+  "Motion",
+  "Interface",
+  "Decor",
+] as const;
+
+/** A registry item's css field as the stylesheet text it installs */
+export function cssToText(css: RegistryCss, indent = ""): string {
+  const entries = Object.entries(css);
+  const flat = entries.every(([, body]) => typeof body === "string");
+  return entries
+    .map(([selector, body]) =>
+      typeof body === "string"
+        ? `${indent}${selector}: ${body};`
+        : `${indent}${selector} {\n${cssToText(body, `${indent}  `)}\n${indent}}`
+    )
+    .join(flat ? "\n" : "\n\n");
+}
 
 export function getComponentDoc(name: string) {
   return COMPONENT_DOCS.find((doc) => doc.name === name);

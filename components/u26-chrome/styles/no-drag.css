@@ -3,23 +3,23 @@
 /* Text, pictures and links on the page cannot be picked up and dragged.
    Fields stay selectable so search still works; the room's look-around uses
    pointer events, which this does not touch. */
-body.u26-chrome {
+body.u26-page {
   -webkit-user-select: none;
   user-select: none;
   -webkit-touch-callout: none;
 }
 
-body.u26-chrome img,
-body.u26-chrome a,
-body.u26-chrome svg,
-body.u26-chrome canvas,
-body.u26-chrome video {
+body.u26-page img,
+body.u26-page a,
+body.u26-page svg,
+body.u26-page canvas,
+body.u26-page video {
   -webkit-user-drag: none;
 }
 
-body.u26-chrome input,
-body.u26-chrome textarea,
-body.u26-chrome [contenteditable="true"] {
+body.u26-page input,
+body.u26-page textarea,
+body.u26-page [contenteditable="true"] {
   -webkit-user-select: text;
   user-select: text;
 }

@@ -10,6 +10,7 @@
 @import "./styles/contributions.css";
 @import "./styles/theme.css";
 @import "./styles/colors.css";
+@import "./styles/y2k.css";
 @import "./styles/base.css";
 @import "./styles/theme-transition.css";
 @import "./styles/chroma-text.css";
@@ -18,3 +19,15 @@
 @import "./styles/book.css";
 @import "./styles/hit-area.css";
 @import "./styles/seasonal.css";
+/* The printed chrome of the Wrapped style and of 2026 Wrapped. One sheet per
+   piece; the order is the cascade order, and u26-xmas.css stays last. */
+@import "../components/u26-chrome/styles/palette.css";
+@import "../components/u26-chrome/styles/header.css";
+@import "../components/u26-chrome/styles/panels.css";
+@import "../components/u26-chrome/styles/paper-strip.css";
+@import "../components/u26-chrome/styles/footer.css";
+@import "../components/u26-chrome/styles/bottom-bar.css";
+@import "../components/u26-chrome/styles/no-drag.css";
+@import "../components/u26-chrome/styles/toasts.css";
+@import "../components/u26-chrome/styles/egg-toast.css";
+@import "../components/u26-chrome/u26-xmas.css";
