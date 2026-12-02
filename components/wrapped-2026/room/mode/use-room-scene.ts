@@ -6,6 +6,7 @@ import {
 } from "react";
 import { prefersReducedMotion } from "@/lib/motion";
 import type { WrappedData } from "../../types";
+import type { BookNow } from "../book-pages";
 import { type LiveBeat, type LiveName, type LiveStep, liveSeen } from "../live";
 import { duckMusic } from "../music/bus";
 import { isDark, loadFonts, onThemeChange, pageFonts } from "../page";
@@ -39,6 +40,7 @@ export function useRoomScene({
   onGadget,
   onLive,
   onBeat,
+  onBook,
   setHover,
   setTouched,
   setFestive,
@@ -63,6 +65,8 @@ export function useRoomScene({
   onGadget?: (id: string) => void;
   onLive: (step: LiveStep, name: LiveName) => void;
   onBeat: (beat: LiveBeat) => void;
+  /** The guestbook in the room changed. Must be stable. */
+  onBook?: (now: BookNow) => void;
   setHover: Dispatch<SetStateAction<string | null>>;
   setTouched: Dispatch<SetStateAction<boolean>>;
   setFestive: Dispatch<SetStateAction<boolean>>;
@@ -109,6 +113,7 @@ export function useRoomScene({
           souvenirs: liveSeen(),
           onLive,
           onLiveBeat: onBeat,
+          onBook,
           onHover: setHover,
           onPutBack: putBack,
           onPick: (id, isFind, cue) => {

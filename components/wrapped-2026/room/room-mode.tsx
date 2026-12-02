@@ -13,12 +13,13 @@ import "./styles/secrets.css";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { findEgg } from "@/lib/easter-eggs";
 import type { WrappedData } from "../types";
+import type { BookNow } from "./book-pages";
 import { FIGURE_COUNT } from "./figure-ids";
 import { roomItems } from "./items";
 import { livePick } from "./live";
 import type { Arrival } from "./mini-bridge";
 import { Card, Done } from "./mode/card";
-import { GuestbookCard, StatsCard } from "./mode/guest-cards";
+import { GuestbookBar, StatsCard } from "./mode/guest-cards";
 import { LiveAsk } from "./mode/live-ask";
 import { LiveCover, ToastNote } from "./mode/live-ui";
 import { Meter } from "./mode/meter";
@@ -80,6 +81,7 @@ export function RoomMode({
   const [figures, setFigures] = useState<string[]>([]);
   const [toast, setToast] = useState<Toast | null>(null);
   const [live, setLive] = useState<LiveNow | null>(null);
+  const [book, setBook] = useState<BookNow | null>(null);
   const figuresRef = useRef<string[]>([]);
   const liveRef = useRef<LiveNow | null>(null);
   /** A card is open, so this is no moment to take the camera away */
@@ -217,8 +219,8 @@ export function RoomMode({
     setDone(false);
   }, [putBack]);
 
-  /** The guestbook or the live screen pressed: its card opens the way a
-      find's does, and the camera goes to it */
+  /** The guestbook or the live screen pressed: the camera goes to it, the
+      book comes up off its lectern, and the screen's card opens */
   const openGadget = useCallback((id: string) => {
     if (!isGuestThing(id)) {
       return;
@@ -228,7 +230,7 @@ export function RoomMode({
     setFresh(null);
   }, []);
 
-  const { stats, recent, loadRecent } = useRoomStats({
+  const { stats } = useRoomStats({
     ready: status === "ready",
     found,
     figures,
@@ -265,6 +267,7 @@ export function RoomMode({
     onGadget: openGadget,
     onLive,
     onBeat,
+    onBook: setBook,
     setHover,
     setTouched,
     setFestive,
@@ -305,6 +308,12 @@ export function RoomMode({
 
   useNewYear({ status, leaving, liveRef, playLive, clearCards, setToast });
 
+  /** A new name in the book: the chime, and a little confetti */
+  const signed = useCallback(() => {
+    audio.current?.unlock();
+    handle.current?.celebrate();
+  }, []);
+
   const stepBack = selected ? putBack : onClose;
   useEscape(live ? skipLive : stepBack);
   useEffect(() => {
@@ -342,6 +351,7 @@ export function RoomMode({
   return (
     <div
       className="u26-room"
+      data-book={selected === "guestbook"}
       data-festive={festive}
       data-live={live?.name}
       data-live-step={live?.step}
@@ -419,11 +429,11 @@ export function RoomMode({
           ) : null}
 
           {selected === "guestbook" ? (
-            <GuestbookCard
-              cardRef={card}
+            <GuestbookBar
+              handle={handle}
+              now={book}
               onClose={putBack}
-              onSigned={loadRecent}
-              recent={recent}
+              onSigned={signed}
             />
           ) : null}
           {selected === "stats" ? (

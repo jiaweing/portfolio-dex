@@ -1,32 +1,26 @@
 "use client";
 
 import "../styles/guest.css";
-import dynamic from "next/dynamic";
-import { type RefObject, useMemo, useState } from "react";
-import type { InkStroke } from "@/components/arc/signature-pad/ink";
+import { type RefObject, useEffect, useRef, useState } from "react";
+import { COLORS, INK, type InkColor } from "@/components/arc/signature-pad/ink";
 import { inkBounds } from "@/components/arc/signature-pad/signature-export";
 import { strokePath } from "@/components/arc/signature-pad/stroke-outline";
-import { INK_FILL, readOwned, writeOwned } from "@/components/guestbook/owned";
+import { readOwned, writeOwned } from "@/components/guestbook/owned";
 import { nf } from "@/lib/format";
 import type { GuestbookEntry } from "@/lib/guestbook";
 import { clamp } from "@/lib/math";
 import type { Vars } from "../../parts";
+import type { BookNow } from "../book-pages";
+import { feedMine, feedSigned, guestFeed } from "../guest-feed";
+import type { RoomHandle } from "../scene/core/types";
 import { SECRETS, type SecretId } from "../secrets";
 import type { RoomStats } from "../stat-ids";
 import { GLYPH_STROKE } from "./glyphs";
 
-/* The cards for the corner by the door: the guestbook, which shows the
-   newest signatures and takes a new one through the same API as the
-   guestbook page, and the live screen, with everyone's numbers. */
-
-// Only fetched once somebody actually goes to sign
-const SignaturePad = dynamic(
-  () =>
-    import("@/components/arc/signature-pad/signature-pad").then(
-      (m) => m.SignaturePad
-    ),
-  { ssr: false }
-);
+/* What goes with the corner by the door. The guestbook is read and signed
+   in the room itself, on the book in the visitor's hands, so all it needs
+   here is a strip of controls under it: turn the pages, pick up the pen,
+   put the book down. The live screen has a card, with everyone's numbers. */
 
 function CardTop({
   tag,
@@ -81,184 +75,269 @@ function CardHead({
   );
 }
 
-function Signature({ entry }: { entry: GuestbookEntry }) {
-  return (
-    <li>
-      <svg
-        aria-label={entry.name ? `Signed by ${entry.name}` : "A signature"}
-        role="img"
-        viewBox={entry.viewBox.join(" ")}
-      >
-        {entry.paths.map((p, i) => (
-          <path d={p.d} fill={INK_FILL[p.color]} key={`${entry.id}-${i}`} />
-        ))}
-      </svg>
-      {entry.name ? <span>{entry.name}</span> : null}
-    </li>
-  );
-}
-
-/** The newest few, or a word on why there are none */
-function Signatures({ recent }: { recent: GuestbookEntry[] | null }) {
-  if (recent === null) {
-    return <p className="u26-room-body u26-dim">Opening the book...</p>;
-  }
-  if (recent.length === 0) {
-    return (
-      <p className="u26-room-body u26-dim">No signatures yet. Be the first.</p>
-    );
-  }
-  return (
-    <ul className="u26-room-sigs">
-      {recent.slice(0, 6).map((entry) => (
-        <Signature entry={entry} key={entry.id} />
-      ))}
-    </ul>
-  );
-}
-
-const PEN = "M4 20 L8 19 L19 8 L16 5 L5 16Z M14 7 L17 10 M4 20 H20";
 const BARS = "M4.5 20 V12 M9.5 20 V6 M14.5 20 V9 M19.5 20 V3 M3 20 H21";
+const BACK = "M15 5 L8 12 L15 19";
+const ON = "M9 5 L16 12 L9 19";
+const CROSS = "M6 6 L18 18 M18 6 L6 18";
 
-export function GuestbookCard({
-  recent,
+function Round({
+  label,
+  glyph,
+  disabled = false,
+  onClick,
+}: {
+  label: string;
+  glyph: string;
+  disabled?: boolean;
+  onClick: () => void;
+}) {
+  return (
+    <button
+      aria-label={label}
+      className="u26-room-x"
+      disabled={disabled}
+      onClick={onClick}
+      type="button"
+    >
+      <svg aria-hidden="true" viewBox="0 0 24 24">
+        <path {...GLYPH_STROKE} d={glyph} strokeWidth="3" />
+      </svg>
+    </button>
+  );
+}
+
+/** Which pages are in view, in words */
+const where = (now: BookNow) =>
+  now.span === 2
+    ? `Pages ${now.page} and ${now.page + 1} of ${now.pages}`
+    : `Page ${now.page} of ${now.pages}`;
+
+/** Sends the signature on the free line, the way the guestbook page does */
+async function send(room: RoomHandle, name: string) {
+  const strokes = room.book.strokes();
+  // Stored signatures are cropped to the ink, as on the guestbook page
+  const box = inkBounds(strokes, 12);
+  const jitter = () => (Math.random() - 0.5) * 0.3;
+  const res = await fetch("/api/guestbook", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({
+      name,
+      paths: strokes
+        .map((s) => ({ d: strokePath(s), color: s.color }))
+        .filter((p) => p.d.length > 0),
+      viewBox: [box.x, box.y, box.width, box.height],
+      // Somewhere on the guestbook page's wall, clear of its edges
+      x: clamp(0.5 + jitter(), 0.05, 0.95),
+      y: clamp(0.15 + Math.random() * 0.7, 0.05, 0.95),
+    }),
+  });
+  const data = (await res.json().catch(() => ({}))) as {
+    entry?: GuestbookEntry;
+    token?: string;
+    error?: string;
+  };
+  return { status: res.status, ...data };
+}
+
+export function GuestbookBar({
+  now,
+  handle,
   onSigned,
   onClose,
-  cardRef,
 }: {
-  recent: GuestbookEntry[] | null;
+  /** What the book in the room says it is showing: null until it has */
+  now: BookNow | null;
+  handle: RefObject<RoomHandle | null>;
   onSigned: () => void;
   onClose: () => void;
-  cardRef: RefObject<HTMLElement | null>;
 }) {
-  const [signing, setSigning] = useState(false);
-  const [strokes, setStrokes] = useState<InkStroke[]>([]);
   const [name, setName] = useState("");
+  const [ink, setInk] = useState<InkColor>("black");
   const [saving, setSaving] = useState(false);
-  const [error, setError] = useState<string | null>(null);
-  const [signed, setSigned] = useState(false);
-  const vars: Vars = { "--accent": "var(--pink)" };
-  const mine = useMemo(() => {
-    const owned = readOwned();
-    return (recent ?? []).some((e) => owned[e.id]);
-  }, [recent]);
+  const [note, setNote] = useState<string | null>(null);
+  const strip = useRef<HTMLDivElement>(null);
+  const signing = Boolean(now?.signing);
+
+  // The book is held up clear of this strip, however tall it is
+  useEffect(() => {
+    const el = strip.current;
+    if (!el) {
+      return;
+    }
+    const measure = () => {
+      const stage = el.offsetParent;
+      if (stage) {
+        handle.current?.book.setClear(stage.clientHeight - el.offsetTop);
+      }
+    };
+    measure();
+    const sizes = new ResizeObserver(measure);
+    sizes.observe(el);
+    window.addEventListener("resize", measure);
+    return () => {
+      sizes.disconnect();
+      window.removeEventListener("resize", measure);
+    };
+  }, [handle]);
+
+  // The arrow keys turn the pages, unless they are moving through the name
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (e.target instanceof HTMLInputElement || signing) {
+        return;
+      }
+      if (e.key === "ArrowLeft" || e.key === "ArrowRight") {
+        e.preventDefault();
+        handle.current?.book.flip(e.key === "ArrowRight" ? 1 : -1);
+      }
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [handle, signing]);
+
+  const pickUp = (on: boolean) => {
+    setNote(null);
+    if (!on) {
+      setName("");
+    }
+    handle.current?.book.sign(on);
+  };
 
   const submit = async () => {
-    if (!strokes.length) {
+    const room = handle.current;
+    if (!(room && now?.strokes)) {
       return;
     }
     setSaving(true);
-    setError(null);
-    // Stored signatures are cropped to the ink, as on the guestbook page
-    const box = inkBounds(strokes, 12);
-    const jitter = () => (Math.random() - 0.5) * 0.3;
+    setNote(null);
     try {
-      const res = await fetch("/api/guestbook", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          name,
-          paths: strokes
-            .map((s) => ({ d: strokePath(s), color: s.color }))
-            .filter((p) => p.d.length > 0),
-          viewBox: [box.x, box.y, box.width, box.height],
-          // Somewhere on the wall, clear of its edges
-          x: clamp(0.5 + jitter(), 0.05, 0.95),
-          y: clamp(0.15 + Math.random() * 0.7, 0.05, 0.95),
-        }),
-      });
-      const data = (await res.json()) as {
-        entry?: GuestbookEntry;
-        token?: string;
-        error?: string;
-      };
-      if (!(res.ok && data.entry && data.token)) {
-        throw new Error(data.error ?? "Could not save your signature");
+      const sent = await send(room, name);
+      if (sent.entry && sent.token) {
+        // The guestbook page knows it is yours, so you can move it there
+        writeOwned({ ...readOwned(), [sent.entry.id]: sent.token });
+        feedSigned(sent.entry);
+        room.book.sign(false);
+        room.redraw();
+        setName("");
+        setNote("Signed. You are in the book now.");
+        onSigned();
+      } else if (sent.status === 409 && sent.error?.includes("already")) {
+        // Theirs is on a page that has not been turned to yet
+        feedMine([...guestFeed.mine, "somewhere"]);
+        room.redraw();
+        setNote("You have already signed this book.");
+      } else {
+        setNote(sent.error ?? "Could not save your signature");
       }
-      // The guestbook page knows it is yours, so you can move it there
-      writeOwned({ ...readOwned(), [data.entry.id]: data.token });
-      setSigned(true);
-      setSigning(false);
-      setStrokes([]);
-      setName("");
-      onSigned();
-    } catch (e) {
-      setError(
-        e instanceof Error ? e.message : "Could not save your signature"
-      );
+    } catch {
+      setNote("Could not save your signature");
     } finally {
       setSaving(false);
     }
   };
 
+  const vars: Vars = { "--accent": "var(--pink)" };
+  const hint = signing && !now?.strokes;
   return (
-    <aside
-      aria-labelledby="u26-room-card-title"
-      className="u26-card u26-room-card u26-room-guest"
-      ref={cardRef}
+    <div
+      aria-label="The guestbook"
+      className="u26-room-book"
+      ref={strip}
+      role="group"
       style={vars}
     >
-      <CardTop kicker="For visitors" onClose={onClose} tag="Guestbook" />
-      <CardHead
-        glyph={PEN}
-        thing="The guestbook"
-        title={signing ? "Sign the wall" : "Who came by"}
-      />
+      {note || hint ? (
+        <p className="u26-tag u26-tag--paper u26-room-book-note" role="status">
+          {note ?? "Sign on the line, with your mouse or your finger"}
+        </p>
+      ) : null}
       {signing ? (
-        <>
-          <SignaturePad onChange={setStrokes} />
+        <div className="u26-card u26-room-book-strip">
           <input
             aria-label="Your name (optional)"
-            className="u26-room-input"
+            className="u26-room-input u26-room-book-name"
             maxLength={40}
-            onChange={(e) => setName(e.target.value)}
+            onChange={(e) => {
+              setName(e.target.value);
+              handle.current?.book.name(e.target.value);
+            }}
             placeholder="Your name (optional)"
             value={name}
           />
-          {error ? <p className="u26-room-error">{error}</p> : null}
-          <div className="u26-room-card-foot">
+          <div className="u26-room-book-inks">
+            {COLORS.map((color) => (
+              <button
+                aria-label={INK[color].label}
+                aria-pressed={ink === color}
+                key={color}
+                onClick={() => {
+                  setInk(color);
+                  handle.current?.book.ink(color);
+                }}
+                style={{ "--dot": INK[color].export } as Vars}
+                type="button"
+              />
+            ))}
+          </div>
+          <button
+            className="u26-btn"
+            disabled={!now?.strokes}
+            onClick={() => handle.current?.book.undo()}
+            type="button"
+          >
+            Undo
+          </button>
+          <button
+            className="u26-btn u26-btn--accent"
+            disabled={!now?.strokes || saving}
+            onClick={submit}
+            type="button"
+          >
+            {saving ? "Signing..." : "Sign the book"}
+          </button>
+          <button
+            className="u26-btn"
+            onClick={() => pickUp(false)}
+            type="button"
+          >
+            Not now
+          </button>
+        </div>
+      ) : (
+        <div className="u26-card u26-room-book-strip">
+          <Round
+            disabled={!now?.canPrev}
+            glyph={BACK}
+            label="Turn back a page"
+            onClick={() => handle.current?.book.flip(-1)}
+          />
+          <p className="u26-room-book-where">
+            {now ? where(now) : "Opening the book..."}
+          </p>
+          <Round
+            disabled={!now?.canNext}
+            glyph={ON}
+            label="Turn the page"
+            onClick={() => handle.current?.book.flip(1)}
+          />
+          {now?.mine ? <span className="u26-tag">You signed</span> : null}
+          {now?.free && !now.mine ? (
             <button
               className="u26-btn u26-btn--accent"
-              disabled={!strokes.length || saving}
-              onClick={submit}
+              onClick={() => pickUp(true)}
               type="button"
             >
-              {saving ? "Adding..." : "Add to the wall"}
+              Sign the book
             </button>
-            <button
-              className="u26-btn"
-              onClick={() => setSigning(false)}
-              type="button"
-            >
-              Not now
-            </button>
-          </div>
-        </>
-      ) : (
-        <>
-          <p className="u26-room-body">
-            {signed
-              ? "Signed. You are on the guestbook wall now, with everyone else."
-              : "Leave your mark. It goes up on the guestbook wall with everyone else's."}
-          </p>
-          <Signatures recent={recent} />
-          <div className="u26-room-card-foot">
-            {mine || signed ? null : (
-              <button
-                className="u26-btn u26-btn--accent"
-                onClick={() => setSigning(true)}
-                type="button"
-              >
-                Sign it
-              </button>
-            )}
-            <a className="u26-btn" href="/guestbook">
-              The whole wall <span aria-hidden="true">→</span>
-            </a>
-          </div>
-        </>
+          ) : null}
+          <a className="u26-btn u26-room-book-wall" href="/guestbook">
+            The wall <span aria-hidden="true">→</span>
+          </a>
+          <Round glyph={CROSS} label="Put the book down" onClick={onClose} />
+        </div>
       )}
-    </aside>
+    </div>
   );
 }
 

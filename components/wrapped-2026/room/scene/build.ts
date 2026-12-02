@@ -187,6 +187,8 @@ export function buildRoom(
     holdCurtains,
     secrets,
     power,
+    /** The guestbook on its lectern */
+    book: k.refs.book,
     /** Things that move without being asked */
     idle: (time: number, dt: number) => {
       for (const fn of idles) {

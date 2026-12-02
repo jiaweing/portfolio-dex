@@ -55,6 +55,8 @@ export function createPointer(
   };
 
   let overFigure = false;
+  /** The mouse is over the open guestbook, which set the cursor itself */
+  let overBook = false;
   const setHover = (id: string | null) => {
     if (id === st.hovered) {
       return;
@@ -127,6 +129,16 @@ export function createPointer(
     if (st.liveOn) {
       return;
     }
+    // The open guestbook is in front of everything: nothing under it lights
+    if (c.book.hover(x, y)) {
+      overBook = true;
+      setHover(null);
+      return;
+    }
+    if (overBook) {
+      overBook = false;
+      canvas.style.cursor = st.hovered || overFigure ? "pointer" : "grab";
+    }
     const over = Boolean(figureAt(x, y, 10));
     if (over !== overFigure) {
       overFigure = over;
@@ -163,6 +175,10 @@ export function createPointer(
     if (st.liveOn) {
       return;
     }
+    // The open guestbook takes what lands on it: a page to turn, or the pen
+    if (c.book.down(e)) {
+      return;
+    }
     finger = e.pointerType !== "mouse";
     canvas.setPointerCapture(e.pointerId);
     pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
@@ -188,6 +204,9 @@ export function createPointer(
   };
 
   const onMove = (e: PointerEvent) => {
+    if (c.book.move(e)) {
+      return;
+    }
     const prev = pointers.get(e.pointerId);
     if (!prev) {
       if (e.pointerType === "mouse") {
@@ -248,10 +267,17 @@ export function createPointer(
     const actor = id ? byId.get(id) : undefined;
     if (actor) {
       press(actor);
+    } else if (c.book.isOpen()) {
+      // A press on nothing, past the edge of the open book, puts it down
+      select(null);
+      o.onPutBack?.();
     }
   };
 
   const onUp = (e: PointerEvent) => {
+    if (c.book.up(e)) {
+      return;
+    }
     const had = pointers.delete(e.pointerId);
     if (canvas.hasPointerCapture(e.pointerId)) {
       canvas.releasePointerCapture(e.pointerId);

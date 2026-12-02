@@ -88,6 +88,7 @@ export function createScreens(data: WrappedData, fonts: Fonts) {
   const dispose = () => {
     left.dispose();
     right.dispose();
+    guestBook.dispose();
     for (const value of [...Object.values(all), ...Object.values(all.skies)]) {
       if (typeof value === "object" && "tex" in value) {
         value.tex.dispose();
