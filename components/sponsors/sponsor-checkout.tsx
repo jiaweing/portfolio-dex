@@ -50,7 +50,7 @@ const SLOW_MS = 45_000;
 
 const mailto = `mailto:${SPONSOR_OFFER.contactEmail}`;
 
-/** "bar at the top of every page, under every blog post" */
+/** "bar at the top of every page, large card on the home page" */
 const placesLine = (tier: SponsorTier) =>
   TIER_OFFERS[tier].placements
     .map((place) => PLACEMENT_LABELS[place].toLowerCase())

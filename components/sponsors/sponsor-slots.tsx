@@ -1,10 +1,12 @@
 "use client";
 
+import { ArrowRight, ArrowUpRight } from "lucide-react";
 import Link from "next/link";
 import { useState } from "react";
 import { useSponsors } from "@/components/sponsors/sponsor-api";
 import { SponsorCard, SponsorLink } from "@/components/sponsors/sponsor-card";
-import type { Sponsor, SponsorList } from "@/lib/sponsor-config";
+import { Favicon } from "@/components/ui/Favicon";
+import { adHost, type Sponsor, type SponsorList } from "@/lib/sponsor-config";
 import {
   postWeight,
   SPONSOR_TIERS,
@@ -15,8 +17,8 @@ import {
 import { cn } from "@/lib/utils";
 
 /* Where the ads show, besides the header bar: the sponsors section right
-   under the intro on the home page (and on the sponsor page), and one sponsor under each
-   blog post. They are fetched in the browser, so an ad appears the moment
+   under the intro on the home page (and at the top of the sponsor page),
+   and one sponsor at the top of each blog post. They are fetched in the browser, so an ad appears the moment
    it is paid for, without a rebuild. Until the answer is in, and when
    sponsoring is switched off, the slots draw nothing. */
 
@@ -33,7 +35,7 @@ function OpenSlot({
   return (
     <Link
       className={cn(
-        "group flex items-center gap-3 rounded-2xl border border-border border-dashed p-4 text-left transition-colors hover:bg-muted/30",
+        "group flex items-center gap-3 rounded-2xl bg-muted/30 p-4 text-left transition-colors hover:bg-muted/50",
         className
       )}
       href="/sponsor"
@@ -71,9 +73,11 @@ function openLine(list: SponsorList) {
   return `${listed} spots open, from $${cheapest} a month.`;
 }
 
-/** One sponsor for a blog post, picked with odds by tier price, so a Header
-    sponsor shows under posts more often than a Blog one */
-function pickForPost(sponsors: Sponsor[], draw: number) {
+/** One sponsor for a blog post, picked with odds by tier price, so a Home
+    sponsor shows on posts more often than a Blog one. The Header sponsor
+    is left out: its bar is already on the page. */
+function pickForPost(all: Sponsor[], draw: number) {
+  const sponsors = all.filter((s) => tierHas(s.tier, "post"));
   const weights = sponsors.map((s) => postWeight(s.tier));
   let left = draw * weights.reduce((sum, w) => sum + w, 0);
   for (const [index, sponsor] of sponsors.entries()) {
@@ -85,9 +89,14 @@ function pickForPost(sponsors: Sponsor[], draw: number) {
   return sponsors.at(-1);
 }
 
-/** The slot under a blog post: one sponsor, a different one on each visit
-    when there are several, or the invitation while there is none */
-export function PostSponsor() {
+const STRIP =
+  "group flex min-h-11 items-center gap-2.5 rounded-xl bg-muted/30 px-3 py-2 text-left text-sm transition-colors hover:bg-muted/50";
+
+/** The sponsor line at the top of a blog post, under the title: one
+    sponsor, a different one on each visit when there are several, or the
+    invitation while there is none. Slim, so the post still starts on the
+    first screen. */
+export function PostSponsor({ className }: { className?: string }) {
   const { data } = useSponsors();
   // One draw per page view
   const [draw] = useState(() => Math.random());
@@ -95,26 +104,60 @@ export function PostSponsor() {
     return null;
   }
   const sponsor = pickForPost(data.sponsors, draw);
-  const invite = data.accepting && data.slots.post.open > 0;
-
+  if (!sponsor) {
+    return (
+      <aside
+        aria-label="Sponsor"
+        className={className}
+        data-sponsor-slot="post"
+      >
+        <Link className={STRIP} href="/sponsor?tier=post#book">
+          <span className="shrink-0 text-muted-foreground text-xs">
+            sponsor
+          </span>
+          <span className="min-w-0 flex-1 truncate">
+            <span className="font-medium text-foreground">Your brand here</span>
+            <span className="text-muted-foreground">
+              <span className="hidden sm:inline">
+                {" "}
+                at the top of every post
+              </span>
+              , {tierPrice("post")}
+            </span>
+          </span>
+          <ArrowRight
+            aria-hidden
+            className="h-3.5 w-3.5 shrink-0 text-muted-foreground transition-transform group-hover:translate-x-0.5 motion-reduce:transform-none"
+          />
+        </Link>
+      </aside>
+    );
+  }
+  const host = adHost(sponsor.url);
   return (
-    <aside aria-label="Sponsor" data-sponsor-slot="post">
-      <div className="mb-2 flex items-baseline justify-between gap-3 text-muted-foreground text-xs">
-        <span>{sponsor ? "sponsored by" : "sponsor"}</span>
-        {sponsor && invite ? (
-          <Link className="hover:text-foreground" href="/sponsor">
-            your ad here →
-          </Link>
-        ) : null}
-      </div>
-      {sponsor ? (
-        <SponsorCard placement="post" sponsor={sponsor} />
-      ) : (
-        <OpenSlot
-          line={`Your name, line and link under every post, ${tierPrice("post")}.`}
-          title="Sponsor this blog"
+    <aside aria-label="Sponsor" className={className} data-sponsor-slot="post">
+      <SponsorLink className={STRIP} placement="post" sponsor={sponsor}>
+        <span className="shrink-0 text-muted-foreground text-xs">
+          sponsored by
+        </span>
+        <Favicon
+          className="h-4 w-4 shrink-0"
+          fallback={sponsor.name.charAt(0)}
+          url={sponsor.url}
         />
-      )}
+        <span className="min-w-0 flex-1 truncate">
+          <span className="font-medium text-foreground">{sponsor.name}</span>
+          {/* Phones get the name alone, so nothing is cut mid word */}
+          <span className="hidden text-muted-foreground sm:inline">
+            {" "}
+            {sponsor.tagline || host}
+          </span>
+        </span>
+        <ArrowUpRight
+          aria-hidden
+          className="h-3.5 w-3.5 shrink-0 text-muted-foreground transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5 motion-reduce:transform-none"
+        />
+      </SponsorLink>
     </aside>
   );
 }

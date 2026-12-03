@@ -1,17 +1,19 @@
 "use client";
 
-import { ArrowUpRight } from "lucide-react";
+import { ArrowRight, ArrowUpRight } from "lucide-react";
+import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useRef, useState } from "react";
 import { useSponsors } from "@/components/sponsors/sponsor-api";
 import { SponsorLink } from "@/components/sponsors/sponsor-card";
 import { Favicon } from "@/components/ui/Favicon";
 import { type AdInput, adHost, type Sponsor } from "@/lib/sponsor-config";
+import { tierPrice } from "@/lib/sponsor-tiers";
 import { useSiteBar } from "@/lib/use-site-bar";
 import { cn } from "@/lib/utils";
 
 /* The Header tier: one slim bar across the top of every page, under the
-   site's announcement bar. It shows the Header sponsor and draws nothing
+   site's announcement bar. It shows the Header sponsor, or offers the spot
    while there is none. The Wrapped pages are full screen
    stories, so they carry no bar. */
 
@@ -81,18 +83,57 @@ function LiveBar({ sponsor }: { sponsor: Sponsor }) {
   );
 }
 
-/** The live bar, mounted once in the root layout. The tier has one spot;
-    should two payments ever land on it at once, both sponsors paid for the
-    bar, so they share it: each visit shows one of them. */
+const HEADER_BOOK = "/sponsor?tier=header#book";
+
+/** The bar while the Header spot is free: the invitation to take it, shown
+    where the ad would run */
+function OpenBar() {
+  const ref = useRef<HTMLElement>(null);
+  useSiteBar(ref);
+  return (
+    <aside
+      aria-label="Sponsor"
+      className="relative z-[101] bg-muted/40"
+      data-sponsor-slot="header-open"
+      ref={ref}
+    >
+      <Link className={cn(BAR, "hover:text-foreground")} href={HEADER_BOOK}>
+        <span className="shrink-0 text-muted-foreground">
+          this spot is open
+        </span>
+        <span className="shrink-0 font-medium text-foreground">
+          Your brand here
+        </span>
+        <span className="hidden text-muted-foreground sm:inline">
+          on every page, {tierPrice("header")}
+        </span>
+        <ArrowRight
+          aria-hidden
+          className="h-3.5 w-3.5 shrink-0 text-muted-foreground transition-transform group-hover:translate-x-0.5 motion-reduce:transform-none"
+        />
+      </Link>
+    </aside>
+  );
+}
+
+/** The bar, mounted once in the root layout. The tier has one spot; should
+    two payments ever land on it at once, both sponsors paid for the bar, so
+    they share it: each visit shows one of them. While the spot is free and
+    the site takes payments, the bar offers it instead. */
 export function HeaderSponsor() {
   const pathname = usePathname();
   const { data } = useSponsors();
   // One draw per visit
   const [draw] = useState(() => Math.random());
-  const paid = data?.sponsors.filter((s) => s.tier === "header") ?? [];
-  const sponsor = paid[Math.floor(draw * paid.length)];
-  if (!sponsor || pathname.startsWith("/2026")) {
+  if (!data || pathname.startsWith("/2026")) {
     return null;
   }
-  return <LiveBar sponsor={sponsor} />;
+  const paid = data.sponsors.filter((s) => s.tier === "header");
+  const sponsor = paid[Math.floor(draw * paid.length)];
+  if (sponsor) {
+    return <LiveBar sponsor={sponsor} />;
+  }
+  // The sponsor page is where the spot is bought, so it carries no offer
+  const open = data.accepting && data.slots.header.open > 0;
+  return open && pathname !== "/sponsor" ? <OpenBar /> : null;
 }

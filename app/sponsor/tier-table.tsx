@@ -12,7 +12,7 @@ import {
 
 /* The three tiers side by side: price, spots, which places each one shows
    in with the pageviews a month those pages get, and how often it shows
-   under a blog post. Each tier's "book" link opens the checkout form with
+   at the top of a blog post. Each tier's "book" link opens the checkout form with
    that tier picked. */
 
 const PLACEMENTS: Placement[] = ["header", "homeCard", "homeList", "post"];
@@ -42,8 +42,12 @@ function monthlyViews(placement: Placement, stats: SiteStats) {
   return yearly / 12;
 }
 
-/** "3.4x": how often a tier shows under a blog post next to a Blog sponsor */
+/** "1.7x": how often a tier shows at the top of a blog post next to a Blog
+    sponsor, or a dash for a tier that is not in that spot */
 function postOdds(tier: SponsorTier) {
+  if (!tierHas(tier, "post")) {
+    return "—";
+  }
   const times = postWeight(tier) / postWeight("post");
   return `${Number(times.toFixed(1))}x`;
 }
@@ -119,9 +123,10 @@ export function TierTable({ stats }: { stats: SiteStats }) {
           })}
           <tr className="bg-muted/30">
             <th className="px-3 py-2.5 text-left font-normal">
-              Odds for the spot under a post
+              Odds for the spot at the top of a post
               <span className="block text-xs">
-                Every sponsor shares that spot. Shown against a Blog sponsor.
+                Home and Blog sponsors share that spot. Shown against a Blog
+                sponsor.
               </span>
             </th>
             {SPONSOR_TIERS.map((tier) => (
