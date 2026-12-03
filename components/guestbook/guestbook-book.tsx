@@ -258,8 +258,11 @@ export function GuestbookBook() {
         </div>
       </div>
 
-      {/* Wider than the text column, so two pages open side by side read well */}
+      {/* Wider than the text column, so two pages open side by side read well.
+          Turning pages and moving signatures are drags, so the book's text
+          never gets selected, dragged or long-pressed into a menu. */}
       <div
+        className="select-none [-webkit-touch-callout:none] [&_*]:[-webkit-user-drag:none]"
         style={{
           width: "min(calc(100vw - 2rem), 60rem)",
           marginLeft: "calc(50% - min(50vw - 1rem, 30rem))",
