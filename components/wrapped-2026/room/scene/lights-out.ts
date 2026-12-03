@@ -8,13 +8,17 @@ import {
 } from "three";
 import { clamp, lerp } from "@/lib/math";
 import { isWash } from "./builders/wash";
-import { outsideSeen, type Power, unlit } from "./power";
+import { litOf, outsideSeen, type Power, unlit } from "./power";
 
 /* Lights off, for everything in the room that shines by itself. Screens,
    neon, LED strips, light bars and the little lights on the gear are all
    drawn lit by nothing, so the real lights going out leaves them glowing.
-   This finds every one of them once the room is built and turns each down
-   with the switch, by the kind of thing it is:
+   This finds every one of them once the room is built and turns each down,
+   by the kind of thing it is and what it answers to. A part of one of the
+   room's lights (its material marked `fixture`, as the ceiling strip and
+   the neons are) goes with that light alone. Screens, the light bars and
+   the LEDs on the gear go only with lights out, when every light is off.
+   Prints go with how lit the room is.
 
    - a lamp (the strips, the neon, the light bars, every LED) goes out, to a
      dark bulb at night and to unlit glass and plastic by day, grey either
@@ -54,7 +58,15 @@ interface Held {
   wroteOpacity: number;
   /** A lamp's rainbow picture, put aside while it is out */
   picture: Texture | null;
+  /** The room light it is part of, if any */
+  fixture: string | null;
 }
+
+/** Marks a material as part of one of the room's lights (power.ts), so it
+    goes on and off with that light alone */
+export const partOf = (mat: Material, fixture: string) => {
+  mat.userData.fixture = fixture;
+};
 
 /** Marks a node whose whole subtree is outside the room, so lights off
     leaves it alone */
@@ -128,6 +140,7 @@ export function lightsOut(
         baseOpacity: mat.opacity,
         wroteOpacity: mat.opacity,
         picture: null,
+        fixture: (mat.userData.fixture as string | undefined) ?? null,
       });
     }
     for (const child of node.children) {
@@ -162,42 +175,81 @@ export function lightsOut(
     }
   };
 
-  return () => {
-    const on = Math.max(power.lit, clamp(o.lift()));
-    if (on > 0.999 && settled) {
+  /** How far on a thing is: its own light's, the room's, or out of lights
+      out, with a secret's lift over all of them */
+  const levelOf = (h: Held, lift: number, room: number, awake: number) => {
+    if (h.fixture) {
+      return Math.max(litOf(power, h.fixture), lift);
+    }
+    return h.kind === "print" ? room : awake;
+  };
+
+  /** Out, a lamp is grey glass or plastic, as bright as the room lets it
+      be; on, its own colour */
+  const dimLamp = (h: Held, on: number) => {
+    picture(h, on < 0.5);
+    if (!h.mat.color.equals(h.wrote)) {
+      h.base.copy(h.mat.color);
+    }
+    grey.setScalar(off.lamp);
+    h.wrote.copy(settled ? h.base : grey.lerp(h.base, on));
+    h.mat.color.copy(h.wrote);
+  };
+
+  /** A wash is a see-through layer: it fades, it does not go grey */
+  const fade = (h: Held, f: number) => {
+    if (h.mat.opacity !== h.wroteOpacity) {
+      h.baseOpacity = h.mat.opacity;
+    }
+    h.wroteOpacity = h.baseOpacity * f;
+    h.mat.opacity = h.wroteOpacity;
+  };
+
+  /** A screen or a print: darker, in its own colours */
+  const darken = (h: Held, f: number) => {
+    if (!h.mat.color.equals(h.wrote)) {
+      h.base.copy(h.mat.color);
+    }
+    h.wrote.copy(h.base).multiplyScalar(f);
+    h.mat.color.copy(h.wrote);
+  };
+
+  /** Each thing turned down its own way, `on` of the way on */
+  const turnDown = (h: Held, on: number) => {
+    if (h.kind === "lamp") {
+      dimLamp(h, on);
       return;
     }
-    settled = on > 0.999;
+    const f = settled ? 1 : lerp(off[h.kind], 1, on);
+    if (h.kind === "wash" || h.kind === "spill") {
+      fade(h, f);
+    } else {
+      darken(h, f);
+    }
+  };
+
+  /** The least on anything is: all the way, and there is nothing to do */
+  const leastOn = (lift: number, room: number, awake: number) => {
+    let least = Math.min(room, awake);
+    for (const f of power.fixtures.values()) {
+      least = Math.min(least, Math.max(f.lit, lift));
+    }
+    return least;
+  };
+
+  return () => {
+    const lift = clamp(o.lift());
+    const room = Math.max(power.lit, lift);
+    const awake = Math.max(power.awake, lift);
+    const full = leastOn(lift, room, awake) > 0.999;
+    if (full && settled) {
+      return;
+    }
+    settled = full;
     off.lamp = unlit(power);
     off.print = lerp(PRINT_FLOOR, 1, outsideSeen(power));
     for (const h of held) {
-      if (h.kind === "lamp") {
-        // Out, a lamp is grey glass or plastic, as bright as the room lets
-        // it be; on, its own colour
-        picture(h, on < 0.5);
-        if (!h.mat.color.equals(h.wrote)) {
-          h.base.copy(h.mat.color);
-        }
-        grey.setScalar(off.lamp);
-        h.wrote.copy(settled ? h.base : grey.lerp(h.base, on));
-        h.mat.color.copy(h.wrote);
-        continue;
-      }
-      const f = settled ? 1 : lerp(off[h.kind], 1, on);
-      if (h.kind === "wash" || h.kind === "spill") {
-        // A wash is a see-through layer: it fades, it does not go grey
-        if (h.mat.opacity !== h.wroteOpacity) {
-          h.baseOpacity = h.mat.opacity;
-        }
-        h.wroteOpacity = h.baseOpacity * f;
-        h.mat.opacity = h.wroteOpacity;
-        continue;
-      }
-      if (!h.mat.color.equals(h.wrote)) {
-        h.base.copy(h.mat.color);
-      }
-      h.wrote.copy(h.base).multiplyScalar(f);
-      h.mat.color.copy(h.wrote);
+      turnDown(h, levelOf(h, lift, room, awake));
     }
   };
 }

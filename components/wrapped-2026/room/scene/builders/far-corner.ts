@@ -4,6 +4,7 @@ import { arc } from "../motion";
 import { elephant, nibble } from "../plushies";
 import { buildWoods } from "../secrets/woods";
 import { C, CHEST, type Kit, TURN, W } from "./base";
+import { neonPress } from "./fixtures";
 import { envelope, fan, switchedFan } from "./props";
 import { swinger, toy } from "./toys";
 import { group, part, picture, turned } from "./util";
@@ -51,8 +52,8 @@ export function buildWardrobe(k: Kit) {
       "wardrobeOpen"
     ),
   });
-  // On top: the neon and two more toys. The neon flickers as it catches
-  // when pressed.
+  // On top: the neon and two more toys. A press turns the neon off, or on
+  // again with a flicker as it catches.
   const sign = turned(root, [W - 0.56, 2.245, z0 + 0.5], -TURN);
   const dream = picture(
     sign,
@@ -70,10 +71,7 @@ export function buildWardrobe(k: Kit) {
     top: 0.2,
     zoom: 2.4,
     dur: 0.9,
-    cue: "dreamNeon",
-    react: (p, t) => {
-      dream.visible = p >= 1 || Math.sin(t * 38) > -0.2;
-    },
+    ...neonPress(k, "dream", dream, "dreamNeon", 0.07),
   });
   toy(
     k,

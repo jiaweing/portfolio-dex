@@ -1,20 +1,18 @@
 import { easeInOutCubic, easeOutCubic, lerp } from "@/lib/math";
-import { C, D, DOOR_X, type Kit, TURN } from "../builders/base";
+import { C, D, DOOR_X, type Kit, T, TURN } from "../builders/base";
 import { swinger } from "../builders/toys";
 import { group, part } from "../builders/util";
 import { box, cyl, oklch, type V3 } from "../kit";
-import { arc } from "../motion";
-import { pressFor, streak } from "./hub";
+import { streak } from "./hub";
 
 /* Knock knock. Knock three times on either desk and somebody knocks back
-   from the other side of the door. It opens, a pizza box comes sliding in
-   across the floor, and it shuts again. The box stays: press it and the lid
-   comes up. */
+   on the frame of the open doorway, and a pizza box comes sliding in across
+   the floor from beyond it. The box stays: press it and the lid comes up. */
 
-/** Where the box comes to rest, and where it starts: in the dark of the
-    doorway, behind the door */
+/** Where the box comes to rest, and where it starts: out past the doorway,
+    beyond the wall */
 const REST: V3 = [DOOR_X + 0.5, 0, D - 0.72];
-const START: V3 = [DOOR_X + 0.06, 0, D + 0.1];
+const START: V3 = [DOOR_X + 0.06, 0, D + T - 0.03];
 const AWAY = 60;
 
 const card = oklch(0.8, 0.07, 72);
@@ -23,10 +21,8 @@ const cheese = oklch(0.88, 0.14, 92);
 
 /** When the three knocks come back, in seconds from the visitor's third */
 const BACK = [1.15, 1.37, 1.59];
-const OPENS = 2.2;
-const SLIDES = 2.75;
-const SHUTS = 4.4;
-const LENGTH = 5.3;
+const SLIDES = 2.4;
+const LENGTH = 4.6;
 
 export function buildKnock(k: Kit) {
   const hub = k.secrets;
@@ -87,7 +83,6 @@ export function buildKnock(k: Kit) {
   };
   let placed = false;
   let at = -1;
-  let mine = false;
   let step = 0;
 
   streak(hub, ["desk", "desk2"], 3, 2.2, () => {
@@ -106,30 +101,10 @@ export function buildKnock(k: Kit) {
     hub.tell.look([DOOR_X + 0.3, 0.6, D - 0.5], 150, 2.5);
   });
 
-  const door = () => k.refs.door;
-  const isShut = () => (door()?.rotation.y ?? 0) < 0.2;
-
   /** The things that happen once each, in order, as their moments come */
   const beats: [number, () => void][] = [
     [BACK[0], () => hub.tell.cue("knockBack")],
-    [
-      OPENS,
-      () => {
-        mine = isShut();
-        if (mine) {
-          pressFor(k, "door");
-        }
-      },
-    ],
-    [
-      SHUTS,
-      () => {
-        if (mine && !isShut()) {
-          pressFor(k, "door");
-        }
-        hub.found("knock");
-      },
-    ],
+    [SLIDES + 1.2, () => hub.found("knock")],
   ];
 
   k.idles.push((time) => {
@@ -145,12 +120,6 @@ export function buildKnock(k: Kit) {
     while (step < beats.length && t >= beats[step][0]) {
       beats[step][1]();
       step += 1;
-    }
-    // The door jumps in its frame at each knock
-    const leaf = door();
-    if (leaf && t < OPENS && isShut()) {
-      const jolt = BACK.reduce((n, b) => n + arc(part(t, b, b + 0.14)), 0);
-      leaf.rotation.y = 0.035 * jolt;
     }
     if (t >= SLIDES) {
       const q = easeOutCubic(part(t, SLIDES, SLIDES + 1.1));

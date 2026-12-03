@@ -8,7 +8,7 @@ import { lerp } from "@/lib/math";
 import type { SkyPhase } from "../../season";
 import { oklch } from "../kit";
 import { approach } from "../motion";
-import type { Power } from "../power";
+import { litOf, type Power } from "../power";
 import type { WindowLight } from "./window-light";
 
 /** The sky light and the sun, in colour and strength */
@@ -47,14 +47,16 @@ const SLIVER = 0.22;
 const FLICK = 9;
 const DRAW = 3.4;
 
-/* The light switch, laid over the light the theme sets (light.ts). On,
-   nothing changes. Off, every lamp in the room goes out, and all that is
-   left comes in through the window, by the visitor's own clock: a bright
-   patch of daylight on the desk and the floor by day, with the far corners
-   gone dim; a cool, faint patch of moonlight at night, with the rest of the
-   room near dark. Shut curtains cut that down to a sliver. How far off the
-   lights are and how much comes in from outside go back on `power`, for the
-   things in the room that shine by themselves (lights-out.ts). */
+/* The room's lights, laid over the light the theme sets (light.ts). All
+   on, nothing changes. Each light that goes off takes its share of the
+   room's light with it, the ceiling strip most of all, and what comes in
+   through the window takes over, by the visitor's own clock: a bright patch
+   of daylight on the desk and the floor by day, with the far corners gone
+   dim; a cool, faint patch of moonlight at night, with the rest of the room
+   near dark. Shut curtains cut that down to a sliver. How far on each light
+   is, how much the room is lit, how far out of lights out it is and how
+   much comes in from outside go back on `power`, for the things in the room
+   that shine by themselves (lights-out.ts). */
 export function switchedLight(
   lights: {
     hemi: HemisphereLight;
@@ -120,7 +122,7 @@ export function switchedLight(
       seen: 0.12,
     },
   };
-  let lit = power.on ? 1 : 0;
+  let awake = power.on ? 1 : 0;
   let open = power.open ? 1 : SLIVER;
   let at = -1;
 
@@ -128,13 +130,25 @@ export function switchedLight(
     // With motion turned off the room passes no time, and this just jumps
     const dt = at < 0 ? 0 : Math.max(0, time - at);
     at = time;
-    lit = approach(lit, power.on ? 1 : 0, dt, FLICK);
+    let lit = 0;
+    let shares = 0;
+    for (const f of power.fixtures.values()) {
+      f.lit = approach(f.lit, f.on ? 1 : 0, dt, FLICK);
+      lit += f.share * f.lit;
+      shares += f.share;
+    }
+    awake = approach(awake, power.on ? 1 : 0, dt, FLICK);
+    // No lights of its own yet: the room follows lights out alone
+    lit = shares > 0 ? lit / shares : awake;
     open = approach(open, power.open ? 1 : SLIVER, dt, DRAW);
     const out = dark[sky];
     power.lit = lit;
+    power.awake = awake;
     power.outside = out.seen * open;
-    strip.intensity *= lit;
-    desk.intensity *= lit;
+    // The lamp over the room is the ceiling strip's; the one over the desk
+    // is the light bars', which go only with lights out
+    strip.intensity *= litOf(power, "ceiling");
+    desk.intensity *= awake;
     const off = 1 - lit;
     // Shut, the curtains themselves throw the shadow; this takes the rest
     const inside = lerp(0.45, 1, (open - SLIVER) / (1 - SLIVER));
