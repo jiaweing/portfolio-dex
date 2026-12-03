@@ -1,0 +1,92 @@
+/* The home page's Ventures and At a glance step out of the reading column
+   on a wide screen, to about the width of the photos above them. 12rem a
+   side keeps them clear of the wheel nav; they stop growing at 70rem. */
+@media (min-width: 1024px) {
+  .home-wide {
+    --home-wide: clamp(100%, 100vw - 24rem, 70rem);
+    width: var(--home-wide);
+    margin-inline: calc((100% - var(--home-wide)) / 2);
+  }
+}
+
+/* A glance tile on the year's gradient: four times the tile's width and
+   drifting slowly, so only a couple of inks show at once */
+.glance-tile[data-tone="year"] {
+  background-image:
+    radial-gradient(
+      120% 95% at 50% 12%,
+      rgba(255, 255, 255, 0.32) 0%,
+      rgba(255, 255, 255, 0.08) 40%,
+      rgba(255, 255, 255, 0) 58%
+    ),
+    linear-gradient(
+      90deg in oklch,
+      oklch(0.831 0.139 72) 0%,
+      oklch(0.699 0.226 351.9) 14%,
+      oklch(0.674 0.289 320.6) 29%,
+      oklch(0.649 0.189 276) 43%,
+      oklch(0.878 0.138 202.9) 57%,
+      oklch(0.896 0.184 152.9) 71%,
+      oklch(0.938 0.2 122.8) 86%,
+      oklch(0.831 0.139 72) 100%
+    );
+  background-size:
+    100% 100%,
+    400% 100%;
+  color: oklch(0.2 0.02 62);
+  animation: glance-drift 40s linear infinite;
+}
+
+/* The year's tile is the biggest on the wide grid, so its number is too */
+@media (min-width: 1280px) {
+  .glance-tile[data-tone="year"] .glance-loud {
+    font-size: 6.5rem;
+  }
+}
+
+/* A glance tile in solid ink, the page's own colours swapped */
+.glance-tile[data-tone="ink"] {
+  background: var(--foreground);
+  color: var(--background);
+}
+
+/* On a coloured tile the words take the tile's own ink */
+.glance-tile[data-tone] .glance-loud {
+  color: inherit;
+}
+
+.glance-tile[data-tone] .glance-quiet {
+  color: inherit;
+  opacity: 0.78;
+}
+
+/* Ink swaps the page's colours, so its icons swap them too */
+.glance-tile[data-tone="ink"] .glance-icon {
+  filter: invert(1);
+}
+
+.glance-tile[data-tone] {
+  transition: translate 0.25s ease;
+}
+
+.glance-tile[data-tone]:hover {
+  translate: 0 -3px;
+}
+
+@keyframes glance-drift {
+  to {
+    background-position:
+      0 0,
+      133.333% 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .glance-tile[data-tone="year"] {
+    animation: none;
+  }
+
+  .glance-tile[data-tone]:hover {
+    translate: none;
+  }
+}

@@ -63,7 +63,7 @@ export function VentureCard({
             draggable={false}
             fill
             priority={isEager}
-            sizes="(min-width: 640px) 200px, 45vw"
+            sizes="(min-width: 1280px) 300px, (min-width: 640px) 200px, 45vw"
             src={shot}
           />
         </div>
