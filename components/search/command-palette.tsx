@@ -23,9 +23,9 @@ import {
   Sun,
   SwatchBook,
 } from "lucide-react";
-import { useRouter } from "next/navigation";
 import { useTheme } from "next-themes";
 import { type ReactNode, useCallback, useEffect, useState } from "react";
+import { useSweepPush } from "@/components/page-transition/use-sweep-push";
 import { ScrollFadeEffect } from "@/components/scroll-fade-effect";
 import {
   CommandDialog,
@@ -223,7 +223,7 @@ function searchFilter(value: string, search: string): number {
 }
 
 export function CommandPalette({ open, onOpenChange }: CommandPaletteProps) {
-  const router = useRouter();
+  const push = useSweepPush();
   const { setTheme } = useTheme();
   const [, setSiteStyle] = useSiteStyle();
   const [isMobile, setIsMobile] = useState(false);
@@ -235,9 +235,9 @@ export function CommandPalette({ open, onOpenChange }: CommandPaletteProps) {
   const navigate = useCallback(
     (href: string) => {
       onOpenChange(false);
-      router.push(href as any);
+      push(href);
     },
-    [onOpenChange, router]
+    [onOpenChange, push]
   );
 
   const openExternal = useCallback(

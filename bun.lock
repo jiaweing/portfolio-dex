@@ -49,6 +49,7 @@
         "framer-motion": "^12.35.1",
         "fumadocs-core": "^16.15.18",
         "fumadocs-mdx": "14",
+        "glimm": "^0.4.2",
         "hugeicons-react": "^0.3.0",
         "input-otp": "^1.4.2",
         "lenis": "^1.3.23",
@@ -1538,6 +1539,8 @@
     "get-uri": ["get-uri@6.0.5", "", { "dependencies": { "basic-ftp": "^5.0.2", "data-uri-to-buffer": "^6.0.2", "debug": "^4.3.4" } }, "sha512-b1O07XYq8eRuVzBNgJLstU6FYc1tS6wnMtF1I1D9lE8LxZSOGZ7LhxN54yPP6mGw5f2CkXY2BQUL9Fx41qvcIg=="],
 
     "github-slugger": ["github-slugger@2.0.0", "", {}, "sha512-IaOQ9puYtjrkq7Y0Ygl9KDZnrf/aiUJYUpVf89y8kyaxbRG7Y1SrX/jaumrv81vc61+kiMempujsM3Yw7w5qcw=="],
+
+    "glimm": ["glimm@0.4.2", "", { "peerDependencies": { "next": ">=14", "react": ">=18", "react-dom": ">=18" }, "optionalPeers": ["next", "react", "react-dom"] }, "sha512-G4/RwaFMkujp9d2VIrxx0CGugJ9EG52NVtHelXIZz1cGx3UnX4Hj9dO/qWoUWfiKOWldT8hzRzx5QhxHh8gtxw=="],
 
     "glob": ["glob@13.0.0", "", { "dependencies": { "minimatch": "^10.1.1", "minipass": "^7.1.2", "path-scurry": "^2.0.0" } }, "sha512-tvZgpqk6fz4BaNZ66ZsRaZnbHvP/jG3uKJvAZOwEVUL4RTA5nJeeLYfyN9/VA8NX/V3IBG+hkeuGpKjvELkVhA=="],
 
