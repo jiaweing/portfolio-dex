@@ -197,6 +197,12 @@
     justify-self: start;
     transform: rotate(-1.5deg);
   }
+
+  /* Stacked, the title runs the full width and its stamp climbs toward
+     the buttons in the top corner, so the title sits a little lower */
+  .pp-title-row {
+    margin-top: 0.3em;
+  }
 }
 
 /* Small phones: the boarding pass is wider than the screen, so the whole
