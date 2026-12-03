@@ -42,19 +42,49 @@ function AccentDot({ className }: { className?: string }) {
   );
 }
 
+function Count({ children }: { children: string }) {
+  return (
+    <span className="font-semibold text-foreground tabular-nums">
+      {children}
+    </span>
+  );
+}
+
 export function SiteStatsChip({ stats }: { stats: SiteStats }) {
   const [open, setOpen] = useState(false);
-  const tiles = [
-    { value: shortCount(stats.visitors), label: "visitors" },
-    { value: shortCount(stats.visits), label: "visits" },
-    { value: shortCount(stats.pageviews), label: "pageviews" },
-    { value: `${stats.visitSeconds}s`, label: "average visit" },
-  ];
+  const year = shortCount(stats.visitors);
+  // A live read that came back empty for the month shows the year alone
+  const month = stats.last30.visitors > 0;
+  const month30 = shortCount(stats.last30.visitors);
+  const groups = [
+    {
+      title: "last 30 days",
+      tiles: month
+        ? [
+            { value: month30, label: "visitors" },
+            { value: shortCount(stats.last30.pageviews), label: "pageviews" },
+          ]
+        : [],
+    },
+    {
+      title: "last 12 months",
+      tiles: [
+        { value: year, label: "visitors" },
+        { value: shortCount(stats.visits), label: "visits" },
+        { value: shortCount(stats.pageviews), label: "pageviews" },
+        { value: `${stats.visitSeconds}s`, label: "average visit" },
+      ],
+    },
+  ].filter((group) => group.tiles.length > 0);
 
   return (
     <Popover onOpenChange={setOpen} open={open}>
       <PopoverTrigger
-        aria-label={`${shortCount(stats.visitors)} visitors in the last 12 months. Show site stats`}
+        aria-label={
+          month
+            ? `${month30} visitors in the last 30 days, ${year} in the last 12 months. Show site stats`
+            : `${year} visitors in the last 12 months. Show site stats`
+        }
         className={cn(
           "group inline-flex items-center gap-2 rounded-full bg-muted/70 py-1.5 pr-2.5 pl-3 text-muted-foreground text-sm leading-none transition-colors hover:bg-muted hover:text-foreground",
           open && "bg-muted text-foreground"
@@ -62,12 +92,24 @@ export function SiteStatsChip({ stats }: { stats: SiteStats }) {
         data-site-chrome="stats-chip"
       >
         <AccentDot className="size-2" />
-        <span>
-          <span className="font-semibold text-foreground tabular-nums">
-            {shortCount(stats.visitors)}
-          </span>{" "}
-          visitors this past year
-        </span>
+        {month ? (
+          <span className="flex items-center gap-2">
+            <span>
+              <Count>{month30}</Count> visitors in 30 days
+            </span>
+            <span
+              aria-hidden
+              className="size-1 shrink-0 rounded-full bg-muted-foreground/50"
+            />
+            <span>
+              <Count>{year}</Count> this year
+            </span>
+          </span>
+        ) : (
+          <span>
+            <Count>{year}</Count> visitors this past year
+          </span>
+        )}
         <ChevronDown
           aria-hidden
           className={cn(
@@ -84,23 +126,32 @@ export function SiteStatsChip({ stats }: { stats: SiteStats }) {
       >
         <div className="flex items-baseline justify-between gap-3 px-2.5 pt-2 pb-2.5">
           <p className="font-medium text-sm">this site</p>
-          <p className="text-muted-foreground text-xs">{stats.label}</p>
+          <p className="text-muted-foreground text-xs">as of {stats.asOf}</p>
         </div>
 
-        <dl className="grid grid-cols-2 gap-1.5">
-          {tiles.map((tile) => (
-            <div
-              className="rounded-2xl bg-muted/60 px-3 py-2.5"
-              data-site-chrome="stats-tile"
-              key={tile.label}
-            >
-              <dt className="text-muted-foreground text-xs">{tile.label}</dt>
-              <dd className="mt-1 font-semibold text-foreground text-xl tabular-nums leading-none">
-                {tile.value}
-              </dd>
-            </div>
-          ))}
-        </dl>
+        {groups.map((group) => (
+          <section className="mt-2.5 first-of-type:mt-0" key={group.title}>
+            <h3 className="px-2.5 pb-1.5 font-normal text-muted-foreground text-xs">
+              {group.title}
+            </h3>
+            <dl className="grid grid-cols-2 gap-1.5">
+              {group.tiles.map((tile) => (
+                <div
+                  className="rounded-2xl bg-muted/60 px-3 py-2.5"
+                  data-site-chrome="stats-tile"
+                  key={tile.label}
+                >
+                  <dt className="text-muted-foreground text-xs">
+                    {tile.label}
+                  </dt>
+                  <dd className="mt-1 font-semibold text-foreground text-xl tabular-nums leading-none">
+                    {tile.value}
+                  </dd>
+                </div>
+              ))}
+            </dl>
+          </section>
+        ))}
 
         <ul className="space-y-2 px-2.5 pt-3 pb-2 text-muted-foreground text-sm leading-snug">
           {stats.peak.visitors > 0 && (
