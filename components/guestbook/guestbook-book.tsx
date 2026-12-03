@@ -40,7 +40,8 @@ import { type Owned, readOwned, writeOwned } from "./owned";
 /** The line under the heading, for where the visitor is in signing */
 function hint({ signed, placing }: { signed: boolean; placing: boolean }) {
   if (signed) {
-    return "You've signed. Drag yours to move it, or remove it to sign again.";
+    // Short enough for one line on a phone, so the book never jumps
+    return "You've signed. Drag yours to move it.";
   }
   return placing
     ? "Tap any spot on any page to sign there."
