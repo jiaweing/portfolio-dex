@@ -1,0 +1,26 @@
+/* jiaweing.com colours. The site uses the oklch values; the hex values are
+   the nearest sRGB colours, for tools that do not read oklch. */
+:root {
+  --jw-paper: oklch(0.955 0.032 88); /* #F9EFD8 */
+  --jw-ink: oklch(0.2 0.02 62); /* #1D140D */
+  --jw-amber: oklch(0.831 0.139 72); /* #FFB857 */
+  --jw-pink: oklch(0.699 0.226 351.9); /* #FF50AD */
+  --jw-magenta: oklch(0.674 0.289 320.6); /* #E036FF */
+  --jw-indigo: oklch(0.649 0.189 276); /* #737EFF */
+  --jw-cyan: oklch(0.878 0.138 202.9); /* #3EF1FF */
+  --jw-green: oklch(0.896 0.184 152.9); /* #69FFA0 */
+  --jw-lime: oklch(0.938 0.2 122.8); /* #D2FF51 */
+  /* The 2026 gradient. Keep it wide: on a small shape set background-size to
+     about 400% so only a couple of colours show at once. */
+  --jw-foil: linear-gradient(
+    90deg in oklch,
+    var(--jw-amber) 0%,
+    var(--jw-pink) 14%,
+    var(--jw-magenta) 29%,
+    var(--jw-indigo) 43%,
+    var(--jw-cyan) 57%,
+    var(--jw-green) 71%,
+    var(--jw-lime) 86%,
+    var(--jw-amber) 100%
+  );
+}

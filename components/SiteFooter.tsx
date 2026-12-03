@@ -158,6 +158,12 @@ export function SiteFooter({
             >
               Sponsor
             </Link>
+            <Link
+              className="whitespace-nowrap text-muted-foreground text-xs transition-colors hover:text-foreground"
+              href="/brand"
+            >
+              Brand kit
+            </Link>
             <EffectPicker />
             <p className="text-muted-foreground text-xs">
               Designed &amp; built with{" "}

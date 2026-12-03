@@ -1,0 +1,425 @@
+/* The brand kit page (/brand). The kit shows the Wrapped print whichever
+   site style is on, so its samples carry their own copy of the palette and
+   faces; the page around them (text, tiles, buttons) follows the tokens. */
+
+.bk {
+  --bk-paper: oklch(0.955 0.032 88);
+  --bk-paper-2: oklch(0.985 0.016 90);
+  --bk-ink: oklch(0.2 0.02 62);
+  --bk-amber: oklch(0.831 0.139 72);
+  --bk-pink: oklch(0.699 0.226 351.9);
+  --bk-magenta: oklch(0.674 0.289 320.6);
+  --bk-indigo: oklch(0.649 0.189 276);
+  --bk-cyan: oklch(0.878 0.138 202.9);
+  --bk-green: oklch(0.896 0.184 152.9);
+  --bk-lime: oklch(0.938 0.2 122.8);
+  --bk-foil: linear-gradient(
+    90deg in oklch,
+    var(--bk-amber) 0%,
+    var(--bk-pink) 14%,
+    var(--bk-magenta) 29%,
+    var(--bk-indigo) 43%,
+    var(--bk-cyan) 57%,
+    var(--bk-green) 71%,
+    var(--bk-lime) 86%,
+    var(--bk-amber) 100%
+  );
+  --bk-glow: radial-gradient(
+    120% 95% at 50% 12%,
+    rgba(255, 255, 255, 0.32) 0%,
+    rgba(255, 255, 255, 0.08) 40%,
+    rgba(255, 255, 255, 0) 58%
+  );
+  --bk-dots: radial-gradient(
+    color-mix(in oklch, var(--bk-ink) 16%, transparent) 1px,
+    transparent 1.3px
+  );
+  --bk-display: var(--font-u26-display), "Arial Black", sans-serif;
+  --bk-body: var(--font-u26-body), ui-sans-serif, system-ui, sans-serif;
+  --bk-hand: var(--font-u26-hand), "Comic Sans MS", cursive;
+  /* The hard shadow under printed things: ink by day, pink by night */
+  --bk-shade: var(--shade, var(--bk-ink));
+}
+
+.bk-display {
+  font-family: var(--bk-display);
+  font-weight: 400;
+  text-transform: uppercase;
+  letter-spacing: 0.005em;
+}
+
+.bk-hand {
+  font-family: var(--bk-hand);
+}
+
+/* The 2026 gradient, always wide and drifting, so only a few of its inks
+   show at once */
+.bk-foil {
+  background-image: var(--bk-glow), var(--bk-foil);
+  background-size:
+    100% 100%,
+    300% 100%;
+  animation: bk-drift 70s linear infinite;
+}
+
+@keyframes bk-drift {
+  to {
+    background-position:
+      0 0,
+      150% 0;
+  }
+}
+
+/* ---- Hero --------------------------------------------------------------- */
+
+.bk-hero {
+  position: relative;
+  display: grid;
+  gap: 2rem;
+  overflow: hidden;
+  padding: 1.75rem;
+  border: 3px solid var(--bk-ink);
+  border-radius: 2rem;
+  color: var(--bk-ink);
+  box-shadow: 8px 8px 0 var(--bk-shade);
+  transition: background-color 0.35s ease;
+}
+
+.bk-hero::before {
+  position: absolute;
+  inset: 0;
+  background-image: var(--bk-dots);
+  background-size: 16px 16px;
+  content: "";
+  pointer-events: none;
+}
+
+.bk-hero > * {
+  position: relative;
+}
+
+.bk-hero[data-look="lime"] {
+  background-color: var(--bk-lime);
+}
+.bk-hero[data-look="pink"] {
+  background-color: var(--bk-pink);
+}
+.bk-hero[data-look="cyan"] {
+  background-color: var(--bk-cyan);
+}
+.bk-hero[data-look="paper"] {
+  background-color: var(--bk-paper);
+}
+.bk-hero[data-look="ink"] {
+  --bk-dots: radial-gradient(
+    color-mix(in oklch, var(--bk-paper) 14%, transparent) 1px,
+    transparent 1.3px
+  );
+  background-color: var(--bk-ink);
+  color: var(--bk-paper);
+}
+
+.bk-hero-title {
+  font-family: var(--bk-display);
+  font-size: clamp(3.4rem, 15vw, 7.5rem);
+  font-weight: 400;
+  line-height: 0.86;
+  text-transform: uppercase;
+  letter-spacing: -0.01em;
+}
+
+.bk-cta {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.7rem 1.15rem;
+  border: 3px solid var(--bk-ink);
+  border-radius: 999px;
+  background: var(--bk-ink);
+  color: var(--bk-paper);
+  font-weight: 700;
+  box-shadow: 4px 4px 0 var(--bk-paper);
+  transition:
+    transform 0.15s ease,
+    box-shadow 0.15s ease;
+}
+
+.bk-cta:hover {
+  transform: translate(-2px, -2px);
+  box-shadow: 6px 6px 0 var(--bk-paper);
+}
+
+.bk-cta:active {
+  transform: translate(3px, 3px);
+  box-shadow: 1px 1px 0 var(--bk-paper);
+}
+
+.bk-hero[data-look="paper"] .bk-cta {
+  box-shadow: 4px 4px 0 var(--bk-pink);
+}
+.bk-hero[data-look="paper"] .bk-cta:hover {
+  box-shadow: 6px 6px 0 var(--bk-pink);
+}
+.bk-hero[data-look="ink"] .bk-cta {
+  border-color: var(--bk-paper);
+  background: var(--bk-paper);
+  color: var(--bk-ink);
+  box-shadow: 4px 4px 0 var(--bk-pink);
+}
+.bk-hero[data-look="ink"] .bk-cta:hover {
+  box-shadow: 6px 6px 0 var(--bk-pink);
+}
+
+.bk-look {
+  width: 1.9rem;
+  height: 1.9rem;
+  border: 3px solid var(--bk-ink);
+  border-radius: 999px;
+  transition: transform 0.15s ease;
+}
+
+.bk-look:hover {
+  transform: scale(1.12);
+}
+
+.bk-look[aria-pressed="true"] {
+  box-shadow:
+    0 0 0 3px var(--bk-paper),
+    0 0 0 6px var(--bk-ink);
+}
+
+.bk-look[data-look="foil"] {
+  background-image: var(--bk-foil);
+  background-size: 400% 100%;
+  animation: bk-look-drift 24s linear infinite;
+}
+
+@keyframes bk-look-drift {
+  to {
+    background-position: 133.333% 0;
+  }
+}
+
+.bk-look[data-look="lime"] {
+  background: var(--bk-lime);
+}
+.bk-look[data-look="pink"] {
+  background: var(--bk-pink);
+}
+.bk-look[data-look="cyan"] {
+  background: var(--bk-cyan);
+}
+.bk-look[data-look="paper"] {
+  background: var(--bk-paper);
+}
+.bk-look[data-look="ink"] {
+  background: var(--bk-ink);
+}
+.bk-hero[data-look="ink"] .bk-look {
+  border-color: var(--bk-paper);
+}
+.bk-hero[data-look="ink"] .bk-look[aria-pressed="true"] {
+  box-shadow:
+    0 0 0 3px var(--bk-ink),
+    0 0 0 6px var(--bk-paper);
+}
+
+/* The collage: a photo print, the sticker and a round avatar */
+.bk-art {
+  position: relative;
+  width: min(100%, 23rem);
+  aspect-ratio: 1 / 1.02;
+  margin-inline: auto;
+}
+
+.bk-print {
+  position: absolute;
+  top: 2%;
+  right: 6%;
+  width: 72%;
+  padding: 0.55rem 0.55rem 2.3rem;
+  border: 3px solid var(--bk-ink);
+  border-radius: 0.5rem;
+  background: var(--bk-paper-2);
+  color: var(--bk-ink);
+  box-shadow: 7px 7px 0 var(--bk-ink);
+  rotate: 4deg;
+  transition: rotate 0.4s cubic-bezier(0.3, 1.4, 0.5, 1);
+}
+
+.bk-print-note {
+  position: absolute;
+  right: 0;
+  bottom: 0.3rem;
+  left: 0;
+  text-align: center;
+  font-family: var(--bk-hand);
+  font-size: 1.2rem;
+  line-height: 1.6rem;
+}
+
+.bk-art-sticker {
+  position: absolute;
+  bottom: 6%;
+  left: 0;
+  width: 78%;
+  rotate: -7deg;
+  transition: rotate 0.4s cubic-bezier(0.3, 1.4, 0.5, 1);
+}
+
+.bk-art-avatar {
+  position: absolute;
+  top: 0;
+  left: 2%;
+  width: 27%;
+  border: 3px solid var(--bk-ink);
+  border-radius: 999px;
+  box-shadow: 5px 5px 0 var(--bk-ink);
+  rotate: -9deg;
+  transition: rotate 0.4s cubic-bezier(0.3, 1.4, 0.5, 1);
+}
+
+.bk-art:hover .bk-print {
+  rotate: 1deg;
+}
+.bk-art:hover .bk-art-sticker {
+  rotate: -3deg;
+}
+.bk-art:hover .bk-art-avatar {
+  rotate: 6deg;
+}
+
+.bk-star {
+  position: absolute;
+  stroke: var(--bk-ink);
+  stroke-width: 6;
+  stroke-linejoin: round;
+  animation: bk-twinkle 5s ease-in-out infinite;
+}
+
+@keyframes bk-twinkle {
+  50% {
+    scale: 0.82;
+    rotate: 14deg;
+  }
+}
+
+.bk-hero[data-look="ink"] :is(.bk-print, .bk-art-avatar) {
+  border-color: var(--bk-paper);
+  box-shadow: 7px 7px 0 var(--bk-pink);
+}
+
+/* ---- Tiles and samples -------------------------------------------------- */
+
+.bk-sample {
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  border-radius: 1.1rem;
+}
+
+.bk-sample[data-on="paper"] {
+  background-color: var(--bk-paper);
+  background-image: var(--bk-dots);
+  background-size: 16px 16px;
+  color: var(--bk-ink);
+}
+
+.bk-sample[data-on="ink"] {
+  --bk-dots: radial-gradient(
+    color-mix(in oklch, var(--bk-paper) 12%, transparent) 1px,
+    transparent 1.3px
+  );
+  background-color: var(--bk-ink);
+  background-image: var(--bk-dots);
+  background-size: 16px 16px;
+  color: var(--bk-paper);
+}
+
+/* A wordmark drawn from the kit's own SVG, in any fill */
+.bk-mask {
+  width: 78%;
+  aspect-ratio: 1508 / 151;
+  -webkit-mask:
+    url("/brand/kit/wordmark/jia-wei-ng-wordmark-ink.svg") center / contain
+    no-repeat;
+  mask:
+    url("/brand/kit/wordmark/jia-wei-ng-wordmark-ink.svg") center / contain
+    no-repeat;
+}
+
+.bk-swatch {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  width: 100%;
+  text-align: left;
+  color: var(--bk-ink);
+  transition: transform 0.15s ease;
+}
+
+.bk-swatch[data-dark="true"] {
+  color: var(--bk-paper);
+}
+
+.bk-swatch:hover {
+  transform: translateY(-3px);
+}
+
+.bk-swatch:active {
+  transform: translateY(1px);
+}
+
+.bk-copied {
+  position: absolute;
+  top: 0.7rem;
+  right: 0.7rem;
+  padding: 0.15rem 0.6rem;
+  border-radius: 999px;
+  background: var(--bk-ink);
+  color: var(--bk-paper);
+  font-size: 0.75rem;
+  font-weight: 700;
+}
+
+.bk-swatch[data-dark="true"] .bk-copied {
+  background: var(--bk-paper);
+  color: var(--bk-ink);
+}
+
+.bk-specimen-display {
+  font-family: var(--bk-display);
+  font-size: clamp(2.4rem, 7vw, 4.2rem);
+  line-height: 0.95;
+  text-transform: uppercase;
+}
+
+.bk-specimen-body {
+  font-family: var(--bk-body);
+  font-size: 1.2rem;
+  font-weight: 500;
+  line-height: 1.5;
+}
+
+.bk-specimen-hand {
+  font-family: var(--bk-hand);
+  font-size: clamp(2rem, 6vw, 2.9rem);
+  line-height: 1.1;
+}
+
+@media (min-width: 768px) {
+  .bk-hero {
+    grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
+    align-items: center;
+    padding: 2.75rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bk-foil,
+  .bk-look[data-look="foil"],
+  .bk-star {
+    animation: none;
+  }
+}
