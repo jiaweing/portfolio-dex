@@ -1,0 +1,172 @@
+/* The About page, part two: slabs, the belief deck and motion. The inks
+   and tokens they use are set on .ab in about.css. */
+
+/* ---- Slabs: the dark block for Ryu and the foil one to close ------------ */
+
+.ab-slab {
+  position: relative;
+  overflow: hidden;
+  border-radius: 2rem;
+}
+
+.ab-slab::before {
+  position: absolute;
+  inset: 0;
+  background-image: radial-gradient(
+    color-mix(in oklch, currentColor 14%, transparent) 1px,
+    transparent 1.3px
+  );
+  background-size: 16px 16px;
+  content: "";
+  pointer-events: none;
+}
+
+.ab-slab > * {
+  position: relative;
+}
+
+/* The 2026 gradient, always wide and drifting, so only a few of its inks
+   show at once */
+.ab-foil {
+  border: 3px solid var(--ab-ink);
+  background-image: var(--ab-glow), var(--ab-foil);
+  background-size:
+    100% 100%,
+    400% 100%;
+  color: var(--ab-ink);
+  box-shadow: 8px 8px 0 var(--ab-shade);
+  animation: ab-drift 90s linear infinite;
+}
+
+@keyframes ab-drift {
+  to {
+    background-position:
+      0 0,
+      133.333% 0;
+  }
+}
+
+.ab-bob {
+  animation: ab-bob 6s ease-in-out infinite;
+}
+
+@keyframes ab-bob {
+  50% {
+    translate: 0 -10px;
+    rotate: 3deg;
+  }
+}
+
+/* ---- Mission, vision, purpose ------------------------------------------- */
+
+.ab-north-tab {
+  display: block;
+  padding: 0.35rem 1rem 0.45rem;
+  border: 3px solid transparent;
+  border-radius: 1.1rem;
+  text-align: left;
+  font-family: var(--ab-display);
+  font-size: clamp(1.5rem, 4.6vw, 2.9rem);
+  line-height: 1.05;
+  text-transform: uppercase;
+  color: color-mix(in oklch, var(--foreground) 32%, transparent);
+  transition:
+    color 0.15s ease,
+    rotate 0.3s var(--ab-spring);
+}
+
+.ab-north-tab:hover {
+  color: var(--foreground);
+}
+
+.ab-north-tab[aria-selected="true"] {
+  border-color: var(--ab-ink);
+  background: var(--ab-pink);
+  color: var(--ab-ink);
+  box-shadow: 5px 5px 0 var(--ab-shade);
+  rotate: -1.5deg;
+}
+
+/* ---- Things I believe: the deck ----------------------------------------- */
+
+.ab-deck {
+  display: grid;
+  /* One track the width of the deck, so a long word never widens it */
+  grid-template-columns: minmax(0, 1fr);
+  padding: 0 1.9rem 1.7rem 0;
+}
+
+.ab-card {
+  grid-area: 1 / 1;
+  display: flex;
+  flex-direction: column;
+  gap: 0.9rem;
+  padding: 1.6rem;
+  border: 3px solid var(--ab-ink);
+  border-radius: 1.6rem;
+  text-align: left;
+  box-shadow: 6px 6px 0 var(--ab-shade);
+  transition:
+    translate 0.45s var(--ab-spring),
+    rotate 0.45s var(--ab-spring),
+    scale 0.45s var(--ab-spring),
+    opacity 0.25s ease;
+}
+
+.ab-card[data-place="0"] {
+  z-index: 3;
+  rotate: -1.5deg;
+}
+.ab-card[data-place="1"] {
+  z-index: 2;
+  translate: 0.9rem 0.8rem;
+  rotate: 2.5deg;
+}
+.ab-card[data-place="2"] {
+  z-index: 1;
+  translate: 1.8rem 1.6rem;
+  rotate: -3deg;
+}
+.ab-card[data-place="away"] {
+  z-index: 0;
+  translate: 1.8rem 1.6rem;
+  scale: 0.94;
+  opacity: 0;
+  pointer-events: none;
+}
+
+/* Only the top card is read; the ones under it show their colour */
+.ab-card:not([data-place="0"]) > * {
+  opacity: 0;
+}
+
+.ab-card > * {
+  transition: opacity 0.2s ease;
+}
+
+.ab-card[data-place="0"]:hover {
+  rotate: 0deg;
+}
+
+@media (min-width: 640px) {
+  .ab-card {
+    padding: 2.1rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ab-star,
+  .ab-band-run,
+  .ab-foil,
+  .ab-bob,
+  .ab-line::after {
+    animation: none;
+  }
+
+  .ab-card,
+  .ab-print,
+  .ab-sticker,
+  .ab-tile {
+    transition: none;
+  }
+}

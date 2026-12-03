@@ -1,0 +1,401 @@
+/* The About page (/about), in the 2026 print: paper and ink, the year's
+   spot inks, stickers with hard shadows and notes in a marker hand. The
+   page carries its own copy of the inks, so it reads the same in the
+   Classic style; text, tiles and page colour follow the site's tokens. */
+
+.ab {
+  --ab-paper: oklch(0.955 0.032 88);
+  --ab-paper-2: oklch(0.985 0.016 90);
+  --ab-ink: oklch(0.2 0.02 62);
+  --ab-amber: oklch(0.831 0.139 72);
+  --ab-pink: oklch(0.699 0.226 351.9);
+  --ab-magenta: oklch(0.674 0.289 320.6);
+  --ab-indigo: oklch(0.649 0.189 276);
+  --ab-cyan: oklch(0.878 0.138 202.9);
+  --ab-green: oklch(0.896 0.184 152.9);
+  --ab-lime: oklch(0.938 0.2 122.8);
+  --ab-foil: linear-gradient(
+    90deg in oklch,
+    var(--ab-amber) 0%,
+    var(--ab-pink) 14%,
+    var(--ab-magenta) 29%,
+    var(--ab-indigo) 43%,
+    var(--ab-cyan) 57%,
+    var(--ab-green) 71%,
+    var(--ab-lime) 86%,
+    var(--ab-amber) 100%
+  );
+  --ab-glow: radial-gradient(
+    120% 95% at 50% 12%,
+    rgba(255, 255, 255, 0.32) 0%,
+    rgba(255, 255, 255, 0.08) 40%,
+    rgba(255, 255, 255, 0) 58%
+  );
+  --ab-dots: radial-gradient(
+    color-mix(in oklch, var(--ab-ink) 16%, transparent) 1px,
+    transparent 1.3px
+  );
+  --ab-display: var(--font-u26-display), "Arial Black", sans-serif;
+  --ab-hand: var(--font-u26-hand), "Comic Sans MS", cursive;
+  /* The hard shadow under printed things: ink by day, pink by night */
+  --ab-shade: var(--shade, var(--foreground));
+  /* How far a pressed sticker sinks */
+  --ab-spring: cubic-bezier(0.3, 1.4, 0.5, 1);
+}
+
+.ab-display {
+  font-family: var(--ab-display);
+  font-weight: 400;
+  text-transform: uppercase;
+  letter-spacing: 0.005em;
+}
+
+.ab-hand {
+  font-family: var(--ab-hand);
+}
+
+/* ---- Inks: the fills a tile, card or sticker can take ------------------- */
+
+[data-ink="lime"] {
+  background-color: var(--ab-lime);
+  color: var(--ab-ink);
+}
+[data-ink="pink"] {
+  background-color: var(--ab-pink);
+  color: var(--ab-ink);
+}
+[data-ink="cyan"] {
+  background-color: var(--ab-cyan);
+  color: var(--ab-ink);
+}
+[data-ink="amber"] {
+  background-color: var(--ab-amber);
+  color: var(--ab-ink);
+}
+[data-ink="ink"] {
+  background-color: var(--foreground);
+  color: var(--background);
+}
+[data-ink="plain"] {
+  background-color: var(--muted);
+  color: var(--foreground);
+}
+
+/* ---- Hero --------------------------------------------------------------- */
+
+.ab-name {
+  font-family: var(--ab-display);
+  font-size: clamp(4.2rem, 17vw, 9.5rem);
+  font-weight: 400;
+  line-height: 0.84;
+  text-transform: uppercase;
+  letter-spacing: -0.015em;
+}
+
+.ab-name[data-size="slab"] {
+  font-size: clamp(4rem, 14vw, 8rem);
+}
+
+/* A printed sticker: a word on an ink, outlined, with a hard shadow */
+.ab-sticker {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.3rem 0.9rem 0.38rem;
+  border: 3px solid var(--ab-ink);
+  border-radius: 999px;
+  font-weight: 800;
+  line-height: 1.2;
+  box-shadow: 4px 4px 0 var(--ab-shade);
+  transition: rotate 0.35s var(--ab-spring);
+}
+
+.ab-sticker:hover {
+  rotate: 0deg !important;
+}
+
+/* A whole line on a sticker, which may wrap */
+.ab-sticker[data-big] {
+  padding: 0.7rem 1.5rem 0.8rem;
+  border-radius: 1.6rem;
+  text-align: center;
+  font-size: clamp(1.15rem, 3.4vw, 1.6rem);
+  box-shadow: 6px 6px 0 var(--ab-shade);
+}
+
+.ab-cta {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.7rem 1.2rem;
+  border: 3px solid var(--foreground);
+  border-radius: 999px;
+  background: var(--foreground);
+  color: var(--background);
+  font-weight: 700;
+  box-shadow: 4px 4px 0 var(--ab-pink);
+  transition:
+    transform 0.15s ease,
+    box-shadow 0.15s ease;
+}
+
+.ab-cta:hover {
+  transform: translate(-2px, -2px);
+  box-shadow: 6px 6px 0 var(--ab-pink);
+}
+
+.ab-cta:active {
+  transform: translate(3px, 3px);
+  box-shadow: 1px 1px 0 var(--ab-pink);
+}
+
+.ab-cta[data-on="ink"] {
+  border-color: var(--ab-ink);
+  background: var(--ab-ink);
+  color: var(--ab-paper);
+  box-shadow: 4px 4px 0 var(--ab-paper);
+}
+.ab-cta[data-on="ink"]:hover {
+  box-shadow: 6px 6px 0 var(--ab-paper);
+}
+.ab-cta[data-on="ink"]:active {
+  box-shadow: 1px 1px 0 var(--ab-paper);
+}
+
+.ab-cta[data-on="slab"] {
+  border-color: var(--ab-ink);
+  background: var(--ab-lime);
+  color: var(--ab-ink);
+}
+
+.ab-ghost {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.7rem 1.1rem;
+  border-radius: 999px;
+  background: var(--muted);
+  color: var(--foreground);
+  font-weight: 700;
+  transition:
+    background-color 0.15s ease,
+    color 0.15s ease;
+}
+
+.ab-ghost:hover {
+  background: var(--foreground);
+  color: var(--background);
+}
+
+/* A round one, for a lone arrow */
+.ab-ghost[data-round] {
+  padding: 0.85rem;
+}
+
+/* The collage: two photo prints, taped down */
+.ab-art {
+  position: relative;
+  width: min(100%, 24rem);
+  aspect-ratio: 1 / 1.08;
+  margin-inline: auto;
+}
+
+.ab-print {
+  position: absolute;
+  padding: 0.55rem 0.55rem 2.4rem;
+  border: 3px solid var(--ab-ink);
+  border-radius: 0.5rem;
+  background: var(--ab-paper-2);
+  color: var(--ab-ink);
+  box-shadow: 7px 7px 0 var(--ab-shade);
+  transition: rotate 0.4s var(--ab-spring);
+}
+
+.ab-print-note {
+  position: absolute;
+  right: 0;
+  bottom: 0.35rem;
+  left: 0;
+  text-align: center;
+  font-family: var(--ab-hand);
+  font-size: 1.25rem;
+  line-height: 1.6rem;
+}
+
+.ab-print[data-print="front"] {
+  top: 4%;
+  right: 2%;
+  z-index: 1;
+  width: 74%;
+  rotate: 4deg;
+}
+
+.ab-print[data-print="back"] {
+  bottom: 0;
+  left: 0;
+  width: 46%;
+  padding-bottom: 0.55rem;
+  rotate: -8deg;
+}
+
+.ab-art:hover .ab-print[data-print="front"] {
+  rotate: 1deg;
+}
+.ab-art:hover .ab-print[data-print="back"] {
+  rotate: -3deg;
+}
+
+/* A strip of tape holding a print down */
+.ab-tape {
+  position: absolute;
+  top: -0.8rem;
+  left: 50%;
+  width: 5.2rem;
+  height: 1.5rem;
+  background: color-mix(in oklch, var(--ab-lime) 78%, transparent);
+  translate: -50% 0;
+  rotate: -5deg;
+}
+
+.ab-star {
+  position: absolute;
+  stroke: var(--ab-ink);
+  stroke-width: 6;
+  stroke-linejoin: round;
+  animation: ab-twinkle 5s ease-in-out infinite;
+}
+
+@keyframes ab-twinkle {
+  50% {
+    scale: 0.82;
+    rotate: 14deg;
+  }
+}
+
+/* The band of roles that runs under the hero */
+.ab-band {
+  overflow: hidden;
+  border-radius: 999px;
+  background: var(--foreground);
+  color: var(--background);
+  rotate: -1.2deg;
+}
+
+.ab-band-run {
+  display: flex;
+  width: max-content;
+  animation: ab-run 36s linear infinite;
+}
+
+.ab-band:hover .ab-band-run {
+  animation-play-state: paused;
+}
+
+@keyframes ab-run {
+  to {
+    translate: -50% 0;
+  }
+}
+
+/* ---- Tiles -------------------------------------------------------------- */
+
+.ab-tile {
+  border-radius: 1.75rem;
+  transition: translate 0.2s ease;
+}
+
+.ab-lift:hover {
+  translate: 0 -4px;
+}
+
+/* A tile's big number, sized to the tile it is on so it never runs out */
+.ab-count {
+  container-type: inline-size;
+}
+
+.ab-number {
+  font-family: var(--ab-display);
+  font-size: clamp(2.6rem, 26cqw, 5.4rem);
+  font-weight: 400;
+  line-height: 0.9;
+  letter-spacing: -0.01em;
+  white-space: nowrap;
+}
+
+/* ---- How it started: the line ------------------------------------------- */
+
+.ab-line {
+  /* Where the line runs, from the left edge */
+  --ab-line-x: 0.6rem;
+  position: relative;
+}
+
+/* The track, and the pink that fills it as you read down */
+.ab-line::before,
+.ab-line::after {
+  position: absolute;
+  top: 0.9rem;
+  bottom: 0.9rem;
+  left: var(--ab-line-x);
+  width: 4px;
+  border-radius: 999px;
+  content: "";
+  translate: -50% 0;
+}
+
+.ab-line::before {
+  background: color-mix(in oklch, var(--foreground) 14%, transparent);
+}
+
+.ab-line::after {
+  background: var(--ab-pink);
+  transform-origin: top;
+}
+
+@supports (animation-timeline: view()) {
+  .ab-line::after {
+    animation: ab-grow linear both;
+    animation-timeline: view();
+    animation-range: cover 15% cover 70%;
+  }
+}
+
+@keyframes ab-grow {
+  from {
+    scale: 1 0;
+  }
+  to {
+    scale: 1 1;
+  }
+}
+
+.ab-dot {
+  position: absolute;
+  top: 0.55rem;
+  left: var(--ab-line-x);
+  z-index: 1;
+  width: 1.15rem;
+  height: 1.15rem;
+  border: 3px solid var(--foreground);
+  border-radius: 999px;
+  background: var(--ab-lime);
+  translate: -50% 0;
+}
+
+.ab-mark {
+  font-family: var(--ab-display);
+  font-size: clamp(2.6rem, 7vw, 4.4rem);
+  line-height: 0.9;
+  letter-spacing: -0.01em;
+}
+
+.ab-mark[data-long="true"] {
+  font-size: clamp(1.9rem, 5vw, 2.7rem);
+  line-height: 1.1;
+}
+
+@media (min-width: 768px) {
+  .ab-line {
+    --ab-line-x: 11.5rem;
+  }
+}

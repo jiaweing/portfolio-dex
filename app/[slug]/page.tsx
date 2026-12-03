@@ -12,8 +12,13 @@ import { highlightCodeBlocks } from "@/lib/shiki";
 
 export const revalidate = 3600;
 
+// Pages with a designed route of their own (app/about), so they are not
+// also built from their text here
+const OWN_ROUTE = new Set(["about"]);
+
 export async function generateStaticParams() {
-  return slugParams(await getPages());
+  const pages = await getPages();
+  return slugParams(pages.filter((page) => !OWN_ROUTE.has(page.slug)));
 }
 
 export async function generateMetadata({
