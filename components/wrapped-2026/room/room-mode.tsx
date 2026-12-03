@@ -384,6 +384,7 @@ export function RoomMode({
       data-festive={festive}
       data-live={live?.name}
       data-live-step={live?.step}
+      data-site-sounds="off"
       data-status={status}
       ref={stage}
       tabIndex={-1}

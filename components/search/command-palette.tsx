@@ -22,11 +22,14 @@ import {
   Square,
   Sun,
   SwatchBook,
+  Volume2,
+  VolumeX,
 } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useTheme } from "next-themes";
 import { type ReactNode, useCallback, useEffect, useState } from "react";
 import { ScrollFadeEffect } from "@/components/scroll-fade-effect";
+import { cue, sinceCue, switchSounds } from "@/components/site-sounds/cue";
 import {
   CommandDialog,
   CommandEmpty,
@@ -36,6 +39,7 @@ import {
   CommandList,
   CommandShortcut,
 } from "@/components/ui/command";
+import { useSiteSounds } from "@/hooks/use-site-sounds";
 import { useSiteStyle } from "@/hooks/use-site-style";
 import { findEgg } from "@/lib/easter-eggs";
 
@@ -175,6 +179,20 @@ const STYLES = [
   },
 ] as const;
 
+const SOUNDS_OFF = {
+  name: "Turn Sounds Off",
+  icon: VolumeX,
+  description: "Clicks, page turns and menus go quiet",
+};
+const SOUNDS_ON = {
+  name: "Turn Sounds On",
+  icon: Volume2,
+  description: "Clicks, page turns and menus make a sound",
+};
+
+/** A row picked by a click has just made its sound */
+const PICK_HEARD_MS = 300;
+
 interface PaletteEntry {
   name: string;
   description: string;
@@ -195,7 +213,17 @@ function PaletteItem({
 }) {
   const Icon = item.icon;
   return (
-    <CommandItem className="gap-3 py-2" onSelect={onSelect} value={value}>
+    <CommandItem
+      className="gap-3 py-2"
+      onSelect={() => {
+        // A click on the row has sounded already; Enter has not
+        if (sinceCue("select") > PICK_HEARD_MS) {
+          cue("select");
+        }
+        onSelect();
+      }}
+      value={value}
+    >
       <Icon className="size-4 shrink-0 text-muted-foreground" />
       <div className="flex min-w-0 flex-col">
         <span className="truncate">{item.name}</span>
@@ -226,6 +254,7 @@ export function CommandPalette({ open, onOpenChange }: CommandPaletteProps) {
   const router = useRouter();
   const { setTheme } = useTheme();
   const [, setSiteStyle] = useSiteStyle();
+  const [sounds] = useSiteSounds();
   const [isMobile, setIsMobile] = useState(false);
 
   useEffect(() => {
@@ -328,6 +357,11 @@ export function CommandPalette({ open, onOpenChange }: CommandPaletteProps) {
                 value={style.value}
               />
             ))}
+            <PaletteItem
+              item={sounds ? SOUNDS_OFF : SOUNDS_ON}
+              onSelect={() => switchSounds(!sounds)}
+              value="sound sounds audio mute volume quiet"
+            />
           </CommandGroup>
         </ScrollFadeEffect>
       </CommandList>

@@ -3,6 +3,7 @@
 import { Check, Copy } from "lucide-react";
 import React from "react";
 import { sileo } from "sileo";
+import { copied } from "@/components/site-sounds/cue";
 import { Frame, FramePanel } from "@/components/ui/frame";
 
 export function CodeBlock({
@@ -19,6 +20,7 @@ export function CodeBlock({
   const handleCopyCode = React.useCallback(async () => {
     await navigator.clipboard.writeText(code);
     setDidCopy(true);
+    copied();
     sileo.success({
       title: "Copied to clipboard",
       description: "Code block copied successfully",
