@@ -1,6 +1,6 @@
 "use client";
 
-import { ChevronLeft, ChevronRight } from "lucide-react";
+import { ChevronLeft, ChevronRight, RotateCw } from "lucide-react";
 import {
   type ReactNode,
   useCallback,
@@ -69,6 +69,25 @@ function usePageHeight(
   return open ? room.open : Math.min(room.shut, room.open);
 }
 
+/** The page the identity card is printed on, counted from 0 */
+const DATA_PAGE = 1;
+
+/** How much the book must shrink to lie turned a quarter in the room it
+    has: its spread stood on end must keep to the height it had and to the
+    stage's width. Measured from the pages, before the turn. */
+function turnScale(stage: HTMLElement) {
+  const data = stage.querySelector(".pp-data")?.getBoundingClientRect();
+  if (!data?.width) {
+    return 1;
+  }
+  const notice = stage.querySelector(".pp-notice")?.getBoundingClientRect();
+  const twoUp =
+    notice && notice.width > 0 && Math.abs(notice.right - data.left) < 4;
+  const spread = twoUp && notice ? data.right - notice.left : data.width;
+  const room = stage.clientWidth - 32;
+  return Math.min(1, data.height / spread, room / data.height);
+}
+
 /** From here up the shut cover is fitted to the first screen */
 const WIDE = 900;
 
@@ -113,6 +132,17 @@ export function PassportScene({
   }, [place.open]);
   const pageHeight = usePageHeight(stage, place.open);
 
+  // Turned a quarter to the right, the identity page reads the right way up
+  const [turn, setTurn] = useState(0);
+  const dataShown = place.open && place.shown.includes(DATA_PAGE);
+  useEffect(() => {
+    if (!dataShown) {
+      setTurn(0);
+    }
+  }, [dataShown]);
+  const toggleTurn = () =>
+    setTurn((was) => (was || !stage.current ? 0 : turnScale(stage.current)));
+
   const current = chapters.findIndex((chapter) =>
     chapter.pages.some((page) => place.shown.includes(page))
   );
@@ -123,7 +153,11 @@ export function PassportScene({
       {header}
       <div
         className={cn("pp-stage", place.open && "pp-stage-open", lit)}
+        data-turned={turn ? "" : undefined}
         ref={stage}
+        style={
+          turn ? ({ "--pp-turn": turn } as React.CSSProperties) : undefined
+        }
       >
         <div aria-hidden="true" className="pp-stage-map">
           {backdrop}
@@ -192,6 +226,18 @@ export function PassportScene({
             <ChevronRight aria-hidden="true" />
           </button>
         </nav>
+        {dataShown && (
+          <button
+            aria-pressed={turn > 0}
+            className="pp-turn-read"
+            data-book-keep
+            onClick={toggleTurn}
+            type="button"
+          >
+            <RotateCw aria-hidden="true" />
+            {turn ? "Turn it back" : "Turn to read"}
+          </button>
+        )}
       </div>
     </div>
   );

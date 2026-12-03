@@ -20,6 +20,7 @@ import { InkFilters, PassportStamp } from "./stamp";
 import "./passport-scene.css";
 import "./passport-header.css";
 import "./passport.css";
+import "./passport-data.css";
 import "./passport-stamps.css";
 
 /* The passport on /passport: a real book lying on a map of where it has

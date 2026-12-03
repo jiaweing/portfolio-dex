@@ -77,6 +77,64 @@
 
 .pp-stage-book {
   filter: drop-shadow(0 24px 30px rgb(10 20 40 / 0.22));
+  transition:
+    rotate 0.7s cubic-bezier(0.3, 1.25, 0.5, 1),
+    scale 0.7s cubic-bezier(0.3, 1.25, 0.5, 1);
+}
+
+/* Turned a quarter to the right to read the identity page, the way a real
+   passport is held for it, and shrunk to keep to its room */
+.pp-stage[data-turned] .pp-stage-book {
+  rotate: 90deg;
+  scale: var(--pp-turn, 1);
+}
+
+/* The turned book's frame reaches past the bar; the bar stays on top */
+.pp-stage[data-turned] .pp-bar {
+  position: relative;
+  z-index: 1;
+}
+
+/* The press that turns it, in the cover's leather: under the bar, or on a
+   wide screen beside it, in the stage's bottom left corner */
+.pp-turn-read {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  height: 2.2rem;
+  padding: 0 0.95rem 0 0.75rem;
+  border-radius: 999px;
+  font-size: 0.84rem;
+  font-weight: 650;
+  white-space: nowrap;
+  background: #4b1420;
+  color: #f3dca0;
+  box-shadow: 0 6px 16px rgb(10 20 40 / 0.18);
+  transition: translate 0.2s ease;
+}
+
+@media (min-width: 1280px) {
+  .pp-turn-read {
+    position: absolute;
+    bottom: 1.85rem;
+    left: 1.25rem;
+  }
+}
+
+.pp-turn-read:hover {
+  translate: 0 -1px;
+}
+
+.pp-turn-read svg {
+  width: 1rem;
+  height: 1rem;
+  transition: rotate 0.5s ease;
+}
+
+.pp-turn-read[aria-pressed="true"] svg {
+  rotate: -180deg;
 }
 
 /* The map */
@@ -292,5 +350,10 @@
   .pp-map-plane,
   .pp-map-home circle {
     animation: none;
+  }
+
+  .pp-stage-book,
+  .pp-turn-read svg {
+    transition: none;
   }
 }

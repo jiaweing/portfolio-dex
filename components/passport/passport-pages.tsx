@@ -87,42 +87,47 @@ function machineLines() {
   ];
 }
 
+/** The identity page. As in a real passport it is printed landscape,
+    across the page: turn the book a quarter to the right to read it, spine
+    at the top and the machine lines along the bottom. */
 export function DataPage() {
   const f = PASSPORT_FACTS;
   return (
     <section aria-label="Data page" className="pp-page pp-data">
       <Watermark />
-      <PageHead number={2} title="Passport" />
-      <div className="pp-data-top">
-        <div className="pp-photo">
-          <Image
-            alt="Jia Wei Ng"
-            fill
-            sizes="(min-width: 768px) 150px, 30vw"
-            src="/images/avatars/jiawei.jpg"
-          />
+      <div className="pp-data-card">
+        <PageHead number={2} title="Passport" />
+        <div className="pp-data-body">
+          <div className="pp-data-side">
+            <div className="pp-photo">
+              <Image
+                alt="Jia Wei Ng"
+                fill
+                sizes="(min-width: 768px) 160px, 30vw"
+                src="/images/avatars/jiawei.jpg"
+              />
+            </div>
+            <div className="pp-sign">
+              <span className="pp-signature">Jia Wei</span>
+              <span className="pp-label">Signature of bearer</span>
+            </div>
+          </div>
+          <dl className="pp-fields">
+            <Field label="Surname" value={f.surname.toUpperCase()} />
+            <Field label="Given names" value={f.givenNames.toUpperCase()} />
+            <Field label="Home" value={f.home} />
+            <Field label="Places stamped" value={f.places} />
+            <Field label="Countries" value={f.countries} />
+            <Field label="Longest flight" value={f.longestFlight} />
+            <Field label="Spent on travel" value={f.spent} />
+            <Field label="Wonders of the World" value={f.wonders} wide />
+          </dl>
         </div>
-        <dl className="pp-fields">
-          <Field label="Surname" value={f.surname.toUpperCase()} />
-          <Field label="Given names" value={f.givenNames.toUpperCase()} />
-          <Field label="Home" value={f.home} />
-        </dl>
-      </div>
-      <dl className="pp-fields pp-fields-two">
-        <Field label="Places stamped" value={f.places} />
-        <Field label="Countries" value={f.countries} />
-        <Field label="Longest flight" value={f.longestFlight} />
-        <Field label="Spent on travel" value={f.spent} />
-        <Field label="Wonders of the World" value={f.wonders} wide />
-      </dl>
-      <div className="pp-sign">
-        <span className="pp-signature">Jia Wei</span>
-        <span className="pp-label">Signature of bearer</span>
-      </div>
-      <div aria-hidden="true" className="pp-mrz">
-        {machineLines().map((line) => (
-          <span key={line}>{line}</span>
-        ))}
+        <div aria-hidden="true" className="pp-mrz">
+          {machineLines().map((line) => (
+            <span key={line}>{line}</span>
+          ))}
+        </div>
       </div>
     </section>
   );

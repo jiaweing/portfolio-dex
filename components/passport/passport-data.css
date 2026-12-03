@@ -1,0 +1,135 @@
+/* The identity page: a landscape card printed across the page, as in a
+   real passport. The card is the page turned on its side (its width is
+   the page's height) and is laid a quarter turn to the left, so the book
+   reads it when turned a quarter to the right. Sizes inside go by the
+   card's own width. */
+.pp-data {
+  padding: 0;
+}
+
+.pp-data-card {
+  container-type: inline-size;
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  display: flex;
+  flex-direction: column;
+  gap: 2.4cqw;
+  width: calc(100cqw * 125 / 88);
+  height: 100cqw;
+  padding: 4.4cqw 5cqw 4cqw;
+  translate: -50% -50%;
+  rotate: -90deg;
+}
+
+.pp-data-card .pp-head {
+  font-size: max(9px, 1.9cqw);
+}
+
+.pp-data-card .pp-head-no {
+  font-size: max(13px, 3.1cqw);
+}
+
+.pp-data-card .pp-label {
+  font-size: max(8px, 1.6cqw);
+}
+
+.pp-data-body {
+  position: relative;
+  display: grid;
+  flex: 1;
+  grid-template-columns: 25% 1fr;
+  align-items: stretch;
+  gap: 4cqw;
+  min-height: 0;
+}
+
+.pp-data-side {
+  display: flex;
+  flex-direction: column;
+  align-self: start;
+  gap: 1.6cqw;
+}
+
+.pp-photo {
+  position: relative;
+  aspect-ratio: 4 / 5;
+  overflow: hidden;
+  border-radius: 1.1cqw;
+  background: var(--pp-paper-deep);
+}
+
+.pp-photo img {
+  object-fit: cover;
+  filter: saturate(0.75) contrast(1.05) sepia(0.12);
+}
+
+.pp-fields {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  align-content: space-between;
+  gap: 2.6cqw 3cqw;
+  margin: 0;
+}
+
+.pp-field-wide {
+  grid-column: span 2;
+}
+
+.pp-field dt {
+  font-size: max(8px, 1.6cqw);
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--pp-print);
+}
+
+.pp-field dd {
+  margin: 0.5cqw 0 0;
+  font-family: var(--font-pp-serif), ui-serif, Georgia, serif;
+  font-size: max(13px, 3.3cqw);
+  font-weight: 600;
+  font-variation-settings:
+    "SOFT" 50,
+    "opsz" 36;
+  line-height: 1.15;
+}
+
+.pp-sign {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 0.4cqw;
+}
+
+.pp-signature {
+  padding: 0 0 0.4cqw 1cqw;
+  font-family: var(--font-pp-sign), cursive;
+  font-size: max(24px, 6.4cqw);
+  line-height: 1;
+  white-space: nowrap;
+  color: var(--pp-blue);
+  background:
+    linear-gradient(var(--pp-print), var(--pp-print)) bottom / 100% 1px
+    no-repeat;
+}
+
+/* The two machine lines along the long edge, set in the site's grotesque
+   at its narrowest */
+.pp-mrz {
+  position: relative;
+  display: grid;
+  gap: 0.6cqw;
+  margin: 0 -1.6cqw;
+  padding: 1.6cqw 2cqw;
+  border-radius: 1cqw;
+  background: var(--pp-paper-deep);
+  font-size: max(8px, 2.7cqw);
+  font-weight: 600;
+  font-variation-settings: "wdth" 75;
+  letter-spacing: 0.34em;
+  white-space: nowrap;
+  overflow: hidden;
+  color: var(--pp-print);
+}
