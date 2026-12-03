@@ -6,6 +6,7 @@ import { Toaster, type ToasterProps, toast } from "sonner";
 import { cn } from "@/lib/utils";
 import {
   type PrintTone,
+  printClassicType,
   printTokens,
   printToneClasses,
 } from "@/registry/jiaweing/lib/print-tokens";
@@ -51,14 +52,21 @@ function PrintToastCard({
       <span
         aria-hidden="true"
         className={cn(
-          "grid size-9 shrink-0 place-items-center rounded-[10px] border-2 border-[var(--print-ink)] font-black text-[var(--print-ink)] text-sm",
+          "grid size-9 shrink-0 place-items-center rounded-[10px] border-2 border-[var(--print-rule)] font-black text-[var(--print-ink)] text-sm",
           printToneClasses[tone]
         )}
       >
         {badge}
       </span>
       <div className="min-w-0 flex-1">
-        <p className="truncate font-extrabold text-sm leading-tight">{title}</p>
+        <p
+          className={cn(
+            "truncate font-extrabold text-sm leading-tight",
+            printClassicType
+          )}
+        >
+          {title}
+        </p>
         {description ? (
           <p className="mt-0.5 text-[var(--print-fg-dim)] text-xs leading-snug">
             {description}
@@ -67,7 +75,7 @@ function PrintToastCard({
       </div>
       {action ? (
         <button
-          className="shrink-0 cursor-pointer rounded-lg border-2 border-[var(--print-ink)] bg-[var(--print-paper)] px-2.5 py-1 font-extrabold text-[var(--print-ink)] text-xs shadow-[2px_2px_0_var(--print-ink)] transition-[translate,box-shadow] duration-150 hover:-translate-x-px hover:-translate-y-px hover:shadow-[3px_3px_0_var(--print-ink)] active:translate-x-px active:translate-y-px active:shadow-none"
+          className="in-data-[style=classic]:translate-none! shrink-0 cursor-pointer rounded-lg border-2 border-[var(--print-rule)] bg-[var(--print-paper)] in-data-[style=classic]:bg-secondary px-2.5 py-1 font-extrabold in-data-[style=classic]:font-semibold in-data-[style=classic]:text-secondary-foreground text-[var(--print-ink)] text-xs shadow-[2px_2px_0_var(--print-rule)] transition-[translate,box-shadow] duration-150 hover:-translate-x-px hover:-translate-y-px hover:shadow-[3px_3px_0_var(--print-rule)] active:translate-x-px active:translate-y-px active:shadow-none"
           onClick={() => {
             action.onClick();
             onDismiss?.();

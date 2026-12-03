@@ -3,6 +3,7 @@ import type { ComponentProps } from "react";
 import { cn } from "@/lib/utils";
 import {
   type PrintTone,
+  printClassicType,
   printTokens,
   printToneClasses,
 } from "@/registry/jiaweing/lib/print-tokens";
@@ -50,6 +51,7 @@ function PrintCardTitle({ className, ...props }: ComponentProps<"h3">) {
     <h3
       className={cn(
         "font-black text-xl uppercase leading-none tracking-[-0.01em]",
+        printClassicType,
         className
       )}
       data-slot="print-card-title"
@@ -109,7 +111,7 @@ function PrintTag({
     <span
       className={cn(
         printTokens,
-        "inline-flex w-fit items-center gap-1.5 rounded-md border-2 border-[var(--print-ink)] px-2.5 py-1 font-extrabold text-[0.72rem] text-[var(--print-ink)] uppercase leading-none tracking-[0.12em]",
+        "inline-flex w-fit items-center gap-1.5 rounded-md border-2 border-[var(--print-rule)] px-2.5 py-1 font-extrabold text-[0.72rem] text-[var(--print-ink)] uppercase leading-none tracking-[0.12em]",
         printToneClasses[tone],
         className
       )}
