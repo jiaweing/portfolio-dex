@@ -7,9 +7,9 @@ import {
   useReducedMotion,
   useTransform,
 } from "framer-motion";
-import { useRouter } from "next/navigation";
 import { Suspense, useCallback, useEffect, useState } from "react";
 import type { Activity } from "@/components/contribution-graph/types";
+import { useSweepPush } from "@/components/page-transition/use-sweep-push";
 import {
   type HoverState,
   REVEAL_DURATION,
@@ -34,7 +34,7 @@ export function ContributionsBanner({
   fullPage?: boolean;
 }) {
   const reduced = useReducedMotion();
-  const router = useRouter();
+  const push = useSweepPush();
   const [hovered, setHovered] = useState<HoverState>(null);
   const onHoverChange = useCallback(
     (state: HoverState) => setHovered(state),
@@ -97,7 +97,7 @@ export function ContributionsBanner({
   return (
     <>
       <motion.div
-        onClick={() => router.push("/contributions")}
+        onClick={() => push("/contributions")}
         style={{
           position: "absolute",
           top: "-6.5rem",

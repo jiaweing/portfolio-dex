@@ -76,3 +76,10 @@
     z-index: 1;
   }
 }
+
+/* The page sweep (components/page-transition) is a view transition too.
+   The theme reveal's circle masks above must not cut into its pages. */
+html[data-glimm-transition]::view-transition-old(root),
+html[data-glimm-transition]::view-transition-new(root) {
+  mask: none;
+}

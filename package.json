@@ -63,6 +63,7 @@
     "framer-motion": "^12.35.1",
     "fumadocs-core": "^16.15.18",
     "fumadocs-mdx": "14",
+    "glimm": "^0.4.2",
     "hugeicons-react": "^0.3.0",
     "input-otp": "^1.4.2",
     "lenis": "^1.3.23",
