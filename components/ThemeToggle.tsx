@@ -7,10 +7,12 @@ import {
 } from "hugeicons-react";
 import { Search } from "lucide-react";
 import { useTheme } from "next-themes";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { EggTracker } from "@/components/easter-eggs/EggTracker";
 import { createBurst, findEgg } from "@/lib/easter-eggs";
 import { CommandPalette } from "./search/command-palette";
+import { cue, sinceCue } from "./site-sounds/cue";
+import { SoundToggle } from "./site-sounds/sound-toggle";
 import { StyleToggle } from "./style-toggle";
 import { Button } from "./ui/button";
 
@@ -41,6 +43,21 @@ export function ThemeToggle() {
     window.addEventListener("keydown", handleKeyDown);
     return () => window.removeEventListener("keydown", handleKeyDown);
   }, []);
+
+  // Search opens from its button and from the keys, so it is heard here.
+  // Picking a result has its own cue, so the close after one stays quiet.
+  const searchWasOpen = useRef(false);
+  useEffect(() => {
+    if (isSearchOpen === searchWasOpen.current) {
+      return;
+    }
+    searchWasOpen.current = isSearchOpen;
+    if (isSearchOpen) {
+      cue("open", { emphasis: "subtle" });
+    } else if (sinceCue() > 500) {
+      cue("close", { emphasis: "subtle" });
+    }
+  }, [isSearchOpen]);
 
   if (!mounted) {
     return null;
@@ -95,14 +112,17 @@ export function ThemeToggle() {
           aria-label="Search (⌘K)"
           className="inline-flex h-9 w-9 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-accent hover:text-foreground"
           data-site-chrome="button"
+          data-site-sounds="off"
           onClick={() => setIsSearchOpen(true)}
           type="button"
         >
           <Search className="h-4 w-4" />
         </button>
         <StyleToggle />
+        <SoundToggle />
         <Button
           aria-label={`Current theme: ${getLabel()}. Click to change theme.`}
+          data-cuelume-toggle
           data-site-chrome="button"
           onClick={cycleTheme}
           variant="ghost"

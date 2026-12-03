@@ -3,6 +3,7 @@
 import { motion } from "framer-motion";
 import { Check, Copy, Trophy, X } from "lucide-react";
 import { useState } from "react";
+import { copied as copiedCue } from "@/components/site-sounds/cue";
 import {
   Credenza,
   CredenzaContent,
@@ -17,6 +18,7 @@ export function RewardCode() {
   const copy = async () => {
     try {
       await navigator.clipboard.writeText(code);
+      copiedCue();
       setCopied(true);
       setTimeout(() => setCopied(false), 1500);
     } catch {

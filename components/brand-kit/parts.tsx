@@ -3,6 +3,7 @@
 import { Check, Copy, Download } from "lucide-react";
 import { type ReactNode, useEffect, useRef, useState } from "react";
 import type { KitColour } from "@/components/brand-kit/data";
+import { copied as copiedCue } from "@/components/site-sounds/cue";
 import { cn } from "@/lib/utils";
 
 const COPIED_MS = 1400;
@@ -27,6 +28,7 @@ function useCopy() {
     } catch {
       return;
     }
+    copiedCue();
     setCopied(true);
     if (timer.current) {
       clearTimeout(timer.current);

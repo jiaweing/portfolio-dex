@@ -9,6 +9,7 @@ import { SiteFooter } from "@/components/SiteFooter";
 import { SiteHeader } from "@/components/SiteHeader";
 import { SeasonalEffects } from "@/components/seasonal-effects";
 import { SeasonalSeparator } from "@/components/seasonal-separator";
+import { SiteSounds } from "@/components/site-sounds/site-sounds";
 import { ThemeProvider } from "@/components/ThemeProvider";
 import { ThemeToggle } from "@/components/ThemeToggle";
 import { TailwindIndicator } from "@/components/tailwind-indicator";
@@ -190,6 +191,7 @@ export default function RootLayout({
           // biome-ignore lint/security/noDangerouslySetInnerHtml: a fixed inline string, no user input
           dangerouslySetInnerHTML={{ __html: CHROME_SCRIPT }}
         />
+        <SiteSounds />
         <QueryProvider>
           <ThemeProvider
             attribute="class"

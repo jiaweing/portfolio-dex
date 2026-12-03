@@ -3,6 +3,7 @@
 import { Check, Copy } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { sileo } from "sileo";
+import { copied as copiedCue } from "@/components/site-sounds/cue";
 import { cn } from "@/lib/utils";
 
 export function CopyButton({
@@ -28,6 +29,7 @@ export function CopyButton({
       return;
     }
     setCopied(true);
+    copiedCue();
     sileo.success({ title: toast });
     window.clearTimeout(timer.current);
     timer.current = window.setTimeout(() => setCopied(false), 1500);
