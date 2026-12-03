@@ -30,8 +30,8 @@ function zipSize(): string | null {
 
 export default async function BrandPage() {
   const posts = await getBlogPosts();
-  // Rounded down to the ten, so the bio can say "more than"
-  const postCount = Math.floor(posts.length / 10) * 10;
+  // The ten below the count, so "more than" holds even on a round number
+  const postCount = Math.floor(Math.max(posts.length - 1, 0) / 10) * 10;
 
   return <BrandKit posts={postCount} zipSize={zipSize()} />;
 }
