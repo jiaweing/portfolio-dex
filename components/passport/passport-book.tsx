@@ -15,26 +15,17 @@ import {
   ObservationsPage,
   StampPage,
 } from "./passport-pages";
-import { type Chapter, PassportScene } from "./passport-scene";
+import { PassportScene } from "./passport-scene";
 import { InkFilters, PassportStamp } from "./stamp";
 import "./passport-scene.css";
 import "./passport-header.css";
 import "./passport.css";
 import "./passport-stamps.css";
 
-/* The passport on /passport: a real book lying on a map of where it has
-   been. The cover swings open on the notice and the data page, every press
-   turns a spread of stamps, and the chapters under it jump to a part of the
-   trip. On a phone it shows one page at a time. */
-
-/** The parts of the book, by the pages they cover (counted from 0) */
-const CHAPTERS: Chapter[] = [
-  { label: "Bearer", pages: [0, 1] },
-  { label: "Scotland", pages: [2, 3] },
-  { label: "Paris to Venice", pages: [4, 5] },
-  { label: "Tuscany to home", pages: [6, 7] },
-  { label: "First times", pages: [8, 9] },
-];
+/* The passport on the home page: a real book lying on a map of where it
+   has been. The cover swings open on the notice and the data page, and
+   every press turns a spread of stamps. On a phone it shows one page at a
+   time. */
 
 /** The boarding pass tucked under the corner of the scene */
 function Ticket() {
@@ -94,14 +85,14 @@ const TITLE_STAMP: Stamp = {
   w: 0,
 };
 
-function Header() {
+function Header({ as: Title }: { as: "h1" | "h2" }) {
   const f = PASSPORT_FACTS;
   return (
     <header className="pp-top">
       <div className="pp-top-text">
         <p className="sr-only">Travel record, 2025</p>
         <div className="pp-title-row">
-          <h1 className="pp-title">Passport</h1>
+          <Title className="pp-title">Passport</Title>
           <span aria-hidden="true" className="pp-title-stamp pp-ink-magenta">
             <PassportStamp index={1} stamp={TITLE_STAMP} />
           </span>
@@ -116,7 +107,14 @@ function Header() {
   );
 }
 
-export function PassportBook() {
+/** `heading` is h2 inside a page that has its own h1, like the home page */
+export function PassportBook({
+  heading = "h2",
+  id = "passport",
+}: {
+  heading?: "h1" | "h2";
+  id?: string;
+}) {
   return (
     <>
       <InkFilters>
@@ -124,10 +122,10 @@ export function PassportBook() {
       </InkFilters>
       <PassportScene
         backdrop={<PassportMap />}
-        chapters={CHAPTERS}
         cover={<Cover />}
         end={<BackPage />}
-        header={<Header />}
+        header={<Header as={heading} />}
+        id={id}
         pages={[
           <NoticePage key="notice" />,
           <DataPage key="data" />,

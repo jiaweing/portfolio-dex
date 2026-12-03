@@ -98,6 +98,9 @@ export function DataPage() {
           <Image
             alt="Jia Wei Ng"
             fill
+            // Small, and in view the moment the cover opens, so it is never
+            // seen loading
+            loading="eager"
             sizes="(min-width: 768px) 150px, 30vw"
             src="/images/avatars/jiawei.jpg"
           />

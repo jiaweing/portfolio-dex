@@ -6,6 +6,7 @@ import { groupByMonth } from "@/components/blog/post-list/post-months";
 import { RssFeedLink } from "@/components/blog/rss-feed-link";
 import { ExperienceSection } from "@/components/ExperienceSection";
 import { ProfileBio } from "@/components/ProfileBio";
+import { PassportBook } from "@/components/passport/passport-book";
 import { StatsBento } from "@/components/StatsBento";
 import { SiteStatsChip } from "@/components/site-stats-chip";
 import { SponsorsSection } from "@/components/sponsors/sponsor-slots";
@@ -72,6 +73,10 @@ export default async function Home() {
               <StatsBento />
             </div>
           </FadeIn>
+          {/* The 2025 trip as a passport; /passport sends people here */}
+          <div className="home-wide mt-16 lg:mt-24">
+            <PassportBook />
+          </div>
           {recentPosts.length > 0 && (
             <FadeIn delay={0.3}>
               <div className="mt-16">
