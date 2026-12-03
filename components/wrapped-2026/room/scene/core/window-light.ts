@@ -19,6 +19,7 @@ import {
 import { clamp } from "@/lib/math";
 import { WINDOW } from "../builders/base";
 import { ownLight } from "../lights-out";
+import { shadePaint } from "../shade";
 
 /* The light that comes in through the window once the room's own lights are
    off: the sun by day, the moon at night. It is a spotlight standing well
@@ -28,7 +29,9 @@ import { ownLight } from "../lights-out";
    The window wall is one solid slab with the window drawn on it, so for
    this light alone the slab is left out of the shadows, and a mask in its
    place, a wall with the window cut out of it, decides where the light gets
-   in. The curtains still cast, so shut they keep it out but for the gap.
+   in. The curtains show one face, to the room, which casts nothing for a
+   light behind it, so a shade behind each (shade.ts) casts in its place,
+   for this light alone: shut, they keep it out but for the gap.
    A faint shaft through the air shows where it comes in, and a soft bounce
    off the sill lights the near side of the room more than the far corners.
    With the lights on all three are at nothing and the shadow is not
@@ -208,20 +211,18 @@ export function createWindowLight(
       skipFor(child as Mesh, camera);
     }
   }
-  const mask = new Mesh(
-    maskGeometry(),
-    new MeshBasicMaterial({
-      colorWrite: false,
-      depthWrite: false,
-      side: DoubleSide,
-    })
-  );
-  ownLight(mask.material);
+  const mask = new Mesh(maskGeometry(), shadePaint());
   mask.position.z = -0.03;
   mask.castShadow = true;
   mask.renderOrder = -1;
   onlyFor(mask, camera);
   wall.add(mask);
+  // And the shades behind the curtains (builders/window-wall.ts)
+  wall.traverse((node) => {
+    if (node.userData.shade) {
+      onlyFor(node as Mesh, camera);
+    }
+  });
 
   const beamMat = new MeshBasicMaterial({
     vertexColors: true,

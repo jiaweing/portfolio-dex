@@ -3,6 +3,7 @@ import { lerp } from "@/lib/math";
 import { loadItem, saveItem } from "@/lib/storage";
 import { ball, box, cyl, INK, oklch, shape } from "../kit";
 import { approach } from "../motion";
+import { shade } from "../shade";
 import { C, type Kit, TURN, WINDOW } from "./base";
 import { group, picture } from "./util";
 
@@ -33,6 +34,10 @@ function drape(
   geo.translate((side * w) / 2, h / 2, 0);
   geo.computeVertexNormals();
   shape(g, geo, C.curtain, [0, 0.18, 0]);
+  // Behind the fabric, toward the glass, a shade the size of it: the fabric
+  // shows one face, to the room, so by itself it would let all the light
+  // through the window (core/window-light.ts) past it when shut
+  shade(g, w, h, [(side * w) / 2, 0.18 + h / 2, -0.05]);
   // The heading tape along the top
   box(g, oklch(0.4, 0.03, 165), [w, 0.06, 0.03], [(side * w) / 2, 2.38, 0]);
   return g;
