@@ -1,5 +1,10 @@
-import { OBSERVATIONS, PASSPORT_FACTS, STAMP_PAGES } from "@/lib/passport-data";
-import { Crest, RosetteSymbol } from "./crest";
+import {
+  OBSERVATIONS,
+  PASSPORT_FACTS,
+  STAMP_PAGES,
+  type Stamp,
+} from "@/lib/passport-data";
+import { RosetteSymbol } from "./crest";
 import { PassportMap } from "./passport-map";
 import {
   BackPage,
@@ -11,8 +16,9 @@ import {
   StampPage,
 } from "./passport-pages";
 import { type Chapter, PassportScene } from "./passport-scene";
-import { InkFilters } from "./stamp";
+import { InkFilters, PassportStamp } from "./stamp";
 import "./passport-scene.css";
+import "./passport-header.css";
 import "./passport.css";
 import "./passport-stamps.css";
 
@@ -75,19 +81,34 @@ function Ticket() {
   );
 }
 
+/** What the page is, pressed over the end of its title like an entry stamp */
+const TITLE_STAMP: Stamp = {
+  city: "2025",
+  country: "Travel record",
+  date: "ADMITTED",
+  shape: "circle",
+  ink: "magenta",
+  tilt: -13,
+  x: 0,
+  y: 0,
+  w: 0,
+};
+
 function Header() {
   const f = PASSPORT_FACTS;
   return (
     <header className="pp-top">
       <div className="pp-top-text">
-        <p className="pp-kicker">
-          <Crest className="pp-kicker-crest" />
-          Travel record, 2025
-        </p>
-        <h1 className="pp-title">Passport</h1>
+        <p className="sr-only">Travel record, 2025</p>
+        <div className="pp-title-row">
+          <h1 className="pp-title">Passport</h1>
+          <span aria-hidden="true" className="pp-title-stamp pp-ink-magenta">
+            <PassportStamp index={1} stamp={TITLE_STAMP} />
+          </span>
+        </div>
         <p className="pp-lede">
-          {f.places} places across {f.countries} countries, stamped where they
-          landed.
+          <b>{f.places} places</b> across <b>{f.countries} countries</b>,
+          stamped where they landed.
         </p>
       </div>
       <Ticket />
