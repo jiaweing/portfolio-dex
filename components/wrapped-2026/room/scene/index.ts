@@ -10,6 +10,7 @@ import { FIGURE_COUNT } from "../figure-ids";
 import { buildRoom } from "./build";
 import {
   type Actor,
+  DOORWAY,
   HOME_AZ,
   HOME_EL,
   type Logos,
@@ -31,6 +32,7 @@ import { createState } from "./core/state";
 import type { RoomHandle, RoomOptions } from "./core/types";
 import { createMats } from "./kit";
 import { buildOutside } from "./outside";
+import { buildDoorway } from "./outside/doorway";
 import { setAll } from "./power";
 import { createScreens } from "./screens";
 
@@ -114,13 +116,17 @@ export async function createRoom(o: RoomOptions): Promise<RoomHandle> {
 
   /* ---------- Outside the window ---------- */
 
-  buildOutside(room.glass, {
-    window: WINDOW,
-    skies: Object.values(screens.skies).map((made) => made.tex),
+  const outside = {
     festive: o.festive,
     lite: mini || window.matchMedia("(max-width: 760px)").matches,
     phase: () => st.sky,
     time: () => st.time,
+  };
+  buildOutside(room.glass, { ...outside, window: WINDOW });
+  // And outside the doorway, in its holder turned to face into the room
+  buildDoorway(room.doorway, {
+    ...outside,
+    doorway: { x: 0, y: DOORWAY.h / 2, w: DOORWAY.w, h: DOORWAY.h },
   });
 
   Object.assign(c, createLoop(c));

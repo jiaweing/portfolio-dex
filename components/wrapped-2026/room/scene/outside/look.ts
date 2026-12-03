@@ -17,7 +17,14 @@ export type EstateTone =
   | "ground"
   | "reveal"
   | "snow"
-  | "panel";
+  | "panel"
+  /* The common corridor outside the door: its floor tiles and the lines
+     between them, the low wall along its edge and the railing on it. After
+     dark the corridor's own lights are on, so these stay light. */
+  | "tile"
+  | "grout"
+  | "parapet"
+  | "rail";
 
 export interface EstateLook {
   tones: Record<EstateTone, Color>;
@@ -44,6 +51,10 @@ export const ESTATE_LOOKS: Record<SkyPhase, EstateLook> = {
       reveal: oklch(0.8, 0.04, 40),
       snow: oklch(0.94, 0.03, 30),
       panel: oklch(0.42, 0.09, 270),
+      tile: oklch(0.74, 0.03, 40),
+      grout: oklch(0.62, 0.03, 40),
+      parapet: oklch(0.82, 0.04, 40),
+      rail: oklch(0.42, 0.05, 165),
     },
     haze: oklch(0.72, 0.09, 335),
     lit: oklch(0.9, 0.12, 80),
@@ -63,6 +74,10 @@ export const ESTATE_LOOKS: Record<SkyPhase, EstateLook> = {
       reveal: oklch(0.93, 0.03, 88),
       snow: oklch(0.99, 0.005, 240),
       panel: oklch(0.45, 0.12, 255),
+      tile: oklch(0.83, 0.02, 75),
+      grout: oklch(0.7, 0.02, 75),
+      parapet: oklch(0.93, 0.025, 88),
+      rail: oklch(0.5, 0.07, 165),
     },
     haze: oklch(0.82, 0.07, 228),
     lit: oklch(0.56, 0.1, 245),
@@ -82,6 +97,10 @@ export const ESTATE_LOOKS: Record<SkyPhase, EstateLook> = {
       reveal: oklch(0.5, 0.07, 320),
       snow: oklch(0.8, 0.06, 330),
       panel: oklch(0.3, 0.08, 280),
+      tile: oklch(0.66, 0.04, 60),
+      grout: oklch(0.54, 0.04, 50),
+      parapet: oklch(0.72, 0.05, 60),
+      rail: oklch(0.34, 0.05, 165),
     },
     haze: oklch(0.56, 0.14, 335),
     lit: oklch(0.9, 0.13, 82),
@@ -101,6 +120,10 @@ export const ESTATE_LOOKS: Record<SkyPhase, EstateLook> = {
       reveal: oklch(0.33, 0.05, 290),
       snow: oklch(0.8, 0.035, 280),
       panel: oklch(0.2, 0.05, 270),
+      tile: oklch(0.62, 0.035, 85),
+      grout: oklch(0.5, 0.03, 80),
+      parapet: oklch(0.7, 0.04, 88),
+      rail: oklch(0.3, 0.04, 165),
     },
     haze: oklch(0.34, 0.09, 295),
     lit: oklch(0.9, 0.13, 85),

@@ -95,11 +95,14 @@ export function createLight(
       skyAt = time;
       st.sky = skyPhase();
     }
-    const glass = room.glass.material as MeshBasicMaterial;
+    // And so does the doorway: both show the same sky
     const want = screens.skies[st.sky].tex;
-    if (glass.map !== want) {
-      glass.map = want;
-      glass.needsUpdate = true;
+    for (const pane of [room.glass, room.doorway]) {
+      const mat = pane.material as MeshBasicMaterial;
+      if (mat.map !== want) {
+        mat.map = want;
+        mat.needsUpdate = true;
+      }
     }
     switched(time, st.sky);
   };

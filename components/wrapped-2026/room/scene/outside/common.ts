@@ -92,11 +92,22 @@ export type Place = (
   more?: Partial<Piece>
 ) => Piece;
 
+/** An opening in a wall: its middle, and its size */
+export interface Opening {
+  x: number;
+  y: number;
+  w: number;
+  h: number;
+}
+
 /** The glass and the helpers every part of the estate is placed with */
 export interface Estate {
   festive: boolean;
   lite: boolean;
-  win: { x: number; y: number; w: number; h: number };
+  win: Opening;
+  /** How far everything placed through `box` and `ball` is moved: nothing
+      for the window, and past the corridor for the doorway */
+  shift: V3;
   left: number;
   right: number;
   sill: number;
