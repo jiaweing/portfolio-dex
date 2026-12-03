@@ -3,6 +3,7 @@
 import { Check, Copy, ExternalLink } from "lucide-react";
 import Image from "next/image";
 import { useMemo, useState } from "react";
+import { copied as copiedCue } from "@/components/site-sounds/cue";
 import { Button } from "@/components/ui/button";
 import {
   DropdownMenu,
@@ -67,6 +68,7 @@ export function BlogLLMMenu({
 
   const copyMarkdown = async () => {
     await navigator.clipboard.writeText(postMarkdown);
+    copiedCue();
     setCopied(true);
     setTimeout(() => setCopied(false), 1800);
   };

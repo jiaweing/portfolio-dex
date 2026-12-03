@@ -22,11 +22,14 @@ import {
   Square,
   Sun,
   SwatchBook,
+  Volume2,
+  VolumeX,
 } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useTheme } from "next-themes";
 import { type ReactNode, useCallback, useEffect, useState } from "react";
 import { ScrollFadeEffect } from "@/components/scroll-fade-effect";
+import { switchSounds } from "@/components/site-sounds/cue";
 import {
   CommandDialog,
   CommandEmpty,
@@ -36,6 +39,7 @@ import {
   CommandList,
   CommandShortcut,
 } from "@/components/ui/command";
+import { useSiteSounds } from "@/hooks/use-site-sounds";
 import { useSiteStyle } from "@/hooks/use-site-style";
 import { findEgg } from "@/lib/easter-eggs";
 
@@ -175,6 +179,17 @@ const STYLES = [
   },
 ] as const;
 
+const SOUNDS_OFF = {
+  name: "Turn Sounds Off",
+  icon: VolumeX,
+  description: "Clicks, page turns and menus go quiet",
+};
+const SOUNDS_ON = {
+  name: "Turn Sounds On",
+  icon: Volume2,
+  description: "Clicks, page turns and menus make a sound",
+};
+
 interface PaletteEntry {
   name: string;
   description: string;
@@ -226,6 +241,7 @@ export function CommandPalette({ open, onOpenChange }: CommandPaletteProps) {
   const router = useRouter();
   const { setTheme } = useTheme();
   const [, setSiteStyle] = useSiteStyle();
+  const [sounds] = useSiteSounds();
   const [isMobile, setIsMobile] = useState(false);
 
   useEffect(() => {
@@ -328,6 +344,11 @@ export function CommandPalette({ open, onOpenChange }: CommandPaletteProps) {
                 value={style.value}
               />
             ))}
+            <PaletteItem
+              item={sounds ? SOUNDS_OFF : SOUNDS_ON}
+              onSelect={() => switchSounds(!sounds)}
+              value="sound sounds audio mute volume quiet"
+            />
           </CommandGroup>
         </ScrollFadeEffect>
       </CommandList>

@@ -1,0 +1,49 @@
+import {
+  type PlayOptions,
+  play,
+  type SoundName,
+  setEnabled,
+  unlock,
+} from "cuelume";
+import { saveSounds } from "@/lib/site-sounds";
+
+/* One place every sound goes through, so a part of the page can tell what
+   was just heard and stay quiet instead of piling a second cue on top. */
+
+const heard = new Map<string, number>();
+let latest = Number.NEGATIVE_INFINITY;
+
+/** Records a cue that cuelume plays by itself, from a marked element */
+export function noteCue(name: string) {
+  latest = performance.now();
+  heard.set(name, latest);
+}
+
+/** Milliseconds since `name` was last heard, or since any cue at all */
+export function sinceCue(name?: string) {
+  const at = name ? (heard.get(name) ?? Number.NEGATIVE_INFINITY) : latest;
+  return performance.now() - at;
+}
+
+/** Plays a cue from code: an outcome, a page change, a panel opening */
+export function cue(name: SoundName, options?: PlayOptions) {
+  noteCue(name);
+  play(name, options);
+}
+
+/** Something reached the clipboard */
+export const copied = () => cue("success", { emphasis: "subtle" });
+
+/** Turns the sounds off or on and remembers it. Coming back on is heard:
+    that one snap is how a visitor knows their speakers are in. */
+export async function switchSounds(on: boolean) {
+  saveSounds(on);
+  if (!on) {
+    return;
+  }
+  setEnabled(true);
+  // Some browsers only start audio inside the click that asks for it
+  if (await unlock()) {
+    cue("toggle");
+  }
+}

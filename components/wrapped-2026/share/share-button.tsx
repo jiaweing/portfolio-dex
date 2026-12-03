@@ -1,5 +1,6 @@
 "use client";
 
+import { copied as copiedCue } from "@/components/site-sounds/cue";
 import "./share.css";
 import { Check, Download, Link2, Share2, X } from "lucide-react";
 import { type ReactNode, useEffect, useRef, useState } from "react";
@@ -157,6 +158,7 @@ function ShareSheet({ card, close }: { card: ShareCard; close: () => void }) {
       document.execCommand("copy");
       field.remove();
     }
+    copiedCue();
     setCopied(true);
   };
 

@@ -3,6 +3,7 @@
 import { Link2 } from "lucide-react";
 import type { ReactNode } from "react";
 import { sileo } from "sileo";
+import { copied } from "@/components/site-sounds/cue";
 
 const HEADINGS = {
   1: {
@@ -25,6 +26,7 @@ const HEADINGS = {
 function copyHeadingLink(id: string) {
   const url = `${window.location.origin}${window.location.pathname}#${id}`;
   navigator.clipboard.writeText(url);
+  copied();
   sileo.success({
     title: "Copied to clipboard",
     description: "Share this link to skip to this point on the page",

@@ -2,6 +2,7 @@
 
 import { usePathname, useRouter } from "next/navigation";
 import { isNavItemActive, NAV_ITEMS } from "@/components/nav-items";
+import { useWheelTick } from "@/components/site-sounds/use-wheel-tick";
 import { OptionWheel } from "@/components/ui/option-wheel";
 
 const LABELS = NAV_ITEMS.map((item) => item.label);
@@ -16,11 +17,13 @@ export function WheelSidebarNav() {
   const pathname = usePathname();
   const router = useRouter();
   const current = activeIndex(pathname);
+  const [nav, tick] = useWheelTick();
 
   return (
     <nav
       aria-label="Main"
       className="fixed top-1/2 left-0 z-[100] hidden h-[420px] w-[220px] -translate-y-1/2 lg:block"
+      ref={nav}
     >
       <OptionWheel
         activeColor="var(--foreground)"
@@ -32,6 +35,7 @@ export function WheelSidebarNav() {
         inset={36}
         items={LABELS}
         minOpacity={0.08}
+        onChange={tick}
         onCommit={(index) => {
           const href = NAV_ITEMS[index]?.href;
           if (href && index !== activeIndex(window.location.pathname)) {

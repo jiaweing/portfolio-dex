@@ -3,6 +3,7 @@
 import { ArrowLeft, ArrowRight, Check, Copy, Pause, Play } from "lucide-react";
 import { type ReactNode, useEffect, useRef, useState } from "react";
 import { BELIEFS, EMAIL, NORTH } from "@/components/about/data";
+import { cue } from "@/components/site-sounds/cue";
 import { cn } from "@/lib/utils";
 
 const nf = new Intl.NumberFormat("en-GB");
@@ -259,6 +260,7 @@ export function CopyEmail() {
       ok = false;
     }
     setSaid(ok ? "copied" : "failed");
+    cue(ok ? "success" : "error", { emphasis: "subtle" });
     if (timer.current) {
       clearTimeout(timer.current);
     }
