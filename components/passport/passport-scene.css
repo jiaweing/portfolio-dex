@@ -1,5 +1,5 @@
-/* The page around the passport: the header with its boarding pass, the
-   map the book lies on, and the chapter bar under it. */
+/* The page around the passport: the map the book lies on and the chapter
+   bar under it. The header is in passport-header.css. */
 
 .pp-book {
   --pp-stage: #dfe8ef;
@@ -44,171 +44,6 @@
   --pp-bar: rgb(255 255 255 / 0.08);
   --pp-bar-on: #f3ede0;
   --pp-bar-on-text: #141922;
-}
-
-/* The header */
-.pp-top {
-  display: grid;
-  grid-template-columns: 1fr auto;
-  align-items: end;
-  gap: 2rem;
-  padding: 0 0.5rem;
-}
-
-.pp-kicker {
-  display: flex;
-  align-items: center;
-  gap: 0.6rem;
-  font-size: 0.8rem;
-  font-weight: 700;
-  letter-spacing: 0.24em;
-  text-transform: uppercase;
-  color: var(--pp-magenta);
-}
-
-.pp-kicker-crest {
-  width: 1.9rem;
-  height: 1.9rem;
-}
-
-.pp-kicker-crest .pp-crest-globe {
-  fill: none;
-}
-
-.pp-title {
-  margin: 0.35rem 0 0 -0.04em;
-  font-family: var(--font-pp-serif), ui-serif, Georgia, serif;
-  font-size: clamp(3.4rem, 9vw, 7rem);
-  font-style: italic;
-  font-weight: 500;
-  font-variation-settings:
-    "SOFT" 100,
-    "WONK" 1,
-    "opsz" 144;
-  letter-spacing: -0.035em;
-  line-height: 0.9;
-  color: var(--foreground);
-}
-
-.pp-lede {
-  max-width: 30rem;
-  margin-top: 0.9rem;
-  font-size: 1.1rem;
-  line-height: 1.45;
-  color: var(--muted-foreground);
-}
-
-/* The boarding pass: paper on the left, a tear-off stub on the right */
-.pp-ticket {
-  display: flex;
-  filter: drop-shadow(0 10px 18px rgb(20 30 50 / 0.12));
-  transform: rotate(2.5deg);
-  transition: transform 0.3s ease;
-}
-
-.pp-ticket:hover {
-  transform: rotate(0deg) translateY(-2px);
-}
-
-.pp-ticket-main {
-  display: flex;
-  flex-direction: column;
-  gap: 0.8rem;
-  padding: 1rem 1.2rem 1.1rem;
-  border-radius: 1rem 0.3rem 0.3rem 1rem;
-  background: var(--pp-paper);
-  color: var(--pp-text);
-  mask:
-    radial-gradient(circle at 100% 0, transparent 0.55rem, #000 0.58rem) top /
-    100% 51% no-repeat,
-    radial-gradient(circle at 100% 100%, transparent 0.55rem, #000 0.58rem)
-    bottom / 100% 51% no-repeat;
-}
-
-.pp-ticket-head {
-  display: flex;
-  justify-content: space-between;
-  gap: 2rem;
-  font-size: 0.68rem;
-  font-weight: 700;
-  letter-spacing: 0.2em;
-  text-transform: uppercase;
-  color: var(--pp-print);
-}
-
-.pp-ticket-route {
-  display: flex;
-  align-items: center;
-  gap: 0.9rem;
-}
-
-.pp-ticket-route p {
-  display: flex;
-  flex-direction: column;
-  gap: 0.1rem;
-}
-
-.pp-ticket-route strong {
-  font-family: var(--font-pp-serif), ui-serif, Georgia, serif;
-  font-size: 2.3rem;
-  font-weight: 600;
-  font-variation-settings:
-    "SOFT" 30,
-    "opsz" 72;
-  line-height: 1;
-}
-
-.pp-ticket-label {
-  font-size: 0.62rem;
-  font-weight: 700;
-  letter-spacing: 0.18em;
-  text-transform: uppercase;
-  color: var(--pp-print);
-}
-
-.pp-ticket-note {
-  font-size: 0.8rem;
-  color: var(--pp-print);
-}
-
-.pp-ticket-line {
-  width: 3.6rem;
-  fill: var(--pp-magenta);
-  stroke: var(--pp-print);
-  stroke-width: 1.6;
-}
-
-/* The stub wears the 2026 colours, big and drifting, so only a couple
-   show at a time */
-.pp-ticket-stub {
-  display: grid;
-  align-content: center;
-  gap: 0.7rem;
-  margin: 0;
-  padding: 1rem 1.2rem;
-  border-radius: 0.3rem 1rem 1rem 0.3rem;
-  background: var(--pp-accent);
-  background-size:
-    100% 100%,
-    400% 100%;
-  color: #1a1420;
-  mask:
-    radial-gradient(circle at 0 0, transparent 0.55rem, #000 0.58rem) top / 100%
-    51% no-repeat,
-    radial-gradient(circle at 0 100%, transparent 0.55rem, #000 0.58rem) bottom
-    / 100% 51% no-repeat;
-  animation: pp-drift 24s linear infinite;
-}
-
-.pp-ticket-stub .pp-ticket-label {
-  color: rgb(26 20 32 / 0.62);
-}
-
-.pp-ticket-stub dd {
-  margin: 0.1rem 0 0;
-  font-size: 1.05rem;
-  font-weight: 800;
-  line-height: 1.1;
 }
 
 @keyframes pp-drift {
@@ -431,18 +266,8 @@
   background: #5d1a29;
 }
 
-/* Phones: header stacks, chapters show their numbers only */
+/* Phones: chapters show their numbers only */
 @media (max-width: 720px) {
-  .pp-top {
-    grid-template-columns: 1fr;
-    gap: 1.5rem;
-  }
-
-  .pp-ticket {
-    justify-self: start;
-    transform: rotate(-1.5deg);
-  }
-
   .pp-stage {
     border-radius: 1.4rem;
   }
@@ -462,7 +287,6 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .pp-ticket-stub,
   .pp-chapter-no,
   .pp-map-lines path,
   .pp-map-plane,
