@@ -13,7 +13,7 @@ const SWATCH: Record<SiteStyle, string> = {
     "[background:conic-gradient(from_200deg,oklch(0.92_0.004_286)_0_50%,oklch(0.45_0.016_286)_0_100%)]",
 };
 
-/** Flips the whole site between the Wrapped and the Classic style. The swatch
+/** Flips the whole site between the Y2K and the Classic style. The swatch
     shows the style in use. */
 export function StyleToggle() {
   const [style, setStyle] = useSiteStyle();

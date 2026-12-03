@@ -14,7 +14,7 @@ export type SiteStyle = (typeof SITE_STYLES)[number];
 export const DEFAULT_STYLE: SiteStyle = "wrapped";
 /** What a visitor reads on the toggle and in search */
 export const STYLE_NAMES: Record<SiteStyle, string> = {
-  wrapped: "Wrapped",
+  wrapped: "Y2K",
   classic: "Classic",
 };
 export const STYLE_KEY = "site-style";

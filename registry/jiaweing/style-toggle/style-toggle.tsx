@@ -26,7 +26,7 @@ type StyleOption = {
 const DEFAULT_STYLES: StyleOption[] = [
   {
     value: "wrapped",
-    label: "Wrapped",
+    label: "Y2K",
     // The year's inks on a strip four times the dot's width, so only a
     // couple of them show at once
     swatch:

@@ -5,7 +5,7 @@ export default function StyleToggleDemo() {
     <div className="flex items-center gap-3">
       <StyleToggle className="bg-muted" />
       <p className="text-muted-foreground text-sm">
-        Switches this whole site between Wrapped and Classic
+        Switches this whole site between Y2K and Classic
       </p>
     </div>
   );
