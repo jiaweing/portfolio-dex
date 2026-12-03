@@ -1,7 +1,7 @@
 "use client";
 
 import { PenLine } from "lucide-react";
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type { InkStroke } from "@/components/arc/signature-pad/ink";
 import { inkBounds } from "@/components/arc/signature-pad/signature-export";
 import { SignaturePad } from "@/components/arc/signature-pad/signature-pad";
@@ -20,24 +20,32 @@ import {
   InteractiveBook,
 } from "@/components/ui/interactive-book";
 import { FONT_CLASSES } from "@/components/wrapped-2026/fonts";
-import { layOut } from "@/components/wrapped-2026/room/book-pages";
 import type { GuestbookEntry } from "@/lib/guestbook";
-import { clamp } from "@/lib/math";
-import { cn } from "@/lib/utils";
 import {
-  C,
-  Cover,
-  hand,
-  linePages,
-  nf,
-  Paper,
-  TitlePage,
-} from "./guestbook-pages";
+  contentPages,
+  lastSigned,
+  openSpot,
+  placeAll,
+} from "@/lib/guestbook-layout";
+import { cn } from "@/lib/utils";
+import { C, Cover, hand, Paper, TitlePage } from "./guestbook-pages";
+import { type PageSpot, signedPages } from "./guestbook-signatures";
 import { type Owned, readOwned, writeOwned } from "./owned";
 
 /* The guestbook on /guestbook: the same book as the one on the lectern in
-   the room, and laid out the same way. A title page, then three lines to a
-   page, signed in order, so the next free line is always at the back. */
+   the room. A title page, then plain pages: a visitor picks any spot on
+   any page and signs there, the way stamps land in the passport, and can
+   pick their own signature up and put it down again. */
+
+/** The line under the heading, for where the visitor is in signing */
+function hint({ signed, placing }: { signed: boolean; placing: boolean }) {
+  if (signed) {
+    return "You've signed. Drag yours to move it, or remove it to sign again.";
+  }
+  return placing
+    ? "Tap any spot on any page to sign there."
+    : "Leave your mark anywhere, on any page.";
+}
 
 export function GuestbookBook() {
   const book = useRef<BookHandle>(null);
@@ -47,6 +55,9 @@ export function GuestbookBook() {
     "loading"
   );
   const [open, setOpen] = useState(false);
+  // The visitor has the pen and is choosing where to sign
+  const [placing, setPlacing] = useState(false);
+  const [mark, setMark] = useState<PageSpot | null>(null);
   const [strokes, setStrokes] = useState<InkStroke[]>([]);
   const [name, setName] = useState("");
   const [saving, setSaving] = useState(false);
@@ -89,6 +100,34 @@ export function GuestbookBook() {
     [owned]
   );
 
+  const onMove = useCallback(
+    (id: string, spot: PageSpot) => {
+      const token = owned[id];
+      const before = entries.find((e) => e.id === id);
+      if (!(token && before)) {
+        return;
+      }
+      const put = (to: GuestbookEntry) =>
+        setEntries((list) => list.map((e) => (e.id === id ? to : e)));
+      // It stays on the page it was on; only the spot changes
+      put({ ...before, x: spot.x, y: spot.y, page: before.page ?? spot.page });
+      fetch(`/api/guestbook/${id}`, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ token, ...spot }),
+      })
+        .then((res) => {
+          if (!res.ok) {
+            put(before);
+          }
+        })
+        .catch(() => put(before));
+    },
+    [owned, entries]
+  );
+
+  const placed = useMemo(() => placeAll(entries), [entries]);
+
   const submit = async () => {
     if (!strokes.length) {
       return;
@@ -97,7 +136,7 @@ export function GuestbookBook() {
     setError(null);
     // Stored signatures are cropped to the ink with a tighter margin than exports
     const box = inkBounds(strokes, 12);
-    const jitter = () => (Math.random() - 0.5) * 0.12;
+    const spot = mark ?? openSpot(placed);
     try {
       const res = await fetch("/api/guestbook", {
         method: "POST",
@@ -109,9 +148,8 @@ export function GuestbookBook() {
             .map((s) => ({ d: strokePath(s), color: s.color }))
             .filter((p) => p.d.length > 0),
           viewBox: [box.x, box.y, box.width, box.height],
-          // The wall position the room's book sends too; the books ignore it
-          x: clamp(0.5 + jitter(), 0.05, 0.95),
-          y: clamp(0.15 + Math.random() * 0.7, 0.05, 0.95),
+          // The spot they picked, and the page it is on
+          ...spot,
         }),
       });
       const data = (await res.json()) as {
@@ -127,8 +165,11 @@ export function GuestbookBook() {
       writeOwned(next);
       setEntries((list) => [...list, data.entry as GuestbookEntry]);
       setOpen(false);
+      setPlacing(false);
+      setMark(null);
       setStrokes([]);
       setName("");
+      book.current?.showPage(data.entry.page ?? spot.page);
     } catch (e) {
       setError(
         e instanceof Error ? e.message : "Could not save your signature"
@@ -141,13 +182,30 @@ export function GuestbookBook() {
   // One signature per person, so signing is only offered until you have one in
   const signed = entries.some((e) => owned[e.id]);
   const total = entries.length;
-  const layout = layOut(total, signed);
   const canSign = status === "ready" && !signed;
 
-  /** Turn to the free line and hand over the pen */
+  /** Hand over the pen, with the book open where people last signed */
   const sign = () => {
-    book.current?.showPage(layout.home);
+    book.current?.showPage(Math.max(1, lastSigned(placed)));
+    setPlacing(true);
+  };
+
+  /** A spot is picked: bring up the pad to write on */
+  const pick = (spot: PageSpot) => {
+    setMark(spot);
     setOpen(true);
+  };
+
+  /** For anyone who would rather not choose, and for keyboards */
+  const pickForMe = () => {
+    const spot = openSpot(placed);
+    book.current?.showPage(spot.page);
+    pick(spot);
+  };
+
+  const stop = () => {
+    setPlacing(false);
+    setMark(null);
   };
 
   const pages = [
@@ -156,14 +214,15 @@ export function GuestbookBook() {
       status={status}
       total={status === "ready" ? total : null}
     />,
-    ...linePages({
-      entries,
+    ...signedPages({
+      placed,
+      count: contentPages(placed),
       owned,
-      free: layout.free,
-      count: layout.pages,
-      canSign,
-      onSign: sign,
+      placing: placing && canSign,
+      mark,
+      onPlace: pick,
       onDelete,
+      onMove,
     }),
   ];
 
@@ -174,17 +233,28 @@ export function GuestbookBook() {
           guestbook
           <SeasonalEmoji size={16} />
         </h1>
-        <p className="text-muted-foreground text-sm">
-          {signed
-            ? "You've signed. Remove yours from your line to sign again."
-            : "Leave your mark on the next free line."}
+        <p aria-live="polite" className="text-muted-foreground text-sm">
+          {hint({ signed, placing: placing && canSign })}
         </p>
-        {canSign && (
-          <Button onClick={sign} size="sm">
-            <PenLine />
-            Sign the guestbook
-          </Button>
-        )}
+        {/* Always a row tall, so the book never jumps as the buttons change */}
+        <div className="flex min-h-9 items-center justify-center gap-2">
+          {canSign && !placing && (
+            <Button onClick={sign} size="sm">
+              <PenLine />
+              Sign the guestbook
+            </Button>
+          )}
+          {canSign && placing && (
+            <>
+              <Button onClick={pickForMe} size="sm" variant="secondary">
+                Pick a spot for me
+              </Button>
+              <Button onClick={stop} size="sm" variant="ghost">
+                Cancel
+              </Button>
+            </>
+          )}
+        </div>
       </div>
 
       {/* Wider than the text column, so two pages open side by side read well */}
@@ -214,12 +284,22 @@ export function GuestbookBook() {
         />
       </div>
 
-      <Dialog onOpenChange={setOpen} open={open}>
+      <Dialog
+        onOpenChange={(next) => {
+          setOpen(next);
+          // Shut without signing: the pen is still theirs to pick another spot
+          if (!next) {
+            setMark(null);
+          }
+        }}
+        open={open}
+      >
         <DialogContent className="sm:max-w-xl">
           <DialogTitle>Sign the guestbook</DialogTitle>
           <DialogDescription>
-            Your signature goes on the next free line, No.{" "}
-            {nf.format(total + 1)}, for everyone to see.
+            Your signature goes on the spot you picked
+            {mark ? `, on page ${mark.page + 1}` : ""}, for everyone to see. You
+            can drag it somewhere else after.
           </DialogDescription>
           <SignaturePad onChange={setStrokes} />
           <Input

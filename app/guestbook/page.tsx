@@ -4,7 +4,7 @@ import { generateMetadata } from "@/lib/metadata";
 
 export const metadata = generateMetadata({
   title: "Guestbook",
-  description: "Sign the guestbook and leave your mark on the next free line.",
+  description: "Sign the guestbook and leave your mark anywhere on its pages.",
   url: "/guestbook",
 });
 
