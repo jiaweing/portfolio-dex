@@ -287,8 +287,38 @@
   animation: ab-run 36s linear infinite;
 }
 
-.ab-band:hover .ab-band-run {
+/* It stops under a pointer, and for good with its pause button */
+.ab-band:hover .ab-band-run,
+.ab-band[data-paused] .ab-band-run {
   animation-play-state: paused;
+}
+
+/* The words run in a window that fades out before the pause button */
+.ab-band-window {
+  overflow: hidden;
+  margin-right: 3rem;
+  mask-image: linear-gradient(90deg, #000 calc(100% - 2.5rem), transparent);
+}
+
+/* The pause button, a lime dot riding the band's right end */
+.ab-band-pause {
+  position: absolute;
+  top: 50%;
+  right: 0.55rem;
+  display: grid;
+  place-items: center;
+  width: 2.1rem;
+  height: 2.1rem;
+  border-radius: 50%;
+  background: var(--ab-lime);
+  color: var(--ab-ink);
+  translate: 0 -50%;
+  rotate: -1.2deg;
+  transition: scale 0.2s var(--ab-spring);
+}
+
+.ab-band-pause:hover {
+  scale: 1.08;
 }
 
 @keyframes ab-run {
@@ -315,7 +345,7 @@
 
 .ab-number {
   font-family: var(--ab-display);
-  font-size: clamp(2.6rem, 26cqw, 5.4rem);
+  font-size: clamp(2.6rem, 24cqw, 5.4rem);
   font-weight: 400;
   line-height: 0.9;
   letter-spacing: -0.01em;

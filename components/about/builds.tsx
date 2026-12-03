@@ -61,7 +61,7 @@ function BuildCard({ build }: { build: Build }) {
       <div className="flex items-center gap-4">
         <Logo build={build} className="size-14" />
         <div>
-          <h3 className="ab-display text-2xl text-foreground leading-none">
+          <h3 className="ab-display text-[clamp(1.25rem,6.4vw,1.5rem)] text-foreground leading-none">
             {build.name}
           </h3>
           <p className="mt-1 text-muted-foreground text-sm">{build.kind}</p>
@@ -102,7 +102,7 @@ export function Builds() {
                 <p className="ab-hand text-muted-foreground text-xl leading-none">
                   where it all began
                 </p>
-                <h3 className="ab-display mt-1 text-3xl text-foreground leading-none sm:text-4xl">
+                <h3 className="ab-display mt-1 text-[clamp(1.4rem,7.6vw,1.875rem)] text-foreground leading-none sm:text-4xl">
                   {first.name}
                 </h3>
               </div>

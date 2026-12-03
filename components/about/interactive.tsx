@@ -1,7 +1,7 @@
 "use client";
 
-import { ArrowLeft, ArrowRight, Check, Copy } from "lucide-react";
-import { useEffect, useRef, useState } from "react";
+import { ArrowLeft, ArrowRight, Check, Copy, Pause, Play } from "lucide-react";
+import { type ReactNode, useEffect, useRef, useState } from "react";
 import { BELIEFS, EMAIL, NORTH } from "@/components/about/data";
 import { cn } from "@/lib/utils";
 
@@ -96,7 +96,7 @@ export function NorthStar() {
       <div
         aria-label="Mission, vision and purpose"
         aria-orientation="vertical"
-        className="flex flex-col items-start gap-2"
+        className="ab-north-tabs flex flex-col items-start gap-2"
         role="tablist"
       >
         {NORTH.map((item, index) => (
@@ -132,6 +132,7 @@ export function NorthStar() {
             id={`north-${item.id}`}
             key={item.id}
             role="tabpanel"
+            tabIndex={active === item.id ? 0 : -1}
           >
             <p className="font-bold text-2xl text-foreground leading-tight sm:text-3xl">
               {item.lead}
@@ -167,9 +168,6 @@ export function BeliefDeck() {
             return (
               <button
                 aria-hidden={!onTop}
-                aria-label={
-                  onTop ? `${belief.name}. Press for the next card` : undefined
-                }
                 className="ab-card"
                 data-ink={belief.ink}
                 data-place={placeOf(index, top)}
@@ -181,12 +179,13 @@ export function BeliefDeck() {
                 <span className="ab-hand text-xl">
                   No. {index + 1} of {count}
                 </span>
-                <span className="ab-display block text-2xl leading-[1.05] sm:text-4xl">
+                <span className="ab-display ab-card-name block leading-[1.05]">
                   {belief.name}
                 </span>
                 <span className="block font-medium text-base leading-relaxed sm:text-lg">
                   {belief.text}
                 </span>
+                <span className="sr-only">Press for the next card</span>
               </button>
             );
           })}
@@ -239,7 +238,8 @@ const COPIED_MS = 1600;
 
 /** The address, with a button that copies it */
 export function CopyEmail() {
-  const [copied, setCopied] = useState(false);
+  // What the button says for a moment after a press
+  const [said, setSaid] = useState<"copied" | "failed" | null>(null);
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   useEffect(
@@ -252,17 +252,26 @@ export function CopyEmail() {
   );
 
   const copy = async () => {
+    let ok = true;
     try {
       await navigator.clipboard.writeText(EMAIL);
     } catch {
-      return;
+      ok = false;
     }
-    setCopied(true);
+    setSaid(ok ? "copied" : "failed");
     if (timer.current) {
       clearTimeout(timer.current);
     }
-    timer.current = setTimeout(() => setCopied(false), COPIED_MS);
+    timer.current = setTimeout(
+      () => setSaid(null),
+      ok ? COPIED_MS : COPIED_MS * 2
+    );
   };
+
+  const words = {
+    copied: "Copied",
+    failed: `Couldn't copy, it's ${EMAIL}`,
+  } as const;
 
   return (
     <button
@@ -270,12 +279,39 @@ export function CopyEmail() {
       onClick={copy}
       type="button"
     >
-      {copied ? (
+      {said === "copied" ? (
         <Check aria-hidden="true" className="size-4" />
       ) : (
         <Copy aria-hidden="true" className="size-4" />
       )}
-      <span aria-live="polite">{copied ? "Copied" : "Copy address"}</span>
+      <span aria-live="polite">{said ? words[said] : "Copy address"}</span>
     </button>
+  );
+}
+
+/** The moving band of roles, with a button that stops and starts it */
+export function RoleBand({ children }: { children: ReactNode }) {
+  const [paused, setPaused] = useState(false);
+  return (
+    <div className="relative -mx-1 mt-12">
+      <div className="ab-band" data-paused={paused || undefined}>
+        <div className="ab-band-window">
+          <div className="ab-band-run">{children}</div>
+        </div>
+      </div>
+      <button
+        aria-label={paused ? "Play the moving roles" : "Pause the moving roles"}
+        aria-pressed={paused}
+        className="ab-band-pause"
+        onClick={() => setPaused((was) => !was)}
+        type="button"
+      >
+        {paused ? (
+          <Play aria-hidden="true" className="size-4" />
+        ) : (
+          <Pause aria-hidden="true" className="size-4" />
+        )}
+      </button>
+    </div>
   );
 }

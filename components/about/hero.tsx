@@ -2,6 +2,7 @@ import { ArrowRight, Mail } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
 import { EMAIL, ROLES } from "@/components/about/data";
+import { RoleBand } from "@/components/about/interactive";
 import { Spark, Star } from "@/components/about/parts";
 
 const PORTRAITS = "/brand/kit/portrait";
@@ -131,12 +132,10 @@ export function AboutHero() {
         </figcaption>
       </figure>
 
-      <div className="ab-band -mx-1 mt-12">
-        <div className="ab-band-run">
-          <Roles />
-          <Roles hidden />
-        </div>
-      </div>
+      <RoleBand>
+        <Roles />
+        <Roles hidden />
+      </RoleBand>
     </header>
   );
 }

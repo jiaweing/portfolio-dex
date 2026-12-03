@@ -64,7 +64,8 @@ export function Section({
       <p className="ab-hand text-2xl text-muted-foreground">
         {String(index).padStart(2, "0")}
       </p>
-      <h2 className="ab-display text-4xl text-foreground leading-none sm:text-5xl">
+      {/* Sized to the screen below sm, so a long word fits a 320px phone */}
+      <h2 className="ab-display text-[clamp(1.6rem,9.2vw,2.25rem)] text-foreground leading-none sm:text-5xl">
         {title}
       </h2>
       {lede && (

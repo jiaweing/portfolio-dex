@@ -66,10 +66,12 @@
   border-radius: 1.1rem;
   text-align: left;
   font-family: var(--ab-display);
-  font-size: clamp(1.5rem, 4.6vw, 2.9rem);
+  /* Held to the column, so the longest word fits beside the answer */
+  font-size: clamp(1.5rem, min(4.6vw, 12.5cqi), 2.9rem);
   line-height: 1.05;
   text-transform: uppercase;
-  color: color-mix(in oklch, var(--foreground) 32%, transparent);
+  /* Faded, yet clear enough to read as large text */
+  color: color-mix(in oklch, var(--foreground) 58%, transparent);
   transition:
     color 0.15s ease,
     rotate 0.3s var(--ab-spring);
@@ -146,6 +148,26 @@
 
 .ab-card[data-place="0"]:hover {
   rotate: 0deg;
+}
+
+.ab-north-tabs {
+  container-type: inline-size;
+}
+
+/* A card's name, sized to the card so its longest word stays inside */
+.ab-card {
+  container-type: inline-size;
+}
+
+.ab-card-name {
+  font-size: min(2.25rem, 9.5cqi);
+}
+
+/* A small phone gets a thinner rim, so a long word has room */
+@media (max-width: 399px) {
+  .ab-card {
+    padding: 1.15rem;
+  }
 }
 
 @media (min-width: 640px) {
