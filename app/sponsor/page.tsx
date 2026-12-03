@@ -18,7 +18,7 @@ const FROM = `from $${TIER_OFFERS.post.priceUsd}`;
 
 export const metadata = generateMetadata({
   title: "Sponsor",
-  description: `Put your product on jiaweing.com: a bar on every page, a card on the home page or a spot under every blog post, ${FROM} a month. Self checkout, live in seconds.`,
+  description: `Put your product on jiaweing.com: a bar on every page, a card on the home page or a spot at the top of every blog post, ${FROM} a month. Self checkout, live in seconds.`,
   url: "/sponsor",
   image: dynamicOgImage({
     title: "Sponsor this site",
@@ -55,7 +55,7 @@ export default async function SponsorPage() {
 
   const included = [
     "Your name, tagline, link and site icon, in the places your tier covers.",
-    `The sponsor slot under every blog post, all ${posts.length} of them, is shared by every sponsor. Each page view shows one, picked with odds by tier price, so a Header sponsor shows there about three times as often as a Blog one.`,
+    `Home and Blog sponsors share the sponsor line at the top of every blog post, all ${posts.length} of them. Each page view shows one, picked with odds by tier price, so a Home sponsor shows there more often than a Blog one. The Header bar already runs above every post.`,
     "Change your ad whenever you like. The site shows the new one at once.",
     "Clicks on your ad are counted, without any personal data. Email me for your numbers any time.",
   ];
@@ -77,6 +77,9 @@ export default async function SponsorPage() {
           software. One flat price, no calls and no back and forth: write your
           ad, pay, and it is on the site seconds later.
         </p>
+
+        {/* Who backs the site comes first */}
+        <SponsorsSection className="mt-14" invite={false} />
 
         <Section title="the numbers">
           <StatRow items={numbers} />
@@ -106,8 +109,6 @@ export default async function SponsorPage() {
           <h2 className="mb-4 font-semibold">book a spot</h2>
           <SponsorCheckout />
         </section>
-
-        <SponsorsSection className="mt-14" invite={false} />
 
         <Section title="the fine print">
           <ul className="list-disc space-y-2 pl-5 text-muted-foreground marker:text-border">

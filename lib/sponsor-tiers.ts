@@ -27,7 +27,8 @@ export const TIER_OFFERS: Record<SponsorTier, TierOffer> = {
     priceUsd: 99,
     slots: 1,
     summary: "A bar at the top of every page, for one sponsor at a time.",
-    placements: ["header", "homeCard", "post"],
+    // The bar already runs on every post, so the post line leaves it out
+    placements: ["header", "homeCard"],
   },
   home: {
     name: "Home",
@@ -40,7 +41,7 @@ export const TIER_OFFERS: Record<SponsorTier, TierOffer> = {
     name: "Blog",
     priceUsd: 29,
     slots: 6,
-    summary: "Under every blog post, and named on the home page.",
+    summary: "At the top of every blog post, and named on the home page.",
     placements: ["homeList", "post"],
   },
 };
@@ -49,7 +50,7 @@ export const PLACEMENT_LABELS: Record<Placement, string> = {
   header: "Bar at the top of every page",
   homeCard: "Large card on the home page, right under the intro",
   homeList: "Name and link on the home page, right under the intro",
-  post: "Under every blog post",
+  post: "At the top of every blog post",
 };
 
 export const isSponsorTier = (value: unknown): value is SponsorTier =>
@@ -62,7 +63,7 @@ export const tierHas = (tier: SponsorTier, placement: Placement) =>
 export const tierPrice = (tier: SponsorTier) =>
   `$${TIER_OFFERS[tier].priceUsd} a month`;
 
-/** A tier's odds for the slot under a blog post, which every sponsor
+/** A tier's odds for the slot at the top of a blog post, which every sponsor
     shares: its price, so a Header sponsor shows there more often than a
     Blog one */
 export const postWeight = (tier: SponsorTier) => TIER_OFFERS[tier].priceUsd;

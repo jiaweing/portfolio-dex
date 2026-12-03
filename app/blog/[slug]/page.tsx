@@ -197,6 +197,7 @@ export default async function BlogPostPage({ params }: RouteProps) {
               <PostDate date={post.date} />
               <ReadingTime minutes={post.readingTime} />
             </div>
+            <PostSponsor className="mt-5" />
           </div>
         </FadeIn>
 
@@ -224,7 +225,6 @@ export default async function BlogPostPage({ params }: RouteProps) {
 
         <FadeIn delay={0.3}>
           <div className="mt-16 space-y-8 text-sm">
-            <PostSponsor />
             {post.postTags && post.postTags.length > 0 && (
               <div className="flex flex-wrap gap-3 text-muted-foreground">
                 {post.postTags.map((tag) => (
