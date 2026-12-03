@@ -52,7 +52,7 @@ export const STYLE_DOCS: Record<string, ComponentDocExtra> = {
     notes: [
       'The tokens only apply under data-style="wrapped", so your own theme stays the default everywhere else. Light and dark still come from the .dark class.',
       "Load the two fonts yourself, for example with next/font as --font-bricolage and --font-dela-gothic. Without them it falls back to your sans.",
-      "Install @jiaweing/style-toggle to let visitors switch between Wrapped and your own theme.",
+      "Install @jiaweing/style-toggle to let visitors switch between Y2K and your own theme.",
     ],
   },
   "style-toggle": {
@@ -77,7 +77,7 @@ export const STYLE_DOCS: Record<string, ComponentDocExtra> = {
           {
             name: "styles",
             type: "{ value, label, swatch }[]",
-            default: "Wrapped, Classic",
+            default: "Y2K, Classic",
             description:
               "The styles to cycle through, in order. value is what data-style is set to.",
           },

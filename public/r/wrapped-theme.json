@@ -1,9 +1,9 @@
 {
   "$schema": "https://ui.shadcn.com/schema/registry-item.json",
   "name": "wrapped-theme",
-  "title": "Wrapped Theme",
+  "title": "Y2K Theme",
   "author": "jiaweing <https://jiaweing.com>",
-  "description": "The Wrapped style as shadcn tokens: cream paper and warm ink by day, ink paper by night, seven spot inks, a halftone dot screen and a heavy display face. Scoped to data-style=\"wrapped\", so it sits beside your own theme and light and dark.",
+  "description": "The Y2K style as shadcn tokens: cream paper and warm ink by day, ink paper by night, seven spot inks, a halftone dot screen and a heavy display face. Scoped to data-style=\"wrapped\", so it sits beside your own theme and light and dark.",
   "css": {
     "[data-style=\"wrapped\"]": {
       "--spot-amber": "oklch(0.831 0.139 72)",

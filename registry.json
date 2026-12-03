@@ -6,8 +6,8 @@
     {
       "name": "wrapped-theme",
       "type": "registry:item",
-      "title": "Wrapped Theme",
-      "description": "The Wrapped style as shadcn tokens: cream paper and warm ink by day, ink paper by night, seven spot inks, a halftone dot screen and a heavy display face. Scoped to data-style=\"wrapped\", so it sits beside your own theme and light and dark.",
+      "title": "Y2K Theme",
+      "description": "The Y2K style as shadcn tokens: cream paper and warm ink by day, ink paper by night, seven spot inks, a halftone dot screen and a heavy display face. Scoped to data-style=\"wrapped\", so it sits beside your own theme and light and dark.",
       "author": "jiaweing <https://jiaweing.com>",
       "css": {
         "[data-style=\"wrapped\"]": {
@@ -108,7 +108,7 @@
       "name": "style-toggle",
       "type": "registry:component",
       "title": "Style Toggle",
-      "description": "One button that switches the whole site between styles, such as Wrapped and Classic, the way a theme toggle switches light and dark. Remembers the choice and never flashes the other style on load.",
+      "description": "One button that switches the whole site between styles, such as Y2K and Classic, the way a theme toggle switches light and dark. Remembers the choice and never flashes the other style on load.",
       "author": "jiaweing <https://jiaweing.com>",
       "registryDependencies": ["https://jiaweing.com/r/wrapped-theme.json"],
       "files": [
