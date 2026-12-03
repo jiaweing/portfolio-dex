@@ -122,7 +122,7 @@ export function ThemeToggle() {
         <SoundToggle />
         <Button
           aria-label={`Current theme: ${getLabel()}. Click to change theme.`}
-          data-cuelume-toggle
+          data-cuelume-toggle=""
           data-site-chrome="button"
           onClick={cycleTheme}
           variant="ghost"

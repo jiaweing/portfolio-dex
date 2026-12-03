@@ -29,7 +29,7 @@ import { useRouter } from "next/navigation";
 import { useTheme } from "next-themes";
 import { type ReactNode, useCallback, useEffect, useState } from "react";
 import { ScrollFadeEffect } from "@/components/scroll-fade-effect";
-import { switchSounds } from "@/components/site-sounds/cue";
+import { cue, sinceCue, switchSounds } from "@/components/site-sounds/cue";
 import {
   CommandDialog,
   CommandEmpty,
@@ -190,6 +190,9 @@ const SOUNDS_ON = {
   description: "Clicks, page turns and menus make a sound",
 };
 
+/** A row picked by a click has just made its sound */
+const PICK_HEARD_MS = 300;
+
 interface PaletteEntry {
   name: string;
   description: string;
@@ -210,7 +213,17 @@ function PaletteItem({
 }) {
   const Icon = item.icon;
   return (
-    <CommandItem className="gap-3 py-2" onSelect={onSelect} value={value}>
+    <CommandItem
+      className="gap-3 py-2"
+      onSelect={() => {
+        // A click on the row has sounded already; Enter has not
+        if (sinceCue("select") > PICK_HEARD_MS) {
+          cue("select");
+        }
+        onSelect();
+      }}
+      value={value}
+    >
       <Icon className="size-4 shrink-0 text-muted-foreground" />
       <div className="flex min-w-0 flex-col">
         <span className="truncate">{item.name}</span>

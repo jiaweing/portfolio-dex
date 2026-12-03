@@ -13,10 +13,15 @@ import { saveSounds } from "@/lib/site-sounds";
 const heard = new Map<string, number>();
 let latest = Number.NEGATIVE_INFINITY;
 
+/** Sent on window for every cue, with its name: for anything that wants to
+    follow the sounds, such as a caption or a test */
+export const CUE_EVENT = "site-sound";
+
 /** Records a cue that cuelume plays by itself, from a marked element */
 export function noteCue(name: string) {
   latest = performance.now();
   heard.set(name, latest);
+  window.dispatchEvent(new CustomEvent(CUE_EVENT, { detail: name }));
 }
 
 /** Milliseconds since `name` was last heard, or since any cue at all */

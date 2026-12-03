@@ -17,12 +17,13 @@ export function WheelSidebarNav() {
   const pathname = usePathname();
   const router = useRouter();
   const current = activeIndex(pathname);
-  const [nav, tick] = useWheelTick();
+  const [nav, tick] = useWheelTick(current);
 
   return (
     <nav
       aria-label="Main"
       className="fixed top-1/2 left-0 z-[100] hidden h-[420px] w-[220px] -translate-y-1/2 lg:block"
+      data-site-sounds="off"
       ref={nav}
     >
       <OptionWheel
