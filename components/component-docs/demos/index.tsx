@@ -10,6 +10,7 @@ import PassportStampDemo from "./passport-stamp-demo";
 import PrintButtonDemo from "./print-button-demo";
 import PrintCardDemo from "./print-card-demo";
 import PrintToastDemo from "./print-toast-demo";
+import RoomDemo from "./room-demo";
 import SeasonalGarlandDemo from "./seasonal-garland-demo";
 import SetupTableDemo from "./setup-table-demo";
 import StatsBentoDemo from "./stats-bento-demo";
@@ -36,4 +37,5 @@ export const DEMOS: Record<string, ComponentType> = {
   "seasonal-garland": SeasonalGarlandDemo,
   "generative-cover": GenerativeCoverDemo,
   "passport-stamp": PassportStampDemo,
+  room: RoomDemo,
 };

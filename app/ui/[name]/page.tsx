@@ -83,9 +83,14 @@ function Step({
   );
 }
 
-async function ManualSteps({ doc }: { doc: ComponentDoc }) {
+/** More files than this and the manual steps point at the registry JSON
+    instead of printing every file on the page */
+const INLINE_FILES = 12;
+
+async function ManualSteps({ doc, url }: { doc: ComponentDoc; url: string }) {
+  const inline = doc.files.length <= INLINE_FILES;
   const files = await Promise.all(
-    doc.files.map(async (file) => {
+    (inline ? doc.files : []).map(async (file) => {
       const code = await readSource(file.path);
       return {
         target: installedPath(file),
@@ -131,6 +136,29 @@ async function ManualSteps({ doc }: { doc: ComponentDoc }) {
           maxHeight={420}
           title="app/globals.css"
         />
+      ),
+    });
+  }
+  if (!inline) {
+    steps.push({
+      title: "Copy the source into your project",
+      body: (
+        <p className="text-muted-foreground text-sm">
+          It is {doc.files.length} files in folders of their own, so they are
+          not printed here. Each one is in{" "}
+          <a
+            className="text-foreground underline underline-offset-4"
+            href={url}
+          >
+            {doc.name}.json
+          </a>
+          , with its content and the path it goes to under{" "}
+          <code className="rounded bg-muted px-1 py-0.5 font-mono text-xs">
+            target
+          </code>
+          . Keep the folders as they are: the files import each other by
+          relative paths.
+        </p>
       ),
     });
   }
@@ -271,7 +299,7 @@ export default async function ComponentDocPage(props: RouteProps<"name">) {
               </p>
             </div>
           }
-          manual={<ManualSteps doc={doc} />}
+          manual={<ManualSteps doc={doc} url={url} />}
         />
       </section>
 

@@ -1,4 +1,5 @@
 import { type Ctx, fillDisc, P, round, screen, type Type } from "./canvas";
+import { FRAME_PHOTO } from "./photo";
 
 /* The signs and the small pictures: the name over the door, the two neons,
    the certificate, the bedside photo, the chair's wordmark, the cup's
@@ -33,18 +34,22 @@ function helloPath(ctx: Ctx) {
   }
 }
 
-export function createSigns(type: Type) {
+export function createSigns(type: Type, name = "JIA WEI") {
   const { display, body, hand } = type;
 
-  /* The name over the door */
+  /* The name over the door, brought down to fit when it is a long one */
   const sign = screen(640, 160, (ctx) => {
     ctx.fillStyle = P.paper3;
     ctx.fillRect(0, 0, 640, 160);
     ctx.fillStyle = P.ink;
     ctx.font = display(96);
+    const wide = ctx.measureText(name).width;
+    if (wide > 600) {
+      ctx.font = display(Math.floor((96 * 600) / wide));
+    }
     ctx.textAlign = "center";
     ctx.textBaseline = "middle";
-    ctx.fillText("JIA WEI", 320, 86);
+    ctx.fillText(name, 320, 86);
   });
 
   /* Two neon signs, drawn as glowing lines on nothing */
@@ -107,13 +112,13 @@ export function createSigns(type: Type) {
     ctx.lineWidth = 4;
     ctx.strokeRect(x - 2, y - 2, w + 4, h + 4);
   });
-  if (typeof Image !== "undefined") {
+  if (FRAME_PHOTO && typeof Image !== "undefined") {
     const img = new Image();
     img.onload = () => {
       face = img;
       photo.draw(1);
     };
-    img.src = "/images/room/frame-photo.jpg";
+    img.src = FRAME_PHOTO;
   }
 
   /* The certificate in the frame */
