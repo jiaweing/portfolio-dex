@@ -1,9 +1,10 @@
+import { DoubleSide, MeshBasicMaterial, PlaneGeometry } from "three";
 import { easeOutCubic } from "@/lib/math";
 import { ball, box, type V3 } from "../kit";
 import { arc } from "../motion";
 import { C, D, DOOR_X, DOORWAY, type Kit, T, TURN, TV_X } from "./base";
 import { top, toy } from "./toys";
-import { group, part, picture, turnedPart } from "./util";
+import { group, part, picture, plain, turnedPart } from "./util";
 
 /* The door wall: the TV on its arm by the foot of the bed, then the
    doorway, with the name on the shelf over it */
@@ -41,6 +42,19 @@ export function buildDoorWall(k: Kit) {
     [DOORWAY.w, lining, T],
     [DOOR_X, DOORWAY.h - lining, D + T / 2]
   );
+  // The hole shows nothing, but the sun's shadows still need a back to it:
+  // left open, the soft shadow smears light across the frame in jagged
+  // teeth. So a sheet across the outer face that only the shadow pass draws.
+  plain(
+    s,
+    new PlaneGeometry(DOORWAY.w, DOORWAY.h),
+    new MeshBasicMaterial({
+      colorWrite: false,
+      depthWrite: false,
+      side: DoubleSide,
+    }),
+    [DOOR_X, DOORWAY.h / 2, D + T - 0.01]
+  ).castShadow = true;
   // The shelf over the door, and the name
   const board: V3 = [1.02, 0.04, 0.22];
   box(
