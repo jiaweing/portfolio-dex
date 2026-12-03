@@ -89,7 +89,10 @@ export default async function Home() {
                     className="text-muted-foreground text-sm hover:text-foreground"
                     href="/blog"
                   >
-                    all {allPosts.length} posts →
+                    all {allPosts.length} posts{" "}
+                    <span aria-hidden="true" className="t-learn-arrow">
+                      →
+                    </span>
                   </Link>
                 </div>
                 <div className="space-y-6 text-sm leading-relaxed">

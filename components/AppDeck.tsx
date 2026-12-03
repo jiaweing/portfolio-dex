@@ -53,7 +53,10 @@ export function AppDeck({ projects }: ProjectListProps) {
           className="text-muted-foreground text-sm hover:text-foreground xl:mt-4 xl:inline-block xl:font-medium xl:text-foreground xl:underline xl:decoration-foreground/30 xl:underline-offset-4 xl:hover:decoration-foreground"
           href="/projects"
         >
-          all {ventures.length} →
+          all {ventures.length}{" "}
+          <span aria-hidden="true" className="t-learn-arrow">
+            →
+          </span>
         </Link>
       </div>
       {withShot.length > 0 && (

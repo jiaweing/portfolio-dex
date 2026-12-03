@@ -224,7 +224,10 @@ export function SponsorsSection({
             className="text-muted-foreground text-sm hover:text-foreground"
             href="/sponsor"
           >
-            sponsor this site →
+            sponsor this site{" "}
+            <span aria-hidden="true" className="t-learn-arrow">
+              →
+            </span>
           </Link>
         ) : (
           <p className="text-muted-foreground text-xs tabular-nums">
