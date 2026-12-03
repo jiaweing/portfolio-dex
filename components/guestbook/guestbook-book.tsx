@@ -9,11 +9,11 @@ import { strokePath } from "@/components/arc/signature-pad/stroke-outline";
 import { SeasonalEmoji } from "@/components/SeasonalEmoji";
 import { Button } from "@/components/ui/button";
 import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogTitle,
-} from "@/components/ui/dialog";
+  Credenza,
+  CredenzaContent,
+  CredenzaDescription,
+  CredenzaTitle,
+} from "@/components/ui/credenza";
 import { Input } from "@/components/ui/input";
 import {
   type BookHandle,
@@ -285,7 +285,7 @@ export function GuestbookBook() {
         />
       </div>
 
-      <Dialog
+      <Credenza
         onOpenChange={(next) => {
           setOpen(next);
           // Shut without signing: the pen is still theirs to pick another spot
@@ -295,26 +295,32 @@ export function GuestbookBook() {
         }}
         open={open}
       >
-        <DialogContent className="sm:max-w-xl">
-          <DialogTitle>Sign the guestbook</DialogTitle>
-          <DialogDescription>
-            Your signature goes on the spot you picked
-            {mark ? `, on page ${mark.page + 1}` : ""}, for everyone to see. You
-            can drag it somewhere else after.
-          </DialogDescription>
-          <SignaturePad onChange={setStrokes} />
-          <Input
-            maxLength={40}
-            onChange={(e) => setName(e.target.value)}
-            placeholder="Your name (optional)"
-            value={name}
-          />
-          {error && <p className="text-destructive text-sm">{error}</p>}
-          <Button disabled={!strokes.length || saving} onClick={submit}>
-            {saving ? "Signing..." : "Sign the book"}
-          </Button>
-        </DialogContent>
-      </Dialog>
+        <CredenzaContent className="sm:max-w-xl">
+          {/* The phone drawer has no grid of its own; on desktop this box steps aside */}
+          <div className="grid gap-4 pt-2 md:contents">
+            <CredenzaTitle>Sign the guestbook</CredenzaTitle>
+            <CredenzaDescription>
+              Your signature goes on the spot you picked
+              {mark ? `, on page ${mark.page + 1}` : ""}, for everyone to see.
+              You can drag it somewhere else after.
+            </CredenzaDescription>
+            {/* Drawing must not drag the phone drawer shut */}
+            <div data-vaul-no-drag>
+              <SignaturePad onChange={setStrokes} />
+            </div>
+            <Input
+              maxLength={40}
+              onChange={(e) => setName(e.target.value)}
+              placeholder="Your name (optional)"
+              value={name}
+            />
+            {error && <p className="text-destructive text-sm">{error}</p>}
+            <Button disabled={!strokes.length || saving} onClick={submit}>
+              {saving ? "Signing..." : "Sign the book"}
+            </Button>
+          </div>
+        </CredenzaContent>
+      </Credenza>
     </div>
   );
 }
