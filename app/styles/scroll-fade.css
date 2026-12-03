@@ -1,5 +1,9 @@
 /* Scroll fade: masks the top and bottom (or left and right) edges of a
-   scroller, driven by its own scroll timeline. */
+   scroller, driven by its own scroll timeline.
+
+   Every mask starts at nothing, and the far edge gets its fade from the
+   animation. A list too short to scroll has no timeline, so no animation
+   runs and it shows whole, instead of losing its last rows to a fade. */
 @property --top-mask-height {
   syntax: "<length>";
   inherits: true;
@@ -8,7 +12,7 @@
 @property --bottom-mask-height {
   syntax: "<length>";
   inherits: true;
-  initial-value: 64px;
+  initial-value: 0px;
 }
 @property --left-mask-width {
   syntax: "<length>";
@@ -18,7 +22,7 @@
 @property --right-mask-width {
   syntax: "<length>";
   inherits: true;
-  initial-value: 64px;
+  initial-value: 0px;
 }
 
 @keyframes show-top-mask {
@@ -27,6 +31,9 @@
   }
 }
 @keyframes hide-bottom-mask {
+  from {
+    --bottom-mask-height: var(--mask-height);
+  }
   to {
     --bottom-mask-height: 0px;
   }
@@ -37,6 +44,9 @@
   }
 }
 @keyframes hide-right-mask {
+  from {
+    --right-mask-width: var(--mask-width);
+  }
   to {
     --right-mask-width: 0px;
   }

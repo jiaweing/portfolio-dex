@@ -1,11 +1,12 @@
 "use client";
 
-import { bind, setEnabled, setTheme, type ThemeName } from "cuelume";
+import { bind, setEnabled, setTheme, type ThemeName, unlock } from "cuelume";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef } from "react";
 import { useSiteSounds } from "@/hooks/use-site-sounds";
 import { useSiteStyle } from "@/hooks/use-site-style";
 import { EGG_FOUND_EVENT } from "@/lib/easter-eggs";
+import { readSounds } from "@/lib/site-sounds";
 import type { SiteStyle } from "@/lib/site-style";
 import { cue, noteCue, sinceCue } from "./cue";
 import { cueUnder, stamp } from "./mark";
@@ -24,6 +25,20 @@ const MATERIAL: Record<SiteStyle, ThemeName> = {
   wrapped: "bubble",
   classic: "default",
 };
+
+let warm = false;
+
+/** Builds the audio output on a visitor's first press, ahead of the cue that
+    press carries. Left to that cue, the output is built while it is already
+    playing, and the cue starts late. */
+function warmUp() {
+  if (warm || !readSounds()) {
+    return;
+  }
+  unlock().then((ready) => {
+    warm ||= ready;
+  });
+}
 
 /** A page turn heard this recently, from a link, covers the route change */
 const TURN_COVERS_MS = 2000;
@@ -55,14 +70,18 @@ export function SiteSounds() {
     window.addEventListener(
       "pointerdown",
       (event) => {
+        warmUp();
         notePress();
         stamp(event.target, event, true);
       },
       early
     );
+    // A finger only counts as a press when it lifts
+    window.addEventListener("pointerup", warmUp, early);
     window.addEventListener(
       "keydown",
       (event) => {
+        warmUp();
         notePress();
         if (event.key === "Enter" || event.key === " ") {
           stamp(event.target, event, true);
