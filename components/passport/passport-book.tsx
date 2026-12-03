@@ -18,6 +18,7 @@ import {
 import { type Chapter, PassportScene } from "./passport-scene";
 import { InkFilters, PassportStamp } from "./stamp";
 import "./passport-scene.css";
+import "./passport-header.css";
 import "./passport.css";
 import "./passport-stamps.css";
 
