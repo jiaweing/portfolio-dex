@@ -1,7 +1,7 @@
 import { box, cyl, FOIL_SPEED, foilAt, oklch, type V3 } from "../kit";
-import { approach } from "../motion";
 import { softBox } from "../soft";
 import { C, DESK_LEFT, type Kit, ROOM, TURN, TV_X } from "./base";
+import { lightPress } from "./fixtures";
 import { group } from "./util";
 import { breathe, wash } from "./wash";
 
@@ -75,13 +75,12 @@ export function buildFloorLight(k: Kit) {
   box(stick, C.black, [0.05, 0.02, 0.05], [0, 0.07 + tall, 0], {
     r: 0.008,
   });
-  // Switched off, the bar goes dark and its light leaves the walls. So it
-  // does with the room's lights off at the switch by the door.
+  // Switched off, the bar goes dark and its light leaves the walls: by a
+  // press on it, or with every light at the switch by the door
   const unlit = group(stick, [0, 0, 0], true);
   box(unlit, C.coal, [0.045, tall, 0.045], [0, 0.07, 0], { r: 0.02 });
   unlit.visible = false;
-  let lampOn = true;
-  let lit = 1;
+  const { own, tap, cue } = lightPress(k, "lamp", 0.2);
   add("lamp", stick, {
     collect: false,
     hit: [0.14, 1.56, 0.14],
@@ -89,10 +88,8 @@ export function buildFloorLight(k: Kit) {
     top: 1.7,
     zoom: 2.6,
     dur: 0.3,
-    tap: () => {
-      lampOn = !lampOn;
-    },
-    cue: () => (lampOn ? "lampOn" : "lampOff"),
+    tap,
+    cue,
   });
 
   const washes = [
@@ -126,12 +123,10 @@ export function buildFloorLight(k: Kit) {
       hue: 0.25,
     },
   ];
-  idles.push((time, dt) => {
-    const on = lampOn && k.power.on;
-    bar.visible = on;
-    unlit.visible = !on;
-    lit = approach(lit, on ? 1 : 0, dt, 9);
-    const glow = (0.78 + 0.22 * breathe(time, 0.9)) * lit;
+  idles.push((time) => {
+    bar.visible = own.on;
+    unlit.visible = !own.on;
+    const glow = (0.78 + 0.22 * breathe(time, 0.9)) * own.lit;
     for (const w of washes) {
       // The same travel as the foil on the bar, a step behind each other
       w.mat.color.copy(foilAt(time * FOIL_SPEED + w.hue));

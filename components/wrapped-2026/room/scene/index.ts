@@ -31,6 +31,7 @@ import { createState } from "./core/state";
 import type { RoomHandle, RoomOptions } from "./core/types";
 import { createMats } from "./kit";
 import { buildOutside } from "./outside";
+import { setAll } from "./power";
 import { createScreens } from "./screens";
 
 /* Runs the room: the camera you can drag all the way round, pinch and
@@ -243,7 +244,12 @@ export async function createRoom(o: RoomOptions): Promise<RoomHandle> {
       wake();
     },
     setLights(on) {
-      room.power.on = on;
+      // The button over the room turns every light on or off. Told back
+      // the way the room already is (one light pressed on out of lights
+      // out), it leaves the others as they are.
+      if (on !== room.power.on) {
+        setAll(room.power, on);
+      }
       wake();
     },
     redraw() {

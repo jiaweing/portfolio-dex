@@ -115,13 +115,13 @@ export interface Kit {
   refs: {
     bigPlush?: Group;
     monitor?: Group;
-    door?: Group;
     plant?: Group;
     book?: BookRig;
   };
   /** Where the room's secrets listen, and say they are out */
   secrets: Hub;
-  /** The light switch by the door, and how far the curtains let light in */
+  /** The room's lights, each on or off, and how far the curtains let
+      light in */
   power: Power;
   mats: Mats;
   screens: Screens;
@@ -186,9 +186,10 @@ export const DESK_FRONT = 0.47 + 0.4;
 /** The left end of the main desk, clear of the floor light in the corner */
 export const DESK_LEFT = 0.22;
 
-/** The middle of the door, on the door wall, clear of the ALEX units */
-
+/** The middle of the doorway, on the door wall, clear of the ALEX units */
 export const DOOR_X = 1.17;
+/** The doorway: an open hole through the door wall, this wide and tall */
+export const DOORWAY = { w: 0.86, h: 2.0 };
 /** The TV on its arm, past the door frame */
 export const TV_X = 2.2;
 
