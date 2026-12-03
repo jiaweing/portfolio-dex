@@ -1,6 +1,7 @@
 "use client";
 
 import type * as React from "react";
+import { createContext, useContext, useState } from "react";
 import {
   Dialog,
   DialogClose,
@@ -30,6 +31,7 @@ interface BaseProps {
 
 interface RootCredenzaProps extends BaseProps {
   open?: boolean;
+  defaultOpen?: boolean;
   onOpenChange?: (open: boolean) => void;
 }
 
@@ -38,11 +40,48 @@ interface CredenzaProps extends BaseProps {
   asChild?: true;
 }
 
-const Credenza = ({ children, ...props }: RootCredenzaProps) => {
-  const isDesktop = !useIsMobile();
-  const Credenza = isDesktop ? Dialog : Drawer;
+// The Dialog or Drawer choice the root made, shared with its parts
+const CredenzaMobileContext = createContext<boolean | null>(null);
 
-  return <Credenza {...props}>{children}</Credenza>;
+const useCredenzaMobile = () => {
+  const latched = useContext(CredenzaMobileContext);
+  const live = useIsMobile();
+  return latched ?? live;
+};
+
+const Credenza = ({
+  children,
+  open,
+  defaultOpen,
+  onOpenChange,
+}: RootCredenzaProps) => {
+  const isMobile = useIsMobile();
+  const [uncontrolledOpen, setUncontrolledOpen] = useState(
+    defaultOpen ?? false
+  );
+  const isOpen = open ?? uncontrolledOpen;
+  // Latched while open, so rotating a phone or resizing past the breakpoint
+  // never remounts an open form and loses what was typed
+  const [latch, setLatch] = useState({ mobile: isMobile, open: isOpen });
+  const mobile = isOpen && latch.open ? latch.mobile : isMobile;
+  if (latch.open !== isOpen || latch.mobile !== mobile) {
+    setLatch({ mobile, open: isOpen });
+  }
+  const handleOpenChange = (next: boolean) => {
+    if (open === undefined) {
+      setUncontrolledOpen(next);
+    }
+    onOpenChange?.(next);
+  };
+  const Root = mobile ? Drawer : Dialog;
+
+  return (
+    <CredenzaMobileContext.Provider value={mobile}>
+      <Root onOpenChange={handleOpenChange} open={isOpen}>
+        {children}
+      </Root>
+    </CredenzaMobileContext.Provider>
+  );
 };
 
 const CredenzaTrigger = ({
@@ -51,7 +90,7 @@ const CredenzaTrigger = ({
   asChild,
   ...props
 }: CredenzaProps) => {
-  const isDesktop = !useIsMobile();
+  const isDesktop = !useCredenzaMobile();
 
   if (isDesktop) {
     return (
@@ -69,7 +108,7 @@ const CredenzaTrigger = ({
 };
 
 const CredenzaClose = ({ className, children, ...props }: CredenzaProps) => {
-  const isDesktop = !useIsMobile();
+  const isDesktop = !useCredenzaMobile();
   const CredenzaClose = isDesktop ? DialogClose : DrawerClose;
 
   return (
@@ -79,16 +118,38 @@ const CredenzaClose = ({ className, children, ...props }: CredenzaProps) => {
   );
 };
 
-const CredenzaContent = ({ className, children, ...props }: CredenzaProps) => {
-  const isDesktop = !useIsMobile();
+const focusDrawer = (event: Event) => {
+  (event.target as HTMLElement | null)?.focus?.();
+};
+
+const CredenzaContent = ({
+  className,
+  children,
+  showCloseButton,
+  ...props
+}: CredenzaProps & {
+  /** Desktop only: the drawer closes by dragging or tapping outside. */
+  showCloseButton?: boolean;
+}) => {
+  const isDesktop = !useCredenzaMobile();
 
   return isDesktop ? (
-    <DialogContent className={className} {...props}>
+    <DialogContent
+      className={className}
+      showCloseButton={showCloseButton}
+      {...props}
+    >
       {children}
     </DialogContent>
   ) : (
-    <DrawerContent className="fixed right-0 bottom-0 left-0 z-50 mt-24 flex h-[96%] max-h-[85vh] flex-col rounded-t-[10px] bg-background">
-      <div className="scroll-fade-effect-y flex-1 overflow-y-auto px-4 pb-4">
+    // Above the site's fixed header and docks, like the dialogs these replace
+    <DrawerContent
+      className="fixed right-0 bottom-0 left-0 z-[240] mt-24 flex max-h-[85vh] flex-col outline-none"
+      // Move focus into the drawer itself, not a field, so no keyboard pops up
+      onOpenAutoFocus={focusDrawer}
+      overlayClassName="z-[240]"
+    >
+      <div className="scroll-fade-effect-y min-h-0 flex-1 overflow-y-auto px-4 pb-4">
         {children}
       </div>
     </DrawerContent>
@@ -100,7 +161,7 @@ const CredenzaDescription = ({
   children,
   ...props
 }: CredenzaProps) => {
-  const isDesktop = !useIsMobile();
+  const isDesktop = !useCredenzaMobile();
   const CredenzaDescription = isDesktop ? DialogDescription : DrawerDescription;
 
   return (
@@ -111,7 +172,7 @@ const CredenzaDescription = ({
 };
 
 const CredenzaHeader = ({ className, children, ...props }: CredenzaProps) => {
-  const isDesktop = !useIsMobile();
+  const isDesktop = !useCredenzaMobile();
   const CredenzaHeader = isDesktop ? DialogHeader : DrawerHeader;
 
   return (
@@ -122,7 +183,7 @@ const CredenzaHeader = ({ className, children, ...props }: CredenzaProps) => {
 };
 
 const CredenzaTitle = ({ className, children, ...props }: CredenzaProps) => {
-  const isDesktop = !useIsMobile();
+  const isDesktop = !useCredenzaMobile();
   const CredenzaTitle = isDesktop ? DialogTitle : DrawerTitle;
 
   return (
@@ -139,7 +200,7 @@ const CredenzaBody = ({ className, children, ...props }: CredenzaProps) => (
 );
 
 const CredenzaFooter = ({ className, children, ...props }: CredenzaProps) => {
-  const isDesktop = !useIsMobile();
+  const isDesktop = !useCredenzaMobile();
   const CredenzaFooter = isDesktop ? DialogFooter : DrawerFooter;
 
   return (
@@ -150,6 +211,7 @@ const CredenzaFooter = ({ className, children, ...props }: CredenzaProps) => {
 };
 
 export {
+  focusDrawer,
   Credenza,
   CredenzaBody,
   CredenzaClose,

@@ -2,8 +2,11 @@
 
 import { XIcon } from "lucide-react";
 import { useRouter } from "next/navigation";
-import { useCallback, useEffect, useRef } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { ProjectContent } from "@/components/ProjectContent";
+import { focusDrawer } from "@/components/ui/credenza";
+import { Drawer, DrawerContent, DrawerTitle } from "@/components/ui/drawer";
+import { useIsMobile } from "@/hooks/use-mobile";
 import type { Block } from "@/lib/blocks";
 import type { Project } from "@/lib/content";
 
@@ -15,9 +18,21 @@ interface ProjectModalProps {
 export function ProjectModal({ project, blocks }: ProjectModalProps) {
   const router = useRouter();
   const overlayRef = useRef<HTMLDivElement>(null);
+  // This opens on mount (an intercepted route), so read the width now rather
+  // than wait a render for useIsMobile, which would flash the desktop modal.
+  const [isMobileAtOpen] = useState(
+    () =>
+      typeof window !== "undefined" &&
+      window.matchMedia("(max-width: 767px)").matches
+  );
+  const isMobile = useIsMobile();
+  const showDrawer = isMobileAtOpen || isMobile;
 
-  // Close on escape key
+  // Close on escape key (the phone drawer handles its own)
   useEffect(() => {
+    if (showDrawer) {
+      return;
+    }
     function onKeyDown(e: KeyboardEvent) {
       if (e.key === "Escape") {
         router.back();
@@ -25,7 +40,7 @@ export function ProjectModal({ project, blocks }: ProjectModalProps) {
     }
     document.addEventListener("keydown", onKeyDown);
     return () => document.removeEventListener("keydown", onKeyDown);
-  }, [router]);
+  }, [router, showDrawer]);
 
   // Close on overlay click
   const handleOverlayClick = useCallback(
@@ -36,6 +51,37 @@ export function ProjectModal({ project, blocks }: ProjectModalProps) {
     },
     [router]
   );
+
+  // Like Credenza: phones get a draggable bottom drawer instead of a centered
+  // modal, with the same drawer shell as components/ui/credenza.tsx
+  if (showDrawer) {
+    return (
+      <Drawer
+        onOpenChange={(next) => {
+          if (!next) {
+            router.back();
+          }
+        }}
+        open
+      >
+        <DrawerContent
+          className="fixed right-0 bottom-0 left-0 z-[240] mt-24 flex max-h-[85vh] flex-col outline-none"
+          onOpenAutoFocus={focusDrawer}
+          overlayClassName="z-[240]"
+        >
+          <DrawerTitle className="sr-only">{project.title}</DrawerTitle>
+          <div className="scroll-fade-effect-y min-h-0 flex-1 overflow-y-auto px-4 pb-4">
+            <ProjectContent
+              blocks={blocks}
+              project={project}
+              showHeader={true}
+              showLink={true}
+            />
+          </div>
+        </DrawerContent>
+      </Drawer>
+    );
+  }
 
   return (
     <div

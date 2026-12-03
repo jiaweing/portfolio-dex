@@ -3,6 +3,8 @@
 import { Command as CommandPrimitive } from "cmdk";
 import { CheckIcon, SearchIcon } from "lucide-react";
 import type * as React from "react";
+import { useState } from "react";
+import { focusDrawer } from "@/components/ui/credenza";
 import {
   Dialog,
   DialogContent,
@@ -10,7 +12,14 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
+import {
+  Drawer,
+  DrawerContent,
+  DrawerDescription,
+  DrawerTitle,
+} from "@/components/ui/drawer";
 import { InputGroup, InputGroupAddon } from "@/components/ui/input-group";
+import { useIsMobile } from "@/hooks/use-mobile";
 import { cn } from "@/lib/utils";
 
 function Command({
@@ -49,6 +58,48 @@ function CommandDialog({
   filter?: React.ComponentProps<typeof CommandPrimitive>["filter"];
   children: React.ReactNode;
 }) {
+  // Like Credenza: phones get a draggable bottom drawer instead of a centered
+  // dialog. The choice is latched while the palette is open, so rotating a
+  // phone does not remount it and lose the search query.
+  const isMobile = useIsMobile();
+  const isOpen = props.open ?? false;
+  const [latch, setLatch] = useState({ mobile: isMobile, open: isOpen });
+  const showDrawer = isOpen && latch.open ? latch.mobile : isMobile;
+  if (latch.open !== isOpen || latch.mobile !== showDrawer) {
+    setLatch({ mobile: showDrawer, open: isOpen });
+  }
+
+  if (showDrawer) {
+    return (
+      <Drawer
+        defaultOpen={props.defaultOpen}
+        modal={props.modal}
+        onOpenChange={props.onOpenChange}
+        open={props.open}
+      >
+        <DrawerContent
+          className={cn("z-[240] p-2 pt-0 outline-none", className)}
+          onOpenAutoFocus={(event) => {
+            onOpenAutoFocus?.(event);
+            focusDrawer(event);
+          }}
+          overlayClassName="z-[240]"
+        >
+          <DrawerTitle className="sr-only">{title}</DrawerTitle>
+          <DrawerDescription className="sr-only">
+            {description}
+          </DrawerDescription>
+          <Command
+            className={cn("overflow-hidden", commandClassName)}
+            filter={filter}
+          >
+            {children}
+          </Command>
+        </DrawerContent>
+      </Drawer>
+    );
+  }
+
   return (
     <Dialog {...props}>
       <DialogHeader className="sr-only">

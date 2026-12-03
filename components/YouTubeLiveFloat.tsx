@@ -211,8 +211,9 @@ export function YouTubeLiveFloat() {
     [panelWidth]
   );
 
+  // Steps out of the way while a phone drawer is up, so it never covers a form
   const wrapperCls =
-    "fixed z-[9999] bottom-20 left-4 lg:bottom-auto lg:top-[calc(1.5rem+var(--site-bar,0px))] lg:left-9";
+    "fixed z-[9999] bottom-20 left-4 lg:bottom-auto lg:top-[calc(1.5rem+var(--site-bar,0px))] lg:left-9 [body:has([data-vaul-drawer])_&]:invisible";
   const tooltipSide =
     direction === "down" ? ("right" as const) : ("top" as const);
 
