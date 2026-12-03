@@ -4,6 +4,7 @@ import { box, cyl, INK } from "../kit";
 import { arc, easeBack, squash } from "../motion";
 import { dozy, elephant, nibble, rabbit, redPanda } from "../plushies";
 import { C, D, HOME_AZ, type Kit, TURN, W } from "./base";
+import { neonPress } from "./fixtures";
 import { buildGalaxy } from "./galaxy";
 import { toy } from "./toys";
 import { group, part, picture, turned, turnedPart } from "./util";
@@ -154,8 +155,8 @@ export function buildOverTheBed(k: Kit, bz: number) {
   const { screens, add, walls } = k;
   const e = walls.e.node;
 
-  // The neon flickers as it catches. It is its own thing: the "dream" on
-  // the wardrobe answers its own press.
+  // A press turns it off, or on again with a flicker as it catches. It is
+  // a light of its own: the "dream" on the wardrobe answers its own press.
   const neon = turned(e, [W - 0.02, 1.92, bz], -TURN);
   const hello = picture(
     neon,
@@ -175,10 +176,7 @@ export function buildOverTheBed(k: Kit, bz: number) {
     az: -52,
     wall: "e",
     dur: 0.9,
-    cue: "neon",
-    react: (p, t) => {
-      hello.visible = p >= 1 || Math.sin(t * 38) > -0.2;
-    },
+    ...neonPress(k, "neon", hello, "neon", 0.08),
   });
 
   // The certificate

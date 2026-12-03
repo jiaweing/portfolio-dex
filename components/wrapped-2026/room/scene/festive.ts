@@ -14,14 +14,14 @@ import {
   Vector3,
 } from "three";
 import { lerp } from "@/lib/math";
-import { C, DOOR_X, type Kit, ROOM } from "./builders/base";
+import { C, type Kit, ROOM } from "./builders/base";
 import { ALEX_TOP } from "./builders/cabinets";
 import { toy } from "./builders/toys";
 import { group, spun } from "./builders/util";
 import { ball, box, cyl, INK, INK_LIST, oklch, shape, type V3 } from "./kit";
 import { ownLight } from "./lights-out";
-import { approach, arc } from "./motion";
-import { type Power, unlit } from "./power";
+import { arc } from "./motion";
+import { fixture, type Power, toggle, unlit } from "./power";
 import { traced } from "./soft";
 
 /* December in the room. A tree with presents by the door-side wall, fairy
@@ -226,17 +226,19 @@ function buildTree(k: Kit) {
   present(tree, [-0.06, 0, 0.42], [0.15, 0.24, 0.15], X.red, INK.amber, 0.8);
   present(tree, [0.4, 0.17, -0.15], [0.12, 0.09, 0.12], INK.lime, X.red, -0.2);
 
+  // Its lights are a light of the room's own: a press turns them off, or
+  // on again, and gives the tree a shake either way
+  const own = fixture(k.power, "tree", 0.03);
   let rush = 1;
-  let lit = 1;
   idles.push((time, dt) => {
     rush += (1 - rush) * Math.min(1, dt * 1.2);
-    lit = approach(lit, k.power.on ? 1 : 0, dt, 9);
-    glow(time, rush, lit);
+    glow(time, rush, own.lit);
     star.rotation.y += dt * 0.7 * rush;
   });
   add("tree", tree, {
     collect: false,
     cue: "ornaments",
+    tap: () => toggle(k.power, "tree"),
     hit: [0.52, 1.5, 0.52],
     hitAt: [0, 0.78, 0],
     top: 1.7,
@@ -261,13 +263,13 @@ function buildLights(k: Kit) {
   runs.forEach(([id, from, to, loops, sag, perLoop], i) => {
     const run = group(n, [0, 0, 0], true);
     const glow = strand(run, from, to, loops, sag, perLoop, k.power);
-    // A press sets them racing, and they settle again
+    // A light of the room's own: a press turns the string off, or on again
+    // with its lamps racing until they settle
+    const own = fixture(k.power, id, 0.04);
     let rush = 1;
-    let lit = 1;
     k.idles.push((time, dt) => {
       rush += (1 - rush) * Math.min(1, dt * 1.2);
-      lit = approach(lit, k.power.on ? 1 : 0, dt, 9);
-      glow(time + i * 0.7, rush, lit);
+      glow(time + i * 0.7, rush, own.lit);
     });
     k.add(id, run, {
       collect: false,
@@ -278,22 +280,23 @@ function buildLights(k: Kit) {
       zoom: 1.8,
       wall: "n",
       dur: 0.5,
-      cue: "twinkle",
+      tap: () => toggle(k.power, id),
+      cue: () => (own.on ? "twinkle" : "lampOff"),
       react: () => {
-        rush = 7;
+        rush = own.on ? 7 : 1;
       },
     });
   });
 }
 
-/* The wreath on the door */
+/** Over the guestbook screen, left of the doorway (guest-corner.ts) */
+const WREATH_X = 0.38;
+
+/* The wreath, on the door wall over the guestbook screen: the doorway
+   itself stays clear to see through */
 function buildWreath(k: Kit) {
-  // On the door itself, so it swings with it. The door hangs on its left
-  // edge, 43 cm from its middle.
-  const door = k.refs.door;
-  const wreath = door
-    ? group(door, [0.43, 1.6, -0.08])
-    : group(k.walls.s.node, [DOOR_X, 1.6, ROOM.d - 0.12]);
+  const wreath = group(k.walls.s.node, [WREATH_X, 2.04, ROOM.d - 0.03]);
+  wreath.scale.setScalar(0.62);
   shape(wreath, new TorusGeometry(0.17, 0.056, 10, 28), X.pine, [0, 0, 0]);
   for (let i = 0; i < 7; i++) {
     const a = (i / 7) * Math.PI * 2 + 0.5;
