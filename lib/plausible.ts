@@ -19,6 +19,8 @@ import { MONTH_NAMES } from "@/lib/format";
 export interface SiteStats {
   /** "last 12 months, as of 1 Dec 2026" */
   label: string;
+  /** The day the numbers were read, "1 Dec 2026" */
+  asOf: string;
   live: boolean;
   visitors: number;
   visits: number;
@@ -33,10 +35,13 @@ export interface SiteStats {
   /** Pageviews of the home page and of blog posts: what the sponsor tiers
       that show there can expect. 0 when not known. */
   pagePageviews: { home: number; blog: number };
+  /** The last 30 days up to today */
+  last30: { visitors: number; pageviews: number };
 }
 
 export const SAVED_SITE_STATS: SiteStats = {
   label: "last 12 months, as of 1 Dec 2026",
+  asOf: "1 Dec 2026",
   live: false,
   visitors: 24_300,
   visits: 25_000,
@@ -50,6 +55,7 @@ export const SAVED_SITE_STATS: SiteStats = {
     visitors: 1900,
   },
   pagePageviews: { home: 4321, blog: 20_739 },
+  last30: { visitors: 3888, pageviews: 4167 },
 };
 
 const TRAILING_SLASHES = /\/+$/;
@@ -108,6 +114,7 @@ async function query(c: Creds, body: object): Promise<Row[]> {
 }
 
 const num = (v: unknown) => (typeof v === "number" && v >= 0 ? v : 0);
+const iso = (d: Date) => d.toISOString().slice(0, 10);
 
 /** The last 12 months up to today, as Plausible dates. Plausible's own
     "12mo" can mean the calendar year, so the range is spelled out. */
@@ -116,7 +123,14 @@ function lastYear(): [string, string] {
   const from = new Date(to);
   from.setUTCFullYear(from.getUTCFullYear() - 1);
   from.setUTCDate(from.getUTCDate() + 1);
-  const iso = (d: Date) => d.toISOString().slice(0, 10);
+  return [iso(from), iso(to)];
+}
+
+/** The last 30 days, today included */
+function last30Days(): [string, string] {
+  const to = new Date();
+  const from = new Date(to);
+  from.setUTCDate(from.getUTCDate() - 29);
   return [iso(from), iso(to)];
 }
 
@@ -160,20 +174,25 @@ async function readLive(c: Creds): Promise<SiteStats> {
     });
   const pageviewsWhere = (filter: unknown[]) =>
     query(c, { metrics: ["pageviews"], filters: [filter] });
-  const [totals, months, sources, posts, home, blog] = await Promise.all([
-    query(c, {
-      metrics: ["visitors", "visits", "pageviews", "visit_duration"],
-    }),
-    top("time:month"),
-    query(c, {
-      metrics: ["visitors"],
-      dimensions: ["visit:source"],
-      filters: [["is", "visit:source", ["Google"]]],
-    }),
-    top("event:page", [["contains", "event:page", ["/blog/"]]]),
-    pageviewsWhere(["is", "event:page", ["/"]]),
-    pageviewsWhere(["contains", "event:page", ["/blog/"]]),
-  ]);
+  const [totals, recent, months, sources, posts, home, blog] =
+    await Promise.all([
+      query(c, {
+        metrics: ["visitors", "visits", "pageviews", "visit_duration"],
+      }),
+      query(c, {
+        metrics: ["visitors", "pageviews"],
+        date_range: last30Days(),
+      }),
+      top("time:month"),
+      query(c, {
+        metrics: ["visitors"],
+        dimensions: ["visit:source"],
+        filters: [["is", "visit:source", ["Google"]]],
+      }),
+      top("event:page", [["contains", "event:page", ["/blog/"]]]),
+      pageviewsWhere(["is", "event:page", ["/"]]),
+      pageviewsWhere(["contains", "event:page", ["/blog/"]]),
+    ]);
   const [visitors, visits, pageviews, duration] = totals[0]?.metrics ?? [];
   if (num(visitors) <= 0) {
     throw new Error("Plausible sent no visitors");
@@ -188,8 +207,10 @@ async function readLive(c: Creds): Promise<SiteStats> {
         visitors: num(post?.metrics[0]),
       }
     : SAVED_SITE_STATS.topPost;
+  const asOf = today();
   return {
-    label: `last 12 months, as of ${today()}`,
+    label: `last 12 months, as of ${asOf}`,
+    asOf,
     live: true,
     visitors: num(visitors),
     visits: num(visits),
@@ -205,6 +226,10 @@ async function readLive(c: Creds): Promise<SiteStats> {
       home: num(home[0]?.metrics[0]),
       blog: num(blog[0]?.metrics[0]),
     },
+    last30: {
+      visitors: num(recent[0]?.metrics[0]),
+      pageviews: num(recent[0]?.metrics[1]),
+    },
   };
 }
 
@@ -218,7 +243,7 @@ const cachedLive = unstable_cache(
     }
     return readLive(c);
   },
-  ["plausible-site-stats", SITE_ID, RANGE],
+  ["plausible-site-stats", SITE_ID, RANGE, "with-30-days"],
   { revalidate: REVALIDATE_SECONDS, tags: ["plausible"] }
 );
 
