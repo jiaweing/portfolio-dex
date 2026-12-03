@@ -60,6 +60,20 @@
   stroke: none;
 }
 
+/* The landmark engraving: fine lines in the stamp's ink, the weight set
+   from its scale so every stamp prints the same line */
+.pp-art {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: var(--pp-line);
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.pp-art .t {
+  stroke-width: calc(var(--pp-line) * 0.55);
+}
+
 .pp-city,
 .pp-small {
   fill: currentColor;

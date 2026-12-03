@@ -74,6 +74,21 @@
   filter: drop-shadow(0 24px 30px rgb(10 20 40 / 0.22));
 }
 
+/* On the bearer spread the book turns a quarter to the right, spine along
+   the top, and shrinks to keep to its room. It turns once the cover has
+   swung open, and back as soon as the page turns on. */
+.pp-stage-book {
+  transition:
+    rotate 0.7s cubic-bezier(0.4, 0, 0.2, 1),
+    scale 0.7s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.pp-stage[data-turned] .pp-stage-book {
+  rotate: 90deg;
+  scale: var(--pp-turn, 0.7);
+  transition-delay: 0.55s;
+}
+
 /* The map */
 .pp-map {
   width: 100%;
@@ -202,6 +217,10 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .pp-stage-book {
+    transition: none;
+  }
+
   .pp-map-lines path,
   .pp-map-plane,
   .pp-map-home circle {

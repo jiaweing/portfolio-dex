@@ -2,6 +2,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { PASSPORT_FACTS, STAMP_PAGES } from "@/lib/passport-data";
 import { Crest, Rosette } from "./crest";
+import { SingaporeSeal } from "./sg-seal";
 import { PassportStamp } from "./stamp";
 
 /* Every page of the passport on /passport, and its cover. */
@@ -9,8 +10,8 @@ import { PassportStamp } from "./stamp";
 export function Cover() {
   return (
     <div className="pp-cover">
-      <p className="pp-cover-top">Republic of Elsewhere</p>
-      <Crest className="pp-cover-crest" foil />
+      <p className="pp-cover-top">Republic of Singapore</p>
+      <SingaporeSeal className="pp-cover-crest" />
       <div className="pp-cover-words">
         <p className="pp-cover-title">Passport</p>
         <p className="pp-cover-sub">Jia Wei Ng, travel record</p>
@@ -38,19 +39,27 @@ function Watermark() {
   return <Rosette className="pp-watermark" />;
 }
 
-/** The request printed inside the cover */
+/** The request printed inside the cover. Like the identity page it is
+    printed landscape, across the page, so the two read together when the
+    book is turned a quarter. */
 export function NoticePage() {
   return (
-    <section aria-label="Notice" className="pp-page pp-notice">
+    <section aria-label="Notice" className="pp-page pp-land-page">
       <Watermark />
-      <Crest className="pp-notice-crest" />
-      <p className="pp-notice-kicker">Travel record</p>
-      <p className="pp-notice-text">
-        The bearer of this passport asks all whom it may concern to let him pass
-        freely, linger over one more coffee, and take far too many photos of the
-        view.
-      </p>
-      <p className="pp-notice-from">Issued in Singapore</p>
+      <div className="pp-land pp-notice">
+        <div className="pp-notice-seal">
+          <Crest className="pp-notice-crest" />
+          <p className="pp-notice-kicker">Travel record</p>
+        </div>
+        <div className="pp-notice-words">
+          <p className="pp-notice-text">
+            The bearer of this passport asks all whom it may concern to let him
+            pass freely, linger over one more coffee, and take far too many
+            photos of the view.
+          </p>
+          <p className="pp-notice-from">Issued in Singapore</p>
+        </div>
+      </div>
     </section>
   );
 }
@@ -87,45 +96,50 @@ function machineLines() {
   ];
 }
 
+/** The identity page, printed landscape across the page as in a real
+    passport: spine along the top, machine lines along the bottom. The scene
+    turns the book a quarter while it is open, so it reads the right way up. */
 export function DataPage() {
   const f = PASSPORT_FACTS;
   return (
-    <section aria-label="Data page" className="pp-page pp-data">
+    <section aria-label="Data page" className="pp-page pp-land-page">
       <Watermark />
-      <PageHead number={2} title="Passport" />
-      <div className="pp-data-top">
-        <div className="pp-photo">
-          <Image
-            alt="Jia Wei Ng"
-            fill
-            // Small, and in view the moment the cover opens, so it is never
-            // seen loading
-            loading="eager"
-            sizes="(min-width: 768px) 150px, 30vw"
-            src="/images/avatars/jiawei.jpg"
-          />
+      <div className="pp-land pp-data">
+        <PageHead number={2} title="Passport" />
+        <div className="pp-data-body">
+          <div className="pp-data-side">
+            <div className="pp-photo">
+              <Image
+                alt="Jia Wei Ng"
+                fill
+                // Small, and in view the moment the cover opens, so it is
+                // never seen loading
+                loading="eager"
+                sizes="(min-width: 768px) 160px, 30vw"
+                src="/images/avatars/jiawei.jpg"
+              />
+            </div>
+          </div>
+          <dl className="pp-fields">
+            <Field label="Surname" value={f.surname.toUpperCase()} />
+            <Field label="Given names" value={f.givenNames.toUpperCase()} />
+            <Field label="Home" value={f.home} />
+            <Field label="Places stamped" value={f.places} />
+            <Field label="Countries" value={f.countries} />
+            <Field label="Longest flight" value={f.longestFlight} />
+            <Field label="Spent on travel" value={f.spent} />
+            <Field label="Wonders of the World" value={f.wonders} wide />
+          </dl>
         </div>
-        <dl className="pp-fields">
-          <Field label="Surname" value={f.surname.toUpperCase()} />
-          <Field label="Given names" value={f.givenNames.toUpperCase()} />
-          <Field label="Home" value={f.home} />
-        </dl>
-      </div>
-      <dl className="pp-fields pp-fields-two">
-        <Field label="Places stamped" value={f.places} />
-        <Field label="Countries" value={f.countries} />
-        <Field label="Longest flight" value={f.longestFlight} />
-        <Field label="Spent on travel" value={f.spent} />
-        <Field label="Wonders of the World" value={f.wonders} wide />
-      </dl>
-      <div className="pp-sign">
-        <span className="pp-signature">Jia Wei</span>
-        <span className="pp-label">Signature of bearer</span>
-      </div>
-      <div aria-hidden="true" className="pp-mrz">
-        {machineLines().map((line) => (
-          <span key={line}>{line}</span>
-        ))}
+        <div className="pp-sign">
+          <span className="pp-signature">Jia Wei</span>
+          <span className="pp-label">Signature of bearer</span>
+        </div>
+        <div aria-hidden="true" className="pp-mrz">
+          {machineLines().map((line) => (
+            <span key={line}>{line}</span>
+          ))}
+        </div>
       </div>
     </section>
   );
