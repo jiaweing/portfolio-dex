@@ -13,6 +13,7 @@ import { FadeIn } from "@/components/ui/fade-in";
 import { PhotoGallery } from "@/components/ui/gallery";
 import { getBlogPosts, getProjects } from "@/lib/content";
 import { generateMetadata } from "@/lib/metadata";
+import "@/components/home-wide.css";
 import { getSiteStats } from "@/lib/plausible";
 
 // Rebuilt hourly so the Plausible visitor numbers go live within an hour of
@@ -66,7 +67,7 @@ export default async function Home() {
             </div>
           </FadeIn>
           <FadeIn delay={0.3}>
-            <div className="mt-16">
+            <div className="home-wide mt-16 lg:mt-24">
               <h3 className="mb-4 font-semibold">at a glance</h3>
               <StatsBento />
             </div>

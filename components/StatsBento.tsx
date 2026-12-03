@@ -23,7 +23,21 @@ type StatDef = {
   tall?: boolean;
   decimals?: number;
   href?: string;
+  /** Its size in the six-column grid from xl, columns by rows */
+  xl?: keyof typeof XL_SPAN;
+  /** A tile in colour: the year's gradient, or solid ink */
+  tone?: "year" | "ink";
 };
+
+// From xl the grid has six columns and every tile names its own size,
+// so the rows close up in a set rhythm (spelled out for Tailwind)
+const XL_SPAN = {
+  "1x1": "xl:col-span-1 xl:row-span-1",
+  "1x2": "xl:col-span-1 xl:row-span-2",
+  "2x1": "xl:col-span-2 xl:row-span-1",
+  "3x1": "xl:col-span-3 xl:row-span-1",
+  "3x2": "xl:col-span-3 xl:row-span-2",
+} as const;
 
 /** A 16px brand logo; `invert` flips dark marks for the dark theme */
 function logo(src: string, alt: string, invert = false) {
@@ -55,6 +69,12 @@ const UnsplashIcon = logo("/logos/unsplash.svg", "Unsplash", true);
 // Row 6: [150sub][600k Threads 2×2]
 // Row 7: [320k Threads][600k Threads 2×2]
 // Row 8: [15k Instagram]
+//
+// From xl (6-col, 176px rows, the `xl` sizes):
+// Rows 1-2: [18 ventures 3×2] [2 companies][10 years][5 hackathons 1×2]
+//                              [4.1k jobs 2×1      ]
+// Row 3:    [2 wins][460k][100k][870][60k LinkedIn 2×1]
+// Row 4:    [185][1.3m Threads 3×1][737k][15k]
 const STATS: StatDef[] = [
   // ── Building ─────────────────────────────────────────────
   {
@@ -73,6 +93,8 @@ const STATS: StatDef[] = [
     wide: true,
     tall: true,
     href: "/projects",
+    xl: "3x2",
+    tone: "year",
   },
   {
     target: 2,
@@ -103,6 +125,7 @@ const STATS: StatDef[] = [
     wide: true,
     decimals: 1,
     href: "https://www.linkedin.com/in/jiaweing",
+    xl: "2x1",
   },
   // ── Hackathons ───────────────────────────────────────────
   {
@@ -111,6 +134,7 @@ const STATS: StatDef[] = [
     sublabel: "Google, Dell, GovTech",
     icon: GoogleIcon,
     tall: true,
+    xl: "1x2",
   },
   {
     target: 2,
@@ -123,7 +147,7 @@ const STATS: StatDef[] = [
     target: 460,
     suffix: "k",
     label: "photo views",
-    sublabel: "Unsplash — top 25%",
+    sublabel: "Unsplash, top 25%",
     icon: UnsplashIcon,
     href: "https://unsplash.com/@jiaweing",
   },
@@ -151,6 +175,7 @@ const STATS: StatDef[] = [
     sublabel: "past year",
     icon: LinkedInIcon,
     href: "https://www.linkedin.com/in/jiaweing",
+    xl: "2x1",
   },
   {
     target: 185,
@@ -171,6 +196,8 @@ const STATS: StatDef[] = [
     wide: true,
     tall: true,
     href: "https://www.threads.net/@jiaweihq",
+    xl: "3x1",
+    tone: "ink",
   },
   {
     target: 737,
@@ -190,6 +217,9 @@ const STATS: StatDef[] = [
   },
 ];
 
+/** A tile's size from xl; one cell unless it names another */
+const xlSpan = (stat: StatDef) => XL_SPAN[stat.xl ?? "1x1"];
+
 function StatCard({ stat, value }: { stat: StatDef; value: number }) {
   const { wide, tall } = stat;
   const hero = wide && tall;
@@ -199,14 +229,14 @@ function StatCard({ stat, value }: { stat: StatDef; value: number }) {
   const inner = (
     <>
       <SeasonalCardAccent />
-      <span className="flex items-center gap-1.5 text-muted-foreground">
-        {stat.icon}
+      <span className="glance-quiet flex items-center gap-1.5 text-muted-foreground">
+        <span className="glance-icon flex">{stat.icon}</span>
         <span className="text-xs">{stat.sublabel}</span>
       </span>
       <div>
         <p
           className={cn(
-            "font-semibold text-foreground tabular-nums leading-none",
+            "glance-loud font-semibold text-foreground tabular-nums leading-none",
             hero
               ? "text-6xl md:text-7xl"
               : wide
@@ -224,24 +254,32 @@ function StatCard({ stat, value }: { stat: StatDef; value: number }) {
             <span className="ml-0.5 text-[0.6em]">{stat.suffix}</span>
           )}
         </p>
-        <p className="mt-2 text-muted-foreground text-sm">{stat.label}</p>
+        <p className="glance-quiet mt-2 text-muted-foreground text-sm">
+          {stat.label}
+        </p>
       </div>
     </>
   );
 
   const className = cn(
-    "group relative flex h-full flex-col justify-between gap-4 overflow-hidden rounded-2xl bg-muted/30 p-5 transition-colors hover:bg-muted/50",
+    "glance-tile group relative flex h-full flex-col justify-between gap-4 overflow-hidden rounded-2xl bg-muted/30 p-5 transition-colors hover:bg-muted/50",
     stat.href && "cursor-pointer"
   );
 
   return (
     <motion.div
-      className={cn("h-full", wide && "col-span-2", tall && "row-span-2")}
+      className={cn(
+        "h-full",
+        wide && "col-span-2",
+        tall && "row-span-2",
+        xlSpan(stat)
+      )}
       variants={itemVariants}
     >
       {stat.href ? (
         <a
           className={className}
+          data-tone={stat.tone}
           href={stat.href}
           rel={isExternal ? "noopener noreferrer" : undefined}
           target={isExternal ? "_blank" : undefined}
@@ -249,7 +287,9 @@ function StatCard({ stat, value }: { stat: StatDef; value: number }) {
           {inner}
         </a>
       ) : (
-        <div className={className}>{inner}</div>
+        <div className={className} data-tone={stat.tone}>
+          {inner}
+        </div>
       )}
     </motion.div>
   );
@@ -270,7 +310,7 @@ export function StatsBento() {
     <div ref={ref}>
       <motion.div
         animate={isInView ? "show" : "hidden"}
-        className="grid auto-rows-[160px] grid-cols-2 gap-3 [grid-auto-flow:dense] sm:grid-cols-3"
+        className="grid auto-rows-[160px] grid-cols-2 gap-3 [grid-auto-flow:dense] sm:grid-cols-3 xl:auto-rows-[176px] xl:grid-cols-6"
         initial="hidden"
         variants={containerVariants}
       >
