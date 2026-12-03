@@ -1,0 +1,56 @@
+{
+  "paper": {
+    "name": "Paper",
+    "hex": "#F9EFD8",
+    "rgb": "249, 239, 216",
+    "oklch": "oklch(0.955 0.032 88)"
+  },
+  "ink": {
+    "name": "Ink",
+    "hex": "#1D140D",
+    "rgb": "29, 20, 13",
+    "oklch": "oklch(0.2 0.02 62)"
+  },
+  "amber": {
+    "name": "Amber",
+    "hex": "#FFB857",
+    "rgb": "255, 184, 87",
+    "oklch": "oklch(0.831 0.139 72)"
+  },
+  "pink": {
+    "name": "Pink",
+    "hex": "#FF50AD",
+    "rgb": "255, 80, 173",
+    "oklch": "oklch(0.699 0.226 351.9)"
+  },
+  "magenta": {
+    "name": "Magenta",
+    "hex": "#E036FF",
+    "rgb": "224, 54, 255",
+    "oklch": "oklch(0.674 0.289 320.6)"
+  },
+  "indigo": {
+    "name": "Indigo",
+    "hex": "#737EFF",
+    "rgb": "115, 126, 255",
+    "oklch": "oklch(0.649 0.189 276)"
+  },
+  "cyan": {
+    "name": "Cyan",
+    "hex": "#3EF1FF",
+    "rgb": "62, 241, 255",
+    "oklch": "oklch(0.878 0.138 202.9)"
+  },
+  "green": {
+    "name": "Green",
+    "hex": "#69FFA0",
+    "rgb": "105, 255, 160",
+    "oklch": "oklch(0.896 0.184 152.9)"
+  },
+  "lime": {
+    "name": "Lime",
+    "hex": "#D2FF51",
+    "rgb": "210, 255, 81",
+    "oklch": "oklch(0.938 0.2 122.8)"
+  }
+}

@@ -21,6 +21,7 @@ import {
   Puzzle,
   Square,
   Sun,
+  SwatchBook,
 } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useTheme } from "next-themes";
@@ -88,6 +89,12 @@ const PAGES = [
     href: "/guestbook",
     icon: PenLine,
     description: "Sign the wall",
+  },
+  {
+    name: "Brand kit",
+    href: "/brand",
+    icon: SwatchBook,
+    description: "Wordmark, photos, colours & bio",
   },
 ];
 

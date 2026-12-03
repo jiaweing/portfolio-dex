@@ -1,6 +1,7 @@
 import { createHash, randomBytes, randomUUID } from "node:crypto";
 import { Pool } from "pg";
 import { z } from "zod";
+import { contentPages, placeAll } from "@/lib/guestbook-layout";
 
 // Signatures live in Postgres. Each one carries a hash of the edit token
 // handed to its author, so only they can move or remove it later.
@@ -26,6 +27,10 @@ const SCHEMA = `
     ON guestbook_entries (signer_hash) WHERE signer_hash IS NOT NULL;
   CREATE INDEX IF NOT EXISTS guestbook_entries_created_at_idx
     ON guestbook_entries (created_at);
+  -- The page of the book a signature was put on. Empty for signatures from
+  -- before visitors chose their own spot, and from the book in the room:
+  -- those go on the pages in the order they were signed.
+  ALTER TABLE guestbook_entries ADD COLUMN IF NOT EXISTS page integer;
   CREATE TABLE IF NOT EXISTS guestbook_rate_limits (
     key text PRIMARY KEY,
     count integer NOT NULL,
@@ -59,7 +64,11 @@ export async function getDb() {
 const PATH_DATA = /^[MmLlQqCcZz0-9.,\s-]+$/;
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
-// Where a signature sits on the wall, as fractions of its width and height
+/** The furthest page a visitor may sign on: a page past every signature */
+export const MAX_PAGE = 600;
+
+// Where a signature sits, as fractions of the page's width and height (or
+// of the old wall's, for the signatures from before the book)
 const WALL_POSITION = {
   x: z.number().min(0).max(1),
   y: z.number().min(0).max(1),
@@ -88,19 +97,26 @@ export const signatureInput = z.object({
     z.number().positive().max(2000),
     z.number().positive().max(2000),
   ]),
+  // The page of the book it goes on; the room's book leaves it out
+  page: z.number().int().min(1).max(MAX_PAGE).optional(),
   ...WALL_POSITION,
 });
 
 export const moveInput = z.object({
   token: z.string().min(16).max(128),
+  // The page it is shown on. Only kept for a signature with no page of its
+  // own yet, so moving one never sends it to another page.
+  page: z.number().int().min(1).max(MAX_PAGE).optional(),
   ...WALL_POSITION,
 });
 
 export type SignatureInput = z.infer<typeof signatureInput>;
 
-export type GuestbookEntry = Omit<SignatureInput, "name"> & {
+export type GuestbookEntry = Omit<SignatureInput, "name" | "page"> & {
   id: string;
   name: string;
+  /** The page it was put on, or null to go on in signing order */
+  page: number | null;
   rotation: number;
   createdAt: string;
 };
@@ -112,11 +128,13 @@ interface EntryRow {
   view_box: SignatureInput["viewBox"];
   x: number;
   y: number;
+  page: number | null;
   rotation: number;
   created_at: Date;
 }
 
-const PUBLIC_COLUMNS = "id, name, paths, view_box, x, y, rotation, created_at";
+const PUBLIC_COLUMNS =
+  "id, name, paths, view_box, x, y, page, rotation, created_at";
 
 export const hashToken = (token: string) =>
   createHash("sha256").update(token).digest("hex");
@@ -128,6 +146,7 @@ const toPublic = (row: EntryRow): GuestbookEntry => ({
   viewBox: row.view_box,
   x: row.x,
   y: row.y,
+  page: row.page,
   rotation: row.rotation,
   createdAt: row.created_at.toISOString(),
 });
@@ -138,6 +157,15 @@ export async function listEntries(db: Pool): Promise<GuestbookEntry[]> {
   );
   return rows.map(toPublic);
 }
+
+/** The furthest page of the book a signature may go on: the clean page
+    kept after the last one signed, so nobody can pad the book out */
+async function furthestPage(db: Pool) {
+  return contentPages(placeAll(await listEntries(db)));
+}
+
+const pageWithin = async (db: Pool, page: number | undefined) =>
+  page === undefined ? null : Math.min(page, await furthestPage(db));
 
 /** The newest few signatures, newest first: the guestbook in the room */
 export async function listRecent(
@@ -221,8 +249,9 @@ export async function createEntry(
   const token = randomBytes(24).toString("base64url");
   const { rows } = await db.query<EntryRow>(
     `INSERT INTO guestbook_entries
-       (id, name, paths, view_box, x, y, rotation, token_hash, signer_hash)
-     VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9)
+       (id, name, paths, view_box, x, y, rotation, token_hash, signer_hash,
+        page)
+     VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10)
      ON CONFLICT (signer_hash) WHERE signer_hash IS NOT NULL DO NOTHING
      RETURNING ${PUBLIC_COLUMNS}`,
     [
@@ -236,6 +265,7 @@ export async function createEntry(
       Math.round((Math.random() - 0.5) * 16),
       hashToken(token),
       signerHash,
+      await pageWithin(db, input.page),
     ]
   );
   // Lost a race with another request from the same signer
@@ -256,16 +286,17 @@ async function ownershipError(db: Pool, id: string) {
 export async function moveEntry(
   db: Pool,
   id: string,
-  { token, x, y }: z.infer<typeof moveInput>
+  { token, x, y, page }: z.infer<typeof moveInput>
 ) {
   if (!UUID.test(id)) {
     return { error: "not_found" as const };
   }
   const { rows } = await db.query<EntryRow>(
-    `UPDATE guestbook_entries SET x = $3, y = $4
+    `UPDATE guestbook_entries
+     SET x = $3, y = $4, page = COALESCE(page, $5)
      WHERE id = $1 AND token_hash = $2
      RETURNING ${PUBLIC_COLUMNS}`,
-    [id, hashToken(token), x, y]
+    [id, hashToken(token), x, y, await pageWithin(db, page)]
   );
   if (!rows[0]) {
     return { error: await ownershipError(db, id) };
