@@ -70,7 +70,7 @@ export async function createRoom(o: RoomOptions): Promise<RoomHandle> {
   const logos: Logos = { ryu, claude, apple };
 
   const mats = createMats();
-  const screens = createScreens(o.data, o.fonts);
+  const screens = createScreens(o.data, o.fonts, o.name);
   // The decorations are only fetched when they are wanted
   const decorate = o.festive ? (await import("./festive")).decorate : undefined;
   const room = buildRoom(mats, screens, logos, decorate, o.secrets);

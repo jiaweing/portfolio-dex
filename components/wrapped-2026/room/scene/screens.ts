@@ -22,7 +22,12 @@ const SKY_PX = 1.3;
    inks. The data screens can be redrawn part way (0 to 1), so they can fill
    in when they are switched on. */
 
-export function createScreens(data: WrappedData, fonts: Fonts) {
+export function createScreens(
+  data: WrappedData,
+  fonts: Fonts,
+  /** The name over the door; the site's own when left out */
+  name?: string
+) {
   const type = typefaces(fonts);
 
   /* The two desk monitors share one picture, cut down the middle */
@@ -39,7 +44,7 @@ export function createScreens(data: WrappedData, fonts: Fonts) {
     secretlabInk,
     n71,
     zed,
-  } = createSigns(type);
+  } = createSigns(type, name);
   const { guestBook, guestStats } = createGuestScreens(type);
 
   /* The sky outside the window, by day and by night. Drawn at a little

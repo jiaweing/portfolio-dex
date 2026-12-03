@@ -124,4 +124,83 @@ export const DECOR_DOCS: Record<string, ComponentDocExtra> = {
       },
     ],
   },
+  room: {
+    group: "Decor",
+    usage: {
+      imports: `import { Room } from "@/components/room/room";`,
+      code: `<div className="h-[480px] w-full">
+  <Room time="auto" />
+</div>`,
+    },
+    props: [
+      {
+        of: "Room",
+        rows: [
+          {
+            name: "time",
+            type: '"auto" | "day" | "night"',
+            default: '"auto"',
+            description:
+              "auto follows the visitor's clock: dawn 6 to 8, day 8 to 18, dusk 18 to 20, night after that.",
+          },
+          {
+            name: "lights",
+            type: "boolean",
+            description:
+              "Every light in the room, on or off. Set it to control the lights yourself.",
+          },
+          {
+            name: "defaultLights",
+            type: "boolean",
+            default: "true",
+            description: "Where the lights start when lights is not set.",
+          },
+          {
+            name: "onLightsChange",
+            type: "(on: boolean) => void",
+            description: "The light switch by the door was pressed.",
+          },
+          {
+            name: "name",
+            type: "string",
+            default: '"MY ROOM"',
+            description: "The name on the sign over the door.",
+          },
+          {
+            name: "festive",
+            type: "boolean",
+            default: "false",
+            description:
+              "Dresses the room up: a tree, lights, Santa hats and snow outside.",
+          },
+          {
+            name: "onHover",
+            type: "(id: string | null) => void",
+            description: "The thing under the pointer, by id, such as bed.",
+          },
+          {
+            name: "onSelect",
+            type: "(id: string) => void",
+            description: "A thing in the room was pressed, by id.",
+          },
+          {
+            name: "label",
+            type: "string",
+            description: "What screen readers say for the room.",
+          },
+          {
+            ...CLASS_NAME,
+            description:
+              "Classes on the wrapper. It fills its parent, so give the parent a height.",
+          },
+        ],
+      },
+    ],
+    notes: [
+      "Drag to turn the room, pinch or scroll to zoom, and press things to set them off. Escape puts down whatever is picked up.",
+      "three.js is only fetched in the browser, once the room is on the page. Nothing is drawn while it is scrolled out of sight.",
+      "For visitors who ask for reduced motion, nothing moves on its own and the camera cuts instead of gliding.",
+      "The room keeps its WebGL context only while it is mounted, and lets it go on unmount.",
+    ],
+  },
 };

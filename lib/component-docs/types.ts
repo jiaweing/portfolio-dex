@@ -26,6 +26,14 @@ export interface RegistryCss {
   [selector: string]: string | RegistryCss;
 }
 
+/** A file of a registry item. `target` is where it lands when the item
+    keeps its own folders, as the 3D room does. */
+export interface RegistryFile {
+  path: string;
+  type: string;
+  target?: string;
+}
+
 export interface RegistryItem {
   name: string;
   type: string;
@@ -33,7 +41,7 @@ export interface RegistryItem {
   description: string;
   dependencies?: string[];
   registryDependencies?: string[];
-  files?: { path: string; type: string }[];
+  files?: RegistryFile[];
   css?: RegistryCss;
 }
 
@@ -44,6 +52,6 @@ export interface ComponentDoc extends ComponentDocExtra {
   type: string;
   dependencies: string[];
   registryDependencies: string[];
-  files: { path: string; type: string }[];
+  files: RegistryFile[];
   css?: RegistryCss;
 }

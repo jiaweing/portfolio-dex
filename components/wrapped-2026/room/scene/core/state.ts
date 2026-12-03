@@ -44,7 +44,7 @@ export function createState(o: RoomOptions): RoomState {
     dark: o.dark,
     night: o.dark ? 1 : 0,
     // Decided here, on the client, so the server never has to guess the hour
-    sky: skyPhase(),
+    sky: o.sky?.() ?? skyPhase(),
     partyAt: -1,
     fit: 8,
     pose: { t: 0, spin: 0 },

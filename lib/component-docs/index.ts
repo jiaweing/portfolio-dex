@@ -8,6 +8,7 @@ import type {
   ComponentDoc,
   ComponentDocExtra,
   RegistryCss,
+  RegistryFile,
   RegistryItem,
 } from "./types";
 
@@ -71,8 +72,12 @@ export function getComponentDoc(name: string) {
   return COMPONENT_DOCS.find((doc) => doc.name === name);
 }
 
-/** Where shadcn puts a registry file in the user's project, by default */
-export function installedPath(file: { path: string; type: string }) {
+/** Where shadcn puts a registry file in the user's project: its own target
+    when it has one, otherwise the default for its type */
+export function installedPath(file: RegistryFile) {
+  if (file.target) {
+    return file.target;
+  }
   const base = file.path.split("/").pop() ?? file.path;
   if (file.type === "registry:ui") {
     return `components/ui/${base}`;

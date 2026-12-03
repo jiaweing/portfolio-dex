@@ -2,6 +2,7 @@ import type { InkColor, InkStroke } from "@/components/arc/signature-pad/ink";
 import type { WrappedData } from "../../../types";
 import type { BookNow } from "../../book-pages";
 import type { LiveBeat, LiveName, LiveStep, LiveWhen } from "../../live";
+import type { SkyPhase } from "../../season";
 import type { SecretId } from "../../secrets";
 import type { Fonts } from "../screens/canvas";
 import type { Cue } from "../sound/types";
@@ -16,6 +17,11 @@ export interface RoomOptions {
   still: boolean;
   /** December: the room is dressed up and it snows outside */
   festive: boolean;
+  /** Which sky the window and the doorway show, asked every frame. Left
+      out, it follows the visitor's own clock (season.ts). */
+  sky?: () => SkyPhase;
+  /** The name on the sign over the door; the site's own when left out */
+  name?: string;
   /** The miniature on the page: nothing to touch, and the camera
       is placed by `setPose` instead of by the visitor */
   mini?: boolean;
