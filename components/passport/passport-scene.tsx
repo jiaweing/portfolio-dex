@@ -18,8 +18,10 @@ import { PASSPORT_FONTS } from "./fonts";
 
 /* The stage the passport lies on: the header and the map under the book.
    The book is the only control: press the cover to open it, press a page
-   to turn it, and the arrow keys and Escape work while it is open. The map
-   lights the pins of the stamps in view. */
+   to turn it, and the arrow keys and Escape work while it is open. On the
+   first spread it turns a quarter by itself, so the landscape identity
+   page reads the right way up. The map lights the pins of the stamps in
+   view. */
 
 /** A page's height over its width, a passport's own proportions */
 const ASPECT = 125 / 88;
@@ -66,6 +68,27 @@ function usePageHeight(
     return undefined;
   }
   return open ? room.open : Math.min(room.shut, room.open);
+}
+
+/** The bearer spread, the notice and the identity page (counted from 0).
+    They are printed landscape, so the book turns a quarter while they are
+    the pages in view. */
+const BEARER = 1;
+
+/** How far the turned book shrinks so it keeps to the room it had: a
+    spread stood on end must keep to the page height, and a lone page laid
+    on its side to the stage width. Layout sizes, untouched by the turn. */
+function turnScale(stage: HTMLElement, twoUp: boolean) {
+  const page = stage.querySelector<HTMLElement>(".pp-land-page");
+  if (!page?.offsetWidth) {
+    return 1;
+  }
+  const { offsetWidth: width, offsetHeight: height } = page;
+  if (twoUp) {
+    return Math.min(1, height / (width * 2));
+  }
+  const room = stage.clientWidth - 24;
+  return Math.min(1, room / height);
 }
 
 /** From here up the shut cover is fitted to the first screen */
@@ -115,6 +138,24 @@ export function PassportScene({
 
   const lit = place.shown.map((page) => `pp-lit-${page}`);
 
+  // On the bearer spread the book lies turned, its spine along the top
+  const turned =
+    place.open &&
+    place.shown.length > 0 &&
+    place.shown.every((page) => page <= BEARER);
+  const twoUp = place.shown.length > 1;
+  const [scale, setScale] = useState(1);
+  useLayoutEffect(() => {
+    const el = stage.current;
+    if (!(turned && el)) {
+      return;
+    }
+    const measure = () => setScale(turnScale(el, twoUp));
+    measure();
+    window.addEventListener("resize", measure);
+    return () => window.removeEventListener("resize", measure);
+  }, [turned, twoUp]);
+
   return (
     <section
       aria-label="Passport"
@@ -124,7 +165,9 @@ export function PassportScene({
       {header}
       <div
         className={cn("pp-stage", place.open && "pp-stage-open", lit)}
+        data-turned={turned ? "" : undefined}
         ref={stage}
+        style={{ "--pp-turn": scale } as React.CSSProperties}
       >
         <div aria-hidden="true" className="pp-stage-map">
           {backdrop}

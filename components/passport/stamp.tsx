@@ -1,9 +1,16 @@
 import type { ReactNode } from "react";
+import {
+  type ArtSpot,
+  Landmark,
+  landmarkName,
+} from "@/components/passport/landmarks";
 import type { Stamp, StampShape } from "@/lib/passport-data";
 
 /* One rubber stamp, drawn in SVG so its words scale with it. Each shape
-   has its own border and its own spots for the city, the country and the
-   date. The city is the big line, the country the small one. */
+   has its own border and its own spots for the landmark engraving, the
+   city, the country and the date. The landmark sits on top, the way a real
+   cancellation stamp carries its city's famous sight; the city is the big
+   line under it, the country the small one. */
 
 // Rough width of a bold capital in Geist, in ems, letter spacing included
 const CAP_WIDTH = 0.72;
@@ -43,18 +50,31 @@ interface Spot {
 const CAP_HEIGHT = 0.72;
 const LEAD = 1.02;
 
-function City({ city, spot }: { city: string; spot: Spot }) {
-  const lines = cityLines(city);
-  const longest = lines.reduce((a, b) => (b.length > a.length ? b : a), "");
-  const gaps = lines.length - 1;
-  let size = fitSize(longest, spot.width, spot.size);
-  let middle = spot.y;
-  if (gaps > 0 && spot.room) {
-    // Two lines shrink to clear the country and the date, with some air
-    const [top, bottom] = spot.room;
-    size = Math.min(size, ((bottom - top) * 0.9) / (gaps * LEAD + CAP_HEIGHT));
-    middle = (top + bottom) / 2;
+/** The city's lines and their size: two lines only when that prints it
+    bigger than one, since two must also clear the art and the date */
+function cityFit(city: string, spot: Spot) {
+  const one = [city.toUpperCase()];
+  const oneSize = fitSize(one[0], spot.width, spot.size);
+  const two = cityLines(city);
+  if (two.length < 2 || !spot.room) {
+    return { lines: one, size: oneSize };
   }
+  const [top, bottom] = spot.room;
+  const longest = two.reduce((a, b) => (b.length > a.length ? b : a), "");
+  const twoSize = Math.min(
+    fitSize(longest, spot.width, spot.size),
+    ((bottom - top) * 0.9) / (LEAD + CAP_HEIGHT)
+  );
+  return twoSize > oneSize * 1.08
+    ? { lines: two, size: twoSize }
+    : { lines: one, size: oneSize };
+}
+
+function City({ city, spot }: { city: string; spot: Spot }) {
+  const { lines, size } = cityFit(city, spot);
+  const gaps = lines.length - 1;
+  const middle =
+    gaps > 0 && spot.room ? (spot.room[0] + spot.room[1]) / 2 : spot.y;
   const lead = size * LEAD;
   // The baseline sits half a capital below the middle to centre capitals
   const first = middle - (gaps * lead) / 2 + (size * CAP_HEIGHT) / 2;
@@ -93,6 +113,7 @@ function Line({ text, spot }: { text: string; spot: Spot }) {
 interface Layout {
   box: [number, number];
   border: ReactNode;
+  art: ArtSpot;
   city: Spot;
   country?: Spot;
   date?: Spot;
@@ -116,7 +137,8 @@ function layoutFor(shape: StampShape): Layout {
             <circle className="pp-fill" cx={181} cy={100} r={4} />
           </>
         ),
-        city: { x: 100, y: 100, width: 108, size: 30, room: [46, 154] },
+        art: { x: 50, y: 36, w: 100 },
+        city: { x: 100, y: 123, width: 104, size: 22, room: [107, 150] },
       };
     case "circle-dots":
       return {
@@ -133,12 +155,13 @@ function layoutFor(shape: StampShape): Layout {
               strokeWidth={5}
             />
             <circle cx={100} cy={100} r={73} strokeWidth={2} />
-            <path d="M58 140H82M118 140H142" strokeWidth={2} />
+            <path d="M58 146H82M118 146H142" strokeWidth={2} />
           </>
         ),
-        country: { x: 100, y: 66, width: 100, size: 13 },
-        city: { x: 100, y: 102, width: 124, size: 28, room: [70, 132] },
-        date: { x: 100, y: 146, width: 40, size: 16 },
+        country: { x: 100, y: 47, width: 84, size: 11 },
+        art: { x: 54, y: 52, w: 92 },
+        city: { x: 100, y: 128, width: 120, size: 20, room: [115, 140] },
+        date: { x: 100, y: 151, width: 34, size: 13 },
       };
     case "oval":
       return {
@@ -147,12 +170,13 @@ function layoutFor(shape: StampShape): Layout {
           <>
             <ellipse cx={130} cy={85} rx={124} ry={79} strokeWidth={5} />
             <ellipse cx={130} cy={85} rx={110} ry={65} strokeWidth={1.5} />
-            <path d="M96 128l4 -8 4 8M156 128l4 -8 4 8" strokeWidth={2} />
+            <path d="M96 141l4 -8 4 8M156 141l4 -8 4 8" strokeWidth={2} />
           </>
         ),
-        country: { x: 130, y: 52, width: 150, size: 14 },
-        city: { x: 130, y: 88, width: 180, size: 34, room: [57, 117] },
-        date: { x: 130, y: 131, width: 44, size: 15 },
+        country: { x: 130, y: 37, width: 100, size: 11 },
+        art: { x: 84, y: 39, w: 92 },
+        city: { x: 130, y: 111, width: 172, size: 22, room: [97, 125] },
+        date: { x: 130, y: 141, width: 40, size: 13 },
       };
     case "rect":
       return {
@@ -168,12 +192,13 @@ function layoutFor(shape: StampShape): Layout {
               x={12}
               y={12}
             />
-            <path d="M26 50H214M26 112H214" strokeWidth={1.5} />
+            <path d="M58 127H98M142 127H182" strokeWidth={1.5} />
           </>
         ),
-        country: { x: 120, y: 40, width: 186, size: 14 },
-        city: { x: 120, y: 81, width: 192, size: 34, room: [54, 108] },
-        date: { x: 120, y: 131, width: 50, size: 15 },
+        country: { x: 120, y: 26, width: 180, size: 11 },
+        art: { x: 70, y: 29, w: 100 },
+        city: { x: 120, y: 107, width: 196, size: 22, room: [96, 119] },
+        date: { x: 120, y: 131, width: 40, size: 13 },
       };
     case "rect-band":
       // The country is knocked out of a solid band, see BandWords
@@ -185,8 +210,9 @@ function layoutFor(shape: StampShape): Layout {
             <rect className="pp-fill" height={34} width={230} x={5} y={5} />
           </>
         ),
-        city: { x: 120, y: 86, width: 196, size: 36, room: [43, 117] },
-        date: { x: 120, y: 132, width: 50, size: 16 },
+        art: { x: 75, y: 43, w: 90 },
+        city: { x: 120, y: 114, width: 196, size: 22, room: [101, 126] },
+        date: { x: 120, y: 137, width: 40, size: 13 },
       };
     case "ticket":
       return {
@@ -207,9 +233,10 @@ function layoutFor(shape: StampShape): Layout {
             />
           </>
         ),
-        country: { x: 120, y: 42, width: 168, size: 13 },
-        city: { x: 120, y: 76, width: 176, size: 32, room: [49, 94] },
-        date: { x: 120, y: 112, width: 44, size: 15 },
+        country: { x: 120, y: 27, width: 160, size: 10 },
+        art: { x: 74, y: 25, w: 92 },
+        city: { x: 120, y: 95, width: 176, size: 19, room: [83, 106] },
+        date: { x: 120, y: 117, width: 36, size: 12 },
       };
     case "triangle":
       return {
@@ -220,9 +247,10 @@ function layoutFor(shape: StampShape): Layout {
             {poly("120,30 212,192 28,192", 1.5)}
           </>
         ),
-        date: { x: 120, y: 100, width: 50, size: 15 },
-        city: { x: 120, y: 142, width: 100, size: 28, room: [105, 170] },
-        country: { x: 120, y: 180, width: 140, size: 12 },
+        art: { x: 75, y: 55, w: 90 },
+        city: { x: 120, y: 134, width: 120, size: 20, room: [120, 147] },
+        date: { x: 120, y: 163, width: 40, size: 12 },
+        country: { x: 120, y: 183, width: 150, size: 11 },
       };
     case "hexagon":
       return {
@@ -233,9 +261,10 @@ function layoutFor(shape: StampShape): Layout {
             {poly("64,18 166,18 212,100 166,182 64,182 18,100", 1.5)}
           </>
         ),
-        country: { x: 115, y: 52, width: 104, size: 13 },
-        city: { x: 115, y: 101, width: 160, size: 32, room: [56, 144] },
-        date: { x: 115, y: 158, width: 48, size: 15 },
+        country: { x: 115, y: 34, width: 96, size: 11 },
+        art: { x: 63, y: 40, w: 104 },
+        city: { x: 115, y: 129, width: 160, size: 22, room: [114, 142] },
+        date: { x: 115, y: 162, width: 40, size: 13 },
       };
     default:
       // octagon
@@ -248,12 +277,13 @@ function layoutFor(shape: StampShape): Layout {
               "66,16 134,16 184,66 184,134 134,184 66,184 16,134 16,66",
               1.5
             )}
-            <path d="M40 72H160M40 130H160" strokeWidth={1.5} />
+            <path d="M52 146H148" strokeWidth={1.5} />
           </>
         ),
-        country: { x: 100, y: 58, width: 116, size: 13 },
-        city: { x: 100, y: 101, width: 140, size: 30, room: [75, 127] },
-        date: { x: 100, y: 154, width: 46, size: 15 },
+        country: { x: 100, y: 32, width: 80, size: 11 },
+        art: { x: 50, y: 37, w: 100 },
+        city: { x: 100, y: 123, width: 140, size: 22, room: [107, 140] },
+        date: { x: 100, y: 164, width: 40, size: 13 },
       };
   }
 }
@@ -312,16 +342,21 @@ export function PassportStamp({
   const layout = layoutFor(stamp.shape);
   const id = `pp-${slug(stamp.city)}`;
   const [w, h] = layout.box;
+  const sight = landmarkName(stamp.city);
+  const label = `${stamp.city}, ${stamp.country}, ${stamp.date}${
+    sight ? `, with ${sight}` : ""
+  }`;
   return (
     <svg
-      aria-label={`${stamp.city}, ${stamp.country}, ${stamp.date}`}
+      aria-label={label}
       className="pp-stamp-art"
       role="img"
       viewBox={`0 0 ${w} ${h}`}
     >
-      <title>{`${stamp.city}, ${stamp.country}, ${stamp.date}`}</title>
+      <title>{label}</title>
       <g filter={`url(#pp-ink-${index % 3})`}>
         <g className="pp-lines">{layout.border}</g>
+        <Landmark city={stamp.city} spot={layout.art} />
         {stamp.shape === "circle" && <ArcWords id={id} stamp={stamp} />}
         {stamp.shape === "rect-band" && <BandWords stamp={stamp} />}
         {layout.country && <Line spot={layout.country} text={stamp.country} />}

@@ -1,0 +1,198 @@
+/* The bearer spread: the notice inside the cover and the identity page.
+   As in a real passport both are printed landscape, across the page, with
+   the spine along their top edge. Each sits on a card as wide as the page
+   is tall, laid a quarter turn to the left; while this spread is open the
+   scene turns the whole book a quarter to the right, so both read the
+   right way up. Sizes inside go by the card's own width. */
+
+.pp-land-page {
+  padding: 0;
+}
+
+.pp-land {
+  container-type: inline-size;
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: calc(100cqw * 125 / 88);
+  height: 100cqw;
+  translate: -50% -50%;
+  rotate: -90deg;
+}
+
+.pp-land .pp-head {
+  font-size: max(8px, 1.8cqw);
+}
+
+.pp-land .pp-head-no {
+  font-size: max(12px, 3cqw);
+}
+
+.pp-land .pp-label {
+  font-size: max(7px, 1.5cqw);
+}
+
+/* The notice: the crest on the left, the request on the right */
+.pp-notice {
+  display: grid;
+  grid-template-columns: 30% 1fr;
+  align-items: center;
+  gap: 6cqw;
+  padding: 6cqw 8cqw;
+}
+
+.pp-notice-seal {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2.6cqw;
+}
+
+.pp-notice-crest {
+  width: 72%;
+  color: var(--pp-magenta);
+}
+
+.pp-notice-crest .pp-crest-globe {
+  fill: none;
+}
+
+.pp-notice-kicker {
+  font-size: max(8px, 1.8cqw);
+  font-weight: 700;
+  letter-spacing: 0.3em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  color: var(--pp-magenta);
+}
+
+.pp-notice-words {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 3.4cqw;
+}
+
+.pp-notice-text {
+  font-family: var(--font-pp-serif), ui-serif, Georgia, serif;
+  font-size: max(13px, 3.6cqw);
+  font-style: italic;
+  font-variation-settings:
+    "SOFT" 100,
+    "WONK" 1;
+  line-height: 1.32;
+  text-wrap: pretty;
+}
+
+.pp-notice-from {
+  font-size: max(8px, 1.8cqw);
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--pp-print);
+}
+
+/* The identity page: photo and signature on the left, the fields on the
+   right, the machine lines along the bottom edge */
+.pp-data {
+  display: flex;
+  flex-direction: column;
+  gap: 2.2cqw;
+  padding: 4.2cqw 5cqw 3.6cqw;
+}
+
+.pp-data-body {
+  position: relative;
+  display: grid;
+  flex: 1;
+  grid-template-columns: 22% 1fr;
+  align-items: start;
+  gap: 4.4cqw;
+  min-height: 0;
+}
+
+.pp-photo {
+  position: relative;
+  aspect-ratio: 4 / 5;
+  overflow: hidden;
+  border-radius: 1.1cqw;
+  background: var(--pp-paper-deep);
+}
+
+.pp-photo img {
+  object-fit: cover;
+  filter: saturate(0.75) contrast(1.05) sepia(0.12);
+}
+
+.pp-fields {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 2.4cqw 3cqw;
+  margin: 0;
+}
+
+.pp-field-wide {
+  grid-column: span 2;
+}
+
+.pp-field dt {
+  font-size: max(7px, 1.5cqw);
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--pp-print);
+}
+
+.pp-field dd {
+  margin: 0.5cqw 0 0;
+  font-family: var(--font-pp-serif), ui-serif, Georgia, serif;
+  font-size: max(12px, 3.1cqw);
+  font-weight: 600;
+  font-variation-settings:
+    "SOFT" 50,
+    "opsz" 36;
+  line-height: 1.15;
+}
+
+/* The signature runs along the left, under the photo's column and into
+   the fields' */
+.pp-sign {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 0.4cqw;
+  width: 46%;
+}
+
+.pp-signature {
+  padding: 0 0 0.4cqw 1cqw;
+  font-family: var(--font-pp-sign), cursive;
+  font-size: max(22px, 5.6cqw);
+  line-height: 1;
+  white-space: nowrap;
+  color: var(--pp-blue);
+  background:
+    linear-gradient(var(--pp-print), var(--pp-print)) bottom / 100% 1px
+    no-repeat;
+}
+
+/* The two machine lines along the bottom, the long edge away from the
+   spine, set in the site's grotesque at its narrowest */
+.pp-mrz {
+  position: relative;
+  display: grid;
+  gap: 0.5cqw;
+  margin: 0 -1.6cqw;
+  padding: 1.4cqw 2cqw;
+  border-radius: 1cqw;
+  background: var(--pp-paper-deep);
+  font-size: max(7px, 2.1cqw);
+  font-weight: 600;
+  font-variation-settings: "wdth" 75;
+  letter-spacing: 0.4em;
+  white-space: nowrap;
+  overflow: hidden;
+  color: var(--pp-print);
+}

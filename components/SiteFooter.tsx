@@ -18,6 +18,7 @@ import {
   TooltipTrigger,
 } from "@/components/ui/tooltip";
 import { siteConfig } from "@/lib/metadata";
+import { TelegramPlane } from "./icons/telegram-plane";
 
 // Monochrome logos: black in light mode, white in dark mode
 const socialLinks = [
@@ -89,18 +90,12 @@ export function SiteFooter({
               </a>
               <a
                 aria-label="Telegram"
-                className="opacity-60 transition-all hover:opacity-100"
+                className="text-muted-foreground opacity-60 transition-all hover:text-[#229ED9] hover:opacity-100"
                 href="https://t.me/jiaweihq"
                 rel="noopener noreferrer"
                 target="_blank"
               >
-                <Image
-                  alt="Telegram"
-                  className="h-4 w-4 grayscale transition-all hover:grayscale-0"
-                  height={16}
-                  src="/logos/telegram.svg"
-                  width={16}
-                />
+                <TelegramPlane className="h-4 w-4" />
               </a>
             </div>
           </div>

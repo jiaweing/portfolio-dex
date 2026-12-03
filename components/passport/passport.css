@@ -56,9 +56,9 @@
   overflow: hidden;
 }
 
-/* The cover: oxblood leather, gold foil */
+/* The cover: Singapore red leather, gold foil */
 .pp-cover-face {
-  background: #4b1420;
+  background: #8c1421;
 }
 
 .pp-cover {
@@ -75,14 +75,14 @@
   background:
     radial-gradient(
       120% 70% at 28% 12%,
-      rgb(255 255 255 / 0.1),
+      rgb(255 255 255 / 0.12),
       transparent 55%
-    ), radial-gradient(90% 60% at 80% 100%, rgb(0 0 0 / 0.32), transparent 70%),
+    ), radial-gradient(90% 60% at 80% 100%, rgb(40 0 6 / 0.38), transparent 70%),
     repeating-radial-gradient(
       circle at 40% 30%,
-      rgb(0 0 0 / 0.06) 0 1px,
+      rgb(0 0 0 / 0.07) 0 1px,
       transparent 1px 3px
-    ), #4b1420;
+    ), #8c1421;
   box-shadow:
     inset 9px 0 0 rgb(0 0 0 / 0.24),
     inset 11px 0 0 rgb(255 255 255 / 0.04);
@@ -99,20 +99,26 @@
 }
 
 .pp-cover-top {
-  font-family: var(--font-u26-body), sans-serif;
-  font-size: 3.4cqw;
+  font-family: var(--font-pp-serif), ui-serif, Georgia, serif;
+  font-size: 5cqw;
   font-weight: 600;
-  letter-spacing: 0.34em;
+  font-variation-settings:
+    "SOFT" 100,
+    "WONK" 0,
+    "opsz" 144;
+  letter-spacing: 0.16em;
+  white-space: nowrap;
   text-transform: uppercase;
 }
 
 .pp-cover-crest {
-  width: 50cqw;
+  width: 48cqw;
   filter: drop-shadow(0 1px 0 rgb(0 0 0 / 0.35));
 }
 
-.pp-cover-crest .pp-crest-globe {
-  fill: rgb(0 0 0 / 0.14);
+/* The field inside the seal sits a shade deeper, as if stamped */
+.pp-cover-crest .pp-seal-field {
+  fill: rgb(40 0 6 / 0.18);
 }
 
 .pp-cover-title {
@@ -211,156 +217,7 @@
   color: var(--pp-print);
 }
 
-/* The notice inside the cover */
-.pp-notice {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 5cqw;
-  padding: 12% 11%;
-  text-align: center;
-}
-
-.pp-notice > :not(.pp-watermark) {
-  position: relative;
-  flex: none;
-}
-
-.pp-notice-crest {
-  width: 26cqw;
-  color: var(--pp-magenta);
-}
-
-.pp-notice-crest .pp-crest-globe {
-  fill: none;
-}
-
-.pp-notice-kicker {
-  font-size: max(9px, 2.6cqw);
-  font-weight: 700;
-  letter-spacing: 0.3em;
-  text-transform: uppercase;
-  color: var(--pp-magenta);
-}
-
-.pp-notice-text {
-  font-family: var(--font-pp-serif), ui-serif, Georgia, serif;
-  font-size: max(14px, 5.2cqw);
-  font-style: italic;
-  font-variation-settings:
-    "SOFT" 100,
-    "WONK" 1;
-  line-height: 1.32;
-  text-wrap: balance;
-}
-
-.pp-notice-from {
-  font-size: max(10px, 2.8cqw);
-  font-weight: 600;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
-  color: var(--pp-print);
-}
-
-/* The data page */
-.pp-data {
-  display: flex;
-  flex-direction: column;
-  gap: 5cqw;
-}
-
-.pp-data-top {
-  position: relative;
-  display: grid;
-  grid-template-columns: 34% 1fr;
-  align-items: start;
-  gap: 5cqw;
-}
-
-.pp-photo {
-  position: relative;
-  aspect-ratio: 4 / 5;
-  overflow: hidden;
-  border-radius: 1.6cqw;
-  background: var(--pp-paper-deep);
-}
-
-.pp-photo img {
-  object-fit: cover;
-  filter: saturate(0.75) contrast(1.05) sepia(0.12);
-}
-
-.pp-fields {
-  position: relative;
-  display: grid;
-  gap: 3.6cqw 5cqw;
-  margin: 0;
-}
-
-.pp-fields-two {
-  grid-template-columns: 1fr 1fr;
-}
-
-.pp-field-wide {
-  grid-column: 1 / -1;
-}
-
-.pp-field dt {
-  font-size: max(9px, 2.3cqw);
-  font-weight: 700;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
-  color: var(--pp-print);
-}
-
-.pp-field dd {
-  margin: 0.8cqw 0 0;
-  font-family: var(--font-pp-serif), ui-serif, Georgia, serif;
-  font-size: max(14px, 4.8cqw);
-  font-weight: 600;
-  font-variation-settings:
-    "SOFT" 50,
-    "opsz" 36;
-  line-height: 1.15;
-}
-
-.pp-sign {
-  position: relative;
-  display: flex;
-  flex-direction: column;
-  gap: 0.6cqw;
-  margin-top: auto;
-}
-
-.pp-signature {
-  padding: 0 0 0.6cqw 2cqw;
-  font-family: var(--font-pp-sign), cursive;
-  font-size: max(30px, 11cqw);
-  line-height: 1;
-  color: var(--pp-blue);
-  background:
-    linear-gradient(var(--pp-print), var(--pp-print)) bottom / 100% 1px
-    no-repeat;
-}
-
-/* The two machine lines, set in the site's grotesque at its narrowest */
-.pp-mrz {
-  position: relative;
-  display: grid;
-  gap: 0.8cqw;
-  margin: 0 -2%;
-  padding: 2.6cqw 3cqw;
-  border-radius: 1.4cqw;
-  background: var(--pp-paper-deep);
-  font-size: max(8px, 2.7cqw);
-  font-weight: 600;
-  font-variation-settings: "wdth" 75;
-  letter-spacing: 0.12em;
-  white-space: nowrap;
-  overflow: hidden;
-  color: var(--pp-print);
-}
+/* The notice and the identity page are in passport-bearer.css */
 
 /* The observations page */
 .pp-notes {
