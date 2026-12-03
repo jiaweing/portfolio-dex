@@ -1,6 +1,7 @@
 import { DoubleSide, MeshBasicMaterial, PlaneGeometry } from "three";
 import { easeOutCubic } from "@/lib/math";
 import { ball, box, type V3 } from "../kit";
+import { outdoors } from "../lights-out";
 import { arc } from "../motion";
 import { C, D, DOOR_X, DOORWAY, type Kit, T, TURN, TV_X } from "./base";
 import { top, toy } from "./toys";
@@ -14,7 +15,7 @@ export function buildDoorWall(k: Kit) {
 
   // The frame round the doorway: a jamb each side and the head over it.
   // There is no door: the doorway is a hole right through the wall
-  // (shell.ts), open to whatever is beyond the room.
+  // (shell.ts), open to the outdoors.
   const half = DOORWAY.w / 2;
   for (const side of [-1, 1]) {
     box(
@@ -42,9 +43,22 @@ export function buildDoorWall(k: Kit) {
     [DOORWAY.w, lining, T],
     [DOOR_X, DOORWAY.h - lining, D + T / 2]
   );
-  // The hole shows nothing, but the sun's shadows still need a back to it:
-  // left open, the soft shadow smears light across the frame in jagged
-  // teeth. So a sheet across the outer face that only the shadow pass draws.
+  // Through the hole is the corridor outside the flat and the estate past
+  // it (outside/doorway.ts). It is built in a holder turned to face into
+  // the room, the way the window wall faces, and shows only on the pixels
+  // of this sky picture on the outer face of the wall, so the lining in
+  // front of it keeps its place.
+  const beyond = group(s, [DOOR_X, 0, D]);
+  beyond.rotation.y = Math.PI;
+  outdoors(beyond);
+  const doorway = picture(beyond, screens.skies.day.tex, DOORWAY.w, DOORWAY.h, [
+    0,
+    DOORWAY.h / 2,
+    0.004 - T,
+  ]);
+  // The sun's shadows still need a back to the hole: left open, the soft
+  // shadow smears light across the frame in jagged teeth. So a sheet across
+  // the outer face that only the shadow pass draws.
   plain(
     s,
     new PlaneGeometry(DOORWAY.w, DOORWAY.h),
@@ -116,4 +130,5 @@ export function buildDoorWall(k: Kit) {
       tv.scale.setScalar(1 + 0.05 * arc(part(p, 0, 0.3)));
     },
   });
+  return { doorway };
 }

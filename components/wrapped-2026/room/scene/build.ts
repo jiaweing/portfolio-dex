@@ -160,7 +160,7 @@ export function buildRoom(
   buildBed(k);
   buildFootOfTheBed(k);
   buildOnTheMalm(k);
-  buildDoorWall(k);
+  const { doorway } = buildDoorWall(k);
   buildLightSwitch(k);
   buildBossChair(k);
   buildSupplyCrate(k);
@@ -221,6 +221,8 @@ export function buildRoom(
     actors,
     walls: Object.values(walls),
     glass,
+    /** The doorway's picture of the sky (outside/doorway.ts) */
+    doorway,
     holdCurtains,
     secrets,
     power,
