@@ -1,14 +1,11 @@
-/* The page around the passport: the map the book lies on and the chapter
-   bar under it. The header is in passport-header.css. */
+/* The page around the passport: the map the book lies on. The header is
+   in passport-header.css. */
 
 .pp-book {
   --pp-stage: #dfe8ef;
   --pp-dots: #9fb3c4;
   --pp-route: rgb(38 66 96 / 0.5);
   --pp-home: oklch(0.699 0.226 351.9);
-  --pp-bar: rgb(255 255 255 / 0.72);
-  --pp-bar-on: #1d2430;
-  --pp-bar-on-text: #fff;
   --pp-accent:
     radial-gradient(
       120% 95% at 50% 12%,
@@ -41,9 +38,6 @@
   --pp-stage: #101826;
   --pp-dots: #3b5069;
   --pp-route: rgb(220 230 245 / 0.42);
-  --pp-bar: rgb(255 255 255 / 0.08);
-  --pp-bar-on: #f3ede0;
-  --pp-bar-on-text: #141922;
 }
 
 @keyframes pp-drift {
@@ -65,7 +59,8 @@
   overflow: hidden;
   border-radius: 2rem;
   background: var(--pp-stage);
-  scroll-margin-top: 1rem;
+  /* Opening scrolls it to the top, clear of the fixed header buttons */
+  scroll-margin-top: 5.5rem;
   isolation: isolate;
 }
 
@@ -164,130 +159,49 @@
   fill: var(--pp-home);
 }
 
-/* The bar under the book */
-.pp-bar {
-  display: flex;
-  align-items: center;
-  gap: 0.5rem;
-  max-width: 100%;
-  padding: 0.35rem;
-  border-radius: 999px;
-  background: var(--pp-bar);
-  backdrop-filter: blur(8px);
+/* The book is turned by pressing and dragging, so nothing in it selects,
+   drags off as a picture or opens the long-press menu */
+.pp-book {
+  /* Clears the fixed header buttons when a link jumps to it */
+  scroll-margin-top: 6rem;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
 }
 
-.pp-turn {
-  display: grid;
-  flex: none;
-  place-items: center;
-  width: 2.4rem;
+.pp-book :is(img, svg, a) {
+  -webkit-user-drag: none;
+}
+
+/* For keyboards only: hidden until it has focus, then sat on the cover */
+.pp-open-key {
+  position: absolute;
+  bottom: 1.5rem;
+  left: 50%;
+  translate: -50% 0;
   height: 2.4rem;
-  border-radius: 50%;
-  color: var(--foreground);
-  transition: background-color 0.2s ease;
-}
-
-.pp-turn svg {
-  width: 1.1rem;
-  height: 1.1rem;
-}
-
-.pp-turn:hover:not(:disabled) {
-  background: var(--pp-bar);
-}
-
-.pp-turn:disabled {
-  opacity: 0.3;
-}
-
-.pp-chapters {
-  display: flex;
-  gap: 0.25rem;
-  margin: 0;
-  padding: 0;
-  overflow-x: auto;
-  list-style: none;
-  scrollbar-width: none;
-}
-
-.pp-chapter,
-.pp-open {
-  display: flex;
-  align-items: center;
-  gap: 0.45rem;
-  height: 2.4rem;
-  padding: 0 0.95rem 0 0.45rem;
-  border-radius: 999px;
-  font-size: 0.88rem;
-  font-weight: 650;
-  white-space: nowrap;
-  color: var(--foreground);
-  transition:
-    background-color 0.25s ease,
-    color 0.25s ease;
-}
-
-.pp-chapter:hover {
-  background: var(--pp-bar);
-}
-
-.pp-chapter-no {
-  display: grid;
-  place-items: center;
-  width: 1.5rem;
-  height: 1.5rem;
-  border-radius: 50%;
-  background: var(--pp-bar);
-  font-size: 0.72rem;
-  font-weight: 800;
-}
-
-.pp-chapter[aria-current="page"] {
-  background: var(--pp-bar-on);
-  color: var(--pp-bar-on-text);
-}
-
-.pp-chapter[aria-current="page"] .pp-chapter-no {
-  background: var(--pp-accent);
-  background-size:
-    100% 100%,
-    400% 100%;
-  color: #1a1420;
-  animation: pp-drift 24s linear infinite;
-}
-
-.pp-open {
   padding: 0 1.3rem;
+  border-radius: 999px;
   background: #4b1420;
   color: #f3dca0;
+  font-size: 0.88rem;
+  font-weight: 650;
+  opacity: 0;
+  pointer-events: none;
 }
 
-.pp-open:hover {
-  background: #5d1a29;
+.pp-open-key:focus-visible {
+  opacity: 1;
+  pointer-events: auto;
 }
 
-/* Phones: chapters show their numbers only */
 @media (max-width: 720px) {
   .pp-stage {
     border-radius: 1.4rem;
   }
-
-  .pp-chapter {
-    padding: 0 0.45rem;
-  }
-
-  .pp-chapter-label {
-    display: none;
-  }
-
-  .pp-chapter-no {
-    width: 1.7rem;
-    height: 1.7rem;
-  }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .pp-chapter-no,
   .pp-map-lines path,
   .pp-map-plane,
   .pp-map-home circle {

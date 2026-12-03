@@ -1,6 +1,5 @@
 "use client";
 
-import { ChevronLeft, ChevronRight } from "lucide-react";
 import {
   type ReactNode,
   useCallback,
@@ -17,22 +16,18 @@ import {
 import { cn } from "@/lib/utils";
 import { PASSPORT_FONTS } from "./fonts";
 
-/* The stage the passport lies on: the header, the map under the book, and
-   the chapters that jump through it. The map lights the pins of the stamps
-   in view. */
-
-export interface Chapter {
-  label: string;
-  /** The pages it covers, counted from 0 */
-  pages: number[];
-}
+/* The stage the passport lies on: the header and the map under the book.
+   The book is the only control: press the cover to open it, press a page
+   to turn it, and the arrow keys and Escape work while it is open. The map
+   lights the pins of the stamps in view. */
 
 /** A page's height over its width, a passport's own proportions */
 const ASPECT = 125 / 88;
 
-/** The tallest a page may be. Shut on a wide screen, the cover fits under
-    the header so it and its button show on the first screen. Open, the
-    stage scrolls to the top and the spread takes the screen. Phones are
+/** The tallest a page may be. Shut on a wide screen near the top of the
+    page, the cover fits under the header so it shows on the first screen;
+    further down the page it takes the same room as the open book. Open,
+    the stage scrolls to the top and the spread takes the screen. Phones are
     narrow enough that the width sets the size. */
 function usePageHeight(
   stage: React.RefObject<HTMLDivElement | null>,
@@ -46,8 +41,12 @@ function usePageHeight(
         (stage.current?.getBoundingClientRect().top ?? 0) + window.scrollY;
       const screen = window.innerHeight;
       const wide = window.innerWidth >= WIDE;
-      const shut = wide ? clamp(Math.round(screen - top - 170), 340, 640) : 640;
-      const open = clamp(screen - 200, 360, 640);
+      const open = clamp(screen - 210, 360, 640);
+      const onFirstScreen = top < screen * 0.6;
+      const shut =
+        wide && onFirstScreen
+          ? clamp(Math.round(screen - top - 110), 340, 640)
+          : open;
       setRoom((was) =>
         was?.shut === shut && was.open === open ? was : { shut, open }
       );
@@ -81,14 +80,15 @@ export function PassportScene({
   cover,
   pages,
   end,
-  chapters,
+  id,
 }: {
   header: ReactNode;
   backdrop: ReactNode;
   cover: ReactNode;
   pages: ReactNode[];
   end: ReactNode;
-  chapters: Chapter[];
+  /** The anchor the section answers to, such as "passport" on the home page */
+  id?: string;
 }) {
   const book = useRef<BookHandle>(null);
   const [place, setPlace] = useState<BookPlace>({
@@ -100,7 +100,7 @@ export function PassportScene({
   const wasOpen = useRef(false);
   const onTurn = useCallback((next: BookPlace) => setPlace(next), []);
 
-  // Opening the book brings the whole of it, and its tabs, into view
+  // Opening the book brings the whole of it into view
   useEffect(() => {
     if (place.open && !wasOpen.current) {
       const reduce = window.matchMedia("(prefers-reduced-motion: reduce)");
@@ -113,13 +113,14 @@ export function PassportScene({
   }, [place.open]);
   const pageHeight = usePageHeight(stage, place.open);
 
-  const current = chapters.findIndex((chapter) =>
-    chapter.pages.some((page) => place.shown.includes(page))
-  );
   const lit = place.shown.map((page) => `pp-lit-${page}`);
 
   return (
-    <div className={cn("pp-book", PASSPORT_FONTS)}>
+    <section
+      aria-label="Passport"
+      className={cn("pp-book", PASSPORT_FONTS)}
+      id={id}
+    >
       {header}
       <div
         className={cn("pp-stage", place.open && "pp-stage-open", lit)}
@@ -143,56 +144,18 @@ export function PassportScene({
           pages={pages}
           ref={book}
         />
-        <nav aria-label="Passport chapters" className="pp-bar" data-book-keep>
+        {/* The cover is pressed with a pointer. Keyboards get this button,
+            which only shows while it has focus; open, the arrow keys turn. */}
+        {place.open ? null : (
           <button
-            aria-label="Turn back a page"
-            className="pp-turn"
-            disabled={!place.open}
-            onClick={() => book.current?.prev()}
+            className="pp-open-key"
+            onClick={() => book.current?.showPage(0)}
             type="button"
           >
-            <ChevronLeft aria-hidden="true" />
+            Open the passport
           </button>
-          {place.open ? (
-            <ol className="pp-chapters">
-              {chapters.map((chapter, i) => (
-                <li key={chapter.label}>
-                  <button
-                    aria-current={i === current ? "page" : undefined}
-                    className="pp-chapter"
-                    onClick={() =>
-                      book.current?.showPage(chapter.pages[0] ?? 0)
-                    }
-                    type="button"
-                  >
-                    <span className="pp-chapter-no">{i + 1}</span>
-                    <span className="pp-chapter-label">{chapter.label}</span>
-                  </button>
-                </li>
-              ))}
-            </ol>
-          ) : (
-            <button
-              className="pp-open"
-              onClick={() => book.current?.showPage(0)}
-              type="button"
-            >
-              Open the passport
-            </button>
-          )}
-          <button
-            aria-label={place.open ? "Turn the page" : "Open the passport"}
-            className="pp-turn"
-            disabled={place.atEnd}
-            onClick={() =>
-              place.open ? book.current?.next() : book.current?.showPage(0)
-            }
-            type="button"
-          >
-            <ChevronRight aria-hidden="true" />
-          </button>
-        </nav>
+        )}
       </div>
-    </div>
+    </section>
   );
 }

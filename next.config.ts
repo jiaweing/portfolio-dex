@@ -40,6 +40,12 @@ const nextConfig: NextConfig = {
         permanent: true,
       },
       {
+        // The passport lives on the home page now
+        source: "/passport",
+        destination: "/#passport",
+        permanent: true,
+      },
+      {
         source: "/wrapped",
         destination: "/2026",
         permanent: false,

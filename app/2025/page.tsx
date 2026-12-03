@@ -51,7 +51,7 @@ export default function Wrapped2025Page() {
               {section.title === "Travel" && (
                 <Link
                   className="text-muted-foreground text-sm underline decoration-muted-foreground/40 underline-offset-4 transition-colors hover:text-foreground"
-                  href="/passport"
+                  href="/#passport"
                 >
                   Open my passport →
                 </Link>
