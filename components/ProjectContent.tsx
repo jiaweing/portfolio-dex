@@ -4,6 +4,7 @@ import {
 } from "hugeicons-react";
 import Link from "next/link";
 import { ContentRenderer } from "@/components/ContentRenderer";
+import { BetaTag, isBeta } from "@/components/projects/beta-tag";
 import ProjectGallery from "@/components/project-gallery";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { FadeIn } from "@/components/ui/fade-in";
@@ -35,6 +36,7 @@ export function ProjectContent({
                   <h1 className="font-medium text-3xl tracking-tight md:text-4xl">
                     {project.title}
                   </h1>
+                  {isBeta(project) && <BetaTag className="text-[11px]" />}
                   {project.logo && (
                     <Avatar className="size-12 rounded-xl border border-white/10 bg-zinc-900/50">
                       <AvatarImage
