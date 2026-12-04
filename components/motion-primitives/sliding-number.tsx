@@ -35,8 +35,11 @@ function Digit({
   }, [animatedValue, valueRoundedToPlace]);
 
   return (
-    <span className="relative inline-block w-[1ch] overflow-hidden tabular-nums leading-none">
-      <span className="invisible">0</span>
+    // As wide as the digit it lands on, so a 1 sits snug beside its
+    // neighbours instead of in a typewriter's even slot; clipped top and
+    // bottom only, so a wider digit sliding through is never cut sideways
+    <span className="relative inline-block overflow-x-visible overflow-y-clip leading-none">
+      <span className="invisible">{valueRoundedToPlace}</span>
       {Array.from({ length: 10 }, (_, i) => (
         <Number key={i} mv={animatedValue} number={i} transition={transition} />
       ))}

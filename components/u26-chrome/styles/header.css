@@ -106,8 +106,11 @@ body.u26-chrome [data-site-chrome="eggs"][data-popup-open] {
 }
 
 body.u26-chrome [data-site-chrome="eggs"] > span.hidden {
-  font-family: var(--u26c-display);
-  font-size: 13px;
+  font-family: var(--u26c-num);
+  font-weight: 800;
+  font-stretch: 88%;
+  font-variant-numeric: proportional-nums lining-nums;
+  font-size: 15px;
   letter-spacing: -0.01em;
 }
 
@@ -123,8 +126,11 @@ body.u26-chrome [data-site-chrome="eggs-badge"] {
   min-width: 20px;
   padding: 2px 5px;
   color: var(--u26c-ink);
-  font-family: var(--u26c-display);
-  font-size: 11px;
+  font-family: var(--u26c-num);
+  font-weight: 800;
+  font-stretch: 88%;
+  font-variant-numeric: proportional-nums lining-nums;
+  font-size: 12px;
   line-height: 1;
   text-align: center;
   background: var(--u26c-pink);
@@ -133,7 +139,7 @@ body.u26-chrome [data-site-chrome="eggs-badge"] {
 }
 
 /* The visitor counter beside it: the same printed button, cream so the egg
-   sticker stays the loud one, with the count in the display face */
+   sticker stays the loud one, with the count in the number face */
 body.u26-chrome [data-site-chrome="stats"] {
   width: 40px;
   min-width: 40px;
@@ -141,8 +147,11 @@ body.u26-chrome [data-site-chrome="stats"] {
   padding: 0;
   gap: 7px;
   color: var(--u26c-ink);
-  font-family: var(--u26c-display);
-  font-size: 13px;
+  font-family: var(--u26c-num);
+  font-weight: 800;
+  font-stretch: 88%;
+  font-variant-numeric: proportional-nums lining-nums;
+  font-size: 15px;
   letter-spacing: -0.01em;
   background: var(--u26c-paper-3);
   border: 2.5px solid var(--u26c-ink);
@@ -202,8 +211,11 @@ body.u26-chrome [data-site-chrome="stats-badge"] {
   min-width: 20px;
   padding: 2px 5px;
   color: var(--u26c-ink);
-  font-family: var(--u26c-display);
-  font-size: 11px;
+  font-family: var(--u26c-num);
+  font-weight: 800;
+  font-stretch: 88%;
+  font-variant-numeric: proportional-nums lining-nums;
+  font-size: 12px;
   line-height: 1;
   text-align: center;
   background: var(--u26c-cyan);

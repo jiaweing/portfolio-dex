@@ -28,14 +28,12 @@ export function AboutHero() {
   return (
     <header>
       <div className="grid grid-cols-1 items-center gap-10 md:grid-cols-[minmax(0,1.2fr)_minmax(0,0.8fr)] md:gap-6">
-        <div>
+        <div className="@container">
           <p className="ab-hand text-3xl text-foreground sm:text-4xl">
             hi, I&apos;m
           </p>
-          <h1 className="ab-name mt-1 text-foreground">
-            Jia
-            <br />
-            Wei
+          <h1 className="ab-name mt-1 text-foreground" data-fit>
+            Jia Wei
           </h1>
           <ul
             aria-label="What I do"

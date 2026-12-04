@@ -252,7 +252,7 @@ function StatCard({ stat, value }: { stat: StatDef; value: number }) {
       <div className="relative z-[1]">
         <p
           className={cn(
-            "glance-loud font-semibold text-foreground tabular-nums leading-none",
+            "glance-loud font-semibold text-foreground leading-none",
             hero
               ? "text-6xl md:text-7xl"
               : wide

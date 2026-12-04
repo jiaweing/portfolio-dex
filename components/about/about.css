@@ -19,6 +19,8 @@
     transparent 1.3px
   );
   --ab-display: var(--font-u26-display), "Arial Black", sans-serif;
+  /* Numbers: the body grotesque at its heaviest and a little narrow */
+  --ab-num: var(--font-u26-body), ui-sans-serif, system-ui, sans-serif;
   --ab-hand: var(--font-u26-hand), "Comic Sans MS", cursive;
   /* The hard shadow under printed things: ink by day, pink by night */
   --ab-shade: var(--shade, var(--foreground));
@@ -73,6 +75,13 @@
   line-height: 0.84;
   text-transform: uppercase;
   letter-spacing: -0.015em;
+}
+
+/* The name in the hero: one line, sized to the column it sits in so
+   "Jia Wei" never breaks in two */
+.ab-name[data-fit] {
+  font-size: min(9.5rem, 18.5cqi);
+  white-space: nowrap;
 }
 
 .ab-name[data-size="slab"] {
@@ -327,11 +336,13 @@
 }
 
 .ab-number {
-  font-family: var(--ab-display);
-  font-size: clamp(2.6rem, 24cqw, 5.4rem);
-  font-weight: 400;
-  line-height: 0.9;
-  letter-spacing: -0.01em;
+  font-family: var(--ab-num);
+  font-size: clamp(2.8rem, 26cqw, 6rem);
+  font-weight: 800;
+  font-stretch: 88%;
+  font-variant-numeric: proportional-nums lining-nums;
+  line-height: 0.88;
+  letter-spacing: -0.025em;
   white-space: nowrap;
 }
 
