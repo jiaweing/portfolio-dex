@@ -7,7 +7,7 @@ techStack: ["tauri","rust","nextjs","react"]
 badges: []
 status: "Active"
 year: "2026"
-logo: "/content/projects/ryu/logo.webp"
+logo: "/content/projects/ryu/icon.webp"
 cover: "/content/projects/ryu/cover.webp"
 screenshots: ["/content/projects/ryu/screenshot-1.webp","/content/projects/ryu/screenshot-2.webp"]
 lastEdited: "2026-01-02T13:38:00.000Z"
