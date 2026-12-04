@@ -343,9 +343,14 @@ export function PassportStamp({
   const id = `pp-${slug(stamp.city)}`;
   const [w, h] = layout.box;
   const sight = landmarkName(stamp.city);
-  const label = `${stamp.city}, ${stamp.country}, ${stamp.date}${
-    sight ? `, with ${sight}` : ""
-  }`;
+  const label = [
+    stamp.city,
+    stamp.country,
+    stamp.date,
+    sight && `with ${sight}`,
+  ]
+    .filter(Boolean)
+    .join(", ");
   return (
     <svg
       aria-label={label}

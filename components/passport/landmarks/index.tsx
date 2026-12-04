@@ -1,5 +1,13 @@
 import type { CSSProperties, ReactNode } from "react";
-import { batam, johorBahru, manila } from "./asia";
+import {
+  bangkok,
+  batam,
+  hatYai,
+  johorBahru,
+  khaoYai,
+  manila,
+  tanjungPinang,
+} from "./asia";
 import { bellagio, london, lugano, milan, paris } from "./europe";
 import {
   burano,
@@ -12,6 +20,7 @@ import {
   vatican,
   venice,
 } from "./italy";
+import { busan, daegu, gyeongju, jeju, seoul } from "./korea";
 import {
   edinburgh,
   glasgow,
@@ -51,6 +60,18 @@ const LANDMARKS: Record<string, { art: ReactNode; name: string }> = {
   Manila: { art: manila, name: "a jeepney" },
   Batam: { art: batam, name: "the Barelang Bridge" },
   "Johor Bahru": { art: johorBahru, name: "the State Mosque" },
+  Bangkok: { art: bangkok, name: "Wat Arun" },
+  "Khao Yai": { art: khaoYai, name: "Haew Suwat Waterfall" },
+  "Hat Yai": { art: hatYai, name: "the Hat Yai cable car" },
+  "Tanjung Pinang": {
+    art: tanjungPinang,
+    name: "the Sultan Riau Grand Mosque on Penyengat",
+  },
+  Seoul: { art: seoul, name: "Gwanghwamun" },
+  Jeju: { art: jeju, name: "Seongsan Ilchulbong" },
+  Busan: { art: busan, name: "Gamcheon Culture Village" },
+  Gyeongju: { art: gyeongju, name: "Seokgatap at Bulguksa" },
+  Daegu: { art: daegu, name: "83 Tower" },
 };
 
 export const landmarkName = (city: string) => LANDMARKS[city]?.name;

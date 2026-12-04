@@ -298,6 +298,24 @@
   transition: transform 0.2s ease;
 }
 
+/* More than one source: side by side at the foot of the page */
+.pp-sources {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: 3cqw 4cqw;
+  margin-top: auto;
+}
+
+.pp-sources .pp-source {
+  margin-top: 0;
+}
+
+.pp-sources .pp-source + .pp-source {
+  background: var(--pp-red);
+  transform: rotate(3deg);
+}
+
 .pp-source .pp-label {
   color: inherit;
   opacity: 0.75;

@@ -1,6 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
-import { PASSPORT_FACTS, STAMP_PAGES } from "@/lib/passport-data";
+import { PASSPORT_FACTS, STAMP_PAGES, YEARS } from "@/lib/passport-data";
 import { Crest, Rosette } from "./crest";
 import { SingaporeSeal } from "./sg-seal";
 import { PassportStamp } from "./stamp";
@@ -92,7 +92,7 @@ function machineLines() {
       .slice(0, size);
   return [
     pad(`P<SGP${f.surname}<<${f.givenNames}`, 40),
-    pad(`2025<${f.places}PLACES<${f.countries}COUNTRIES`, 40),
+    pad(`${YEARS.to}<${f.places}PLACES<${f.countries}COUNTRIES`, 40),
   ];
 }
 
@@ -127,7 +127,7 @@ export function DataPage() {
             <Field label="Places stamped" value={f.places} />
             <Field label="Countries" value={f.countries} />
             <Field label="Longest flight" value={f.longestFlight} />
-            <Field label="Spent on travel" value={f.spent} />
+            <Field label="Spent on travel, 2025" value={f.spent} />
             <Field label="Wonders of the World" value={f.wonders} wide />
           </dl>
         </div>
@@ -190,13 +190,25 @@ export function ObservationsPage({
         ))}
       </ol>
       <p className="pp-notes-body">
-        Every stamp is a place my 2025 Wrapped listed. It kept the places, not
-        the days, so each stamp carries the year only.
+        The stamps come from my 2025 Wrapped and my travel vlogs. Neither kept
+        the days, so each stamp carries the year only. Hat Yai has no vlog yet,
+        so it carries none.
       </p>
-      <Link className="pp-source" href="/2025">
-        <span className="pp-label">Source</span>
-        <span>2025 Wrapped</span>
-      </Link>
+      <div className="pp-sources">
+        <Link className="pp-source" href="/2025">
+          <span className="pp-label">Source</span>
+          <span>2025 Wrapped</span>
+        </Link>
+        <a
+          className="pp-source"
+          href="https://www.youtube.com/@iam_jiawei"
+          rel="noopener noreferrer"
+          target="_blank"
+        >
+          <span className="pp-label">Source</span>
+          <span>Travel vlogs</span>
+        </a>
+      </div>
     </section>
   );
 }

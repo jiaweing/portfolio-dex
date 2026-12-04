@@ -1,11 +1,16 @@
 import { wrappedData } from "@/lib/wrapped-data";
 
-/* The passport on /passport. Every place here is one of the 25 that 2025
-   Wrapped lists under "Cities Visited" (lib/wrapped-data.ts, travel-spend).
-   2025 Wrapped gives no days or months for them, so each stamp shows the
-   year only. 2026 Wrapped (lib/wrapped-2026-data.ts) and the YouTube
-   channel (@jiaweihq, checked on 1 Dec 2026) show no trips, so there are
-   no 2026 stamps yet. Add one only when a source shows the trip. */
+/* The passport on /passport. Its places come from two sources:
+   - 2025 Wrapped, the 25 places under "Cities Visited" (lib/wrapped-data.ts,
+     travel-spend), stamped 2025.
+   - The travel vlogs on youtube.com/@iam_jiawei (checked on 4 Dec 2026):
+     Bangkok and Khao Yai (first vlog 1 Sep 2024), Tanjung Pinang (27 Oct
+     2024), and Seoul, Jeju, Busan, Gyeongju and Daegu (first vlog 1 Jun
+     2025). A vlog goes up after the trip, so each stamp shows the year of
+     the trip's first vlog.
+   Hat Yai is there because Jia Wei listed it on 4 Dec 2026. No vlog shows
+   that trip, so its stamp has no date. Add a place only when a source
+   shows the trip. */
 
 export type StampShape =
   | "circle"
@@ -46,58 +51,101 @@ export interface Stamp {
   y: number;
 }
 
-const Y = "2025";
 const UK = "United Kingdom";
 
-type Raw = Pick<Stamp, "city" | "country" | "shape" | "ink" | "tilt">;
+type Raw = Pick<Stamp, "city" | "country" | "shape" | "ink" | "tilt"> & {
+  /** Only when it differs from the rest of the page */
+  date?: string;
+};
 
 const raw = (
   city: string,
   country: string,
   shape: StampShape,
   ink: StampInk,
-  tilt: number
-): Raw => ({ city, country, shape, ink, tilt });
+  tilt: number,
+  date?: string
+): Raw => ({ city, country, shape, ink, tilt, date });
 
-/** The places, a page each, in the order of the trip */
-const GROUPS: Raw[][] = [
-  [
-    raw("Glasgow", UK, "circle", "blue", -12),
-    raw("Edinburgh", UK, "rect", "red", 7),
-    raw("Inverness", UK, "triangle", "green", -9),
-    raw("Isle of Skye", UK, "oval", "violet", 8),
-    raw("Glen Coe", UK, "hexagon", "teal", -15),
-  ],
-  [
-    raw("Loch Lomond", UK, "ticket", "black", 12),
-    raw("Portree", UK, "octagon", "orange", 5),
-    raw("Loch Ness", UK, "circle-dots", "magenta", -18),
-    raw("London", UK, "rect-band", "indigo", -4),
-  ],
-  [
-    raw("Paris", "France", "oval", "red", -7),
-    raw("Milan", "Italy", "hexagon", "green", 11),
-    raw("Bellagio", "Italy", "rect", "teal", 5),
-    raw("Lugano", "Switzerland", "circle", "blue", -14),
-  ],
-  [
-    raw("Venice", "Italy", "triangle", "violet", 7),
-    raw("Murano", "Italy", "ticket", "magenta", -13),
-    raw("Burano", "Italy", "octagon", "orange", -6),
-    raw("Florence", "Italy", "rect-band", "indigo", -3),
-  ],
-  [
-    raw("Pisa", "Italy", "triangle", "blue", 10),
-    raw("La Spezia", "Italy", "rect", "green", -6),
-    raw("Cinque Terre", "Italy", "oval", "orange", 9),
-    raw("Rome", "Italy", "circle", "red", -9),
-    raw("Vatican City", "Vatican City State", "octagon", "violet", 8),
-  ],
-  [
-    raw("Manila", "Philippines", "hexagon", "teal", 12),
-    raw("Batam", "Indonesia", "ticket", "magenta", -10),
-    raw("Johor Bahru", "Malaysia", "circle-dots", "black", 6),
-  ],
+const KR = "South Korea";
+
+/** The places, a page each, oldest trip first. The year is what goes on
+    every stamp on the page. */
+const GROUPS: { date: string; stamps: Raw[] }[] = [
+  {
+    date: "2024",
+    stamps: [
+      raw("Bangkok", "Thailand", "circle", "magenta", -9),
+      raw("Khao Yai", "Thailand", "hexagon", "green", 10),
+      raw("Hat Yai", "Thailand", "rect", "red", -7, ""),
+      raw("Tanjung Pinang", "Indonesia", "oval", "teal", 6),
+    ],
+  },
+  {
+    date: "2025",
+    stamps: [
+      raw("Glasgow", UK, "circle", "blue", -12),
+      raw("Edinburgh", UK, "rect", "red", 7),
+      raw("Inverness", UK, "triangle", "green", -9),
+      raw("Isle of Skye", UK, "oval", "violet", 8),
+      raw("Glen Coe", UK, "hexagon", "teal", -15),
+    ],
+  },
+  {
+    date: "2025",
+    stamps: [
+      raw("Loch Lomond", UK, "ticket", "black", 12),
+      raw("Portree", UK, "octagon", "orange", 5),
+      raw("Loch Ness", UK, "circle-dots", "magenta", -18),
+      raw("London", UK, "rect-band", "indigo", -4),
+    ],
+  },
+  {
+    date: "2025",
+    stamps: [
+      raw("Paris", "France", "oval", "red", -7),
+      raw("Milan", "Italy", "hexagon", "green", 11),
+      raw("Bellagio", "Italy", "rect", "teal", 5),
+      raw("Lugano", "Switzerland", "circle", "blue", -14),
+    ],
+  },
+  {
+    date: "2025",
+    stamps: [
+      raw("Venice", "Italy", "triangle", "violet", 7),
+      raw("Murano", "Italy", "ticket", "magenta", -13),
+      raw("Burano", "Italy", "octagon", "orange", -6),
+      raw("Florence", "Italy", "rect-band", "indigo", -3),
+    ],
+  },
+  {
+    date: "2025",
+    stamps: [
+      raw("Pisa", "Italy", "triangle", "blue", 10),
+      raw("La Spezia", "Italy", "rect", "green", -6),
+      raw("Cinque Terre", "Italy", "oval", "orange", 9),
+      raw("Rome", "Italy", "circle", "red", -9),
+      raw("Vatican City", "Vatican City State", "octagon", "violet", 8),
+    ],
+  },
+  {
+    date: "2025",
+    stamps: [
+      raw("Seoul", KR, "rect-band", "indigo", -5),
+      raw("Jeju", KR, "circle-dots", "orange", 9),
+      raw("Busan", KR, "triangle", "blue", -11),
+      raw("Gyeongju", KR, "octagon", "red", 6),
+      raw("Daegu", KR, "rect", "violet", -8),
+    ],
+  },
+  {
+    date: "2025",
+    stamps: [
+      raw("Manila", "Philippines", "hexagon", "teal", 12),
+      raw("Batam", "Indonesia", "ticket", "magenta", -10),
+      raw("Johor Bahru", "Malaysia", "circle-dots", "black", 6),
+    ],
+  },
 ];
 
 /** How wide each shape is printed, in % of the page, and its height over
@@ -137,14 +185,14 @@ const SLOTS: Record<number, [number, number][]> = {
   ],
 };
 
-/** Six stamp pages, a part of the trip each */
-export const STAMP_PAGES: Stamp[][] = GROUPS.map((group) =>
+/** The stamp pages, a part of the travels each */
+export const STAMP_PAGES: Stamp[][] = GROUPS.map(({ date, stamps: group }) =>
   group.map((stamp, i) => {
     const size = SIZE[stamp.shape];
     const [cx, cy] = SLOTS[group.length]?.[i] ?? [50, 70];
     return {
       ...stamp,
-      date: Y,
+      date: stamp.date ?? date,
       w: size.w,
       x: cx - size.w / 2,
       y: cy - (size.w * size.ratio) / 2,
@@ -153,6 +201,13 @@ export const STAMP_PAGES: Stamp[][] = GROUPS.map((group) =>
 );
 
 export const STAMPS = STAMP_PAGES.flat();
+
+const years = STAMPS.map((stamp) => stamp.date)
+  .filter(Boolean)
+  .sort();
+
+/** The first and last year stamped, for the cover, ticket and title */
+export const YEARS = { from: years[0] ?? "", to: years.at(-1) ?? "" };
 
 /** Latitude and longitude of every stamped place, for the map behind the
     book. Plain geography, not from Wrapped. */
@@ -182,6 +237,15 @@ export const COORDS: Record<string, readonly [number, number]> = {
   Manila: [14.6, 120.984],
   Batam: [1.046, 104.031],
   "Johor Bahru": [1.493, 103.741],
+  Bangkok: [13.756, 100.502],
+  "Khao Yai": [14.439, 101.372],
+  "Hat Yai": [7.008, 100.474],
+  "Tanjung Pinang": [0.918, 104.466],
+  Seoul: [37.567, 126.978],
+  Jeju: [33.459, 126.942],
+  Busan: [35.18, 129.076],
+  Gyeongju: [35.79, 129.332],
+  Daegu: [35.871, 128.602],
 };
 
 /** Home, where every line on the map starts */
@@ -192,12 +256,13 @@ const byId = (id: string) => wrappedData.find((item) => item.id === id);
 const cities = byId("travel-spend");
 const wonders = byId("wonders");
 
-/** The data page, read from 2025 Wrapped so the two never disagree */
+/** The data page. The spend, longest flight and wonders are read from
+    2025 Wrapped so the two never disagree. */
 export const PASSPORT_FACTS = {
   surname: "Ng",
   givenNames: "Jia Wei",
   home: "Singapore",
-  places: cities?.stat ?? String(STAMPS.length),
+  places: String(STAMPS.length),
   countries: new Set(STAMPS.map((stamp) => stamp.country)).size,
   spent: cities?.description?.replace("Spent ", "") ?? "",
   longestFlight: byId("long-flight")?.stat ?? "",
