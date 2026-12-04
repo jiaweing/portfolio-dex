@@ -19,14 +19,15 @@
   --pp-orange: #b85a10;
   --pp-black: #26282e;
   --pp-indigo: #2e2a8c;
+  --pp-cover-red: #a62a27;
   --pp-gold: linear-gradient(
     135deg,
-    #b98a3c 0%,
-    #f8e6a8 24%,
-    #c9993f 44%,
-    #fdf1c4 64%,
-    #b88432 84%,
-    #ecd08a 100%
+    #e9cf92 0%,
+    #fff2cd 26%,
+    #eed79e 48%,
+    #fff6da 68%,
+    #e4c886 86%,
+    #f8e7b8 100%
   );
 }
 
@@ -56,9 +57,11 @@
   overflow: hidden;
 }
 
-/* The cover: Singapore red leather, gold foil */
+/* The cover, set out like the real Singapore passport: the red book, the
+   country's name over two lines, the emblem, PASSPORT, and the chip symbol
+   at the foot, all in pale gold foil. Nothing else is printed on it. */
 .pp-cover-face {
-  background: #8c1421;
+  background: var(--pp-cover-red);
 }
 
 .pp-cover {
@@ -66,87 +69,90 @@
   display: flex;
   flex-direction: column;
   align-items: center;
-  justify-content: space-between;
   width: 100%;
   height: 100%;
   /* Percent, not cqw: padding is measured against the leaf, not this box */
-  padding: 12% 8% 10%;
+  padding: 16.4% 0 0;
   text-align: center;
   background:
     radial-gradient(
       120% 70% at 28% 12%,
-      rgb(255 255 255 / 0.12),
+      rgb(255 255 255 / 0.13),
       transparent 55%
-    ), radial-gradient(90% 60% at 80% 100%, rgb(40 0 6 / 0.38), transparent 70%),
+    ), radial-gradient(90% 60% at 80% 100%, rgb(52 0 4 / 0.36), transparent 70%),
     repeating-radial-gradient(
       circle at 40% 30%,
-      rgb(0 0 0 / 0.07) 0 1px,
+      rgb(0 0 0 / 0.06) 0 1px,
       transparent 1px 3px
-    ), #8c1421;
+    ), var(--pp-cover-red);
   box-shadow:
-    inset 9px 0 0 rgb(0 0 0 / 0.24),
+    inset 9px 0 0 rgb(0 0 0 / 0.22),
     inset 11px 0 0 rgb(255 255 255 / 0.04);
 }
 
 .pp-cover-top,
-.pp-cover-title,
-.pp-cover-sub {
+.pp-cover-title {
   background: var(--pp-gold);
-  background-size: 220% 220%;
+  background-size: 180% 180%;
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
-}
-
-.pp-cover-top {
-  font-family: var(--font-pp-serif), ui-serif, Georgia, serif;
-  font-size: 5cqw;
-  font-weight: 600;
-  font-variation-settings:
-    "SOFT" 100,
-    "WONK" 0,
-    "opsz" 144;
-  letter-spacing: 0.16em;
+  font-family: var(--font-pp-cover), "Gill Sans", "Trebuchet MS", sans-serif;
+  font-weight: 800;
+  line-height: 1;
   white-space: nowrap;
   text-transform: uppercase;
 }
 
+.pp-cover-top {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.6cqw;
+  font-size: 8.6cqw;
+}
+
+.pp-cover-nation {
+  font-size: 13.8cqw;
+}
+
 .pp-cover-crest {
-  width: 48cqw;
-  filter: drop-shadow(0 1px 0 rgb(0 0 0 / 0.35));
+  width: 64cqw;
+  margin-top: 8.4cqw;
+  filter: drop-shadow(0 1px 0 rgb(0 0 0 / 0.28));
 }
 
-/* The field inside the seal sits a shade deeper, as if stamped */
+/* The field inside the ring sits a shade deeper, as if pressed in */
 .pp-cover-crest .pp-seal-field {
-  fill: rgb(40 0 6 / 0.18);
+  fill: rgb(52 0 4 / 0.2);
 }
 
-.pp-cover-title {
-  font-family: var(--font-pp-serif), ui-serif, Georgia, serif;
-  font-size: 14.5cqw;
-  font-weight: 600;
-  font-variation-settings:
-    "SOFT" 100,
-    "WONK" 0,
-    "opsz" 144;
-  letter-spacing: 0.08em;
-  line-height: 1;
+/* The ribbon is the cover's own red, so the stems pass behind it */
+.pp-seal-ribbon {
+  fill: var(--pp-cover-red);
+}
+
+.pp-seal-motto {
+  font-family: var(--font-pp-cover), "Gill Sans", "Trebuchet MS", sans-serif;
+  font-size: 18.5px;
+  font-weight: 800;
+  letter-spacing: 0.05em;
   text-transform: uppercase;
 }
 
-.pp-cover-sub {
-  margin-top: 3cqw;
-  font-family: var(--font-pp-serif), ui-serif, Georgia, serif;
-  font-size: 4.8cqw;
-  font-style: italic;
+.pp-cover-title {
+  margin-top: 7.8cqw;
+  font-size: 7.6cqw;
+  letter-spacing: 0.06em;
+  /* Letter-spacing trails the last letter, which would pull it off centre */
+  margin-right: -0.06em;
 }
 
 .pp-cover-chip {
-  width: 13cqw;
-  fill: none;
-  stroke: #d8b56b;
-  stroke-width: 1.4;
-  opacity: 0.85;
+  width: 9.4cqw;
+  margin-top: 10.2cqw;
+  fill: #f6e3b0;
+  filter: drop-shadow(0 1px 0 rgb(0 0 0 / 0.28));
 }
 
 /* Every leaf of the book is paper */
