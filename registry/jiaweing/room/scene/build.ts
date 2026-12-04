@@ -19,6 +19,7 @@ import { buildOnTheMalm } from "./builders/on-the-malm";
 import { buildMic, buildPC } from "./builders/pc-and-mic";
 import { buildSecondDesk } from "./builders/second-desk";
 import { buildShell } from "./builders/shell";
+import { buildWaves } from "./builders/waves";
 import { buildWindowWall } from "./builders/window-wall";
 import type { Mats } from "./kit";
 import { outdoors } from "./lights-out";
@@ -67,6 +68,7 @@ export function buildRoom(
   buildFootOfTheBed(k);
   buildOnTheMalm(k);
   const { doorway } = buildDoorWall(k);
+  buildWaves(k);
   buildLightSwitch(k);
   buildBossChair(k);
   buildSupplyCrate(k);
