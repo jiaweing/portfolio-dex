@@ -2,7 +2,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { PASSPORT_FACTS, STAMP_PAGES, YEARS } from "@/lib/passport-data";
 import { Crest, Rosette } from "./crest";
-import { SingaporeSeal } from "./sg-seal";
+import { CoverEmblem } from "./cover-emblem";
 import { PassportStamp } from "./stamp";
 
 /* Every page of the passport on /passport, and its cover. */
@@ -16,7 +16,7 @@ export function Cover() {
         <span>Republic of</span>
         <span className="pp-cover-nation">Singapore</span>
       </p>
-      <SingaporeSeal className="pp-cover-crest" />
+      <CoverEmblem className="pp-cover-crest" />
       <p className="pp-cover-title">Passport</p>
       <svg
         aria-hidden="true"
