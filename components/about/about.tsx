@@ -6,6 +6,7 @@ import { Numbers, Story } from "@/components/about/sections";
 import { Beliefs, type PostLine, Writing } from "@/components/about/writing";
 import "./about.css";
 import "./about-slabs.css";
+import "./about-classic.css";
 
 /** The About page. `posts` is the number of blog posts, rounded down to
     the ten; `thisYear` how many of them are from `year`; `latest` the
