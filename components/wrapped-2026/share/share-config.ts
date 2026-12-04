@@ -128,7 +128,6 @@ export const MAIN_CARD: ShareCard = {
   bigFoot: `Interviews: ${HEADLINE.interviews}`,
   chips: [
     { value: HEADLINE.contributions, label: "contributions" },
-    { value: HEADLINE.tokens, label: "tokens" },
     { value: HEADLINE.aiBill, label: "spent on AI" },
     { value: `Ryu, ${HEADLINE.ryuApps}`, label: "apps inside" },
   ],
