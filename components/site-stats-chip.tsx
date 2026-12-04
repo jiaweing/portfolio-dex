@@ -1,7 +1,6 @@
 "use client";
 
 import { useQuery } from "@tanstack/react-query";
-import { motion, useReducedMotion } from "framer-motion";
 import Link from "next/link";
 import { useState } from "react";
 import {
@@ -18,41 +17,25 @@ import { cn } from "@/lib/utils";
    numbers come from the server (/api/site-stats, lib/plausible), so no key
    ever reaches the browser. */
 
-// The 2026 accent, spread wide and drifting so only a couple of its colours
-// show on the small mark at once
-const ACCENT =
-  "linear-gradient(90deg in oklch, oklch(0.831 0.139 72) 0%, oklch(0.699 0.226 351.9) 14%, oklch(0.674 0.289 320.6) 29%, oklch(0.649 0.189 276) 43%, oklch(0.878 0.138 202.9) 57%, oklch(0.896 0.184 152.9) 71%, oklch(0.938 0.2 122.8) 86%, oklch(0.831 0.139 72) 100%)";
-
-// Three bars of a chart, as the shape the accent shows through
+// Three bars of a chart, cut out of the chip's own text colour
 const BARS = `url("data:image/svg+xml,${encodeURIComponent(
   '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16"><rect x="1.5" y="8" width="3.4" height="6.5" rx="1.2"/><rect x="6.3" y="1.5" width="3.4" height="13" rx="1.2"/><rect x="11.1" y="5" width="3.4" height="9.5" rx="1.2"/></svg>'
 )}")`;
 
-function AccentBars({ className }: { className?: string }) {
-  const still = useReducedMotion();
+/** The chart mark, one flat colour: whatever ink the chip's text is in */
+function ChartBars({ className }: { className?: string }) {
   return (
-    <motion.span
-      animate={
-        still ? undefined : { backgroundPosition: ["0% 50%", "100% 50%"] }
-      }
+    <span
       aria-hidden
-      className={cn("inline-block shrink-0", className)}
+      className={cn("inline-block shrink-0 bg-current", className)}
       data-site-chrome="stats-bars"
       style={{
-        backgroundImage: ACCENT,
-        backgroundSize: "400% 100%",
         maskImage: BARS,
         maskRepeat: "no-repeat",
         maskSize: "100% 100%",
         WebkitMaskImage: BARS,
         WebkitMaskRepeat: "no-repeat",
         WebkitMaskSize: "100% 100%",
-      }}
-      transition={{
-        duration: 14,
-        ease: "linear",
-        repeat: Number.POSITIVE_INFINITY,
-        repeatType: "mirror",
       }}
     />
   );
@@ -122,7 +105,7 @@ function StatsCounter({ stats }: { stats: SiteStats }) {
         data-site-chrome="stats"
         title={`${year} visitors in the last 12 months`}
       >
-        <AccentBars className="size-4" />
+        <ChartBars className="size-4" />
         <span className="hidden sm:inline">{shown}</span>
         <span
           className="absolute top-0.5 right-0 rounded-full bg-foreground px-1 font-medium text-[9px] text-background leading-tight sm:hidden"
