@@ -58,8 +58,12 @@ const ICICLE_PATH = (() => {
 
 /** The snow's own white, a touch of blue so it reads on a pale card */
 const SNOW = "fill-white dark:fill-zinc-100";
-const SNOW_EDGE = "drop-shadow-[0_1px_1px_rgb(56_189_248/0.45)]";
-const FROST_INK = "stroke-sky-400/70 dark:stroke-sky-200/55";
+/** A thin blue shade under the snow's edge, so white still shows up on the
+    palest tiles */
+const SNOW_EDGE = "drop-shadow-[0_1px_1px_rgb(56_189_248/0.6)]";
+/** Icicles are ice, not snow: a pale blue */
+const ICE = "fill-sky-100 dark:fill-sky-100/90";
+const FROST_INK = "stroke-sky-400/70 dark:stroke-sky-300/80";
 
 export function SnowAccent({
   look = "cap",
@@ -83,7 +87,7 @@ export function SnowAccent({
         )}
         viewBox="0 0 104 18"
       >
-        <path className={SNOW} d={ICICLE_PATH} />
+        <path className={ICE} d={ICICLE_PATH} />
       </svg>
     );
   }
@@ -95,7 +99,7 @@ export function SnowAccent({
         aria-hidden
         className={cn(
           base,
-          "right-0 bottom-0 h-5 w-32 drop-shadow-[0_-1px_1px_rgb(56_189_248/0.4)]",
+          "right-0 bottom-0 h-5 w-32 drop-shadow-[0_-1px_1px_rgb(56_189_248/0.6)]",
           className
         )}
         preserveAspectRatio="none"
@@ -157,12 +161,12 @@ export function SnowAccent({
   return (
     <svg
       aria-hidden
-      className={cn(base, "inset-x-0 top-0 h-3 w-full", className)}
+      className={cn(base, "inset-x-0 top-0 h-3 w-full", SNOW_EDGE, className)}
       preserveAspectRatio="none"
       viewBox="0 0 100 10"
     >
       <path
-        className="fill-white/90 dark:fill-zinc-100/90"
+        className={SNOW}
         d="M0 0 H100 V3 Q96 7 92 4 Q87 8 81 4.5 Q76 7.5 70 4 Q64 8 58 4.5 Q52 7 47 4 Q41 8.5 35 4.5 Q29 7 24 4 Q18 8 12 4.5 Q6 7.5 0 4 Z"
       />
     </svg>
