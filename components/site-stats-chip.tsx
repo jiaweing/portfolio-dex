@@ -87,18 +87,9 @@ function StatsCounter({ stats }: { stats: SiteStats }) {
   // A live read that came back empty for the month shows the year alone
   const month = stats.last30.visitors > 0;
   const month30 = shortCount(stats.last30.visitors);
-  // The header shows the month, the number that says how busy the site is now
-  const shown = month ? month30 : year;
+  // The header shows the past year; the last 30 days sit in the popover
+  const shown = year;
   const groups = [
-    {
-      title: "last 30 days",
-      tiles: month
-        ? [
-            { value: month30, label: "visitors" },
-            { value: shortCount(stats.last30.pageviews), label: "pageviews" },
-          ]
-        : [],
-    },
     {
       title: "last 12 months",
       tiles: [
@@ -108,6 +99,15 @@ function StatsCounter({ stats }: { stats: SiteStats }) {
         { value: `${stats.visitSeconds}s`, label: "average visit" },
       ],
     },
+    {
+      title: "last 30 days",
+      tiles: month
+        ? [
+            { value: month30, label: "visitors" },
+            { value: shortCount(stats.last30.pageviews), label: "pageviews" },
+          ]
+        : [],
+    },
   ].filter((group) => group.tiles.length > 0);
 
   return (
@@ -115,16 +115,12 @@ function StatsCounter({ stats }: { stats: SiteStats }) {
       <PopoverTrigger
         aria-label={
           month
-            ? `${month30} visitors in the last 30 days, ${year} in the last 12 months. Show site stats`
+            ? `${year} visitors in the last 12 months, ${month30} in the last 30 days. Show site stats`
             : `${year} visitors in the last 12 months. Show site stats`
         }
         className="relative inline-flex h-9 min-w-9 items-center justify-center gap-1.5 rounded-md text-muted-foreground text-xs tabular-nums transition-colors hover:bg-accent hover:text-foreground sm:px-2"
         data-site-chrome="stats"
-        title={
-          month
-            ? `${month30} visitors in the last 30 days`
-            : `${year} visitors in the last 12 months`
-        }
+        title={`${year} visitors in the last 12 months`}
       >
         <AccentBars className="size-4" />
         <span className="hidden sm:inline">{shown}</span>
