@@ -207,7 +207,7 @@ function AiBill() {
         <p className="u26-kicker">Spent on AI in 2026</p>
         <p className="u26-num u26-bill-big">{total}</p>
         <p className="u26-hand u26-bill-note">
-          about ${perDay} a day, every day of the year
+          about ${perDay} a day, all year
         </p>
       </Rise>
       <Rise className="u26-receipt-wrap" delay={120}>

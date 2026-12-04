@@ -209,6 +209,7 @@
 
 .u26-bill-note {
   margin: 0;
+  text-wrap: balance;
   color: var(--fg-dim);
   font-size: 1.3rem;
   rotate: -1deg;
@@ -277,6 +278,7 @@
   color: oklch(0.43 0.03 62);
   font-size: 0.78rem;
   font-weight: 600;
+  text-wrap: balance;
 }
 
 .u26-receipt-lines dd {
