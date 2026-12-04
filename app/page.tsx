@@ -8,18 +8,12 @@ import { ExperienceSection } from "@/components/ExperienceSection";
 import { ProfileBio } from "@/components/ProfileBio";
 import { PassportBook } from "@/components/passport/passport-book";
 import { StatsBento } from "@/components/StatsBento";
-import { SiteStatsChip } from "@/components/site-stats-chip";
 import { SponsorsSection } from "@/components/sponsors/sponsor-slots";
 import { FadeIn } from "@/components/ui/fade-in";
 import { PhotoGallery } from "@/components/ui/gallery";
 import { getBlogPosts, getProjects } from "@/lib/content";
 import { generateMetadata } from "@/lib/metadata";
 import "@/components/home-wide.css";
-import { getSiteStats } from "@/lib/plausible";
-
-// Rebuilt hourly so the Plausible visitor numbers go live within an hour of
-// a deploy (the keys only exist at runtime, not at build time).
-export const revalidate = 3600;
 
 export const metadata = generateMetadata({
   title: "a founder, designer & engineer",
@@ -29,10 +23,9 @@ export const metadata = generateMetadata({
 });
 
 export default async function Home() {
-  const [projects, allPosts, siteStats] = await Promise.all([
+  const [projects, allPosts] = await Promise.all([
     getProjects(),
     getBlogPosts(),
-    getSiteStats(),
   ]);
   const recentPosts = allPosts.slice(0, 5);
   const groups = groupByMonth(recentPosts);
@@ -55,7 +48,7 @@ export default async function Home() {
       <div className="relative">
         <div className="relative z-10">
           {/* Temporarily hidden. Restore import when bringing this banner back. */}
-          <ProfileBio stats={<SiteStatsChip stats={siteStats} />} />
+          <ProfileBio />
           <SponsorsSection className="mt-12" />
           <FadeIn delay={0.2}>
             <div className="mt-16">

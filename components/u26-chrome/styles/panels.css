@@ -1,6 +1,7 @@
 /* ---------- Popover and dialog panels: one printed card ---------- */
 
 body.u26-chrome [data-site-chrome="eggs-menu"],
+body.u26-chrome [data-site-chrome="stats-menu"],
 body.u26-chrome .site-command {
   /* The site tokens these pieces already read, in the page's print */
   --popover: var(--u26c-bg);
@@ -18,18 +19,32 @@ body.u26-chrome .site-command {
   box-shadow: 7px 7px 0 var(--u26c-shade);
 }
 
-/* The egg menu */
+/* The egg menu, and the visitor numbers beside it */
 
-body.u26-chrome [data-site-chrome="eggs-menu"] {
+body.u26-chrome [data-site-chrome="eggs-menu"],
+body.u26-chrome [data-site-chrome="stats-menu"] {
   border-radius: 18px;
 }
 
-body.u26-chrome [data-site-chrome="eggs-title"] {
+body.u26-chrome [data-site-chrome="eggs-title"],
+body.u26-chrome [data-site-chrome="stats-title"] {
   font-family: var(--u26c-display);
   font-size: 17px;
   line-height: 1;
   letter-spacing: -0.01em;
   text-transform: uppercase;
+}
+
+/* The numbers in the display face, on cream tiles */
+body.u26-chrome [data-site-chrome="stats-tile"] {
+  background: var(--u26c-bg-2);
+  border-radius: 12px;
+}
+
+body.u26-chrome [data-site-chrome="stats-tile"] dd {
+  font-family: var(--u26c-display);
+  font-weight: 400;
+  letter-spacing: -0.01em;
 }
 
 body.u26-chrome [data-site-chrome="eggs-count"] {

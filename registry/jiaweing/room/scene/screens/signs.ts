@@ -8,7 +8,7 @@ import { type Ctx, fillDisc, P, round, screen, type Type } from "./canvas";
    the certificate, the bedside photo, the chair's wordmark, the cup's
    number and the bed's Z. */
 
-/** "hello" in one stroke, in a 512 by 220 picture less its margin: where
+/** "hello" in one stroke, in a 512 by 220 frame less its margin: where
     the pen starts, then each curve as two handles and an end */
 const HELLO = [
   48, 140, 80, 130, 128, 80, 128, 48, 128, 26, 106, 24, 102, 46, 99, 80, 96,
@@ -75,24 +75,52 @@ export function createSigns(type: Type, name = "JIA WEI") {
     ctx.fillStyle = "#ffffff";
     ctx.fillText("dream", 256, 104);
   });
-  /* The "hello" over the bed: one unbroken line of script, our own, bent
-     the way a neon tube is. Lit like "dream": the cool edge, the white
-     tube and its glow, then a crisp core. */
-  const hello = screen(512, 220, (ctx) => {
-    ctx.translate(10, 19);
+  /* The "hello" over the bed: a pink neon speech bubble with one unbroken
+     line of white script inside it, our own, bent the way a neon tube is.
+     Each tube is lit like "dream": a deeper edge, the tube and its glow,
+     then a crisp core. */
+  const hello = screen(512, 300, (ctx) => {
     ctx.lineJoin = "round";
     ctx.lineCap = "round";
-    const tube = (colour: string, width: number, blur = 0) => {
+    const tube = (
+      path: () => void,
+      colour: string,
+      glow: string,
+      width: number,
+      blur = 0
+    ) => {
       ctx.strokeStyle = colour;
       ctx.lineWidth = width;
-      ctx.shadowColor = "#ffffff";
+      ctx.shadowColor = glow;
       ctx.shadowBlur = blur;
-      helloPath(ctx);
+      path();
       ctx.stroke();
     };
-    tube("oklch(0.78 0.02 250)", 16);
-    tube("#ffffff", 11, 24);
-    tube("#ffffff", 8);
+    // The bubble: a rounded box with its tail down to the left, in one line
+    const bubble = () => {
+      ctx.beginPath();
+      ctx.moveTo(150, 236);
+      ctx.lineTo(424, 236);
+      ctx.arcTo(482, 236, 482, 178, 58);
+      ctx.lineTo(482, 82);
+      ctx.arcTo(482, 24, 424, 24, 58);
+      ctx.lineTo(88, 24);
+      ctx.arcTo(30, 24, 30, 82, 58);
+      ctx.lineTo(30, 178);
+      ctx.arcTo(30, 236, 88, 236, 58);
+      ctx.lineTo(100, 236);
+      ctx.lineTo(82, 278);
+      ctx.closePath();
+    };
+    tube(bubble, "oklch(0.55 0.2 352)", P.pink, 16);
+    tube(bubble, P.pink, P.pink, 11, 24);
+    tube(bubble, "oklch(0.88 0.08 352)", P.pink, 5);
+    // The script, centred in the box
+    ctx.translate(10, 38);
+    const script = () => helloPath(ctx);
+    tube(script, "oklch(0.78 0.02 250)", "#ffffff", 16);
+    tube(script, "#ffffff", "#ffffff", 11, 24);
+    tube(script, "#ffffff", "#ffffff", 8);
     ctx.setTransform(1, 0, 0, 1, 0, 0);
   });
 

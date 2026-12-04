@@ -34,9 +34,7 @@ function BioLink({ href, children }: { href: string; children: ReactNode }) {
   );
 }
 
-/** `stats` is the site stats chip, rendered by the server page above the
-    greeting */
-export function ProfileBio({ stats }: { stats?: ReactNode }) {
+export function ProfileBio() {
   const ref = useRef(null);
   const isInView = useInView(ref, { once: true, margin: "-10% 0px" });
 
@@ -73,11 +71,6 @@ export function ProfileBio({ stats }: { stats?: ReactNode }) {
       ref={ref}
       variants={containerVariants}
     >
-      {stats && (
-        <motion.div className="leading-none" variants={itemVariants}>
-          {stats}
-        </motion.div>
-      )}
       <motion.p variants={itemVariants}>
         <span className="font-normal text-muted-foreground">Hi, I&apos;m </span>
         <TapEgg className="mr-1 align-middle" id="poke">
