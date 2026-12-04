@@ -1,5 +1,10 @@
 {
   "shots": {
+    "alchemy": {
+      "src": "/content/projects/alchemy/site.webp",
+      "url": "https://alchemy.titan.tf/",
+      "capturedAt": "2026-12-04"
+    },
     "base-7": {
       "src": "/content/projects/base-7/site.webp",
       "url": "https://base07.com/",
@@ -22,10 +27,15 @@
       "url": "https://paoverse.com/en-sgd",
       "capturedAt": "2026-12-01"
     },
+    "renown": {
+      "src": "/content/projects/renown/site.webp",
+      "url": "https://renown.tf/",
+      "capturedAt": "2026-12-04"
+    },
     "ryu": {
       "src": "/content/projects/ryu/site.webp",
       "url": "https://ryuhq.com/",
-      "capturedAt": "2026-12-01"
+      "capturedAt": "2026-12-04"
     },
     "supply": {
       "src": "/content/projects/supply/site.webp",
@@ -45,7 +55,7 @@
     "youtube-pub": {
       "src": "/content/projects/youtube-pub/site.webp",
       "url": "https://backstage.amajor.ai/",
-      "capturedAt": "2026-12-01"
+      "capturedAt": "2026-12-04"
     }
   },
   "skipped": {
