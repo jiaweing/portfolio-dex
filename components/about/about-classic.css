@@ -188,3 +188,30 @@ html[data-style="classic"] .ab a[class*="decoration-"] {
     transparent
   );
 }
+
+/* ---- The last Y2K inks: cream, pink and lime made plain ---------------- */
+
+/* The stars in the role band and on the Ryu card take the text colour */
+html[data-style="classic"] .ab {
+  --ab-lime: currentColor;
+}
+
+/* "canvas." and the topic numbers lose the pink */
+html[data-style="classic"] .ab [class*="text-[var(--ab-pink)]"] {
+  color: var(--muted-foreground);
+}
+
+html[data-style="classic"] .ab blockquote [class*="text-[var(--ab-pink)]"] {
+  color: inherit;
+}
+
+/* The copy button on the closing card, cream paper in Y2K */
+html[data-style="classic"] .ab .ab-foil button[class*="ab-paper"] {
+  background: var(--background);
+  color: var(--foreground);
+}
+
+/* Logo chips are plain white, not cream */
+html[data-style="classic"] .ab [class*="bg-[var(--ab-paper-2)]"] {
+  background: #fff;
+}
