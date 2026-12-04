@@ -149,27 +149,27 @@ export function buildBed(k: Kit) {
   buildOverTheBed(k, bz);
 }
 
-/* On the wall over the head of the bed: the white "hello" neon, centred
-   over the bed, and the frames under it */
+/* On the wall over the head of the bed: the "hello" neon in its pink
+   speech bubble, centred over the bed, and the frames under it */
 export function buildOverTheBed(k: Kit, bz: number) {
   const { screens, add, walls } = k;
   const e = walls.e.node;
 
   // A press turns it off, or on again with a flicker as it catches. It is
   // a light of its own: the "dream" on the wardrobe answers its own press.
-  const neon = turned(e, [W - 0.02, 1.92, bz], -TURN);
+  const neon = turned(e, [W - 0.02, 1.97, bz], -TURN);
   const hello = picture(
     neon,
     screens.hello.tex,
     0.6,
-    0.258,
+    0.352,
     [0, 0, 0],
     0,
     true
   );
   add("neon", neon, {
     collect: false,
-    hit: [0.62, 0.28, 0.1],
+    hit: [0.62, 0.37, 0.1],
     hitAt: [0, 0, 0.03],
     top: 0.2,
     zoom: 2.2,
