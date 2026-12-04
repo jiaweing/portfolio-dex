@@ -5,6 +5,7 @@
 
 html[data-style="classic"] .ab {
   --ab-display: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
+  --ab-num: var(--ab-display);
   --ab-hand: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
   --ab-shade: transparent;
 }
@@ -23,6 +24,10 @@ html[data-style="classic"] .ab .ab-north-tab {
 
 html[data-style="classic"] .ab .ab-name {
   line-height: 0.92;
+}
+
+html[data-style="classic"] .ab .ab-number {
+  font-stretch: normal;
 }
 
 html[data-style="classic"] .ab .ab-hand {

@@ -63,3 +63,17 @@ html[data-style="classic"] .glance-tile[data-tone="year"] .glance-icon {
     translate: none;
   }
 }
+
+/* The tiles' numbers in the number face: the body grotesque at its
+   heaviest and a little narrow, with proportional figures. Classic keeps
+   the site's own sans. */
+.glance-loud {
+  font-variant-numeric: proportional-nums lining-nums;
+  letter-spacing: -0.02em;
+}
+
+html:not([data-style="classic"]) .glance-loud {
+  font-family: var(--font-u26-body), ui-sans-serif, system-ui, sans-serif;
+  font-weight: 800;
+  font-stretch: 88%;
+}

@@ -35,16 +35,19 @@ body.u26-chrome [data-site-chrome="stats-title"] {
   text-transform: uppercase;
 }
 
-/* The numbers in the display face, on cream tiles */
+/* The numbers in the number face, on cream tiles */
 body.u26-chrome [data-site-chrome="stats-tile"] {
   background: var(--u26c-bg-2);
   border-radius: 12px;
 }
 
 body.u26-chrome [data-site-chrome="stats-tile"] dd {
-  font-family: var(--u26c-display);
-  font-weight: 400;
-  letter-spacing: -0.01em;
+  font-family: var(--u26c-num);
+  font-weight: 800;
+  font-stretch: 88%;
+  font-variant-numeric: proportional-nums lining-nums;
+  font-size: 24px;
+  letter-spacing: -0.02em;
 }
 
 body.u26-chrome [data-site-chrome="eggs-count"] {

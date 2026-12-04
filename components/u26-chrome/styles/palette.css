@@ -35,6 +35,9 @@ body.u26-chrome {
   --u26c-shade: var(--u26c-ink);
   --u26c-body: var(--font-u26-body), ui-sans-serif, system-ui, sans-serif;
   --u26c-display: var(--font-u26-display), "Arial Black", sans-serif;
+  /* Numbers: the body grotesque at its heaviest and a little narrow, so
+     they read like a poster figure, not the blocky display face */
+  --u26c-num: var(--font-u26-body), ui-sans-serif, system-ui, sans-serif;
   --u26c-hand: var(--font-u26-hand), "Comic Sans MS", cursive;
 }
 
