@@ -1,5 +1,6 @@
 import Link from "next/link";
 import type { CSSProperties } from "react";
+import { BetaTag, isBeta } from "@/components/projects/beta-tag";
 import { ICON_SHADOW } from "@/components/projects/icon-shadow";
 import { ProjectIcon } from "@/components/projects/project-icon";
 import type { Project } from "@/lib/content";
@@ -22,6 +23,9 @@ export function AppIconTile({ project }: { project: Project }) {
         style={tileStyle}
       >
         <ProjectIcon project={project} sizes="72px" />
+        {isBeta(project) && (
+          <BetaTag className="absolute right-1 bottom-1 text-[8px]" />
+        )}
       </div>
       <p className="mt-1 w-full select-none truncate text-center font-medium text-[11px] text-foreground/80 leading-tight">
         {project.title}

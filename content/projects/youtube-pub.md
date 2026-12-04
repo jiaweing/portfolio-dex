@@ -1,7 +1,7 @@
 ---
 order: 1
 title: "Backstage"
-description: "Desktop suite of tools for creators"
+description: "Record your screen, edit the video and design thumbnails in one open-source desktop app"
 url: "https://backstage.amajor.ai"
 techStack: ["rust","open source"]
 badges: []
@@ -10,7 +10,7 @@ year: "2026"
 logo: "/content/projects/youtube-pub/logo.webp"
 cover: "/content/projects/youtube-pub/cover.webp"
 screenshots: []
-lastEdited: "2026-01-06T08:17:00.000Z"
+lastEdited: "2026-12-04T00:00:00.000Z"
 ---
 
-More details to be announced.
+Record your screen, edit the video and design thumbnails in one open-source desktop app for Mac, Windows and Linux, with AI agents built in.

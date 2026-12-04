@@ -1,6 +1,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import type { CSSProperties } from "react";
+import { BetaTag, isBeta } from "@/components/projects/beta-tag";
 import { ICON_SHADOW } from "@/components/projects/icon-shadow";
 import { ProjectIcon } from "@/components/projects/project-icon";
 import type { Project } from "@/lib/content";
@@ -75,8 +76,11 @@ export function VentureCard({
             <ProjectIcon project={project} sizes="24px" />
           </div>
           <div className="min-w-0 flex-1 select-none leading-tight">
-            <p className="truncate font-medium text-[12px] text-foreground/85 sm:text-[13px]">
-              {project.title}
+            <p className="flex min-w-0 items-center gap-1.5">
+              <span className="truncate font-medium text-[12px] text-foreground/85 sm:text-[13px]">
+                {project.title}
+              </span>
+              {isBeta(project) && <BetaTag />}
             </p>
             {project.year && (
               <p className="text-[10px] text-muted-foreground tabular-nums sm:text-[11px]">
