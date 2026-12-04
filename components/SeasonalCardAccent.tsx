@@ -1,6 +1,6 @@
 "use client";
 
-import { type SnowLook, SnowAccent } from "@/components/SeasonalSnow";
+import { SnowAccent, type SnowLook } from "@/components/SeasonalSnow";
 import { useSeasonalEffect } from "@/hooks/use-seasonal-effect";
 import { cn } from "@/lib/utils";
 

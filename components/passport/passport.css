@@ -116,32 +116,21 @@
   font-size: 13.8cqw;
 }
 
+/* The same height on the cover as the old seal took, so the type keeps its
+   place above and below it */
 .pp-cover-crest {
-  width: 64cqw;
-  margin-top: 8.4cqw;
+  width: 46cqw;
+  margin-top: 11cqw;
   filter: drop-shadow(0 1px 0 rgb(0 0 0 / 0.28));
 }
 
-/* The field inside the ring sits a shade deeper, as if pressed in */
-.pp-cover-crest .pp-seal-field {
+/* The globe's face sits a shade deeper, as if pressed into the cover */
+.pp-cover-globe {
   fill: rgb(52 0 4 / 0.2);
 }
 
-/* The ribbon is the cover's own red, so the stems pass behind it */
-.pp-seal-ribbon {
-  fill: var(--pp-cover-red);
-}
-
-.pp-seal-motto {
-  font-family: var(--font-pp-cover), "Gill Sans", "Trebuchet MS", sans-serif;
-  font-size: 18.5px;
-  font-weight: 800;
-  letter-spacing: 0.05em;
-  text-transform: uppercase;
-}
-
 .pp-cover-title {
-  margin-top: 7.8cqw;
+  margin-top: 11.2cqw;
   font-size: 7.6cqw;
   letter-spacing: 0.06em;
   /* Letter-spacing trails the last letter, which would pull it off centre */
