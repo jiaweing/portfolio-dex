@@ -1,5 +1,6 @@
 "use client";
 
+import { type SnowLook, SnowAccent } from "@/components/SeasonalSnow";
 import { useSeasonalEffect } from "@/hooks/use-seasonal-effect";
 import { cn } from "@/lib/utils";
 
@@ -29,12 +30,16 @@ function Blossom({ x, y, r }: { x: number; y: number; r: number }) {
 /**
  * A small seasonal decoration for cards. Drop it inside any `relative` card;
  * it never takes pointer events. `corner` picks where the corner pieces sit.
+ * In winter, `snow` picks one of the snow looks; a grid hands each card its
+ * own with `snowLook(index)` so the tiles do not all match.
  */
 export function SeasonalCardAccent({
   corner = "top-right",
+  snow = "cap",
   className,
 }: {
   corner?: "top-right" | "bottom-right";
+  snow?: SnowLook;
   className?: string;
 }) {
   const effect = useSeasonalEffect();
@@ -44,23 +49,7 @@ export function SeasonalCardAccent({
     corner === "top-right" ? "top-0 right-0" : "right-0 bottom-0 rotate-90";
 
   if (effect === "snow") {
-    // A snow cap resting on the top edge of the card
-    return (
-      <svg
-        aria-hidden
-        className={cn(
-          "pointer-events-none absolute inset-x-0 top-0 z-10 h-3 w-full",
-          className
-        )}
-        preserveAspectRatio="none"
-        viewBox="0 0 100 10"
-      >
-        <path
-          className="fill-white/90 dark:fill-zinc-100/90"
-          d="M0 0 H100 V3 Q96 7 92 4 Q87 8 81 4.5 Q76 7.5 70 4 Q64 8 58 4.5 Q52 7 47 4 Q41 8.5 35 4.5 Q29 7 24 4 Q18 8 12 4.5 Q6 7.5 0 4 Z"
-        />
-      </svg>
-    );
+    return <SnowAccent className={className} look={snow} />;
   }
 
   if (effect === "eggs") {

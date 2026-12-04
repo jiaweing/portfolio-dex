@@ -11,6 +11,7 @@ import {
   sortByYearDesc,
 } from "@/components/projects/project-list";
 import { SeasonalCardAccent } from "@/components/SeasonalCardAccent";
+import { snowLook } from "@/components/SeasonalSnow";
 import { FadeIn } from "@/components/ui/fade-in";
 
 // Sections in display order; projects with any other status go under "Other"
@@ -144,7 +145,7 @@ function ProjectCard({
               <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-black/40 opacity-60 transition-opacity group-hover:opacity-80" />
             </div>
             {/* Drawn before the header so logos and buttons stay on top */}
-            <SeasonalCardAccent className="z-0" />
+            <SeasonalCardAccent className="z-0" snow={snowLook(index)} />
 
             {/* Top Content: Logo, Title, Year, Link */}
             <div className="absolute inset-x-0 top-0 z-10 flex items-start justify-between p-4">

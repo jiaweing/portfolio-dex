@@ -5,6 +5,7 @@ import { Briefcase, Trophy } from "lucide-react";
 import Image from "next/image";
 import { useEffect, useRef, useState } from "react";
 import { SeasonalCardAccent } from "@/components/SeasonalCardAccent";
+import type { SnowLook } from "@/components/SeasonalSnow";
 import { SpringNumber } from "@/components/spring-number";
 import { fadeUpVariants, staggerVariants } from "@/lib/reveal-variants";
 import { cn } from "@/lib/utils";
@@ -25,8 +26,10 @@ type StatDef = {
   href?: string;
   /** Its size in the six-column grid from xl, columns by rows */
   xl?: keyof typeof XL_SPAN;
-  /** A tile in colour: the year's gradient, or solid ink */
-  tone?: "year" | "ink";
+  /** The lead tile, in the year's flat lime */
+  tone?: "year";
+  /** Its winter look, picked so no two neighbours match on the wide grid */
+  snow: SnowLook;
 };
 
 // From xl the grid has six columns and every tile names its own size,
@@ -95,6 +98,7 @@ const STATS: StatDef[] = [
     href: "/projects",
     xl: "3x2",
     tone: "year",
+    snow: "cap",
   },
   {
     target: 2,
@@ -107,6 +111,7 @@ const STATS: StatDef[] = [
       </span>
     ),
     href: "https://amajor.ai",
+    snow: "icicles",
   },
   {
     target: 10,
@@ -114,6 +119,7 @@ const STATS: StatDef[] = [
     sublabel: "since titan.tf at 15",
     icon: TitanIcon,
     href: "https://titan.tf",
+    snow: "drift",
   },
   // ── Career ───────────────────────────────────────────────
   {
@@ -126,6 +132,7 @@ const STATS: StatDef[] = [
     decimals: 1,
     href: "https://www.linkedin.com/in/jiaweing",
     xl: "2x1",
+    snow: "flurry",
   },
   // ── Hackathons ───────────────────────────────────────────
   {
@@ -135,12 +142,14 @@ const STATS: StatDef[] = [
     icon: GoogleIcon,
     tall: true,
     xl: "1x2",
+    snow: "frost",
   },
   {
     target: 2,
     label: "first place wins",
     sublabel: "hackathon wins",
     icon: <Trophy className="h-4 w-4" />,
+    snow: "drift",
   },
   // ── Photography ──────────────────────────────────────────
   {
@@ -150,6 +159,7 @@ const STATS: StatDef[] = [
     sublabel: "Unsplash, top 25%",
     icon: UnsplashIcon,
     href: "https://unsplash.com/@jiaweing",
+    snow: "cap",
   },
   // ── YouTube ──────────────────────────────────────────────
   {
@@ -159,6 +169,7 @@ const STATS: StatDef[] = [
     sublabel: "across channels",
     icon: YTIcon,
     href: "https://www.youtube.com/@jiaweihq",
+    snow: "icicles",
   },
   {
     target: 870,
@@ -167,6 +178,7 @@ const STATS: StatDef[] = [
     sublabel: "lifestyle channel",
     icon: YTIcon,
     href: "https://www.youtube.com/@iam_jiawei",
+    snow: "cap",
   },
   {
     target: 60,
@@ -176,6 +188,7 @@ const STATS: StatDef[] = [
     icon: LinkedInIcon,
     href: "https://www.linkedin.com/in/jiaweing",
     xl: "2x1",
+    snow: "frost",
   },
   {
     target: 185,
@@ -184,6 +197,7 @@ const STATS: StatDef[] = [
     sublabel: "tech channel",
     icon: YTIcon,
     href: "https://www.youtube.com/@jiaweihq",
+    snow: "icicles",
   },
   // ── Social reach ─────────────────────────────────────────
   {
@@ -197,7 +211,7 @@ const STATS: StatDef[] = [
     tall: true,
     href: "https://www.threads.net/@jiaweihq",
     xl: "3x1",
-    tone: "ink",
+    snow: "flurry",
   },
   {
     target: 737,
@@ -206,6 +220,7 @@ const STATS: StatDef[] = [
     sublabel: "past 90 days",
     icon: ThreadsIcon,
     href: "https://www.threads.net/@jiaweihq",
+    snow: "cap",
   },
   {
     target: 15,
@@ -214,6 +229,7 @@ const STATS: StatDef[] = [
     sublabel: "past 90 days",
     icon: InstagramIcon,
     href: "https://www.instagram.com/jiaweihq",
+    snow: "drift",
   },
 ];
 
@@ -228,12 +244,12 @@ function StatCard({ stat, value }: { stat: StatDef; value: number }) {
 
   const inner = (
     <>
-      <SeasonalCardAccent />
-      <span className="glance-quiet flex items-center gap-1.5 text-muted-foreground">
+      <SeasonalCardAccent className="z-0" snow={stat.snow} />
+      <span className="glance-quiet relative z-[1] flex items-center gap-1.5 text-muted-foreground">
         <span className="glance-icon flex">{stat.icon}</span>
         <span className="text-xs">{stat.sublabel}</span>
       </span>
-      <div>
+      <div className="relative z-[1]">
         <p
           className={cn(
             "glance-loud font-semibold text-foreground tabular-nums leading-none",
