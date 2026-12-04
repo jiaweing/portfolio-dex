@@ -16,18 +16,17 @@ import {
 import { cn } from "@/lib/utils";
 import { PASSPORT_FONTS } from "./fonts";
 
-/* The stage the passport lies on: the header and the map under the book.
-   The book is the only control: press the cover to open it, press a page
-   to turn it, and the arrow keys and Escape work while it is open. On the
+/* The stage the passport lies on: only the book, on the page itself. The
+   book is the only control: press the cover to open it, press a page to
+   turn it, and the arrow keys and Escape work while it is open. On the
    first spread it turns a quarter by itself, so the landscape identity
-   page reads the right way up. The map lights the pins of the stamps in
-   view. */
+   page reads the right way up. */
 
 /** A page's height over its width, a passport's own proportions */
 const ASPECT = 125 / 88;
 
 /** The tallest a page may be. Shut on a wide screen near the top of the
-    page, the cover fits under the header so it shows on the first screen;
+    page, the cover fits the rest of it so it shows on the first screen;
     further down the page it takes the same room as the open book. Open,
     the stage scrolls to the top and the spread takes the screen. Phones are
     narrow enough that the width sets the size. */
@@ -99,14 +98,13 @@ const clamp = (n: number, low: number, high: number) =>
 
 export function PassportScene({
   header,
-  backdrop,
   cover,
   pages,
   end,
   id,
 }: {
+  /** The section's heading; the home page keeps it for screen readers */
   header: ReactNode;
-  backdrop: ReactNode;
   cover: ReactNode;
   pages: ReactNode[];
   end: ReactNode;
@@ -136,8 +134,6 @@ export function PassportScene({
   }, [place.open]);
   const pageHeight = usePageHeight(stage, place.open);
 
-  const lit = place.shown.map((page) => `pp-lit-${page}`);
-
   // On the bearer spread the book lies turned, its spine along the top
   const turned =
     place.open &&
@@ -164,14 +160,11 @@ export function PassportScene({
     >
       {header}
       <div
-        className={cn("pp-stage", place.open && "pp-stage-open", lit)}
+        className={cn("pp-stage", place.open && "pp-stage-open")}
         data-turned={turned ? "" : undefined}
         ref={stage}
         style={{ "--pp-turn": scale } as React.CSSProperties}
       >
-        <div aria-hidden="true" className="pp-stage-map">
-          {backdrop}
-        </div>
         <InteractiveBook
           aspect={ASPECT}
           className="pp-stage-book"

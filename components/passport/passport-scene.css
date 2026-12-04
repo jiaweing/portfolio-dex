@@ -1,30 +1,7 @@
-/* The page around the passport: the map the book lies on. The header is
-   in passport-header.css. */
+/* The room around the passport. The book sits straight on the page: no
+   title, no panel and no map behind it. */
 
 .pp-book {
-  --pp-stage: #dfe8ef;
-  --pp-dots: #9fb3c4;
-  --pp-route: rgb(38 66 96 / 0.5);
-  --pp-home: oklch(0.699 0.226 351.9);
-  --pp-accent:
-    radial-gradient(
-      120% 95% at 50% 12%,
-      rgba(255, 255, 255, 0.32) 0%,
-      rgba(255, 255, 255, 0.08) 40%,
-      rgba(255, 255, 255, 0) 58%
-    ),
-    linear-gradient(
-      90deg in oklch,
-      oklch(0.831 0.139 72) 0%,
-      oklch(0.699 0.226 351.9) 14%,
-      oklch(0.674 0.289 320.6) 29%,
-      oklch(0.649 0.189 276) 43%,
-      oklch(0.878 0.138 202.9) 57%,
-      oklch(0.896 0.184 152.9) 71%,
-      oklch(0.938 0.2 122.8) 86%,
-      oklch(0.831 0.139 72) 100%
-    );
-
   display: flex;
   flex-direction: column;
   gap: 1.5rem;
@@ -34,20 +11,6 @@
   font-family: var(--font-u26-body), ui-sans-serif, system-ui, sans-serif;
 }
 
-.dark .pp-book {
-  --pp-stage: #101826;
-  --pp-dots: #3b5069;
-  --pp-route: rgb(220 230 245 / 0.42);
-}
-
-@keyframes pp-drift {
-  to {
-    background-position:
-      0 0,
-      400% 0;
-  }
-}
-
 /* The stage the book lies on */
 .pp-stage {
   position: relative;
@@ -55,23 +18,19 @@
   flex-direction: column;
   align-items: center;
   gap: 1.25rem;
-  padding: clamp(1.25rem, 4vw, 2.75rem) clamp(0.75rem, 3vw, 2.5rem) 1.25rem;
+  /* Room above and below for the book's shadow, which this clips */
+  padding: 2rem 0 2.5rem;
   overflow: hidden;
-  border-radius: 2rem;
-  background: var(--pp-stage);
   /* Opening scrolls it to the top, clear of the fixed header buttons */
   scroll-margin-top: 5.5rem;
   isolation: isolate;
 }
 
-.pp-stage-map {
-  position: absolute;
-  inset: 0;
-  z-index: -1;
-}
-
+/* A tight shadow, so the cream pages lift off the cream page without a
+   wide grey haze around them */
 .pp-stage-book {
-  filter: drop-shadow(0 24px 30px rgb(10 20 40 / 0.22));
+  filter: drop-shadow(0 1px 2px rgb(60 40 10 / 0.16))
+    drop-shadow(0 12px 16px rgb(60 40 10 / 0.14));
 }
 
 /* On the bearer spread the book turns a quarter to the right, spine along
@@ -87,91 +46,6 @@
   rotate: 90deg;
   scale: var(--pp-turn, 0.7);
   transition-delay: 0.55s;
-}
-
-/* The map */
-.pp-map {
-  width: 100%;
-  height: 100%;
-}
-
-.pp-map-dots {
-  fill: none;
-  stroke: var(--pp-dots);
-  stroke-width: 0.3;
-  stroke-linecap: round;
-}
-
-.pp-map-lines path {
-  fill: none;
-  stroke: var(--pp-route);
-  stroke-width: 0.14;
-  stroke-dasharray: 0.9 0.7;
-  stroke-linecap: round;
-  animation: pp-route 30s linear infinite;
-}
-
-@keyframes pp-route {
-  to {
-    stroke-dashoffset: -32;
-  }
-}
-
-.pp-map-plane {
-  fill: var(--pp-home);
-  offset-rotate: auto 90deg;
-  animation: pp-fly 14s ease-in-out infinite;
-}
-
-@keyframes pp-fly {
-  from {
-    offset-distance: 0%;
-  }
-  to {
-    offset-distance: 100%;
-  }
-}
-
-.pp-map-pins circle {
-  fill: var(--pp-route);
-  transition:
-    r 0.4s ease,
-    fill 0.4s ease;
-}
-
-.pp-map-home circle:first-child {
-  fill: none;
-  stroke: var(--pp-home);
-  stroke-width: 0.16;
-  transform-box: fill-box;
-  transform-origin: center;
-  animation: pp-ping 2.4s ease-out infinite;
-}
-
-.pp-map-home circle:last-child {
-  fill: var(--pp-home);
-}
-
-@keyframes pp-ping {
-  from {
-    opacity: 1;
-    scale: 0.5;
-  }
-  to {
-    opacity: 0;
-    scale: 2.2;
-  }
-}
-
-/* The pins of the stamps in view light up in their ink */
-.pp-lit-2 .pp-map-pins [data-page="0"],
-.pp-lit-3 .pp-map-pins [data-page="1"],
-.pp-lit-4 .pp-map-pins [data-page="2"],
-.pp-lit-5 .pp-map-pins [data-page="3"],
-.pp-lit-6 .pp-map-pins [data-page="4"],
-.pp-lit-7 .pp-map-pins [data-page="5"] {
-  r: 0.42px;
-  fill: var(--pp-home);
 }
 
 /* The book is turned by pressing and dragging, so nothing in it selects,
@@ -210,20 +84,8 @@
   pointer-events: auto;
 }
 
-@media (max-width: 720px) {
-  .pp-stage {
-    border-radius: 1.4rem;
-  }
-}
-
 @media (prefers-reduced-motion: reduce) {
   .pp-stage-book {
     transition: none;
-  }
-
-  .pp-map-lines path,
-  .pp-map-plane,
-  .pp-map-home circle {
-    animation: none;
   }
 }
