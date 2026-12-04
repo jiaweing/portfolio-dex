@@ -1,8 +1,8 @@
 import Image from "next/image";
 import Link from "next/link";
 import { PASSPORT_FACTS, STAMP_PAGES, YEARS } from "@/lib/passport-data";
-import { Crest, Rosette } from "./crest";
 import { CoverEmblem } from "./cover-emblem";
+import { Crest, Rosette } from "./crest";
 import { PassportStamp } from "./stamp";
 
 /* Every page of the passport on /passport, and its cover. */

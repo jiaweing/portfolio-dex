@@ -4,8 +4,8 @@ import {
 } from "hugeicons-react";
 import Link from "next/link";
 import { ContentRenderer } from "@/components/ContentRenderer";
-import { BetaTag, isBeta } from "@/components/projects/beta-tag";
 import ProjectGallery from "@/components/project-gallery";
+import { BetaTag, isBeta } from "@/components/projects/beta-tag";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { FadeIn } from "@/components/ui/fade-in";
 import type { Block } from "@/lib/blocks";
