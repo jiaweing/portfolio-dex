@@ -176,8 +176,7 @@ function walk(dir: string): string[] {
 }
 
 const outRoot = join(ROOT, OUT);
-const relOf = (file: string) =>
-  relative(outRoot, file).replace(BACKSLASH, "/");
+const relOf = (file: string) => relative(outRoot, file).replace(BACKSLASH, "/");
 /** Everything in the folder that is not a copy from an earlier run */
 const own = new Set(
   walk(outRoot)

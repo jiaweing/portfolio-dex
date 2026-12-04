@@ -6,8 +6,8 @@ import {
   drawBang,
   drawClimb,
   type Kind,
-  RISE,
   SHELL_INKS as PAIRS,
+  RISE,
   type Shell,
 } from "../effects/shells";
 import { foilAt, INK, oklch } from "../kit";

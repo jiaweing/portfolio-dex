@@ -10,12 +10,7 @@ import { buildHighShelfAndItsTrophies } from "./builders/high-shelf";
 import { buildLightSwitch } from "./builders/light-switch";
 import { buildFloorLight, buildScreenGlow } from "./builders/lights";
 import { buildMainDesk } from "./builders/main-desk";
-import {
-  createKit,
-  dimKit,
-  placeTags,
-  sealKit,
-} from "./builders/make-kit";
+import { createKit, dimKit, placeTags, sealKit } from "./builders/make-kit";
 import { buildOnTheMalm } from "./builders/on-the-malm";
 import { buildMic, buildPC } from "./builders/pc-and-mic";
 import { buildSecondDesk } from "./builders/second-desk";
