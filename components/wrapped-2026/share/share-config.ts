@@ -2,6 +2,7 @@ import { socialGrowthData } from "@/data/social-growth";
 import { nf } from "@/lib/format";
 import { SNAPSHOT_CONTRIBUTIONS } from "@/lib/wrapped-2026-contributions";
 import {
+  AI_BILL,
   BACKSTAGE,
   CHANNELS,
   CODE_STATS,
@@ -56,6 +57,8 @@ export const HEADLINE = {
   interviews: String(HOOK.interviews),
   companies: String(HOOK.companies),
   tokens: abbreviate(TOKSCALE.tokens2026),
+  /** What the year's AI cost, coding tools and Claude cloud agents */
+  aiBill: `$${(AI_BILL.total / 1000).toFixed(1)}K`,
   tokscaleRank: `#${TOKSCALE.rank}`,
   /* The calendars of both accounts as saved on 30 Nov 2026. The cards are
      drawn ahead of time, so they print this figure; the page counts live. */
@@ -69,7 +72,7 @@ export const HEADLINE = {
 } as const;
 
 /** One line with the real numbers, for descriptions and alt text */
-export const HEADLINE_LINE = `${HEADLINE.applied} job applications, ${HEADLINE.interviews} interviews, ${HEADLINE.companies} company started. ${HEADLINE.tokens} AI tokens, ${HEADLINE.contributions} GitHub contributions and Ryu with ${HEADLINE.ryuApps} apps inside.`;
+export const HEADLINE_LINE = `${HEADLINE.applied} job applications, ${HEADLINE.interviews} interviews, ${HEADLINE.companies} company started. ${HEADLINE.tokens} AI tokens and ${HEADLINE.aiBill} spent on AI, ${HEADLINE.contributions} GitHub contributions and Ryu with ${HEADLINE.ryuApps} apps inside.`;
 
 export type Ink =
   | "lime"
@@ -125,14 +128,14 @@ export const MAIN_CARD: ShareCard = {
   bigFoot: `Interviews: ${HEADLINE.interviews}`,
   chips: [
     { value: HEADLINE.contributions, label: "contributions" },
-    { value: HEADLINE.tokens, label: "tokens" },
+    { value: HEADLINE.aiBill, label: "spent on AI" },
     { value: `Ryu, ${HEADLINE.ryuApps}`, label: "apps inside" },
   ],
   ink: "pink",
   note: "The year I stopped waiting for permission.",
   text: `${HEADLINE.applied} job applications. ${HEADLINE.interviews} interviews. So Jia Wei started his own company. His 2026 Wrapped:`,
-  description: `I applied to ${HEADLINE.applied} jobs, got ${HEADLINE.interviews} interviews and started my own company. My 2026 in numbers: ${HEADLINE.tokens} AI tokens, ${HEADLINE.contributions} GitHub contributions and Ryu with ${HEADLINE.ryuApps} apps.`,
-  alt: `Jia Wei Ng's 2026 Wrapped: ${HEADLINE.applied} applications sent, ${HEADLINE.interviews} interviews, ${HEADLINE.contributions} contributions, ${HEADLINE.tokens} tokens and Ryu with ${HEADLINE.ryuApps} apps inside.`,
+  description: `I applied to ${HEADLINE.applied} jobs, got ${HEADLINE.interviews} interviews and started my own company. My 2026 in numbers: ${HEADLINE.tokens} AI tokens, ${HEADLINE.aiBill} spent on AI, ${HEADLINE.contributions} GitHub contributions and Ryu with ${HEADLINE.ryuApps} apps.`,
+  alt: `Jia Wei Ng's 2026 Wrapped: ${HEADLINE.applied} applications sent, ${HEADLINE.interviews} interviews, ${HEADLINE.contributions} contributions, ${HEADLINE.tokens} tokens, ${HEADLINE.aiBill} spent on AI and Ryu with ${HEADLINE.ryuApps} apps inside.`,
 };
 
 export const SHARE_CARDS: ShareCard[] = [
@@ -215,7 +218,7 @@ export const SHARE_CARDS: ShareCard[] = [
     lede: "The other half of the grind ran through AI coding tools.",
     big: HEADLINE.tokens,
     bigLabel: "Tokens in 2026",
-    bigFoot: `$${(TOKSCALE.cost2026 / 1000).toFixed(1)}K of usage, tracked by Tokscale`,
+    bigFoot: `${HEADLINE.aiBill} spent on AI this year`,
     sticker: { value: HEADLINE.tokscaleRank, label: "on Tokscale" },
     chips: [
       {
@@ -227,9 +230,9 @@ export const SHARE_CARDS: ShareCard[] = [
     ],
     ink: "cyan",
     note: `favourite: ${TOKSCALE.favoriteModel}`,
-    text: `${HEADLINE.tokens} AI tokens burned in 2026, ${HEADLINE.tokscaleRank} on Tokscale. From Jia Wei's 2026 Wrapped:`,
-    description: `Side quest in Jia Wei Ng's 2026 Wrapped: ${HEADLINE.tokens} AI tokens through the coding tools, ${HEADLINE.tokscaleRank} on Tokscale, across ${TOKSCALE.activeDays2026} active days.`,
-    alt: `Side quest, Tokens burned: ${HEADLINE.tokens} AI tokens in 2026, ${HEADLINE.tokscaleRank} on Tokscale.`,
+    text: `${HEADLINE.tokens} AI tokens burned and ${HEADLINE.aiBill} spent on AI in 2026, ${HEADLINE.tokscaleRank} on Tokscale. From Jia Wei's 2026 Wrapped:`,
+    description: `Side quest in Jia Wei Ng's 2026 Wrapped: ${HEADLINE.tokens} AI tokens through the coding tools and ${HEADLINE.aiBill} spent on AI, ${HEADLINE.tokscaleRank} on Tokscale, across ${TOKSCALE.activeDays2026} active days.`,
+    alt: `Side quest, Tokens burned: ${HEADLINE.tokens} AI tokens and ${HEADLINE.aiBill} spent on AI in 2026, ${HEADLINE.tokscaleRank} on Tokscale.`,
   },
   {
     slug: "drops",

@@ -1,6 +1,13 @@
 import type { ReactNode } from "react";
 import { nf } from "@/lib/format";
-import { CODE_STATS, HOOK, LAST_YEAR, LINKEDIN } from "@/lib/wrapped-2026-data";
+import {
+  AI_BILL,
+  CODE_STATS,
+  HOOK,
+  LAST_YEAR,
+  LINKEDIN,
+  TOKSCALE,
+} from "@/lib/wrapped-2026-data";
 import { Rise, type Vars } from "./parts";
 import { ShareButton } from "./share/share-button";
 
@@ -72,6 +79,10 @@ export function PatchNotes({
           people already wanted.
         </>,
         <>Anthropic partnership. A Major joined the Claude Partner Network.</>,
+        <>
+          An AI bill of ${nf.format(AI_BILL.total)}: coding tools and Claude
+          cloud agents, all year. Rank #{TOKSCALE.rank} on Tokscale.
+        </>,
         <>
           Mentoring the founding cohort of Comebck Pakistan, with A Major as the
           official AI learning partner.

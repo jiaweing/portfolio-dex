@@ -2,7 +2,7 @@
 
 import { formatDay, MONTH_NAMES, MONTH_SHORT, nf } from "@/lib/format";
 import type { CalendarDay } from "@/lib/wrapped-2026-contributions";
-import { CLAUDE_CLOUD, TOKSCALE } from "@/lib/wrapped-2026-data";
+import { AI_BILL, CLAUDE_CLOUD, TOKSCALE } from "@/lib/wrapped-2026-data";
 import { MonthBars } from "./month-bars";
 import {
   type BoardRow,
@@ -16,9 +16,10 @@ import { TOKEN_DAYS, TOKEN_DAYS_START } from "./token-days";
 
 /* A side quest next to the grind: the AI models. Tokscale counts the tokens
    that went through the coding tools, day by day, so the year gets a second
-   tile map, its climb month by month, and how the tokens split. Beside it,
-   kept apart and never added in, the Claude cloud agents Tokscale cannot
-   see, in Jia Wei's own figure. */
+   tile map, its climb month by month, and how the tokens split. Under the
+   count sits the year's AI bill, printed as a till receipt: the coding
+   tools Tokscale tracked plus the Claude cloud agents it cannot see, in Jia
+   Wei's own figure. */
 
 /** Billions of tokens a month, January to November */
 const PER_MONTH: readonly number[] = TOKSCALE.perMonth;
@@ -125,6 +126,8 @@ export function Tokens() {
           </Rise>
         </div>
 
+        <AiBill />
+
         <Rise className="u26-card u26-map-card">
           <TileMap best={BEST} days={DAYS} unit={TOKENS} />
         </Rise>
@@ -169,35 +172,6 @@ export function Tokens() {
           </Rise>
         </div>
 
-        <div className="u26-meters">
-          <Rise className="u26-card u26-meter">
-            <p className="u26-kicker">Tracked by Tokscale, 2026</p>
-            <p className="u26-num u26-meter-big">
-              ${(TOKSCALE.cost2026 / 1000).toFixed(1)}K
-            </p>
-            <p className="u26-meter-line">
-              of usage, {abbreviateTokens(TOKSCALE.tokens2026)} tokens across
-              the coding tools
-            </p>
-            <p className="u26-dim u26-meter-small">
-              {abbreviateTokens(TOKSCALE.tokensAllTime)} tokens and $
-              {(TOKSCALE.costAllTime / 1000).toFixed(2)}K all-time, since
-              October 2025
-            </p>
-          </Rise>
-          <Rise className="u26-card u26-meter u26-meter--cloud" delay={120}>
-            <p className="u26-kicker">Claude cloud agents</p>
-            <p className="u26-num u26-meter-big">
-              ${nf.format(CLAUDE_CLOUD.cost)}
-            </p>
-            <p className="u26-meter-line">running in Claude cloud sessions</p>
-            <p className="u26-dim u26-meter-small">
-              My own count. Tokscale cannot see these, so the two are kept
-              apart, not added up.
-            </p>
-          </Rise>
-        </div>
-
         <p className="u26-tokens-link">
           <a
             className="u26-btn"
@@ -211,5 +185,68 @@ export function Tokens() {
         </p>
       </div>
     </section>
+  );
+}
+
+const dollars = (n: number) => `$${nf.format(n)}`;
+
+/** The bars of the receipt's barcode, thin and thick, from the total's own
+    digits so it never changes between renders */
+const BARCODE = `${AI_BILL.total}${TOKSCALE.cost2026}${CLAUDE_CLOUD.cost}`
+  .split("")
+  .map((digit) => 1 + (Number(digit) % 4));
+
+/* The year's AI bill: the total big, and beside it a till receipt with the
+   two lines it adds up from */
+function AiBill() {
+  const total = `$${(AI_BILL.total / 1000).toFixed(1)}K`;
+  const perDay = Math.round(AI_BILL.total / AI_BILL.days / 10) * 10;
+  return (
+    <div className="u26-bill">
+      <Rise className="u26-bill-head">
+        <p className="u26-kicker">Spent on AI in 2026</p>
+        <p className="u26-num u26-bill-big">{total}</p>
+        <p className="u26-hand u26-bill-note">
+          about ${perDay} a day, all year
+        </p>
+      </Rise>
+      <Rise className="u26-receipt-wrap" delay={120}>
+        <div className="u26-receipt">
+          <p className="u26-receipt-title">The AI bill</p>
+          <p className="u26-receipt-sub">Jia Wei Ng, 2026</p>
+          <dl className="u26-receipt-lines">
+            <div>
+              <dt>
+                Coding tools
+                <small>
+                  {abbreviateTokens(TOKSCALE.tokens2026)} tokens, tracked by
+                  Tokscale
+                </small>
+              </dt>
+              <dd className="u26-num">{dollars(TOKSCALE.cost2026)}</dd>
+            </div>
+            <div>
+              <dt>
+                Claude cloud agents
+                <small>my own count, which Tokscale cannot see</small>
+              </dt>
+              <dd className="u26-num">{dollars(CLAUDE_CLOUD.cost)}</dd>
+            </div>
+            <div className="u26-receipt-total">
+              <dt>Total</dt>
+              <dd className="u26-num">{dollars(AI_BILL.total)}</dd>
+            </div>
+          </dl>
+          <p aria-hidden="true" className="u26-receipt-code">
+            {BARCODE.map((width, i) => {
+              const vars: Vars = { "--w": `${width}px` };
+              // biome-ignore lint/suspicious/noArrayIndexKey: a fixed pattern
+              return <i key={i} style={vars} />;
+            })}
+          </p>
+          <p className="u26-receipt-foot">thank you, see you in 2027</p>
+        </div>
+      </Rise>
+    </div>
   );
 }
