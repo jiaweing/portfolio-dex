@@ -5,8 +5,17 @@ import { MAP, project } from "@/lib/passport-map";
    every stamped place, and a line out from home to each part of the trip.
    The lines only say "from home to here"; Wrapped does not record routes. */
 
-/** One line from home per cluster of pins, so 25 lines do not pile up */
-const LINES = ["Glasgow", "London", "Paris", "Milan", "Rome", "Manila"];
+/** One line from home per cluster of pins, so 30-odd lines do not pile up */
+const LINES = [
+  "Glasgow",
+  "London",
+  "Paris",
+  "Milan",
+  "Rome",
+  "Manila",
+  "Seoul",
+  "Bangkok",
+];
 
 const fix = (n: number) => Math.round(n * 100) / 100;
 

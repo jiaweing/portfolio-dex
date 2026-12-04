@@ -3,6 +3,7 @@ import {
   PASSPORT_FACTS,
   STAMP_PAGES,
   type Stamp,
+  YEARS,
 } from "@/lib/passport-data";
 import { RosetteSymbol } from "./crest";
 import { PassportMap } from "./passport-map";
@@ -36,7 +37,11 @@ function Ticket() {
       <div className="pp-ticket-main">
         <p className="pp-ticket-head">
           <span>Boarding pass</span>
-          <span>2025</span>
+          <span>
+            {YEARS.from === YEARS.to
+              ? YEARS.to
+              : `${YEARS.from}-${YEARS.to.slice(2)}`}
+          </span>
         </p>
         <div className="pp-ticket-route">
           <p>
@@ -75,7 +80,7 @@ function Ticket() {
 
 /** What the page is, pressed over the end of its title like an entry stamp */
 const TITLE_STAMP: Stamp = {
-  city: "2025",
+  city: YEARS.to,
   country: "Travel record",
   date: "ADMITTED",
   shape: "circle",
@@ -91,7 +96,9 @@ function Header({ as: Title }: { as: "h1" | "h2" }) {
   return (
     <header className="pp-top">
       <div className="pp-top-text">
-        <p className="sr-only">Travel record, 2025</p>
+        <p className="sr-only">
+          Travel record, {YEARS.from} to {YEARS.to}
+        </p>
         <div className="pp-title-row">
           <Title className="pp-title">Passport</Title>
           <span aria-hidden="true" className="pp-title-stamp pp-ink-magenta">

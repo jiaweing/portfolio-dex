@@ -1,6 +1,7 @@
 import { arches, ticks, waves } from "./parts";
 
-/* Manila, Batam and Johor Bahru, drawn in a box 100 wide and 64 tall */
+/* Manila, Batam, Johor Bahru, Tanjung Pinang, Bangkok, Khao Yai and Hat
+   Yai, drawn in a box 100 wide and 64 tall */
 
 /** A jeepney, Manila's painted road king */
 export const manila = (
@@ -61,5 +62,59 @@ export const johorBahru = (
     <path d="M78 40V26H86V40M78 26Q82 20 86 26M82 23V19" />
     <path className="t" d={arches(15, 21, 1, 36, 29)} />
     <path className="t" d={arches(79, 85, 1, 36, 29)} />
+  </>
+);
+
+/** The Sultan Riau Grand Mosque on Penyengat, across the water from
+    Tanjung Pinang: a row of small domes and a minaret at each end */
+export const tanjungPinang = (
+  <>
+    <path d="M2 62H98" />
+    <path d="M14 62V42H86V62M12 42H88" />
+    <path className="t" d={arches(18, 82, 7, 62, 50)} />
+    <path d="M42 42Q50 26 58 42M50 34V27" />
+    <path
+      className="t"
+      d="M18 42Q22 36 26 42M28 42Q32 36 36 42M64 42Q68 36 72 42M74 42Q78 36 82 42"
+    />
+    <path d="M4 62V24H10V62M4 24L7 16L10 24M90 62V24H96V62M90 24L93 16L96 24" />
+    <path className="t" d="M4 34H10M4 46H10M90 34H96M90 46H96" />
+  </>
+);
+
+/** Wat Arun: the tall central prang between two small ones, on its
+    terraces by the river */
+export const bangkok = (
+  <>
+    <path d="M2 62H98" />
+    <path d="M8 62V56H92M30 56V51H70V56M36 51V47H64V51" />
+    <path d="M41 47Q41 22 50 6Q59 22 59 47M50 6V1" />
+    <path className="t" d="M42 40H58M43 33H57M45 26H55M47 19H53" />
+    <path d="M13 56Q13 42 18 32Q23 42 23 56M18 32V28M77 56Q77 42 82 32Q87 42 87 56M82 32V28" />
+    <path className="t" d="M14 48H22M15 41H21M78 48H86M79 41H85" />
+  </>
+);
+
+/** Haew Suwat, the waterfall in Khao Yai, dropping between two cliffs */
+export const khaoYai = (
+  <>
+    <path d="M2 62V30Q10 24 18 26L34 22L31 54M98 62V28Q90 22 82 25L66 21L69 54M34 22H66" />
+    <path className="t" d={ticks(38, 62, 5, 23, 52)} />
+    <path className="t" d="M8 40L14 36M10 48L18 44M86 38L92 34M84 46L92 42" />
+    <path d="M6 27L10 17L14 27ZM86 24L90 14L94 24Z" />
+    <path d={waves(56, 20, 80, 6)} />
+    <path className="t" d={waves(61, 26, 74, 4)} />
+  </>
+);
+
+/** The cable car over the hills of Hat Yai Municipal Park */
+export const hatYai = (
+  <>
+    <path d="M2 62Q20 40 40 50Q60 34 80 44Q90 40 98 46" />
+    <path d="M2 14L98 34" />
+    <path className="t" d="M2 17L98 37" />
+    <path d="M48 23.6V30M40 30H56V44H40Z" />
+    <path className="t" d="M42 33H54V38H42ZM48 33V38" />
+    <path d="M82 45L84 31M88 45L86 31M83 31H87" />
   </>
 );
