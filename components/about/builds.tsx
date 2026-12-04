@@ -154,7 +154,7 @@ export function Now() {
             className="ab-bob size-28 rounded-[28%] md:size-40"
             height={320}
             sizes="160px"
-            src="/logos/ryu.png"
+            src="/logos/ryu-ghost.png"
             width={320}
           />
         </div>

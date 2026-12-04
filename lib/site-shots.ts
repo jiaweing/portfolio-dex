@@ -34,6 +34,10 @@ export interface SiteShotManifest {
 export const siteShotPath = (slug: string) =>
   `/content/projects/${slug}/site.webp`;
 
-/** The photo of a project's landing page, when one was taken */
-export const siteShotOf = (slug: string): string | undefined =>
-  (manifest as SiteShotManifest).shots[slug]?.src;
+/** The photo of a project's landing page, when one was taken. The day it
+    was taken rides along as ?v=, so a retaken photo gets a new address and
+    browsers holding the old one fetch it again */
+export const siteShotOf = (slug: string): string | undefined => {
+  const shot = (manifest as SiteShotManifest).shots[slug];
+  return shot ? `${shot.src}?v=${shot.capturedAt}` : undefined;
+};

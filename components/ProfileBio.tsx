@@ -142,7 +142,7 @@ export function ProfileBio() {
             },
             {
               url: "https://ryuhq.com",
-              src: "/logos/ryu.png",
+              src: "/logos/ryu-ghost.png",
               name: "Ryu",
             },
           ]}

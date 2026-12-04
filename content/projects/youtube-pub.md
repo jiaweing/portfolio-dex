@@ -7,7 +7,7 @@ techStack: ["rust","open source"]
 badges: []
 status: "Active"
 year: "2026"
-logo: "/content/projects/youtube-pub/logo.webp"
+logo: "/content/projects/youtube-pub/icon.webp"
 cover: "/content/projects/youtube-pub/cover.webp"
 screenshots: []
 lastEdited: "2026-12-04T00:00:00.000Z"
