@@ -1,0 +1,190 @@
+/* The About page in the Classic style: the site's own sans, quiet grey
+   tiles and plain black and white, like the rest of the site in Classic.
+   No marker hand, stickers, hard shadows, tilts, tape or stars. The printed
+   look stays for the Y2K style only. */
+
+html[data-style="classic"] .ab {
+  --ab-display: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
+  --ab-hand: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
+  --ab-shade: transparent;
+}
+
+/* ---- Type: bold sans in sentence case, small grey labels -------------- */
+
+html[data-style="classic"] .ab .ab-display,
+html[data-style="classic"] .ab .ab-name,
+html[data-style="classic"] .ab .ab-number,
+html[data-style="classic"] .ab .ab-mark,
+html[data-style="classic"] .ab .ab-north-tab {
+  font-weight: 700;
+  text-transform: none;
+  letter-spacing: -0.035em;
+}
+
+html[data-style="classic"] .ab .ab-name {
+  line-height: 0.92;
+}
+
+html[data-style="classic"] .ab .ab-hand {
+  font-size: 0.875rem;
+  font-weight: 500;
+  line-height: 1.4;
+  letter-spacing: 0;
+}
+
+/* ---- Fills: every ink becomes the site's grey tile -------------------- */
+
+html[data-style="classic"] .ab [data-ink="lime"],
+html[data-style="classic"] .ab [data-ink="pink"],
+html[data-style="classic"] .ab [data-ink="cyan"],
+html[data-style="classic"] .ab [data-ink="amber"] {
+  background-color: var(--muted);
+  color: var(--foreground);
+}
+
+/* ---- Printed bits made plain ------------------------------------------- */
+
+html[data-style="classic"] .ab .ab-sticker {
+  padding: 0.3rem 0.85rem;
+  border: 0;
+  font-weight: 600;
+  box-shadow: none;
+  rotate: 0deg;
+}
+
+html[data-style="classic"] .ab .ab-sticker[data-big] {
+  background-color: var(--foreground);
+  color: var(--background);
+}
+
+html[data-style="classic"] .ab .ab-cta,
+html[data-style="classic"] .ab .ab-cta[data-on] {
+  border: 0;
+  background: var(--foreground);
+  color: var(--background);
+  box-shadow: none;
+}
+
+html[data-style="classic"] .ab .ab-cta:hover,
+html[data-style="classic"] .ab .ab-cta:active {
+  transform: none;
+  box-shadow: none;
+  opacity: 0.85;
+}
+
+html[data-style="classic"] .ab .ab-print {
+  border: 0;
+  padding: 0;
+  overflow: hidden;
+  border-radius: 1.25rem;
+  background: var(--muted);
+  box-shadow: none;
+}
+
+html[data-style="classic"] .ab .ab-print[data-print="front"] {
+  rotate: 0deg;
+}
+
+html[data-style="classic"] .ab .ab-print[data-print="back"] {
+  rotate: 0deg;
+  outline: 6px solid var(--background);
+}
+
+html[data-style="classic"] .ab .ab-print-note,
+html[data-style="classic"] .ab .ab-tape,
+html[data-style="classic"] .ab .ab-star {
+  display: none;
+}
+
+html[data-style="classic"] .ab .ab-band,
+html[data-style="classic"] .ab .ab-band-pause {
+  rotate: 0deg;
+}
+
+html[data-style="classic"] .ab .ab-band-pause {
+  background: var(--background);
+  color: var(--foreground);
+}
+
+/* Photos and tiles sit straight */
+html[data-style="classic"] .ab img {
+  rotate: 0deg;
+}
+
+/* ---- How it started: a plain grey line with black dots ---------------- */
+
+html[data-style="classic"] .ab .ab-line::after {
+  background: var(--foreground);
+}
+
+html[data-style="classic"] .ab .ab-dot {
+  border: 0;
+  background: var(--foreground);
+  width: 0.75rem;
+  height: 0.75rem;
+  top: 0.75rem;
+}
+
+/* ---- Slabs and the closing card ---------------------------------------- */
+
+html[data-style="classic"] .ab .ab-slab::before {
+  display: none;
+}
+
+html[data-style="classic"] .ab .ab-foil {
+  border: 0;
+  background: var(--muted);
+  color: var(--foreground);
+  box-shadow: none;
+  animation: none;
+}
+
+/* The links on the closing card, which print in ink on paper in Y2K */
+html[data-style="classic"] .ab .ab-foil a[class*="ab-ink"] {
+  background: var(--foreground);
+  color: var(--background);
+}
+
+/* ---- Mission, vision, purpose ------------------------------------------ */
+
+html[data-style="classic"] .ab .ab-north-tab {
+  border: 0;
+}
+
+html[data-style="classic"] .ab .ab-north-tab[aria-selected="true"] {
+  background: var(--foreground);
+  color: var(--background);
+  box-shadow: none;
+  rotate: 0deg;
+}
+
+/* ---- The belief deck: flat cards, stacked straight -------------------- */
+
+html[data-style="classic"] .ab .ab-card {
+  border: 0;
+  box-shadow: none;
+}
+
+html[data-style="classic"] .ab .ab-card[data-place="0"] {
+  rotate: 0deg;
+  background-color: var(--muted);
+}
+
+html[data-style="classic"] .ab .ab-card[data-place="1"] {
+  rotate: 0deg;
+  background-color: color-mix(in oklch, var(--muted), var(--foreground) 8%);
+}
+
+html[data-style="classic"] .ab .ab-card[data-place="2"] {
+  rotate: 0deg;
+  background-color: color-mix(in oklch, var(--muted), var(--foreground) 16%);
+}
+
+/* Links underline in the text colour, not pink */
+html[data-style="classic"] .ab a[class*="decoration-"] {
+  text-decoration-color: color-mix(
+    in oklch,
+    var(--foreground) 35%,
+    transparent
+  );
+}

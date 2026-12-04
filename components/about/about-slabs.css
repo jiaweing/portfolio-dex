@@ -25,25 +25,13 @@
   position: relative;
 }
 
-/* The 2026 gradient, always wide and drifting, so only a few of its inks
-   show at once */
+/* The closing card: one flat spot ink, printed with a hard shadow. No
+   gradient, which read as stock AI art here. */
 .ab-foil {
   border: 3px solid var(--ab-ink);
-  background-image: var(--ab-glow), var(--ab-foil);
-  background-size:
-    100% 100%,
-    400% 100%;
+  background-color: var(--ab-pink);
   color: var(--ab-ink);
   box-shadow: 8px 8px 0 var(--ab-shade);
-  animation: ab-drift 90s linear infinite;
-}
-
-@keyframes ab-drift {
-  to {
-    background-position:
-      0 0,
-      133.333% 0;
-  }
 }
 
 .ab-bob {
@@ -179,7 +167,6 @@
 @media (prefers-reduced-motion: reduce) {
   .ab-star,
   .ab-band-run,
-  .ab-foil,
   .ab-bob,
   .ab-line::after {
     animation: none;

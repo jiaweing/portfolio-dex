@@ -1,7 +1,7 @@
 /* The About page (/about), in the 2026 print: paper and ink, the year's
-   spot inks, stickers with hard shadows and notes in a marker hand. The
-   page carries its own copy of the inks, so it reads the same in the
-   Classic style; text, tiles and page colour follow the site's tokens. */
+   spot inks, stickers with hard shadows and notes in a marker hand. That
+   is the Y2K style; about-classic.css turns it plain for Classic. Text,
+   tiles and page colour follow the site's tokens. */
 
 .ab {
   --ab-paper: oklch(0.955 0.032 88);
@@ -14,23 +14,6 @@
   --ab-cyan: oklch(0.878 0.138 202.9);
   --ab-green: oklch(0.896 0.184 152.9);
   --ab-lime: oklch(0.938 0.2 122.8);
-  --ab-foil: linear-gradient(
-    90deg in oklch,
-    var(--ab-amber) 0%,
-    var(--ab-pink) 14%,
-    var(--ab-magenta) 29%,
-    var(--ab-indigo) 43%,
-    var(--ab-cyan) 57%,
-    var(--ab-green) 71%,
-    var(--ab-lime) 86%,
-    var(--ab-amber) 100%
-  );
-  --ab-glow: radial-gradient(
-    120% 95% at 50% 12%,
-    rgba(255, 255, 255, 0.32) 0%,
-    rgba(255, 255, 255, 0.08) 40%,
-    rgba(255, 255, 255, 0) 58%
-  );
   --ab-dots: radial-gradient(
     color-mix(in oklch, var(--ab-ink) 16%, transparent) 1px,
     transparent 1.3px
