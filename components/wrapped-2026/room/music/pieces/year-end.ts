@@ -1,4 +1,5 @@
-/* The pieces for the end of the year: Christmas, Halloween and New Year. */
+/* The pieces for the end of the year: Halloween and New Year. Christmas
+   plays the carols, in ./christmas. */
 
 import {
   barClock,
@@ -9,8 +10,6 @@ import {
   figure,
   figureNotes,
   HARMONIC_MINOR,
-  LYDIAN,
-  MAJOR,
   melodyNotes,
   oddSection,
   pick,
@@ -18,101 +17,6 @@ import {
   sectionMelody,
   spread,
 } from "./theory";
-
-/* ---------- Christmas: celesta, sleigh-bell shimmer, a soft waltz ---------- */
-
-export const christmas: Composer = (k) => {
-  const r = k.rnd;
-  const bpm = 84;
-  const b = 60 / bpm;
-  k.setDelay(b * 1.5);
-  const cel = k.channel({ rev: 0.38, dly: 0.14, pan: 0.18 });
-  const lead = k.channel({ rev: 0.45, dly: 0.24, pan: -0.15 });
-  const pad = k.channel({ rev: 0.5, lowpass: 2200 });
-  const bass = k.channel({ lowpass: 700, rev: 0.1 });
-  const bells = k.channel({ highpass: 3500, rev: 0.4, gain: 0.8 });
-  const chime = k.channel({ rev: 0.6, dly: 0.2 });
-
-  const prog = [
-    chord(38, 54, 57, 61, 64), // Dmaj9
-    chord(35, 54, 57, 62, 64), // Bm7(11)
-    chord(31, 59, 61, 62, 66), // Gmaj7(#11)
-    chord(33, 52, 54, 59, 62), // A6sus
-    chord(40, 54, 55, 59, 62), // Em9
-    chord(42, 52, 57, 61, 64), // F#m7
-    chord(43, 54, 57, 59, 62), // Gmaj9
-    chord(45, 50, 52, 55, 57), // A7sus4
-  ];
-  const major = scale(2, MAJOR, 74, 93);
-  const lydian = scale(2, LYDIAN, 74, 93);
-  let melody = sectionMelody(r, 3, 2, 0.3, major.length);
-  let fig = figure(r, 6, 8, 0.15);
-
-  return {
-    bpm,
-    level: 1.15,
-    beats: 3,
-    bar(i, t) {
-      const c = cycle(prog, i);
-      const at = barClock(r, t, b);
-      if (i % 8 === 0) {
-        melody = sectionMelody(r, 3, 2, 0.3, major.length);
-        fig = figure(r, 6, 8, 0.15);
-        k.bell(chime, at(0), pick(r, [74, 81, 78]), {
-          ratio: 1.41,
-          index: 1.6,
-          decay: 4.5,
-          gain: 0.028,
-          bright: 0.3,
-        });
-      }
-
-      k.pad(pad, t, c.notes, 3 * b, {
-        gain: 0.011,
-        attack: 0.9,
-        release: 1.6,
-        cutoff: 1500,
-      });
-      k.bass(bass, at(0), c.bass, 0.8 * b, 0.6);
-      if (chance(r, 0.5)) {
-        k.bass(bass, at(2), c.bass + 7, 0.6 * b, 0.4);
-      }
-
-      const tones = spread(c, 12, 24);
-      for (const { p, m } of figureNotes(fig, tones)) {
-        k.bell(cel, at(p / 2), m, {
-          ratio: 4,
-          index: 1.1,
-          decay: 1.3,
-          gain: p === 0 ? 0.036 : 0.026,
-        });
-      }
-
-      for (let beat = 0; beat < 3; beat++) {
-        k.jingle(bells, at(beat), beat === 0 ? 0.32 : 0.16 + r() * 0.08);
-      }
-      if (i % 4 === 3) {
-        // A slow shake that swells and fades over the bar's end
-        for (let s = 0; s < 10; s++) {
-          const v = Math.sin((s / 9) * Math.PI) * 0.35 + 0.06;
-          k.jingle(bells, at(1 + s * 0.2), v, 0.04);
-        }
-      }
-
-      if (oddSection(i)) {
-        const sc = i % 8 === 0 || i % 8 === 2 ? lydian : major;
-        for (const n of melodyNotes(melody(i % 8), sc, c)) {
-          k.bell(lead, at(n.at), n.m, {
-            ratio: 4,
-            index: 0.9,
-            decay: 1.9,
-            gain: 0.05,
-          });
-        }
-      }
-    },
-  };
-};
 
 /* ---------- Halloween: a minor-key music box over low drones ---------- */
 
