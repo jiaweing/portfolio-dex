@@ -58,7 +58,8 @@ function AccentBars({ className }: { className?: string }) {
   );
 }
 
-async function fetchSiteStats(): Promise<SiteStats> {
+/** Also read by the Wrapped visitors block, which shares this query */
+export async function fetchSiteStats(): Promise<SiteStats> {
   const res = await fetch("/api/site-stats");
   if (!res.ok) {
     throw new Error(`Site stats answered ${res.status}`);
