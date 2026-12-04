@@ -9,6 +9,8 @@ import type { Project } from "@/lib/content";
 import { siteShotOf } from "@/lib/site-shots";
 
 const HOME_PROJECT_LIMIT = 32;
+// Ventures left off the home page; they stay on /projects and their own pages
+const HIDDEN_ON_HOME = new Set(["loot", "insanity", "novus"]);
 // Cards in the first rows load straight away, the rest as they scroll in
 const EAGER_CARDS = 6;
 
@@ -33,7 +35,9 @@ function splitByShot(projects: Project[]) {
 export function AppDeck({ projects }: ProjectListProps) {
   const ventures = projects.filter(isVenture);
   const { withShot, withoutShot } = splitByShot(
-    ventures.slice(0, HOME_PROJECT_LIMIT)
+    ventures
+      .filter((project) => !HIDDEN_ON_HOME.has(project.slug))
+      .slice(0, HOME_PROJECT_LIMIT)
   );
 
   // Below xl: the heading, the prints, then the icons, one under the other.
