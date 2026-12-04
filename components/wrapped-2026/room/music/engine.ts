@@ -1,5 +1,5 @@
 /* The room music engine, fetched only when the visitor turns music on. It
-   plays one generative piece per season, scheduling a little ahead of the
+   plays one piece per season on its own synth, scheduling a little ahead of the
    clock, crossfades when the season changes, rests while the tab is hidden,
    and dips for a moment when a live event asks it to (see duckMusic). */
 
@@ -56,7 +56,6 @@ export function createMusic(ctx: BaseAudioContext, opts: MusicOptions = {}) {
   const pump = (horizon: number) => {
     const now = ctx.currentTime;
     for (const v of voices) {
-      const len = (v.piece.beats * 60) / v.piece.bpm;
       if (live && v.next < now - 0.2) {
         // The timer fell behind (a busy or throttled tab): pick up from now
         // rather than piling up bars in the past
@@ -65,7 +64,9 @@ export function createMusic(ctx: BaseAudioContext, opts: MusicOptions = {}) {
       while (v.next < horizon && v.next < v.until) {
         v.piece.bar(v.bar, v.next);
         v.bar += 1;
-        v.next += len;
+        // Read after the bar is written: a piece may change its time from
+        // one bar to the next, as Christmas does from carol to carol
+        v.next += (v.piece.beats * 60) / v.piece.bpm;
       }
     }
   };

@@ -7,6 +7,8 @@ import type { Rnd } from "@/lib/random";
 import type { Kit } from "../kit";
 
 export interface Piece {
+  /** Beats a minute and beats in a bar, for the bar just written. A piece
+      may change them as it goes; the engine reads them after each bar. */
   bpm: number;
   beats: number;
   /** Fader level, so the seasons sit at about the same loudness */
