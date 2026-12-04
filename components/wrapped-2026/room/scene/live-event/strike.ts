@@ -1,6 +1,7 @@
 import { type Mesh, Vector3 } from "three";
 import { DEG, hash } from "@/lib/math";
 import { HOME_AZ } from "../builders/base";
+import { FIRE } from "../effects/embers";
 import { INK } from "../kit";
 import { easeBack } from "../motion";
 import {
@@ -18,7 +19,6 @@ import {
   buildFlame,
   buildFlare,
   buildRock,
-  FIRE,
   type Flame,
   SHIELD,
   trail,

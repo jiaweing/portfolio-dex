@@ -1,9 +1,18 @@
-import { type Color, Vector3 } from "three";
-import { DEG, easeOutCubic, hash, TAU } from "@/lib/math";
+import { Vector3 } from "three";
+import { DEG, hash } from "@/lib/math";
 import { HOME_AZ } from "../builders/base";
+import { dotLight } from "../effects/dots";
+import {
+  drawBang,
+  drawClimb,
+  type Kind,
+  RISE,
+  SHELL_INKS as PAIRS,
+  type Shell,
+} from "../effects/shells";
 import { foilAt, INK, oklch } from "../kit";
-import { arc, easeBack } from "../motion";
-import { anyWay, drawJet, type Jet } from "./fx";
+import { arc } from "../motion";
+import { drawJet, type Jet } from "./fx";
 import type { Cue, LiveKit, LiveShow } from "./kit";
 import { dotsOf } from "./newyear-dots";
 import { knock, ramp } from "./timing";
@@ -33,16 +42,6 @@ const SKY = {
   mid: oklch(0.17, 0.09, 284),
   low: oklch(0.27, 0.12, 300),
 };
-/** Two inks a shell: the ball, and the smaller one inside it */
-const PAIRS: Color[][] = [
-  [INK.amber, INK.paper3],
-  [INK.pink, INK.magenta],
-  [INK.cyan, INK.paper3],
-  [INK.lime, INK.green],
-  [INK.magenta, INK.indigo],
-  [INK.paper3, INK.amber],
-  [INK.indigo, INK.cyan],
-];
 /** The year's gradient, a step at a time */
 const FOIL = Array.from({ length: 24 }, (_, i) => foilAt(i / 24));
 
@@ -57,9 +56,6 @@ for (let t = FINALE + 0.2; t < LAST - 0.5; t += 0.21) {
   TIMES.push(t);
 }
 TIMES.push(LAST);
-/** Seconds a shell climbs before it bursts */
-const RISE = 0.9;
-
 const COUNT: Cue[] = [
   ...Array.from({ length: 10 }, (_, i) => ({
     at: i - 10,
@@ -78,26 +74,6 @@ const CUES: Cue[] = [
   { at: FINALE, say: "One more time" },
   { at: LAST - RISE, sfx: "whistle" as const },
 ].sort((a, b) => a.at - b.at);
-
-type Kind = "ball" | "ring" | "willow";
-
-interface Shell {
-  at: number;
-  from: Vector3;
-  top: Vector3;
-  reach: number;
-  n: number;
-  size: number;
-  inks: Color[];
-  kind: Kind;
-  /** Seconds it hangs in the air, and how far it has fallen by the end */
-  life: number;
-  drop: number;
-  /** A willow drags a tail of this many behind every scrap */
-  tails: number;
-  seed: number;
-  big: boolean;
-}
 
 /** The sky as the home view sees it, measured once for this screen */
 interface Sky {
@@ -173,7 +149,6 @@ export function createNewYear(k: LiveKit): LiveShow {
   let year = dotsOf(new Date().getFullYear() + 1);
   let made = false;
   const spot = new Vector3();
-  const way = new Vector3();
   const sign = new Vector3();
   const floor = new Vector3();
 
@@ -217,65 +192,6 @@ export function createNewYear(k: LiveKit): LiveShow {
     }));
   };
 
-  /** A shell on its way up: a bright head and a short tail */
-  const climb = (T: number, sh: Shell) => {
-    const q = (T - (sh.at - RISE)) / RISE;
-    if (q <= 0 || q >= 1) {
-      return;
-    }
-    for (let j = 0; j < 5; j++) {
-      const at = easeOutCubic(Math.max(0, q - j * 0.035));
-      spot.copy(sh.from).lerp(sh.top, at);
-      spot.x += Math.sin(at * 9 + sh.seed) * 0.06;
-      sparks.put(spot, 0.13 * (1 - j / 5), j === 0 ? INK.paper3 : INK.amber);
-    }
-  };
-
-  /** Which way one scrap of a shell goes */
-  const scatter = (sh: Shell, i: number, key: number) => {
-    if (sh.kind !== "ring") {
-      return anyWay(way, key);
-    }
-    // A hoop, tipped back a little, as the camera sees it
-    const a = (i / sh.n) * TAU;
-    return way
-      .copy(k.right)
-      .multiplyScalar(Math.cos(a))
-      .addScaledVector(k.up, Math.sin(a) * 0.62)
-      .addScaledVector(k.dir, Math.sin(a) * 0.5);
-  };
-
-  /** One scrap of a shell that has gone off, `p` of the way through its
-      life: out fast, then hanging, falling and winking out. Every third one
-      of a ball belongs to the smaller ball inside it, in the second ink. */
-  const scrap = (T: number, sh: Shell, i: number, p: number) => {
-    const key = sh.seed + i * 1.618;
-    const inner = sh.kind === "ball" && i % 3 === 0 ? 1 : 0;
-    scatter(sh, i, key);
-    const out = 1 - (1 - p) ** 3.2;
-    const far = sh.reach * (1 - 0.48 * inner) * (0.9 + 0.1 * hash(key + 5));
-    const dark = p > 0.55 && hash(Math.floor(T * 16) + key) < 0.4;
-    // Full size for most of its life, and gone quickly at the end
-    const size =
-      sh.size * (1 - p ** 2.4) * (dark ? 0.3 : 1) * (0.7 + 0.6 * hash(key + 9));
-    for (let tail = 0; tail < sh.tails; tail++) {
-      spot.copy(sh.top).addScaledVector(way, far * out * (1 - tail * 0.13));
-      spot.y -= sh.drop * p * p * (1 - tail * 0.2);
-      sparks.put(spot, size * (1 - tail * 0.3), sh.inks[inner]);
-    }
-  };
-
-  /** And going off */
-  const burst = (T: number, sh: Shell) => {
-    const p = (T - sh.at) / sh.life;
-    if (p <= 0 || p >= 1) {
-      return;
-    }
-    for (let i = 0; i < sh.n; i++) {
-      scrap(T, sh, i, p);
-    }
-  };
-
   /** The year, in lights: every dot flies out from one spot to its place,
       hangs there twinkling, and falls */
   const lights = (T: number) => {
@@ -286,16 +202,17 @@ export function createNewYear(k: LiveKit): LiveShow {
     const d = Math.min(DOT, (0.84 * wide) / year.wide);
     sign.copy(s.view.target).addScaledVector(k.up, s.view.size * SIGN_UP);
     year.dots.forEach((dot, i) => {
-      const e = easeBack(ramp(T, i * 0.006, 0.6 + i * 0.006));
-      const fall = ramp(T, YEAR_OFF + 0.8 * hash(i + 3), YEAR_OFF + 1.6);
+      const lit = dotLight(dot, i, T, YEAR_OFF, d);
       spot
         .copy(sign)
-        .addScaledVector(k.right, dot.x * d * e)
-        .addScaledVector(k.up, dot.y * d * e);
-      spot.y -= 3.5 * fall * fall;
-      const size = d * 0.44 * (1 + 0.22 * Math.sin(T * 5 + i)) * (1 - fall);
-      const ink = FOIL[Math.floor(dot.x * 0.9 + T * 3 + 240) % FOIL.length];
-      sparks.put(spot, size * Math.min(1, e + 0.3), ink);
+        .addScaledVector(k.right, dot.x * d * lit.out)
+        .addScaledVector(k.up, dot.y * d * lit.out);
+      spot.y -= 3.5 * lit.fall * lit.fall;
+      sparks.put(
+        spot,
+        lit.size * Math.min(1, lit.out + 0.3),
+        FOIL[lit.step % FOIL.length]
+      );
     });
   };
 
@@ -357,8 +274,8 @@ export function createNewYear(k: LiveKit): LiveShow {
     ensure();
     k.basis(s.view.az, s.view.el / DEG);
     for (const sh of shells) {
-      climb(T, sh);
-      burst(T, sh);
+      drawClimb(sparks, T, sh);
+      drawBang(sparks, T, sh, k);
       if (sh.big) {
         rings.draw(
           T,

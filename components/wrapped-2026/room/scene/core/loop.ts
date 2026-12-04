@@ -1,6 +1,8 @@
-import { Matrix4, Object3D, Quaternion, Vector3 } from "three";
-import { clamp, easeOutCubic } from "@/lib/math";
+import { Matrix4, Vector3 } from "three";
+import { clamp } from "@/lib/math";
 import { type Actor, ROOM } from "../builders/base";
+import { placeBit } from "../effects/confetti";
+import { placeSpark } from "../effects/sparks";
 import { moveAlong } from "../holding";
 import { FOIL_SPEED } from "../kit";
 import { easeBack } from "../motion";
@@ -70,10 +72,6 @@ export function createLoop(
   let snowAt = 0;
   const projected = new Vector3();
   const matrix = new Matrix4();
-  const quat = new Quaternion();
-  const scl = new Vector3(1, 1, 1);
-  const pos = new Vector3();
-  const tilt = new Object3D();
 
   const moveActor = (actor: Actor, ease: Ease) => {
     const want = actor.id === st.hovered || actor.id === st.selected ? 1 : 0;
@@ -96,12 +94,7 @@ export function createLoop(
       st.partyAt = -1;
     }
     bits.forEach((b, i) => {
-      const y = b.y - t * b.fall;
-      tilt.rotation.set(t * b.spin, t * b.spin * 0.7 + i, b.sway);
-      quat.copy(tilt.quaternion);
-      pos.set(b.x + Math.sin(t * 1.3 + b.sway) * 0.18, y, b.z);
-      scl.setScalar(y < 0.02 ? 0.001 : 1);
-      confetti.setMatrixAt(i, matrix.compose(pos, quat, scl));
+      confetti.setMatrixAt(i, placeBit(b, i, t, matrix));
     });
     confetti.instanceMatrix.needsUpdate = true;
   };
@@ -133,17 +126,10 @@ export function createLoop(
     if (p >= 1) {
       st.sparkAt = -1;
     }
-    const reach = 0.2 * easeOutCubic(p);
     sparkWays.forEach((way, i) => {
-      pos.copy(sparkFrom).addScaledVector(way, reach);
-      pos.y -= 0.12 * p * p;
-      tilt.rotation.set(st.time * 6 + i, st.time * 4, 0);
-      quat.copy(tilt.quaternion);
-      scl.setScalar(Math.max(0.0005, 0.014 * (1 - p)));
-      sparks.setMatrixAt(i, matrix.compose(pos, quat, scl));
+      sparks.setMatrixAt(i, placeSpark(sparkFrom, way, i, p, st.time, matrix));
     });
     sparks.instanceMatrix.needsUpdate = true;
-    scl.setScalar(1);
   };
 
   const moveFigures = () => {

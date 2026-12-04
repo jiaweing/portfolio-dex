@@ -1,4 +1,5 @@
 import { InstancedMesh, type Mesh, OctahedronGeometry, Vector3 } from "three";
+import { sparkWays as makeSparkWays } from "../effects/sparks";
 import { buildFigures } from "../figures";
 import { foilSlice } from "../kit";
 import type { Core } from "./context";
@@ -62,14 +63,7 @@ export function createFigures(
   sparks.frustumCulled = false;
   scene.add(sparks);
   const sparkFrom = new Vector3();
-  const sparkWays = Array.from({ length: SPARKS }, (_, i) => {
-    const a = (i / SPARKS) * Math.PI * 2;
-    return new Vector3(
-      Math.cos(a),
-      0.5 + (i % 3) * 0.35,
-      Math.sin(a)
-    ).normalize();
-  });
+  const sparkWays = makeSparkWays(SPARKS);
 
   return { figs, popping, showFigures, solids, sparks, sparkFrom, sparkWays };
 }

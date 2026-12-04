@@ -2,6 +2,7 @@
 
 import { type InstancedMesh, Matrix4 } from "three";
 import { hash } from "@/lib/math";
+import { flakeAt } from "../effects/snow";
 import { type Estate, HOME_A_SOFT, HOME_K, K_LOW } from "./common";
 import type { Pieces } from "./pieces";
 
@@ -31,6 +32,7 @@ export function makeSnow(
     };
   });
   const m = new Matrix4();
+  const at = { x: 0, y: 0 };
   return (time: number, balls: InstancedMesh) => {
     if (count === 0) {
       return;
@@ -38,8 +40,7 @@ export function makeSnow(
     flakes.forEach((f, i) => {
       const top = head + 0.1 - HOME_K * f.d * 0.4;
       const drop = win.h + o.below + K_LOW * f.d;
-      const y = top - ((f.y + time * f.fall) % 1) * drop;
-      const x = f.x + Math.sin(time * 0.8 + f.sway) * 0.035;
+      const { x, y } = flakeAt(f, time, top, drop, at);
       m.makeScale(f.size, f.size, f.size).setPosition(
         x + shift[0],
         y + shift[1],

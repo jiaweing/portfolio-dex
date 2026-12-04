@@ -13,9 +13,9 @@ import { MALM, MALM_Z } from "./builders/cabinets";
 import { turned } from "./builders/util";
 import { figure } from "./figures/body";
 import { type Figure, HIDES } from "./figures/hides";
-import { GOLD, GOLD_DEEP, GOLD_LOOK, LOOK } from "./figures/look";
+import { GOLD_LOOK, LOOK } from "./figures/look";
 import { beacon, repaint, vinyl } from "./figures/paint";
-import { lathe } from "./figures/parts";
+import { goldPlinth, PLINTH_TOP } from "./figures/plinth";
 import { slouch, visitSeed } from "./figures/pose";
 import { type Mats, weld } from "./kit";
 
@@ -112,31 +112,7 @@ export function buildFigures(
     [0.37, MALM.h, MALM_Z - 0.28],
     0.9 + (rand() * 2 - 1) * 0.45
   );
-  lathe(
-    gold,
-    GOLD_DEEP,
-    [
-      [0, 0],
-      [0.054, 0],
-      [0.056, 0.003],
-      [0.052, 0.02],
-      [0.049, 0.022],
-      [0, 0.022],
-    ],
-    [0, 0, 0]
-  );
-  lathe(
-    gold,
-    GOLD,
-    [
-      [0, 0.021],
-      [0.049, 0.021],
-      [0.05, 0.025],
-      [0.047, 0.028],
-      [0, 0.028],
-    ],
-    [0, 0, 0]
-  );
+  goldPlinth(gold);
   // The prize keeps standing and waving on its plinth, but in its own slouch
   const statue = figure(
     gold,
@@ -145,7 +121,7 @@ export function buildFigures(
     "wave",
     slouch({ pose: "stand" }, rand, 0)
   );
-  statue.position.y = 0.028;
+  statue.position.y = PLINTH_TOP;
   statue.scale.setScalar(1.35);
   weld(gold, mats);
   repaint(gold, mats, vinyl(true));

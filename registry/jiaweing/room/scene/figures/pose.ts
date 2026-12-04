@@ -3,6 +3,7 @@
 import type { Rnd } from "../../lib/random";
 import { queryParam } from "../../standalone/query";
 import type { Way } from "./hides";
+import type { Slouch } from "./look";
 
 /** The seed for this visit, a whole number from 1: ?figures=<n> pins it, so
     the same poses show every time, otherwise it is new each load */
@@ -15,17 +16,6 @@ export function visitSeed() {
     }
   }
   return Math.floor(Math.random() * 1e9) + 1;
-}
-
-/** A figure's slouch: a whole-body lean from the feet, the upper body
-    settling a little from the hips, and the head tipped to one side */
-export interface Slouch {
-  yaw: number;
-  roll: number;
-  pitch: number;
-  lift: number;
-  body: [number, number];
-  nod: [number, number];
 }
 
 export function slouch(way: Way, rand: Rnd, swing: number): Slouch {

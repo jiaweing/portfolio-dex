@@ -1,5 +1,6 @@
 import { Color, type Mesh, Vector3 } from "three";
 import { clamp, easeInOutCubic, hash, smoothstep, TAU } from "@/lib/math";
+import { FIRE } from "../effects/embers";
 import { INK } from "../kit";
 import { type Burst, drawBurst, drawJet, type Jet, type Shock } from "./fx";
 import type { LiveKit, LiveShow } from "./kit";
@@ -26,7 +27,7 @@ import {
   WARP,
   WHITE,
 } from "./launch-plan";
-import { buildFlame, buildRock, FIRE, type Flame, STONE } from "./models";
+import { buildFlame, buildRock, type Flame, STONE } from "./models";
 import { bump, knock, ramp, track } from "./timing";
 
 /* Liftoff. The room is a rocket: it lights its engines, climbs out of the

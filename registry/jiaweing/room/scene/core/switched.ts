@@ -10,7 +10,7 @@ import { lerp } from "../../lib/math";
 import type { SkyPhase } from "../../season";
 import { oklch } from "../kit";
 import { approach } from "../motion";
-import { litOf, type Power } from "../power";
+import { fadeLights, litOf, type Power } from "../power";
 import type { WindowLight } from "./window-light";
 
 /** The sky light and the sun, in colour and strength */
@@ -45,8 +45,7 @@ interface Dark {
 
 /** How much of the outside shut curtains still let in, through the gap */
 const SLIVER = 0.22;
-/** How fast the lamps go out or come on, and the curtains' own pace */
-const FLICK = 9;
+/** How fast the curtains are drawn */
 const DRAW = 3.4;
 
 /* The room's lights, laid over the light the theme sets (light.ts). All
@@ -132,16 +131,9 @@ export function switchedLight(
     // With motion turned off the room passes no time, and this just jumps
     const dt = at < 0 ? 0 : Math.max(0, time - at);
     at = time;
-    let lit = 0;
-    let shares = 0;
-    for (const f of power.fixtures.values()) {
-      f.lit = approach(f.lit, f.on ? 1 : 0, dt, FLICK);
-      lit += f.share * f.lit;
-      shares += f.share;
-    }
-    awake = approach(awake, power.on ? 1 : 0, dt, FLICK);
-    // No lights of its own yet: the room follows lights out alone
-    lit = shares > 0 ? lit / shares : awake;
+    const faded = fadeLights(power, awake, dt);
+    const { lit } = faded;
+    awake = faded.awake;
     open = approach(open, power.open ? 1 : SLIVER, dt, DRAW);
     const out = dark[sky];
     power.lit = lit;

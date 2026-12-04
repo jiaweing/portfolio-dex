@@ -5,6 +5,17 @@ import { oklch } from "../kit";
 export type Stance = "stand" | "sit" | "perch";
 export type Prop = "none" | "cup" | "laptop" | "wave" | "light" | "pad";
 
+/** A figure's slouch: a whole-body lean from the feet, the upper body
+    settling a little from the hips, and the head tipped to one side */
+export interface Slouch {
+  yaw: number;
+  roll: number;
+  pitch: number;
+  lift: number;
+  body: [number, number];
+  nod: [number, number];
+}
+
 export interface Look {
   skin: Color;
   skinShade: Color;

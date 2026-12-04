@@ -1,3 +1,5 @@
+import { approach } from "./motion";
+
 /* The room's own lights. Each light is a fixture of its own that a press
    turns on or off: the ceiling strip, the light stick, the two neons, and in
    December the fairy lights and the tree. The switch by the door (or the
@@ -89,6 +91,26 @@ export function toggle(power: Power, id: string) {
   }
   f.on = !f.on;
   settle(power);
+}
+
+/** How fast the lamps go out or come on */
+const FLICK = 9;
+
+/** Moves every light on toward where its press has it heading, `dt`
+    seconds on. `awake` is how far out of lights out the room was. Gives
+    back how much the lights light the room now, as the shares of the ones
+    that are on, and how far out of lights out it is. */
+export function fadeLights(power: Power, awake: number, dt: number) {
+  let lit = 0;
+  let shares = 0;
+  for (const f of power.fixtures.values()) {
+    f.lit = approach(f.lit, f.on ? 1 : 0, dt, FLICK);
+    lit += f.share * f.lit;
+    shares += f.share;
+  }
+  const up = approach(awake, power.on ? 1 : 0, dt, FLICK);
+  // No lights of its own yet: the room follows lights out alone
+  return { lit: shares > 0 ? lit / shares : up, awake: up };
 }
 
 /** Whether a light is heading on */

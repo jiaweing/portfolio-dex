@@ -19,6 +19,7 @@ import {
   Vector3,
 } from "three";
 import { hash, TAU } from "@/lib/math";
+import { FIRE } from "../effects/embers";
 import { INK, type Mats, oklch } from "../kit";
 import { folded, type Paper } from "./paper";
 
@@ -36,11 +37,6 @@ export const STONE = {
   mid: oklch(0.64, 0.035, 70),
   light: oklch(0.78, 0.035, 80),
   hot: oklch(0.86, 0.06, 85),
-};
-export const FIRE = {
-  outer: oklch(0.7, 0.21, 42),
-  mid: oklch(0.86, 0.17, 84),
-  core: oklch(0.985, 0.03, 95),
 };
 export const SHIELD = oklch(0.86, 0.13, 205);
 /** The dark of the rift and of deep space: ink with a little violet in it */
