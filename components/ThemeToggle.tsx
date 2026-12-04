@@ -13,6 +13,7 @@ import { createBurst, findEgg } from "@/lib/easter-eggs";
 import { CommandPalette } from "./search/command-palette";
 import { cue, sinceCue } from "./site-sounds/cue";
 import { SoundToggle } from "./site-sounds/sound-toggle";
+import { SiteStatsChip } from "./site-stats-chip";
 import { StyleToggle } from "./style-toggle";
 import { Button } from "./ui/button";
 
@@ -107,6 +108,7 @@ export function ThemeToggle() {
         className="fixed top-[calc(1.5rem+var(--site-bar,0px))] right-6 z-50 flex items-center gap-1"
         data-site-chrome="controls"
       >
+        <SiteStatsChip />
         <EggTracker />
         <button
           aria-label="Search (⌘K)"

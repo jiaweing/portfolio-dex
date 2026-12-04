@@ -132,6 +132,85 @@ body.u26-chrome [data-site-chrome="eggs-badge"] {
   border-radius: 999px;
 }
 
+/* The visitor counter beside it: the same printed button, cream so the egg
+   sticker stays the loud one, with the count in the display face */
+body.u26-chrome [data-site-chrome="stats"] {
+  width: 40px;
+  min-width: 40px;
+  height: 40px;
+  padding: 0;
+  gap: 7px;
+  color: var(--u26c-ink);
+  font-family: var(--u26c-display);
+  font-size: 13px;
+  letter-spacing: -0.01em;
+  background: var(--u26c-paper-3);
+  border: 2.5px solid var(--u26c-ink);
+  border-radius: 12px;
+  box-shadow: 3px 3px 0 var(--u26c-shade);
+  transition:
+    translate 140ms ease,
+    box-shadow 140ms ease,
+    background-color 140ms ease;
+}
+
+.dark body.u26-chrome [data-site-chrome="stats"] {
+  box-shadow: 3px 3px 0 var(--u26c-paper);
+}
+
+body.u26-chrome [data-site-chrome="stats"]:hover {
+  color: var(--u26c-ink);
+  background: var(--u26c-cyan);
+  translate: -1px -1px;
+  box-shadow: 4px 4px 0 var(--u26c-shade);
+}
+
+.dark body.u26-chrome [data-site-chrome="stats"]:hover {
+  box-shadow: 4px 4px 0 var(--u26c-paper);
+}
+
+body.u26-chrome [data-site-chrome="stats"]:active {
+  translate: 2px 2px;
+  box-shadow: 1px 1px 0 var(--u26c-shade);
+}
+
+body.u26-chrome [data-site-chrome="stats"]:focus-visible {
+  outline: 3px solid var(--u26c-cyan);
+  outline-offset: 3px;
+}
+
+body.u26-chrome [data-site-chrome="stats"][aria-expanded="true"],
+body.u26-chrome [data-site-chrome="stats"][data-popup-open] {
+  background: var(--u26c-cyan);
+}
+
+body.u26-chrome [data-site-chrome="stats-bars"] {
+  width: 18px;
+  height: 18px;
+}
+
+@media (min-width: 640px) {
+  body.u26-chrome [data-site-chrome="stats"] {
+    width: auto;
+    padding: 0 12px 0 10px;
+  }
+}
+
+body.u26-chrome [data-site-chrome="stats-badge"] {
+  top: -8px;
+  right: -8px;
+  min-width: 20px;
+  padding: 2px 5px;
+  color: var(--u26c-ink);
+  font-family: var(--u26c-display);
+  font-size: 11px;
+  line-height: 1;
+  text-align: center;
+  background: var(--u26c-cyan);
+  border: 2px solid var(--u26c-ink);
+  border-radius: 999px;
+}
+
 /* ---------- The avatar, now the way home ---------- */
 
 body.u26-chrome [data-site-chrome="avatar"] a {
