@@ -199,7 +199,7 @@
   grid-template-columns: minmax(0, 1fr) minmax(0, 360px);
   gap: 28px 48px;
   align-items: center;
-  margin-top: 40px;
+  margin: 40px 0 56px;
 }
 
 .u26-bill-big {
@@ -221,14 +221,14 @@
 }
 
 .u26-receipt {
-  padding: 26px 24px 38px;
+  padding: 26px 24px 42px;
   color: var(--ink);
   background: var(--paper-3);
   border-radius: 4px 4px 0 0;
   /* A row of teeth along the bottom, where it was torn off the roll */
   mask:
     conic-gradient(from -45deg at bottom, #0000, #000 1deg 89deg, #0000 90deg)
-    50% / 18px 100%;
+    50% / 24px 100%;
 }
 
 .u26-receipt-title {
