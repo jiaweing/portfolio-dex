@@ -18,11 +18,19 @@
   flex-direction: column;
   align-items: center;
   gap: 1.25rem;
-  padding: 0.5rem 0 2rem;
+  /* Room above and below for the book's shadow, which this clips */
+  padding: 2rem 0 2.5rem;
   overflow: hidden;
   /* Opening scrolls it to the top, clear of the fixed header buttons */
   scroll-margin-top: 5.5rem;
   isolation: isolate;
+}
+
+/* A tight shadow, so the cream pages lift off the cream page without a
+   wide grey haze around them */
+.pp-stage-book {
+  filter: drop-shadow(0 1px 2px rgb(60 40 10 / 0.16))
+    drop-shadow(0 12px 16px rgb(60 40 10 / 0.14));
 }
 
 /* On the bearer spread the book turns a quarter to the right, spine along
