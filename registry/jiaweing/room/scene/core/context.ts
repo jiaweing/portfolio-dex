@@ -16,6 +16,7 @@ import type { LiveName } from "../../standalone/live";
 import type { Live } from "../../standalone/live-event";
 import type { Room } from "../build";
 import type { Actor } from "../builders/base";
+import type { Bit } from "../effects/confetti";
 import type { buildFigures } from "../figures";
 import type { Figure } from "../figures/hides";
 import type { Mats } from "../kit";
@@ -31,16 +32,6 @@ export interface View {
   el: number;
   size: number;
   target: Vector3;
-}
-
-/** One scrap of confetti */
-export interface Bit {
-  x: number;
-  z: number;
-  y: number;
-  fall: number;
-  spin: number;
-  sway: number;
 }
 
 /** Everything createRoom made, shared by the parts in core/. Each part is

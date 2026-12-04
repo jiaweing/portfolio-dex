@@ -170,7 +170,7 @@ function present(
 }
 
 /** A red hat with a white brim, a floppy tip and a bobble */
-function hat(parent: Object3D, at: V3, r: number, rot: V3) {
+export function hat(parent: Object3D, at: V3, r: number, rot: V3) {
   const g = group(parent, at);
   g.rotation.set(...rot);
   cyl(g, X.snow, [r * 1.14, r * 1.14, r * 0.4], [0, 0, 0]);
@@ -182,7 +182,7 @@ function hat(parent: Object3D, at: V3, r: number, rot: V3) {
 }
 
 /* A small tree on top of the two ALEX units, and what is under it */
-function buildTree(k: Kit) {
+export function buildTree(k: Kit) {
   const { root, add, foil, idles } = k;
 
   const tree = group(root, ALEX_TOP, true);
@@ -255,7 +255,7 @@ function buildTree(k: Kit) {
 }
 
 /* Fairy lights: over the window, and along the high shelf */
-function buildLights(k: Kit) {
+export function buildLights(k: Kit) {
   const n = k.walls.n.node;
   // id, from, to, loops, sag, lamps a loop
   const runs: [string, V3, V3, number, number, number][] = [
@@ -296,7 +296,7 @@ const WREATH_X = 0.38;
 
 /* The wreath, on the door wall over the guestbook screen: the doorway
    itself stays clear to see through */
-function buildWreath(k: Kit) {
+export function buildWreath(k: Kit) {
   const wreath = group(k.walls.s.node, [WREATH_X, 2.04, ROOM.d - 0.03]);
   wreath.scale.setScalar(0.62);
   shape(wreath, new TorusGeometry(0.17, 0.056, 10, 28), X.pine, [0, 0, 0]);
@@ -318,9 +318,9 @@ function buildWreath(k: Kit) {
   }
 }
 
-/* Two red hats, and the snowman on the second desk */
-function buildHatsAndSnowman(k: Kit) {
-  const { root, refs } = k;
+/* Two red hats */
+function buildHats(k: Kit) {
+  const { refs } = k;
 
   // Each hat is worn, not rested on top: the brim comes down round whatever
   // is under it, so no gap shows from any side.
@@ -339,8 +339,11 @@ function buildHatsAndSnowman(k: Kit) {
     // Hung on the top left corner of the screen, which pokes up inside it
     hat(refs.monitor, [-0.303, 0.335, 0], 0.085, [0, 0, 0.45]);
   }
+}
 
-  const man = group(root, [2.69, 0.77, 0.58]);
+/* The snowman on the second desk */
+export function buildSnowman(k: Kit) {
+  const man = group(k.root, [2.69, 0.77, 0.58]);
   ball(man, X.snow, 0.062, [0, 0.055, 0]);
   ball(man, X.snow, 0.044, [0, 0.145, 0]);
   cyl(man, X.carrot, [0, 0.011, 0.045], [0, 0, 0], {
@@ -364,5 +367,6 @@ export function decorate(k: Kit) {
   buildTree(k);
   buildLights(k);
   buildWreath(k);
-  buildHatsAndSnowman(k);
+  buildHats(k);
+  buildSnowman(k);
 }

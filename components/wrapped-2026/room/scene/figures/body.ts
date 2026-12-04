@@ -1,11 +1,10 @@
 import { type Object3D, TorusGeometry } from "three";
-import { C } from "../builders/base";
+import { C } from "../builders/colors";
 import { group } from "../builders/util";
 import { box, INK, oklch, shape, type V3 } from "../kit";
 import { head } from "./head";
-import type { Look, Prop, Stance } from "./look";
+import type { Look, Prop, Slouch, Stance } from "./look";
 import { lathe, orb, pill, ring, tube } from "./parts";
-import type { Slouch } from "./pose";
 
 /* ---------- The body ---------- */
 

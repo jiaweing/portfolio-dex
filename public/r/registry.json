@@ -352,23 +352,53 @@
       "categories": ["travel", "decoration"]
     },
     {
-      "name": "room",
-      "type": "registry:block",
-      "title": "3D Room",
-      "description": "A cosy 3D bedroom studio in three.js: drag to look around, day and night from the visitor's clock, a light switch, curtains, two desks, a bed, plushies and little figures to find.",
+      "name": "room-kit",
+      "type": "registry:lib",
+      "title": "Room Kit",
+      "description": "The 3D room's building kit for three.js: soft boxes, cylinders and balls in one flat ink each, the seven inks, toon paints, and a small stage that shows one model on a see-through turntable.",
       "author": "jiaweing <https://jiaweing.com>",
       "dependencies": ["three"],
       "devDependencies": ["@types/three"],
       "files": [
         {
-          "path": "registry/jiaweing/room/room.tsx",
+          "path": "registry/jiaweing/room/model-stage.tsx",
           "type": "registry:component",
-          "target": "components/room/room.tsx"
+          "target": "components/room/model-stage.tsx"
         },
         {
-          "path": "registry/jiaweing/room/figure-ids.ts",
+          "path": "registry/jiaweing/room/stage/use-effect-layer.ts",
           "type": "registry:component",
-          "target": "components/room/figure-ids.ts"
+          "target": "components/room/stage/use-effect-layer.ts"
+        },
+        {
+          "path": "registry/jiaweing/room/stage/inks.ts",
+          "type": "registry:component",
+          "target": "components/room/stage/inks.ts"
+        },
+        {
+          "path": "registry/jiaweing/room/scene/kit.ts",
+          "type": "registry:component",
+          "target": "components/room/scene/kit.ts"
+        },
+        {
+          "path": "registry/jiaweing/room/scene/motion.ts",
+          "type": "registry:component",
+          "target": "components/room/scene/motion.ts"
+        },
+        {
+          "path": "registry/jiaweing/room/scene/live-event/fx.ts",
+          "type": "registry:component",
+          "target": "components/room/scene/live-event/fx.ts"
+        },
+        {
+          "path": "registry/jiaweing/room/scene/builders/colors.ts",
+          "type": "registry:component",
+          "target": "components/room/scene/builders/colors.ts"
+        },
+        {
+          "path": "registry/jiaweing/room/scene/builders/util.ts",
+          "type": "registry:component",
+          "target": "components/room/scene/builders/util.ts"
         },
         {
           "path": "registry/jiaweing/room/lib/math.ts",
@@ -381,9 +411,134 @@
           "target": "components/room/lib/random.ts"
         },
         {
-          "path": "registry/jiaweing/room/scene/build.ts",
+          "path": "registry/jiaweing/room/scene/palette.ts",
           "type": "registry:component",
-          "target": "components/room/scene/build.ts"
+          "target": "components/room/scene/palette.ts"
+        },
+        {
+          "path": "registry/jiaweing/room/scene/soft.ts",
+          "type": "registry:component",
+          "target": "components/room/scene/soft.ts"
+        },
+        {
+          "path": "registry/jiaweing/room/stage/dispose.ts",
+          "type": "registry:component",
+          "target": "components/room/stage/dispose.ts"
+        },
+        {
+          "path": "registry/jiaweing/room/stage/dom.ts",
+          "type": "registry:component",
+          "target": "components/room/stage/dom.ts"
+        },
+        {
+          "path": "registry/jiaweing/room/stage/effect-stage.ts",
+          "type": "registry:component",
+          "target": "components/room/stage/effect-stage.ts"
+        },
+        {
+          "path": "registry/jiaweing/room/stage/model-stage.ts",
+          "type": "registry:component",
+          "target": "components/room/stage/model-stage.ts"
+        },
+        {
+          "path": "registry/jiaweing/room/stage/use-reduced-motion.ts",
+          "type": "registry:component",
+          "target": "components/room/stage/use-reduced-motion.ts"
+        }
+      ],
+      "categories": ["3d", "kit"]
+    },
+    {
+      "name": "vinyl-figure",
+      "type": "registry:component",
+      "title": "Vinyl Figure",
+      "description": "A little vinyl figure from the 3D room on a turntable: classic or gold, standing or sitting, that spins when it is pressed.",
+      "author": "jiaweing <https://jiaweing.com>",
+      "dependencies": ["three"],
+      "devDependencies": ["@types/three"],
+      "files": [
+        {
+          "path": "registry/jiaweing/room/vinyl-figure.tsx",
+          "type": "registry:component",
+          "target": "components/room/vinyl-figure.tsx"
+        },
+        {
+          "path": "registry/jiaweing/room/figure/build.ts",
+          "type": "registry:component",
+          "target": "components/room/figure/build.ts"
+        },
+        {
+          "path": "registry/jiaweing/room/scene/figures/body.ts",
+          "type": "registry:component",
+          "target": "components/room/scene/figures/body.ts"
+        },
+        {
+          "path": "registry/jiaweing/room/scene/figures/face.ts",
+          "type": "registry:component",
+          "target": "components/room/scene/figures/face.ts"
+        },
+        {
+          "path": "registry/jiaweing/room/scene/figures/hair.ts",
+          "type": "registry:component",
+          "target": "components/room/scene/figures/hair.ts"
+        },
+        {
+          "path": "registry/jiaweing/room/scene/figures/head-shape.ts",
+          "type": "registry:component",
+          "target": "components/room/scene/figures/head-shape.ts"
+        },
+        {
+          "path": "registry/jiaweing/room/scene/figures/head.ts",
+          "type": "registry:component",
+          "target": "components/room/scene/figures/head.ts"
+        },
+        {
+          "path": "registry/jiaweing/room/scene/figures/look.ts",
+          "type": "registry:component",
+          "target": "components/room/scene/figures/look.ts"
+        },
+        {
+          "path": "registry/jiaweing/room/scene/figures/paint.ts",
+          "type": "registry:component",
+          "target": "components/room/scene/figures/paint.ts"
+        },
+        {
+          "path": "registry/jiaweing/room/scene/figures/parts.ts",
+          "type": "registry:component",
+          "target": "components/room/scene/figures/parts.ts"
+        },
+        {
+          "path": "registry/jiaweing/room/scene/figures/plinth.ts",
+          "type": "registry:component",
+          "target": "components/room/scene/figures/plinth.ts"
+        }
+      ],
+      "categories": ["3d", "model"],
+      "registryDependencies": ["https://jiaweing.com/r/room-kit.json"]
+    },
+    {
+      "name": "room-prop",
+      "type": "registry:component",
+      "title": "Room Prop",
+      "description": "One thing out of the 3D room on a turntable: the bed, a desk, the wardrobe, a plush toy or the Christmas tree, each answering a press the way it does in the room.",
+      "author": "jiaweing <https://jiaweing.com>",
+      "dependencies": ["three"],
+      "devDependencies": ["@types/three"],
+      "files": [
+        {
+          "path": "registry/jiaweing/room/room-prop.tsx",
+          "type": "registry:component",
+          "target": "components/room/room-prop.tsx"
+        },
+        {
+          "path": "registry/jiaweing/room/prop/build.ts",
+          "type": "registry:component",
+          "target": "components/room/prop/build.ts"
+        },
+        {
+          "path": "registry/jiaweing/room/prop/models.ts",
+          "type": "registry:component",
+          "target": "components/room/prop/models.ts"
         },
         {
           "path": "registry/jiaweing/room/scene/builders/base.ts",
@@ -409,11 +564,6 @@
           "path": "registry/jiaweing/room/scene/builders/desk-lift.ts",
           "type": "registry:component",
           "target": "components/room/scene/builders/desk-lift.ts"
-        },
-        {
-          "path": "registry/jiaweing/room/scene/builders/door-wall.ts",
-          "type": "registry:component",
-          "target": "components/room/scene/builders/door-wall.ts"
         },
         {
           "path": "registry/jiaweing/room/scene/builders/drawers.ts",
@@ -456,11 +606,6 @@
           "target": "components/room/scene/builders/high-shelf.ts"
         },
         {
-          "path": "registry/jiaweing/room/scene/builders/light-switch.ts",
-          "type": "registry:component",
-          "target": "components/room/scene/builders/light-switch.ts"
-        },
-        {
           "path": "registry/jiaweing/room/scene/builders/lights.ts",
           "type": "registry:component",
           "target": "components/room/scene/builders/lights.ts"
@@ -469,6 +614,11 @@
           "path": "registry/jiaweing/room/scene/builders/main-desk.ts",
           "type": "registry:component",
           "target": "components/room/scene/builders/main-desk.ts"
+        },
+        {
+          "path": "registry/jiaweing/room/scene/builders/make-kit.ts",
+          "type": "registry:component",
+          "target": "components/room/scene/builders/make-kit.ts"
         },
         {
           "path": "registry/jiaweing/room/scene/builders/mouse.ts",
@@ -501,24 +651,360 @@
           "target": "components/room/scene/builders/shelf-corner.ts"
         },
         {
-          "path": "registry/jiaweing/room/scene/builders/shell.ts",
-          "type": "registry:component",
-          "target": "components/room/scene/builders/shell.ts"
-        },
-        {
           "path": "registry/jiaweing/room/scene/builders/toys.ts",
           "type": "registry:component",
           "target": "components/room/scene/builders/toys.ts"
         },
         {
-          "path": "registry/jiaweing/room/scene/builders/util.ts",
-          "type": "registry:component",
-          "target": "components/room/scene/builders/util.ts"
-        },
-        {
           "path": "registry/jiaweing/room/scene/builders/wash.ts",
           "type": "registry:component",
           "target": "components/room/scene/builders/wash.ts"
+        },
+        {
+          "path": "registry/jiaweing/room/scene/festive.ts",
+          "type": "registry:component",
+          "target": "components/room/scene/festive.ts"
+        },
+        {
+          "path": "registry/jiaweing/room/scene/holding.ts",
+          "type": "registry:component",
+          "target": "components/room/scene/holding.ts"
+        },
+        {
+          "path": "registry/jiaweing/room/scene/lights-out.ts",
+          "type": "registry:component",
+          "target": "components/room/scene/lights-out.ts"
+        },
+        {
+          "path": "registry/jiaweing/room/scene/outside/common.ts",
+          "type": "registry:component",
+          "target": "components/room/scene/outside/common.ts"
+        },
+        {
+          "path": "registry/jiaweing/room/scene/outside/look.ts",
+          "type": "registry:component",
+          "target": "components/room/scene/outside/look.ts"
+        },
+        {
+          "path": "registry/jiaweing/room/scene/outside/shaded.ts",
+          "type": "registry:component",
+          "target": "components/room/scene/outside/shaded.ts"
+        },
+        {
+          "path": "registry/jiaweing/room/scene/plushies.ts",
+          "type": "registry:component",
+          "target": "components/room/scene/plushies.ts"
+        },
+        {
+          "path": "registry/jiaweing/room/scene/power.ts",
+          "type": "registry:component",
+          "target": "components/room/scene/power.ts"
+        },
+        {
+          "path": "registry/jiaweing/room/scene/screens.ts",
+          "type": "registry:component",
+          "target": "components/room/scene/screens.ts"
+        },
+        {
+          "path": "registry/jiaweing/room/scene/screens/canvas.ts",
+          "type": "registry:component",
+          "target": "components/room/scene/screens/canvas.ts"
+        },
+        {
+          "path": "registry/jiaweing/room/scene/screens/desk.ts",
+          "type": "registry:component",
+          "target": "components/room/scene/screens/desk.ts"
+        },
+        {
+          "path": "registry/jiaweing/room/scene/screens/galaxy.ts",
+          "type": "registry:component",
+          "target": "components/room/scene/screens/galaxy.ts"
+        },
+        {
+          "path": "registry/jiaweing/room/scene/screens/signs.ts",
+          "type": "registry:component",
+          "target": "components/room/scene/screens/signs.ts"
+        },
+        {
+          "path": "registry/jiaweing/room/scene/secrets/hub.ts",
+          "type": "registry:component",
+          "target": "components/room/scene/secrets/hub.ts"
+        },
+        {
+          "path": "registry/jiaweing/room/scene/secrets/woods-deep.ts",
+          "type": "registry:component",
+          "target": "components/room/scene/secrets/woods-deep.ts"
+        },
+        {
+          "path": "registry/jiaweing/room/scene/secrets/woods.ts",
+          "type": "registry:component",
+          "target": "components/room/scene/secrets/woods.ts"
+        },
+        {
+          "path": "registry/jiaweing/room/scene/sky.ts",
+          "type": "registry:component",
+          "target": "components/room/scene/sky.ts"
+        },
+        {
+          "path": "registry/jiaweing/room/scene/sound/types.ts",
+          "type": "registry:component",
+          "target": "components/room/scene/sound/types.ts"
+        },
+        {
+          "path": "registry/jiaweing/room/season.ts",
+          "type": "registry:component",
+          "target": "components/room/season.ts"
+        },
+        {
+          "path": "registry/jiaweing/room/standalone/guest-book.ts",
+          "type": "registry:component",
+          "target": "components/room/standalone/guest-book.ts"
+        },
+        {
+          "path": "registry/jiaweing/room/standalone/guest-screens.ts",
+          "type": "registry:component",
+          "target": "components/room/standalone/guest-screens.ts"
+        },
+        {
+          "path": "registry/jiaweing/room/standalone/monitors.ts",
+          "type": "registry:component",
+          "target": "components/room/standalone/monitors.ts"
+        },
+        {
+          "path": "registry/jiaweing/room/standalone/panels.ts",
+          "type": "registry:component",
+          "target": "components/room/standalone/panels.ts"
+        },
+        {
+          "path": "registry/jiaweing/room/standalone/photo.ts",
+          "type": "registry:component",
+          "target": "components/room/standalone/photo.ts"
+        },
+        {
+          "path": "registry/jiaweing/room/standalone/query.ts",
+          "type": "registry:component",
+          "target": "components/room/standalone/query.ts"
+        },
+        {
+          "path": "registry/jiaweing/room/standalone/secrets.ts",
+          "type": "registry:component",
+          "target": "components/room/standalone/secrets.ts"
+        },
+        {
+          "path": "registry/jiaweing/room/standalone/wrapped-data.ts",
+          "type": "registry:component",
+          "target": "components/room/standalone/wrapped-data.ts"
+        }
+      ],
+      "categories": ["3d", "model"],
+      "registryDependencies": ["https://jiaweing.com/r/room-kit.json"]
+    },
+    {
+      "name": "confetti",
+      "type": "registry:component",
+      "title": "Confetti",
+      "description": "The 3D room's confetti over any box: paper scraps in seven inks that fall, spin and sway, thrown by a ref or a trigger.",
+      "author": "jiaweing <https://jiaweing.com>",
+      "dependencies": ["three"],
+      "devDependencies": ["@types/three"],
+      "files": [
+        {
+          "path": "registry/jiaweing/room/confetti.tsx",
+          "type": "registry:component",
+          "target": "components/room/confetti.tsx"
+        },
+        {
+          "path": "registry/jiaweing/room/layers/confetti.ts",
+          "type": "registry:component",
+          "target": "components/room/layers/confetti.ts"
+        },
+        {
+          "path": "registry/jiaweing/room/scene/effects/confetti.ts",
+          "type": "registry:component",
+          "target": "components/room/scene/effects/confetti.ts"
+        }
+      ],
+      "categories": ["3d", "particles"],
+      "registryDependencies": ["https://jiaweing.com/r/room-kit.json"]
+    },
+    {
+      "name": "sparkle-burst",
+      "type": "registry:component",
+      "title": "Sparkle Burst",
+      "description": "A ring of little foil gems thrown out and up from any spot, the burst the 3D room makes when a figure is found.",
+      "author": "jiaweing <https://jiaweing.com>",
+      "dependencies": ["three"],
+      "devDependencies": ["@types/three"],
+      "files": [
+        {
+          "path": "registry/jiaweing/room/sparkle-burst.tsx",
+          "type": "registry:component",
+          "target": "components/room/sparkle-burst.tsx"
+        },
+        {
+          "path": "registry/jiaweing/room/layers/sparkles.ts",
+          "type": "registry:component",
+          "target": "components/room/layers/sparkles.ts"
+        },
+        {
+          "path": "registry/jiaweing/room/scene/effects/sparks.ts",
+          "type": "registry:component",
+          "target": "components/room/scene/effects/sparks.ts"
+        }
+      ],
+      "categories": ["3d", "particles"],
+      "registryDependencies": ["https://jiaweing.com/r/room-kit.json"]
+    },
+    {
+      "name": "snowfall",
+      "type": "registry:component",
+      "title": "Snowfall",
+      "description": "Soft snow falling over any box for as long as it is on the page, near flakes bigger and quicker, with a density setting.",
+      "author": "jiaweing <https://jiaweing.com>",
+      "dependencies": ["three"],
+      "devDependencies": ["@types/three"],
+      "files": [
+        {
+          "path": "registry/jiaweing/room/snowfall.tsx",
+          "type": "registry:component",
+          "target": "components/room/snowfall.tsx"
+        },
+        {
+          "path": "registry/jiaweing/room/layers/snow.ts",
+          "type": "registry:component",
+          "target": "components/room/layers/snow.ts"
+        },
+        {
+          "path": "registry/jiaweing/room/scene/effects/snow.ts",
+          "type": "registry:component",
+          "target": "components/room/scene/effects/snow.ts"
+        }
+      ],
+      "categories": ["3d", "particles", "seasonal"],
+      "registryDependencies": ["https://jiaweing.com/r/room-kit.json"]
+    },
+    {
+      "name": "fireworks",
+      "type": "registry:component",
+      "title": "Fireworks",
+      "description": "Shells that climb and go off as a ball, a hoop or a willow, bursts with a shock ring, and sparklers along the bottom edge.",
+      "author": "jiaweing <https://jiaweing.com>",
+      "dependencies": ["three"],
+      "devDependencies": ["@types/three"],
+      "files": [
+        {
+          "path": "registry/jiaweing/room/fireworks.tsx",
+          "type": "registry:component",
+          "target": "components/room/fireworks.tsx"
+        },
+        {
+          "path": "registry/jiaweing/room/layers/fireworks.ts",
+          "type": "registry:component",
+          "target": "components/room/layers/fireworks.ts"
+        },
+        {
+          "path": "registry/jiaweing/room/scene/effects/shells.ts",
+          "type": "registry:component",
+          "target": "components/room/scene/effects/shells.ts"
+        }
+      ],
+      "categories": ["3d", "particles"],
+      "registryDependencies": ["https://jiaweing.com/r/room-kit.json"]
+    },
+    {
+      "name": "dot-lights",
+      "type": "registry:component",
+      "title": "Dot Lights",
+      "description": "Digits and short text written in twinkling lights as a dot matrix, the way the 3D room puts the year up at New Year.",
+      "author": "jiaweing <https://jiaweing.com>",
+      "dependencies": ["three"],
+      "devDependencies": ["@types/three"],
+      "files": [
+        {
+          "path": "registry/jiaweing/room/dot-lights.tsx",
+          "type": "registry:component",
+          "target": "components/room/dot-lights.tsx"
+        },
+        {
+          "path": "registry/jiaweing/room/layers/dots.ts",
+          "type": "registry:component",
+          "target": "components/room/layers/dots.ts"
+        },
+        {
+          "path": "registry/jiaweing/room/scene/effects/dots.ts",
+          "type": "registry:component",
+          "target": "components/room/scene/effects/dots.ts"
+        }
+      ],
+      "categories": ["3d", "particles"],
+      "registryDependencies": ["https://jiaweing.com/r/room-kit.json"]
+    },
+    {
+      "name": "ember-shower",
+      "type": "registry:component",
+      "title": "Ember Shower",
+      "description": "Glowing embers that fall from above the top edge, turning as they go, and burn out.",
+      "author": "jiaweing <https://jiaweing.com>",
+      "dependencies": ["three"],
+      "devDependencies": ["@types/three"],
+      "files": [
+        {
+          "path": "registry/jiaweing/room/ember-shower.tsx",
+          "type": "registry:component",
+          "target": "components/room/ember-shower.tsx"
+        },
+        {
+          "path": "registry/jiaweing/room/layers/embers.ts",
+          "type": "registry:component",
+          "target": "components/room/layers/embers.ts"
+        },
+        {
+          "path": "registry/jiaweing/room/scene/effects/embers.ts",
+          "type": "registry:component",
+          "target": "components/room/scene/effects/embers.ts"
+        }
+      ],
+      "categories": ["3d", "particles"],
+      "registryDependencies": ["https://jiaweing.com/r/room-kit.json"]
+    },
+    {
+      "name": "room",
+      "type": "registry:block",
+      "title": "3D Room",
+      "description": "A cosy 3D bedroom studio in three.js: drag to look around, day and night from the visitor's clock, a light switch, curtains, two desks, a bed, plushies and little figures to find.",
+      "author": "jiaweing <https://jiaweing.com>",
+      "dependencies": ["three"],
+      "devDependencies": ["@types/three"],
+      "files": [
+        {
+          "path": "registry/jiaweing/room/room.tsx",
+          "type": "registry:component",
+          "target": "components/room/room.tsx"
+        },
+        {
+          "path": "registry/jiaweing/room/figure-ids.ts",
+          "type": "registry:component",
+          "target": "components/room/figure-ids.ts"
+        },
+        {
+          "path": "registry/jiaweing/room/scene/build.ts",
+          "type": "registry:component",
+          "target": "components/room/scene/build.ts"
+        },
+        {
+          "path": "registry/jiaweing/room/scene/builders/door-wall.ts",
+          "type": "registry:component",
+          "target": "components/room/scene/builders/door-wall.ts"
+        },
+        {
+          "path": "registry/jiaweing/room/scene/builders/light-switch.ts",
+          "type": "registry:component",
+          "target": "components/room/scene/builders/light-switch.ts"
+        },
+        {
+          "path": "registry/jiaweing/room/scene/builders/shell.ts",
+          "type": "registry:component",
+          "target": "components/room/scene/builders/shell.ts"
         },
         {
           "path": "registry/jiaweing/room/scene/builders/window-wall.ts",
@@ -591,39 +1077,9 @@
           "target": "components/room/scene/core/window-light.ts"
         },
         {
-          "path": "registry/jiaweing/room/scene/festive.ts",
-          "type": "registry:component",
-          "target": "components/room/scene/festive.ts"
-        },
-        {
           "path": "registry/jiaweing/room/scene/figures.ts",
           "type": "registry:component",
           "target": "components/room/scene/figures.ts"
-        },
-        {
-          "path": "registry/jiaweing/room/scene/figures/body.ts",
-          "type": "registry:component",
-          "target": "components/room/scene/figures/body.ts"
-        },
-        {
-          "path": "registry/jiaweing/room/scene/figures/face.ts",
-          "type": "registry:component",
-          "target": "components/room/scene/figures/face.ts"
-        },
-        {
-          "path": "registry/jiaweing/room/scene/figures/hair.ts",
-          "type": "registry:component",
-          "target": "components/room/scene/figures/hair.ts"
-        },
-        {
-          "path": "registry/jiaweing/room/scene/figures/head-shape.ts",
-          "type": "registry:component",
-          "target": "components/room/scene/figures/head-shape.ts"
-        },
-        {
-          "path": "registry/jiaweing/room/scene/figures/head.ts",
-          "type": "registry:component",
-          "target": "components/room/scene/figures/head.ts"
         },
         {
           "path": "registry/jiaweing/room/scene/figures/hides.ts",
@@ -631,49 +1087,14 @@
           "target": "components/room/scene/figures/hides.ts"
         },
         {
-          "path": "registry/jiaweing/room/scene/figures/look.ts",
-          "type": "registry:component",
-          "target": "components/room/scene/figures/look.ts"
-        },
-        {
-          "path": "registry/jiaweing/room/scene/figures/paint.ts",
-          "type": "registry:component",
-          "target": "components/room/scene/figures/paint.ts"
-        },
-        {
-          "path": "registry/jiaweing/room/scene/figures/parts.ts",
-          "type": "registry:component",
-          "target": "components/room/scene/figures/parts.ts"
-        },
-        {
           "path": "registry/jiaweing/room/scene/figures/pose.ts",
           "type": "registry:component",
           "target": "components/room/scene/figures/pose.ts"
         },
         {
-          "path": "registry/jiaweing/room/scene/holding.ts",
-          "type": "registry:component",
-          "target": "components/room/scene/holding.ts"
-        },
-        {
           "path": "registry/jiaweing/room/scene/index.ts",
           "type": "registry:component",
           "target": "components/room/scene/index.ts"
-        },
-        {
-          "path": "registry/jiaweing/room/scene/kit.ts",
-          "type": "registry:component",
-          "target": "components/room/scene/kit.ts"
-        },
-        {
-          "path": "registry/jiaweing/room/scene/lights-out.ts",
-          "type": "registry:component",
-          "target": "components/room/scene/lights-out.ts"
-        },
-        {
-          "path": "registry/jiaweing/room/scene/motion.ts",
-          "type": "registry:component",
-          "target": "components/room/scene/motion.ts"
         },
         {
           "path": "registry/jiaweing/room/scene/outside.ts",
@@ -684,11 +1105,6 @@
           "path": "registry/jiaweing/room/scene/outside/blocks.ts",
           "type": "registry:component",
           "target": "components/room/scene/outside/blocks.ts"
-        },
-        {
-          "path": "registry/jiaweing/room/scene/outside/common.ts",
-          "type": "registry:component",
-          "target": "components/room/scene/outside/common.ts"
         },
         {
           "path": "registry/jiaweing/room/scene/outside/corridor.ts",
@@ -706,19 +1122,9 @@
           "target": "components/room/scene/outside/estate.ts"
         },
         {
-          "path": "registry/jiaweing/room/scene/outside/look.ts",
-          "type": "registry:component",
-          "target": "components/room/scene/outside/look.ts"
-        },
-        {
           "path": "registry/jiaweing/room/scene/outside/pieces.ts",
           "type": "registry:component",
           "target": "components/room/scene/outside/pieces.ts"
-        },
-        {
-          "path": "registry/jiaweing/room/scene/outside/shaded.ts",
-          "type": "registry:component",
-          "target": "components/room/scene/outside/shaded.ts"
         },
         {
           "path": "registry/jiaweing/room/scene/outside/snow.ts",
@@ -731,84 +1137,9 @@
           "target": "components/room/scene/outside/through.ts"
         },
         {
-          "path": "registry/jiaweing/room/scene/palette.ts",
-          "type": "registry:component",
-          "target": "components/room/scene/palette.ts"
-        },
-        {
-          "path": "registry/jiaweing/room/scene/plushies.ts",
-          "type": "registry:component",
-          "target": "components/room/scene/plushies.ts"
-        },
-        {
-          "path": "registry/jiaweing/room/scene/power.ts",
-          "type": "registry:component",
-          "target": "components/room/scene/power.ts"
-        },
-        {
-          "path": "registry/jiaweing/room/scene/screens.ts",
-          "type": "registry:component",
-          "target": "components/room/scene/screens.ts"
-        },
-        {
-          "path": "registry/jiaweing/room/scene/screens/canvas.ts",
-          "type": "registry:component",
-          "target": "components/room/scene/screens/canvas.ts"
-        },
-        {
-          "path": "registry/jiaweing/room/scene/screens/desk.ts",
-          "type": "registry:component",
-          "target": "components/room/scene/screens/desk.ts"
-        },
-        {
-          "path": "registry/jiaweing/room/scene/screens/galaxy.ts",
-          "type": "registry:component",
-          "target": "components/room/scene/screens/galaxy.ts"
-        },
-        {
-          "path": "registry/jiaweing/room/scene/screens/signs.ts",
-          "type": "registry:component",
-          "target": "components/room/scene/screens/signs.ts"
-        },
-        {
-          "path": "registry/jiaweing/room/scene/secrets/hub.ts",
-          "type": "registry:component",
-          "target": "components/room/scene/secrets/hub.ts"
-        },
-        {
-          "path": "registry/jiaweing/room/scene/secrets/woods-deep.ts",
-          "type": "registry:component",
-          "target": "components/room/scene/secrets/woods-deep.ts"
-        },
-        {
-          "path": "registry/jiaweing/room/scene/secrets/woods.ts",
-          "type": "registry:component",
-          "target": "components/room/scene/secrets/woods.ts"
-        },
-        {
           "path": "registry/jiaweing/room/scene/shade.ts",
           "type": "registry:component",
           "target": "components/room/scene/shade.ts"
-        },
-        {
-          "path": "registry/jiaweing/room/scene/sky.ts",
-          "type": "registry:component",
-          "target": "components/room/scene/sky.ts"
-        },
-        {
-          "path": "registry/jiaweing/room/scene/soft.ts",
-          "type": "registry:component",
-          "target": "components/room/scene/soft.ts"
-        },
-        {
-          "path": "registry/jiaweing/room/scene/sound/types.ts",
-          "type": "registry:component",
-          "target": "components/room/scene/sound/types.ts"
-        },
-        {
-          "path": "registry/jiaweing/room/season.ts",
-          "type": "registry:component",
-          "target": "components/room/season.ts"
         },
         {
           "path": "registry/jiaweing/room/standalone/book-pages.ts",
@@ -826,19 +1157,9 @@
           "target": "components/room/standalone/checking.ts"
         },
         {
-          "path": "registry/jiaweing/room/standalone/guest-book.ts",
-          "type": "registry:component",
-          "target": "components/room/standalone/guest-book.ts"
-        },
-        {
           "path": "registry/jiaweing/room/standalone/guest-corner.ts",
           "type": "registry:component",
           "target": "components/room/standalone/guest-corner.ts"
-        },
-        {
-          "path": "registry/jiaweing/room/standalone/guest-screens.ts",
-          "type": "registry:component",
-          "target": "components/room/standalone/guest-screens.ts"
         },
         {
           "path": "registry/jiaweing/room/standalone/ink.ts",
@@ -866,47 +1187,25 @@
           "target": "components/room/standalone/logo.ts"
         },
         {
-          "path": "registry/jiaweing/room/standalone/monitors.ts",
-          "type": "registry:component",
-          "target": "components/room/standalone/monitors.ts"
-        },
-        {
-          "path": "registry/jiaweing/room/standalone/panels.ts",
-          "type": "registry:component",
-          "target": "components/room/standalone/panels.ts"
-        },
-        {
-          "path": "registry/jiaweing/room/standalone/photo.ts",
-          "type": "registry:component",
-          "target": "components/room/standalone/photo.ts"
-        },
-        {
-          "path": "registry/jiaweing/room/standalone/query.ts",
-          "type": "registry:component",
-          "target": "components/room/standalone/query.ts"
-        },
-        {
           "path": "registry/jiaweing/room/standalone/secrets-off.ts",
           "type": "registry:component",
           "target": "components/room/standalone/secrets-off.ts"
         },
         {
-          "path": "registry/jiaweing/room/standalone/secrets.ts",
-          "type": "registry:component",
-          "target": "components/room/standalone/secrets.ts"
-        },
-        {
           "path": "registry/jiaweing/room/standalone/storage.ts",
           "type": "registry:component",
           "target": "components/room/standalone/storage.ts"
-        },
-        {
-          "path": "registry/jiaweing/room/standalone/wrapped-data.ts",
-          "type": "registry:component",
-          "target": "components/room/standalone/wrapped-data.ts"
         }
       ],
-      "categories": ["3d", "scene"]
+      "categories": ["3d", "scene"],
+      "registryDependencies": [
+        "https://jiaweing.com/r/room-kit.json",
+        "https://jiaweing.com/r/confetti.json",
+        "https://jiaweing.com/r/sparkle-burst.json",
+        "https://jiaweing.com/r/snowfall.json",
+        "https://jiaweing.com/r/vinyl-figure.json",
+        "https://jiaweing.com/r/room-prop.json"
+      ]
     }
   ]
 }

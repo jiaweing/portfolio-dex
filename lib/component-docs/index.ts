@@ -3,6 +3,7 @@ import { DECOR_DOCS } from "./decor";
 import { INTERFACE_DOCS } from "./interface";
 import { MOTION_DOCS } from "./motion";
 import { PRINT_DOCS } from "./print";
+import { ROOM_PART_DOCS } from "./room-parts";
 import { STYLE_DOCS } from "./styles";
 import type {
   ComponentDoc,
@@ -25,6 +26,7 @@ const EXTRA: Record<string, ComponentDocExtra> = {
   ...MOTION_DOCS,
   ...INTERFACE_DOCS,
   ...DECOR_DOCS,
+  ...ROOM_PART_DOCS,
 };
 
 export const COMPONENT_DOCS: ComponentDoc[] = (
@@ -94,19 +96,22 @@ export function installedPath(file: RegistryFile) {
 const LIB_IMPORT = /@\/registry\/jiaweing\/lib\/([\w-]+)/g;
 const TS_EXTENSION = /\.tsx?$/;
 
+/** Every registry file's import path, closing quote included so one path
+    never matches the start of a longer one, and where it lands on install */
+const INSTALLED_IMPORTS = new Map(
+  COMPONENT_DOCS.flatMap((doc) =>
+    doc.files.map((file) => [
+      `@/${file.path.replace(TS_EXTENSION, "")}"`,
+      `@/${installedPath(file).replace(TS_EXTENSION, "")}"`,
+    ])
+  )
+);
+
 /** Rewrites registry imports to the paths they get after install */
 export function toInstalledSource(source: string) {
   let out = source.replace(LIB_IMPORT, "@/lib/$1");
-  for (const doc of COMPONENT_DOCS) {
-    const main = doc.files[0];
-    if (!main) {
-      continue;
-    }
-    const target = installedPath(main).replace(TS_EXTENSION, "");
-    out = out.replaceAll(
-      `@/registry/jiaweing/${doc.name}/${doc.name}`,
-      `@/${target}`
-    );
+  for (const [from, to] of INSTALLED_IMPORTS) {
+    out = out.replaceAll(from, to);
   }
   return out;
 }

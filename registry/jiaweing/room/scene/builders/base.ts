@@ -10,11 +10,12 @@ import type {
 } from "three";
 import { DEG } from "../../lib/math";
 import type { BookRig } from "../../standalone/guest-book";
-import { type Mats, oklch, type V3 } from "../kit";
+import type { Mats, V3 } from "../kit";
 import type { Power } from "../power";
 import type { Screens } from "../screens";
 import type { Hub } from "../secrets/hub";
 import type { Cue } from "../sound/types";
+import { C as COLORS } from "./colors";
 
 /* The room's shared shapes: its size, its walls, its colours, the kit every
    builder is handed, and where the big pieces stand. */
@@ -86,28 +87,9 @@ export interface Actor {
   clickedAt: number;
 }
 
-export const C = {
-  wall: oklch(0.945, 0.028, 88),
-  trim: oklch(0.985, 0.012, 90),
-  floor: oklch(0.82, 0.022, 78),
-  plinth: oklch(0.3, 0.024, 62),
-  wood: oklch(0.74, 0.1, 68),
-  woodDark: oklch(0.56, 0.09, 58),
-  white: oklch(0.97, 0.008, 90),
-  cream: oklch(0.93, 0.03, 88),
-  black: oklch(0.27, 0.014, 285),
-  coal: oklch(0.36, 0.014, 280),
-  grey: oklch(0.66, 0.012, 265),
-  curtain: oklch(0.45, 0.03, 165),
-  sheet: oklch(0.42, 0.04, 300),
-  duvet: oklch(0.88, 0.06, 192),
-  duvet2: oklch(0.8, 0.07, 198),
-  leaf: oklch(0.7, 0.15, 150),
-  teal: oklch(0.62, 0.09, 215),
-  sky: oklch(0.78, 0.1, 235),
-  yellow: oklch(0.88, 0.17, 98),
-  red: oklch(0.63, 0.21, 25),
-};
+/** The room's colours. They live in colors.ts, so a figure or a prop on
+    its own can use them without the rest of the room. */
+export const C = COLORS;
 
 export interface Kit {
   root: Group;
