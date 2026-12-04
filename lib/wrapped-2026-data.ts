@@ -365,10 +365,19 @@ export const TOKSCALE = {
 /* Claude cloud agents, which Tokscale cannot see: Jia Wei's own figure for
    what he used across the five accounts from Claude for Startups, since
    they were announced, plus $3k of free API credit (added 1 Dec 2026).
-   Shown beside Tokscale, never added to it. */
+   Tokscale cannot see these, so the two never overlap. */
 export const CLAUDE_CLOUD = {
   cost: 95_828,
   accounts: 5,
+} as const;
+
+/* The year's AI bill: the coding tools Tokscale tracked plus the Claude
+   cloud agents it cannot see (added 4 Dec 2026, when Jia Wei asked for what
+   he spent on AI to show as one of the year's numbers). */
+export const AI_BILL = {
+  total: TOKSCALE.cost2026 + CLAUDE_CLOUD.cost,
+  /** 1 January to 28 November, the days the Tokscale figure covers */
+  days: 332,
 } as const;
 
 /* The GitHub profile, read from the GitHub API, last checked on 1 Dec 2026.

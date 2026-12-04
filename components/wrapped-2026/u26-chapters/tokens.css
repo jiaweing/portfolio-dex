@@ -192,37 +192,136 @@
   border-radius: 4px;
 }
 
-/* Two meters side by side, never summed */
-.u26-meters {
+/* The AI bill: the total big, and a till receipt beside it. The receipt
+   stays paper in both prints, like the recap sheet, with a torn bottom */
+.u26-bill {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 24px;
-  margin-top: 28px;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 360px);
+  gap: 28px 48px;
+  align-items: center;
+  margin-top: 40px;
 }
 
-.u26-meter {
-  padding: 22px 24px 24px;
+.u26-bill-big {
+  margin: 8px 0 14px;
+  font-size: clamp(3.4rem, 11vw, 8rem);
 }
 
-.u26-meter-big {
-  margin: 6px 0 4px;
-  font-size: clamp(2.6rem, 6vw, 4rem);
-  line-height: 1;
-}
-
-.u26-meter-line {
+.u26-bill-note {
   margin: 0;
+  color: var(--fg-dim);
+  font-size: 1.3rem;
+  rotate: -1deg;
+}
+
+.u26-receipt-wrap,
+.u26-receipt-wrap.u26-rise {
+  filter: drop-shadow(6px 6px 0 var(--shade));
+  rotate: 1.6deg;
+}
+
+.u26-receipt {
+  padding: 26px 24px 38px;
+  color: var(--ink);
+  background: var(--paper-3);
+  border-radius: 4px 4px 0 0;
+  /* A row of teeth along the bottom, where it was torn off the roll */
+  mask:
+    conic-gradient(from -45deg at bottom, #0000, #000 1deg 89deg, #0000 90deg)
+    50% / 18px 100%;
+}
+
+.u26-receipt-title {
+  margin: 0;
+  font-family: var(--font-u26-display), "Arial Black", sans-serif;
+  font-size: 1.5rem;
+  line-height: 1;
+  text-align: center;
+  text-transform: uppercase;
+}
+
+.u26-receipt-sub {
+  margin: 6px 0 18px;
+  color: oklch(0.43 0.03 62);
+  font-size: 0.8rem;
   font-weight: 700;
+  letter-spacing: 0.12em;
+  text-align: center;
+  text-transform: uppercase;
 }
 
-.u26-meter-small {
+.u26-receipt-lines {
+  display: grid;
+  gap: 14px;
+  margin: 0;
+  padding: 16px 0 0;
+  background:
+    radial-gradient(circle, var(--ink) 1.2px, transparent 1.6px) top left / 8px
+    4px repeat-x;
+}
+
+.u26-receipt-lines div {
+  display: flex;
+  gap: 12px;
+  align-items: baseline;
+  justify-content: space-between;
+}
+
+.u26-receipt-lines dt {
+  font-weight: 800;
+  line-height: 1.25;
+}
+
+.u26-receipt-lines small {
+  display: block;
+  color: oklch(0.43 0.03 62);
+  font-size: 0.78rem;
+  font-weight: 600;
+}
+
+.u26-receipt-lines dd {
+  margin: 0;
+  font-size: 1.15rem;
+  white-space: nowrap;
+}
+
+.u26-receipt-lines .u26-receipt-total {
+  align-items: center;
+  padding: 14px 12px;
+  margin-top: 4px;
+  font-size: 1.1rem;
+  background: var(--lime);
+  border-radius: 10px;
+}
+
+.u26-receipt-total dt {
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+}
+
+.u26-receipt-total dd {
+  font-size: 1.6rem;
+}
+
+.u26-receipt-code {
+  display: flex;
+  gap: 2px;
+  justify-content: center;
+  height: 42px;
+  margin: 22px 0 0;
+}
+
+.u26-receipt-code i {
+  flex: none;
+  width: var(--w);
+  background: var(--ink);
+}
+
+.u26-receipt-foot {
   margin: 10px 0 0;
-  font-size: 0.85rem;
-  line-height: 1.4;
-}
-
-.u26-meter--cloud {
-  background: color-mix(in oklch, var(--card) 82%, var(--amber));
+  font-family: var(--font-u26-hand), "Comic Sans MS", cursive;
+  font-size: 1.15rem;
+  text-align: center;
 }
 
 .u26-tokens-link {
@@ -239,8 +338,13 @@
 
 @media (max-width: 860px) {
   .u26-tokens-grid,
-  .u26-meters {
+  .u26-bill {
     grid-template-columns: 1fr;
+  }
+
+  .u26-receipt-wrap {
+    width: min(100%, 360px);
+    justify-self: center;
   }
 }
 
