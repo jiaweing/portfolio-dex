@@ -1007,6 +1007,11 @@
           "target": "components/room/scene/builders/shell.ts"
         },
         {
+          "path": "registry/jiaweing/room/scene/builders/waves.ts",
+          "type": "registry:component",
+          "target": "components/room/scene/builders/waves.ts"
+        },
+        {
           "path": "registry/jiaweing/room/scene/builders/window-wall.ts",
           "type": "registry:component",
           "target": "components/room/scene/builders/window-wall.ts"
