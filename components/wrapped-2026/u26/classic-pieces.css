@@ -11,7 +11,6 @@ html[data-style="classic"] .u26:not(.u26-room-root)
     .u26-quests,
     .u26-founded,
     .u26-sheet,
-    .u26-receipt,
     .u26-tv-box
   ) {
   background: var(--muted);
@@ -92,7 +91,6 @@ html[data-style="classic"] .u26:not(.u26-room-root)
   :is(
     .u26-inv-open,
     .u26-founded-logo,
-    .u26-receipt-lines .u26-receipt-total,
     .u26-versus-switch[data-year="2026"] i,
     .u26-versus-switch i
   ) {
@@ -125,11 +123,7 @@ html[data-style="classic"]
 /* ---- Bars: this year in black (white at night), last year in grey ------ */
 
 html[data-style="classic"] .u26:not(.u26-room-root)
-  :is(
-    .u26-versus-bar i,
-    .u26-xp-bar--now i,
-    .u26-climb li[data-peak="true"] i
-  ) {
+  :is(.u26-versus-bar i, .u26-xp-bar--now i) {
   background: var(--foreground);
   animation: none;
 }
@@ -243,4 +237,26 @@ html[data-style="classic"] .u26:not(.u26-room-root) .u26-tv-screen {
 /* The diamond in a badge with no logo */
 html[data-style="classic"] .u26:not(.u26-room-root) .u26-first-gem {
   background: var(--foreground);
+}
+
+/* Tokens burned: the totals are grey tiles, the bill the one dark one */
+html[data-style="classic"] .u26:not(.u26-room-root) .u26-total {
+  border-radius: 1.25rem;
+}
+
+html[data-style="classic"] .u26:not(.u26-room-root) .u26-total--spend,
+html[data-style="classic"]
+  .u26:not(.u26-room-root)
+  .u26-total--spend
+  .u26-kicker {
+  color: var(--background);
+  background: var(--foreground);
+}
+
+html[data-style="classic"]
+  .u26:not(.u26-room-root)
+  .u26-total--spend
+  .u26-share-chip {
+  color: var(--foreground);
+  background: var(--background);
 }
