@@ -40,8 +40,8 @@ export function MetalPlate({
     const rest = () => {
       cancelAnimationFrame(frame);
       box = null;
-      plate.style.removeProperty("--mx");
-      plate.style.removeProperty("--my");
+      plate.style.removeProperty("--plate-x");
+      plate.style.removeProperty("--plate-y");
       delete plate.dataset.live;
     };
 
@@ -54,8 +54,8 @@ export function MetalPlate({
       const y = clamp((event.clientY - box.top) / box.height);
       cancelAnimationFrame(frame);
       frame = requestAnimationFrame(() => {
-        plate.style.setProperty("--mx", x.toFixed(3));
-        plate.style.setProperty("--my", y.toFixed(3));
+        plate.style.setProperty("--plate-x", x.toFixed(3));
+        plate.style.setProperty("--plate-y", y.toFixed(3));
         plate.dataset.live = "";
       });
     };

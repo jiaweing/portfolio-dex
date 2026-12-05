@@ -20,6 +20,19 @@ import {
    how often it shows at the top of a blog post. Each tier's "book" link
    opens the checkout form with that tier picked. */
 
+/** A tier does not have this: a quiet dot, read out as "No" */
+function None() {
+  return (
+    <>
+      <span
+        aria-hidden
+        className="inline-block size-1.5 rounded-full bg-muted-foreground/35 align-middle"
+      />
+      <span className="sr-only">No</span>
+    </>
+  );
+}
+
 function Cell({ children }: { children: React.ReactNode }) {
   return (
     <td className="px-1.5 py-2.5 text-center tabular-nums sm:px-3">
@@ -83,9 +96,14 @@ export function TierTable({ stats }: { stats: SiteStats }) {
                 {SPONSOR_TIERS.map((tier) => (
                   <Cell key={tier}>
                     {tierHas(tier, placement) ? (
-                      <span className="text-foreground">✓</span>
+                      <>
+                        <span aria-hidden className="text-foreground">
+                          ✓
+                        </span>
+                        <span className="sr-only">Yes</span>
+                      </>
                     ) : (
-                      "—"
+                      <None />
                     )}
                   </Cell>
                 ))}
@@ -103,7 +121,11 @@ export function TierTable({ stats }: { stats: SiteStats }) {
             </th>
             {SPONSOR_TIERS.map((tier) => (
               <Cell key={tier}>
-                <span className="text-foreground">{postOdds(tier) ?? "—"}</span>
+                {postOdds(tier) ? (
+                  <span className="text-foreground">{postOdds(tier)}</span>
+                ) : (
+                  <None />
+                )}
               </Cell>
             ))}
           </tr>
