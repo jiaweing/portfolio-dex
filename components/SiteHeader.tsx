@@ -1,6 +1,7 @@
 "use client";
 
 import { usePathname } from "next/navigation";
+import { isWrapped2026Path } from "@/components/nav-items";
 import { ProgressiveBlur } from "@/components/ui/skiper-ui/progressive-blur";
 import { WheelSidebarNav } from "@/components/WheelSidebarNav";
 import { WrappedBanner } from "@/components/wrapped/wrapped-banner";
@@ -11,7 +12,7 @@ export function SiteHeader() {
 
   // The 2026 Wrapped page is full-bleed art with its own chapter nav, so the
   // banner that advertises it and the wheel stay out of its way
-  if (pathname === "/2026") {
+  if (isWrapped2026Path(pathname)) {
     return null;
   }
 

@@ -27,3 +27,8 @@ export const NAV_ITEMS = [
 export function isNavItemActive(pathname: string, href: string): boolean {
   return href === "/" ? pathname === "/" : pathname.startsWith(href);
 }
+
+/** /2026 and its chapter share pages, /2026/<chapter>: one full-bleed page */
+export function isWrapped2026Path(pathname: string | null): boolean {
+  return pathname === "/2026" || pathname?.startsWith("/2026/") === true;
+}

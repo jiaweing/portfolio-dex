@@ -6,6 +6,7 @@ import Link from "next/link";
 import { usePathname, useSearchParams } from "next/navigation";
 import type { PointerEvent as ReactPointerEvent } from "react";
 import { useCallback, useEffect, useRef, useState } from "react";
+import { isWrapped2026Path } from "@/components/nav-items";
 import { SantaAvatar } from "@/components/SantaAvatar";
 import {
   Tooltip,
@@ -218,18 +219,7 @@ export function YouTubeLiveFloat() {
     direction === "down" ? ("right" as const) : ("top" as const);
 
   // 2026 Wrapped: the avatar is the way home, with no stream popover
-  if (pathname === "/2026") {
-    return (
-      <div className={wrapperCls} data-site-chrome="avatar">
-        <Link aria-label="Home" className="relative block" href="/">
-          <SantaAvatar className="size-10" />
-        </Link>
-      </div>
-    );
-  }
-
-  // 2026 Wrapped: the avatar is the way home, with no stream popover
-  if (pathname === "/2026") {
+  if (isWrapped2026Path(pathname)) {
     return (
       <div className={wrapperCls} data-site-chrome="avatar">
         <Link aria-label="Home" className="relative block" href="/">
