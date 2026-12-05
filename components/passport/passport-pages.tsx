@@ -1,5 +1,4 @@
 import Image from "next/image";
-import Link from "next/link";
 import { PASSPORT_FACTS, STAMP_PAGES, YEARS } from "@/lib/passport-data";
 import { CoverEmblem } from "./cover-emblem";
 import { Crest, Rosette } from "./crest";
@@ -176,69 +175,20 @@ export function StampPage({ page, number }: { page: number; number: number }) {
   );
 }
 
-export function ObservationsPage({
-  notes,
-  number,
-}: {
-  notes: string[];
-  number: number;
-}) {
-  return (
-    <section aria-label="Observations" className="pp-page pp-notes">
-      <Watermark />
-      <PageHead number={number} title="Observations" />
-      <p className="pp-notes-title">First times, 2025</p>
-      <ol className="pp-notes-list">
-        {notes.map((note) => (
-          <li key={note}>{note}</li>
-        ))}
-      </ol>
-      <p className="pp-notes-body">
-        The stamps come from my 2025 Wrapped and my travel vlogs. Neither kept
-        the days, so each stamp carries the year only. Hat Yai has no vlog yet,
-        so it carries none.
-      </p>
-      <div className="pp-sources">
-        <Link className="pp-source" href="/2025">
-          <span className="pp-label">Source</span>
-          <span>2025 Wrapped</span>
-        </Link>
-        <a
-          className="pp-source"
-          href="https://www.youtube.com/@iam_jiawei"
-          rel="noopener noreferrer"
-          target="_blank"
-        >
-          <span className="pp-label">Source</span>
-          <span>Travel vlogs</span>
-        </a>
-      </div>
-    </section>
-  );
-}
-
-export function EmptyPage({ number }: { number: number }) {
+/** A blank page at the back of the book, left empty for the next stamps */
+export function EmptyPage() {
   return (
     <section aria-label="Empty page" className="pp-page pp-empty">
       <Watermark />
-      <PageHead number={number} title="Visas" />
-      <div className="pp-empty-slot">
-        <p>Room for the next stamp</p>
-      </div>
     </section>
   );
 }
 
-/** The inside of the back cover */
+/** The inside of the back cover, left blank */
 export function BackPage() {
   return (
     <section aria-label="Back of the passport" className="pp-page pp-back">
       <Watermark />
-      <p className="pp-label">Travel record</p>
-      <p className="pp-back-line">
-        {PASSPORT_FACTS.places} places, {PASSPORT_FACTS.countries} countries.
-        More pages to fill.
-      </p>
     </section>
   );
 }

@@ -2,16 +2,16 @@
 order: 2.5
 title: "Orchard"
 description: "Free, open-source Magic Keyboard, Trackpad and Mouse support for Windows"
-url: "https://github.com/jiaweing/orchard"
+url: "https://orchard.jiaweing.com"
 github: "https://github.com/jiaweing/orchard"
 techStack: ["open source",".net","c#"]
 badges: [{"name":"Preview","color":"green"}]
-status: "Open Source"
+status: "Active"
 year: "2026"
 logo: "/content/projects/orchard/logo.webp"
 cover: "/content/projects/orchard/cover.webp"
 screenshots: ["/content/projects/orchard/screenshot-1.webp","/content/projects/orchard/screenshot-2.webp","/content/projects/orchard/screenshot-3.webp","/content/projects/orchard/screenshot-4.webp"]
-lastEdited: "2026-12-04T10:00:00.000Z"
+lastEdited: "2026-12-05T08:00:00.000Z"
 ---
 
 **Apple's keyboard, trackpad and mouse, made to feel right on Windows.**

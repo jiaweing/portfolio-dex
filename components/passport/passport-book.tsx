@@ -1,4 +1,4 @@
-import { OBSERVATIONS, STAMP_PAGES, YEARS } from "@/lib/passport-data";
+import { STAMP_PAGES, YEARS } from "@/lib/passport-data";
 import { RosetteSymbol } from "./crest";
 import {
   BackPage,
@@ -6,7 +6,6 @@ import {
   DataPage,
   EmptyPage,
   NoticePage,
-  ObservationsPage,
   StampPage,
 } from "./passport-pages";
 import { PassportScene } from "./passport-scene";
@@ -48,12 +47,8 @@ export function PassportBook({
           ...STAMP_PAGES.map((stamps, page) => (
             <StampPage key={stamps[0]?.city} number={page + 3} page={page} />
           )),
-          <ObservationsPage
-            key="notes"
-            notes={OBSERVATIONS}
-            number={STAMP_PAGES.length + 3}
-          />,
-          <EmptyPage key="empty" number={STAMP_PAGES.length + 4} />,
+          <EmptyPage key="empty-1" />,
+          <EmptyPage key="empty-2" />,
         ]}
       />
     </>

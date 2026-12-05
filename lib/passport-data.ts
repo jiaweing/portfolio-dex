@@ -9,8 +9,9 @@ import { wrappedData } from "@/lib/wrapped-data";
      2025). A vlog goes up after the trip, so each stamp shows the year of
      the trip's first vlog.
    Hat Yai is there because Jia Wei listed it on 4 Dec 2026. No vlog shows
-   that trip, so its stamp has no date. Add a place only when a source
-   shows the trip. */
+   that trip, so its stamp has no date. Penang, Kuala Lumpur and Genting
+   Highlands are there because he listed them on 5 Dec 2026, also undated.
+   Add a place only when a source shows the trip. */
 
 export type StampShape =
   | "circle"
@@ -146,6 +147,14 @@ const GROUPS: { date: string; stamps: Raw[] }[] = [
       raw("Johor Bahru", "Malaysia", "circle-dots", "black", 6),
     ],
   },
+  {
+    date: "",
+    stamps: [
+      raw("Penang", "Malaysia", "octagon", "blue", -8),
+      raw("Kuala Lumpur", "Malaysia", "rect-band", "red", 7),
+      raw("Genting Highlands", "Malaysia", "triangle", "green", -6),
+    ],
+  },
 ];
 
 /** How wide each shape is printed, in % of the page, and its height over
@@ -237,6 +246,9 @@ export const COORDS: Record<string, readonly [number, number]> = {
   Manila: [14.6, 120.984],
   Batam: [1.046, 104.031],
   "Johor Bahru": [1.493, 103.741],
+  Penang: [5.414, 100.329],
+  "Kuala Lumpur": [3.139, 101.687],
+  "Genting Highlands": [3.423, 101.793],
   Bangkok: [13.756, 100.502],
   "Khao Yai": [14.439, 101.372],
   "Hat Yai": [7.008, 100.474],
@@ -268,14 +280,3 @@ export const PASSPORT_FACTS = {
   longestFlight: byId("long-flight")?.stat ?? "",
   wonders: wonders ? `${wonders.stat}, ${wonders.description}` : "",
 };
-
-/** First times from 2025 Wrapped, in its own words */
-export const OBSERVATIONS = [
-  "europe-uk",
-  "eiffel",
-  "catacombs",
-  "disneyland",
-  "solo-travel",
-]
-  .map((id) => byId(id)?.title)
-  .filter((title): title is string => Boolean(title));

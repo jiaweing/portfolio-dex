@@ -5,6 +5,11 @@
       "url": "https://alchemy.titan.tf/",
       "capturedAt": "2026-12-04"
     },
+    "backstage": {
+      "src": "/content/projects/backstage/site.webp",
+      "url": "https://backstage.amajor.ai/",
+      "capturedAt": "2026-12-05"
+    },
     "base-7": {
       "src": "/content/projects/base-7/site.webp",
       "url": "https://base07.com/",
@@ -21,6 +26,16 @@
       "url": "http://loot.tf/",
       "capturedAt": "2026-12-01",
       "archived": "20171116055217"
+    },
+    "mocodb": {
+      "src": "/content/projects/mocodb/site.webp",
+      "url": "https://mocodb.titan.tf/",
+      "capturedAt": "2026-12-05"
+    },
+    "orchard": {
+      "src": "/content/projects/orchard/site.webp",
+      "url": "https://orchard.jiaweing.com/",
+      "capturedAt": "2026-12-05"
     },
     "paoverse": {
       "src": "/content/projects/paoverse/site.webp",
