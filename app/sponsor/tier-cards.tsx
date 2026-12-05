@@ -20,7 +20,7 @@ import {
 } from "@/lib/sponsor-tiers";
 import "./tier-cards.css";
 
-/* The three tiers as plates of their metal, Platinum first and largest.
+/* The four tiers as plates of their metal, Platinum first and largest.
    Each plate says what the tier costs, where its ad shows (in words and as
    a small drawing), what those pages get in pageviews a month, how many
    spots are open, and books it. The comparison table under the cards has

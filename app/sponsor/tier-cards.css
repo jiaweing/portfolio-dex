@@ -1,10 +1,11 @@
-/* The tier cards on the sponsor page: where the three plates sit and what
+/* The tier cards on the sponsor page: where the four plates sit and what
    is on each. The metal itself is in components/sponsors/metal.css.
 
    The cards measure their own band, not the screen. Narrow (a phone): one
    under the other. Middle (the reading column): each card lies down, words
-   on the left and the drawing on the right. Wide: three side by side, with
-   Platinum the widest and tallest. */
+   on the left and the drawing on the right. Wide: the first three side by
+   side, with Platinum the widest and tallest, and Bronze lying down across
+   the row under them. */
 
 .tier-cards {
   container-type: inline-size;
@@ -25,7 +26,7 @@
   gap: 1.25rem;
 }
 
-/* The plate fills its place in the grid, so the three end level */
+/* The plate fills its place in the grid, so a row ends level */
 .tier-cards-item {
   display: grid;
 }
@@ -236,6 +237,23 @@
   border-radius: 5px;
 }
 
+/* A name in the home page's sponsor list: a small pill among other names */
+.dg-name {
+  width: 30%;
+  height: 10px;
+  padding-inline: 5px;
+  border-radius: 999px;
+}
+
+.dg-name .dg-mark-icon {
+  width: 5px;
+  height: 5px;
+}
+
+.dg-name .dg-mark-name {
+  width: 55%;
+}
+
 /* ---- Middle: each card lies down ------------------------------------- */
 
 @container (min-width: 34rem) {
@@ -255,7 +273,7 @@
   }
 }
 
-/* ---- Wide: three side by side ---------------------------------------- */
+/* ---- Wide: three side by side, Bronze under them ---------------------- */
 
 @container (min-width: 48rem) {
   .tier-cards-grid {
@@ -282,5 +300,22 @@
 
   .tier-cards-item:first-child .tier-diagram {
     height: 7.5rem;
+  }
+
+  /* Bronze, the fourth, takes the whole row and lies down, as in the
+     middle band */
+  .tier-cards-item:nth-child(n + 4) {
+    grid-column: 1 / -1;
+  }
+
+  .tier-cards-item:nth-child(n + 4) .tier-card {
+    grid-template-areas:
+      "head diagram"
+      "head perks"
+      "book perks";
+    grid-template-rows: auto 1fr auto;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr);
+    column-gap: 1.5rem;
+    padding: 1.5rem;
   }
 }

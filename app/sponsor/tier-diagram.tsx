@@ -2,13 +2,15 @@ import type { SponsorTier } from "@/lib/sponsor-tiers";
 
 /* A tiny drawing of the page each tier's ad shows on, with the ad marked in
    solid ink: the bar across the top of a page, the card on the home page,
-   the line at the top of a blog post. Plain boxes, styled in
+   the line at the top of a blog post, the name in the home page's sponsor
+   list. Plain boxes, styled in
    tier-cards.css. */
 
 const LABELS: Record<SponsorTier, string> = {
   header: "A page with the ad as a bar across its top",
   home: "The home page with the ad as a card under the intro",
   post: "A blog post with the ad as a line under its title",
+  list: "The home page with the ad as a name in the sponsor list under the intro",
 };
 
 function Line({ width }: { width: string }) {
@@ -60,6 +62,29 @@ function HomePage() {
   );
 }
 
+function ListPage() {
+  return (
+    <span className="dg-column">
+      <span className="dg-row">
+        <span className="dg-dot" />
+        <Line width="38%" />
+      </span>
+      <Line width="88%" />
+      <span className="dg-row">
+        <Mark className="dg-name" />
+        <Line width="20%" />
+        <Line width="16%" />
+        <Line width="12%" />
+      </span>
+      <span className="dg-row">
+        <span className="dg-tile" />
+        <span className="dg-tile" />
+        <span className="dg-tile" />
+      </span>
+    </span>
+  );
+}
+
 function PostPage() {
   return (
     <span className="dg-column">
@@ -83,6 +108,7 @@ export function TierDiagram({ tier }: { tier: SponsorTier }) {
       {tier === "header" ? <BarPage /> : null}
       {tier === "home" ? <HomePage /> : null}
       {tier === "post" ? <PostPage /> : null}
+      {tier === "list" ? <ListPage /> : null}
     </span>
   );
 }

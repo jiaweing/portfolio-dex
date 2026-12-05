@@ -15,16 +15,24 @@ import { TIER_OFFERS } from "@/lib/sponsor-tiers";
 // Rebuilt hourly, like the landing page, so the visitor numbers stay current
 export const revalidate = 3600;
 
-const FROM = `from $${TIER_OFFERS.post.priceUsd}`;
-const { header: PLATINUM, home: GOLD, post: SILVER } = TIER_OFFERS;
+const CHEAPEST = Math.min(
+  ...Object.values(TIER_OFFERS).map((offer) => offer.priceUsd)
+);
+const FROM = `from $${CHEAPEST}`;
+const {
+  header: PLATINUM,
+  home: GOLD,
+  post: SILVER,
+  list: BRONZE,
+} = TIER_OFFERS;
 
 export const metadata = generateMetadata({
   title: "Sponsor",
-  description: `Sponsor jiaweing.com as ${PLATINUM.name}, ${GOLD.name} or ${SILVER.name}: a bar on every page, a card on the home page or a spot at the top of every blog post, ${FROM} a month. Self checkout, live in seconds.`,
+  description: `Sponsor jiaweing.com as ${PLATINUM.name}, ${GOLD.name}, ${SILVER.name} or ${BRONZE.name}: a bar on every page, a card on the home page, a spot at the top of every blog post or your name on the home page, ${FROM} a month. Self checkout, live in seconds.`,
   url: "/sponsor",
   image: dynamicOgImage({
     title: "Sponsor this site",
-    subtitle: `${PLATINUM.name}, ${GOLD.name} and ${SILVER.name}, ${FROM} a month`,
+    subtitle: `${PLATINUM.name}, ${GOLD.name}, ${SILVER.name} and ${BRONZE.name}, ${FROM} a month`,
   }),
 });
 

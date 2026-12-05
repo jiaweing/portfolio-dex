@@ -9,7 +9,7 @@ import {
 } from "@/lib/sponsor-tiers";
 import { cn } from "@/lib/utils";
 
-/* The three tiers as a choice on the checkout form: the tier's metal chip
+/* The four tiers as a choice on the checkout form: the tier's metal chip
    and name, price, where the ad goes and how many spots are open. A full
    tier can't be picked. */
 
@@ -37,7 +37,7 @@ export function TierPicker({
   onChange: (tier: SponsorTier) => void;
 }) {
   return (
-    <fieldset className="grid gap-3 sm:grid-cols-3">
+    <fieldset className="grid gap-3 sm:grid-cols-2">
       <legend className="mb-2 font-medium text-sm">Tier</legend>
       {SPONSOR_TIERS.map((tier) => {
         const offer = TIER_OFFERS[tier];
