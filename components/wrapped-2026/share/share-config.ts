@@ -137,12 +137,12 @@ export const MAIN_CARD: ShareCard = {
   lede: `I kept applying for jobs and got ${HEADLINE.interviews} interviews. So I started my own company.`,
   big: HEADLINE.interviews,
   bigLabel: "Job interviews",
-  bigFoot: "So I started a company",
+  bigFoot: "Then: A Major",
   brag: {
     lead: "Jia Wei got",
     value: HEADLINE.interviews,
     tail: "job interviews, then started a company",
-    sticker: { value: HEADLINE.companies, label: "company started" },
+    sticker: { value: HEADLINE.companies, label: "new company" },
   },
   chips: [
     { value: HEADLINE.contributions, label: "contributions" },
