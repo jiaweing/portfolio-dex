@@ -5,6 +5,7 @@ import { XIcon } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
+import { isWrapped2026Path } from "@/components/nav-items";
 import { shimmer, toStops } from "@/components/wrapped/shimmer";
 import { WrappedBar2026 } from "@/components/wrapped/wrapped-bar-2026";
 import { WRAPPED_COLORS } from "@/components/wrapped/wrapped-colors";
@@ -184,7 +185,7 @@ export function WrappedBanner({
     return null;
   }
   // The 2026 page is the destination, so it shows no announcement at all
-  if (pathname === "/2026") {
+  if (isWrapped2026Path(pathname)) {
     return null;
   }
   if (announcement.isWrapped !== (placement === "bar")) {

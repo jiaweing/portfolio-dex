@@ -1,6 +1,7 @@
 "use client";
 
 import { usePathname } from "next/navigation";
+import { isWrapped2026Path } from "@/components/nav-items";
 import { cn } from "@/lib/utils";
 
 export function LayoutWidthWrapper({
@@ -24,7 +25,7 @@ export function LayoutWidthWrapper({
     pathname === "/about";
 
   // The 2026 Wrapped is a full-bleed update page with its own backdrop
-  const isBleedPage = pathname === "/2026";
+  const isBleedPage = isWrapped2026Path(pathname);
 
   return (
     <div
