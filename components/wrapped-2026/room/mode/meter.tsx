@@ -20,6 +20,7 @@ export function Meter({
   onSound,
   lights,
   onLights,
+  onReplay,
 }: {
   found: number;
   total: number;
@@ -34,6 +35,8 @@ export function Meter({
   /** The room's lights, and the button that flips them */
   lights: boolean;
   onLights: () => void;
+  /** Plays a live event the visitor has already seen, again */
+  onReplay?: (name: LiveName) => void;
 }) {
   const all = found === total && total > 0;
   const meter: Vars = { "--have": found / Math.max(1, total) };
@@ -64,7 +67,9 @@ export function Meter({
         </p>
       ) : null}
       {secrets.length > 0 ? <SecretsPill found={secrets} /> : null}
-      {events.length > 0 ? <LivePill seen={events} /> : null}
+      {events.length > 0 ? (
+        <LivePill onReplay={onReplay} seen={events} />
+      ) : null}
       <LightsToggle on={lights} onToggle={onLights} />
       <MusicToggle />
       <button
