@@ -1,6 +1,6 @@
 "use client";
 
-import { type ReactNode, useEffect, useState } from "react";
+import { type ReactNode, useEffect, useId, useState } from "react";
 import { cn } from "@/lib/utils";
 import { Room, type RoomTime } from "@/registry/jiaweing/room/room";
 
@@ -53,11 +53,19 @@ export default function RoomDemo() {
   const [pointing, setPointing] = useState<string | null>(null);
   const [pressed, setPressed] = useState<string | null>(null);
 
-  // "auto" is night from 8pm to 6am on the visitor's own clock
+  const nameId = useId();
+
+  // "auto" is night from 8pm to 6am on the visitor's own clock, checked
+  // each minute like the room itself, so the sky turns with it
   const [lateHour, setLateHour] = useState(false);
   useEffect(() => {
-    const hour = new Date().getHours();
-    setLateHour(hour >= 20 || hour < 6);
+    const check = () => {
+      const hour = new Date().getHours();
+      setLateHour(hour >= 20 || hour < 6);
+    };
+    check();
+    const timer = window.setInterval(check, 60_000);
+    return () => window.clearInterval(timer);
   }, []);
   const night = time === "night" || (time === "auto" && lateHour);
   const sky = SKY[night ? "night" : "day"][lights ? "on" : "off"];
@@ -123,13 +131,13 @@ export default function RoomDemo() {
         >
           <label
             className="font-medium text-muted-foreground text-xs"
-            htmlFor="room-demo-name"
+            htmlFor={nameId}
           >
             Door sign
           </label>
           <input
             className="w-28 rounded-full bg-background px-3 py-1.5 font-medium text-xs outline-none focus-visible:ring-2 focus-visible:ring-foreground/30"
-            id="room-demo-name"
+            id={nameId}
             maxLength={12}
             onBlur={applyName}
             onChange={(event) => setDraft(event.target.value)}

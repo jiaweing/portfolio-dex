@@ -158,6 +158,8 @@ export function Room({
         }
         made = room;
         handle.current = room;
+        // The time may have changed while the scene was being built
+        room.setDark(isNight(now.current.time));
         room.setLights(now.current.on);
       })
       .catch(() => {

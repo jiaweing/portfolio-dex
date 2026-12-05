@@ -40,7 +40,18 @@ export function useSeasonalEffect(): SeasonalEffect {
   return effect;
 }
 
+const show = (effect: SeasonalEffect) =>
+  window.dispatchEvent(new CustomEvent(SEASONAL_EVENT, { detail: { effect } }));
+
+/** The visitor picked an effect by hand */
 export function triggerSeasonalEffect(effect: SeasonalEffect) {
   picked = effect;
-  window.dispatchEvent(new CustomEvent(SEASONAL_EVENT, { detail: { effect } }));
+  show(effect);
+}
+
+/** Shows an effect for a preview (like /2026?xmas=1) without taking it as
+    the visitor's pick. Pass undefined when the preview ends, and the
+    visitor's pick, or else the date's effect, comes back. */
+export function previewSeasonalEffect(effect: SeasonalEffect | undefined) {
+  show(effect === undefined ? getDateEffect() : effect);
 }

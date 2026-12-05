@@ -62,6 +62,10 @@ export const PLACEMENT_LABELS: Record<Placement, string> = {
   post: "At the top of every blog post",
 };
 
+/** Sent on window with a tier when a "Book" link on /sponsor picks one,
+    so the form already on the page switches to it */
+export const SPONSOR_TIER_EVENT = "sponsor:tier";
+
 export const isSponsorTier = (value: unknown): value is SponsorTier =>
   typeof value === "string" &&
   (SPONSOR_TIERS as readonly string[]).includes(value);

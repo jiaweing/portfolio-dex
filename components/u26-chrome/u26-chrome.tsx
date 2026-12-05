@@ -2,8 +2,7 @@
 
 import { useEffect, useLayoutEffect } from "react";
 import { isFestive } from "@/components/wrapped-2026/room/season";
-import { triggerSeasonalEffect } from "@/hooks/use-seasonal-effect";
-import { currentSeason, SEASON_EFFECT } from "@/lib/seasons";
+import { previewSeasonalEffect } from "@/hooks/use-seasonal-effect";
 import { PRINT_PAGE_CLASS, syncChrome } from "@/lib/site-style";
 
 // The header controls, the search dialog and the egg menu live in the root
@@ -50,11 +49,10 @@ export function U26Chrome() {
     if (!previewing()) {
       return;
     }
-    const id = window.setTimeout(() => triggerSeasonalEffect("snow"), 0);
+    const id = window.setTimeout(() => previewSeasonalEffect("snow"), 0);
     return () => {
       window.clearTimeout(id);
-      const season = currentSeason();
-      triggerSeasonalEffect(season ? SEASON_EFFECT[season] : null);
+      previewSeasonalEffect(undefined);
     };
   }, []);
 

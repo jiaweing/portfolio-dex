@@ -45,6 +45,18 @@ export function MetalPlate({
       delete plate.dataset.live;
     };
 
+    // Reduced motion switched on while the light was live: put the plate
+    // back at rest at once, without the slow glide home
+    const settle = () => {
+      if (!still.matches) {
+        return;
+      }
+      plate.style.transition = "none";
+      rest();
+      plate.getBoundingClientRect();
+      plate.style.removeProperty("transition");
+    };
+
     const move = (event: PointerEvent) => {
       if (event.pointerType !== "mouse" || still.matches) {
         return;
@@ -62,6 +74,7 @@ export function MetalPlate({
 
     plate.addEventListener("pointermove", move);
     plate.addEventListener("pointerleave", rest);
+    still.addEventListener("change", settle);
     // The page moved under the pointer: measure again on the next move
     window.addEventListener("scroll", forgetBox, { passive: true });
     window.addEventListener("resize", forgetBox);
@@ -69,6 +82,7 @@ export function MetalPlate({
       rest();
       plate.removeEventListener("pointermove", move);
       plate.removeEventListener("pointerleave", rest);
+      still.removeEventListener("change", settle);
       window.removeEventListener("scroll", forgetBox);
       window.removeEventListener("resize", forgetBox);
     };

@@ -2,7 +2,8 @@
 
 import { useQueryClient } from "@tanstack/react-query";
 import Link from "next/link";
-import { useEffect, useState } from "react";
+import { useSearchParams } from "next/navigation";
+import { Suspense, useEffect, useState } from "react";
 import { TierName } from "@/components/sponsors/metal";
 import {
   createAd,
@@ -34,6 +35,7 @@ import {
 import {
   isSponsorTier,
   PLACEMENT_LABELS,
+  SPONSOR_TIER_EVENT,
   SPONSOR_TIERS,
   type SponsorTier,
   TIER_OFFERS,
@@ -317,6 +319,18 @@ function closedPanel(list: SponsorList | undefined) {
   return null;
 }
 
+/** Follows ?tier= while the page stays mounted: a link to this page from
+    the header bar changes only the address, and the form must follow it */
+function TierFromAddress({ onTier }: { onTier: (tier: SponsorTier) => void }) {
+  const asked = useSearchParams().get("tier");
+  useEffect(() => {
+    if (isSponsorTier(asked)) {
+      onTier(asked);
+    }
+  }, [asked, onTier]);
+  return null;
+}
+
 export function SponsorCheckout() {
   const queryClient = useQueryClient();
   // undefined until the browser's saved ad has been read
@@ -342,7 +356,18 @@ export function SponsorCheckout() {
     // Coming back from the checkout with the back button can restore this
     // page as it was, so read the saved ad again
     window.addEventListener("pageshow", sync);
-    return () => window.removeEventListener("pageshow", sync);
+    // A "Book" link on this page picks its tier, even one already picked
+    const pick = (event: Event) => {
+      const tier = (event as CustomEvent<unknown>).detail;
+      if (isSponsorTier(tier)) {
+        setPicked(tier);
+      }
+    };
+    window.addEventListener(SPONSOR_TIER_EVENT, pick);
+    return () => {
+      window.removeEventListener("pageshow", sync);
+      window.removeEventListener(SPONSOR_TIER_EVENT, pick);
+    };
   }, []);
 
   const my = useMine(mine ?? null, { watch: returned });
@@ -434,6 +459,9 @@ export function SponsorCheckout() {
 
   return (
     <div className="space-y-4">
+      <Suspense fallback={null}>
+        <TierFromAddress onTier={setPicked} />
+      </Suspense>
       {returned ? (
         <Note>
           Thanks for sponsoring! Your ad shows in the list below as soon as

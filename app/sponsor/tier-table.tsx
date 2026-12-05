@@ -1,3 +1,4 @@
+import { BookTierLink } from "@/app/sponsor/tier-live";
 import {
   monthlyViews,
   PAGE_NAMES,
@@ -135,16 +136,16 @@ export function TierTable({ stats }: { stats: SiteStats }) {
             </th>
             {SPONSOR_TIERS.map((tier) => (
               <Cell key={tier}>
-                <a
+                <BookTierLink
                   className="text-foreground underline decoration-border underline-offset-4 hover:decoration-foreground"
-                  href={`?tier=${tier}#book`}
+                  tier={tier}
                 >
                   Book
                   <span className="sr-only sm:not-sr-only">
                     {" "}
                     {TIER_OFFERS[tier].name}
                   </span>
-                </a>
+                </BookTierLink>
               </Cell>
             ))}
           </tr>

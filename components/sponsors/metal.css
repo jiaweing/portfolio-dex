@@ -133,6 +133,10 @@
 /* ---- The plate ------------------------------------------------------- */
 
 .metal-plate {
+  /* The resting light, also for a browser that skips @property above */
+  --plate-x: 0.3;
+  --plate-y: 0.2;
+  --plate-tilt: 0;
   position: relative;
   isolation: isolate;
   overflow: hidden;

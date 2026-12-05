@@ -50,6 +50,11 @@
   opacity: 0;
   scale: var(--pop-to);
   transition-duration: var(--pop-close);
+  /* A popup that fades its scrolled edges (scroll-fade-effect-y) runs
+     scroll-driven animations on itself, which only finish at the end of
+     the scroll. Base UI waits for every animation before it removes a
+     closing popup, so these stop as it closes. */
+  animation: none;
 }
 
 /* Tooltips (Base UI) */
@@ -77,15 +82,19 @@
 }
 
 /* One tooltip shared by a row of icons glides to the icon under the
-   pointer, resizing to its new label, while the label cross-fades */
-/* Base UI pins the popup absolutely inside the positioner, so the
-   positioner takes its size from these variables. Without them it has no
-   width and the tooltip sits half a label to the right of its trigger */
+   pointer, resizing to its new label, while the label cross-fades.
+   Base UI pins the popup absolutely inside the positioner, so the
+   positioner takes its size from these variables; without them it has no
+   width and the tooltip sits half a label to the right of its trigger.
+   A tooltip above its trigger is placed with bottom, one on the left with
+   right, so all four insets glide. */
 .t-tip-travel {
   width: var(--positioner-width);
   height: var(--positioner-height);
   transition:
     top var(--tip-move) var(--ease-smooth-out),
+    right var(--tip-move) var(--ease-smooth-out),
+    bottom var(--tip-move) var(--ease-smooth-out),
     left var(--tip-move) var(--ease-smooth-out);
 }
 
