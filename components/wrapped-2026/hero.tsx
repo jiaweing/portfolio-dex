@@ -12,7 +12,7 @@ const STUBS = [
     href: "#queue",
     day: "01",
     title: "The queue",
-    what: "0 interviews, so I built my own",
+    what: "Not one interview",
     ink: "var(--pink)",
   },
   {
