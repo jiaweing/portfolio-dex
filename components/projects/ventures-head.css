@@ -1,0 +1,160 @@
+/* The heading of the home page's ventures: "Shipping since I was 15" and
+   the link to all of them. Classic sets it plain; the Y2K print sets it in
+   the display face with the age on a lime sticker and the link as an ink
+   button. Below xl it runs across the top; from xl it fills the rail beside
+   the wall of prints, one phrase per line. */
+
+.vh-title {
+  margin-top: 0.9rem;
+  font-weight: 600;
+  font-size: clamp(1.6rem, 5.4vw, 2.25rem);
+  line-height: 1.05;
+  letter-spacing: -0.02em;
+  text-wrap: balance;
+  color: var(--foreground);
+}
+
+/* "since I was 15" never breaks, so the age is never left alone */
+.vh-tail {
+  white-space: nowrap;
+}
+
+.vh-sub {
+  margin-top: 0.6rem;
+  max-width: 22rem;
+  font-size: 0.875rem;
+  line-height: 1.4;
+  color: var(--muted-foreground);
+}
+
+.vh-all {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  margin-top: 0.9rem;
+  font-weight: 600;
+  font-size: 0.875rem;
+  color: var(--foreground);
+  text-decoration: underline;
+  text-decoration-color: color-mix(
+    in oklch,
+    var(--foreground) 30%,
+    transparent
+  );
+  text-underline-offset: 4px;
+}
+
+.vh-all:hover {
+  text-decoration-color: var(--foreground);
+}
+
+.vh-all svg {
+  width: 1rem;
+  height: 1rem;
+  transition: translate 0.15s ease;
+}
+
+.vh-all:hover svg {
+  translate: 3px 0;
+}
+
+@media (min-width: 80rem) {
+  .vh-title {
+    font-size: 2.1rem;
+  }
+
+  /* "Shipping" on its own line, "since I was 15" under it */
+  .vh-title > .vh-line {
+    display: block;
+  }
+}
+
+/* ---- The Y2K print ------------------------------------------------------ */
+
+html[data-style="wrapped"] .vh-title {
+  margin-top: 1rem;
+  font-family: var(--font-u26-display), "Arial Black", sans-serif;
+  font-weight: 400;
+  font-size: clamp(1.45rem, 5.6vw, 2.5rem);
+  line-height: 1.02;
+  letter-spacing: 0.005em;
+  text-transform: uppercase;
+}
+
+/* The age, on a lime sticker with a hard shadow */
+html[data-style="wrapped"] .vh-age {
+  display: inline-block;
+  margin-left: 0.12em;
+  padding: 0.06em 0.22em 0.02em;
+  color: oklch(0.2 0.02 62);
+  background: var(--spot-lime);
+  border: 3px solid oklch(0.2 0.02 62);
+  border-radius: 0.22em;
+  box-shadow: 4px 4px 0 var(--shade);
+  rotate: -4deg;
+  transition: rotate 0.35s cubic-bezier(0.3, 1.4, 0.5, 1);
+}
+
+html[data-style="wrapped"] .vh-title:hover .vh-age {
+  rotate: 3deg;
+}
+
+html[data-style="wrapped"] .vh-sub {
+  margin-top: 1rem;
+}
+
+/* See all: an ink button that lifts on its hard shadow */
+html[data-style="wrapped"] .vh-all {
+  gap: 0.45rem;
+  margin-top: 1.1rem;
+  padding: 0.5rem 1rem 0.55rem;
+  font-weight: 700;
+  color: var(--background);
+  text-decoration: none;
+  background: var(--foreground);
+  border-radius: 999px;
+  box-shadow: 4px 4px 0 var(--spot-pink);
+  transition:
+    translate 0.15s ease,
+    box-shadow 0.15s ease;
+}
+
+html[data-style="wrapped"] .vh-all:hover {
+  translate: -2px -2px;
+  box-shadow: 6px 6px 0 var(--spot-pink);
+}
+
+html[data-style="wrapped"] .vh-all:active {
+  translate: 3px 3px;
+  box-shadow: 1px 1px 0 var(--spot-pink);
+}
+
+html[data-style="wrapped"] .vh-all:focus-visible {
+  outline: 3px solid var(--spot-pink);
+  outline-offset: 3px;
+}
+
+/* In the rail the age grows into the headline's last line */
+@media (min-width: 80rem) {
+  html[data-style="wrapped"] .vh-title {
+    font-size: 1.85rem;
+  }
+
+  html[data-style="wrapped"] .vh-age {
+    display: table;
+    margin: 0.3rem 0 0 0.1rem;
+    padding: 0.02em 0.2em 0;
+    font-size: 4.6rem;
+    line-height: 1;
+    border-width: 4px;
+    border-radius: 1.1rem;
+    box-shadow: 7px 7px 0 var(--shade);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html[data-style="wrapped"] .vh-age,
+  html[data-style="wrapped"] .vh-all {
+    transition: none;
+  }
+}
