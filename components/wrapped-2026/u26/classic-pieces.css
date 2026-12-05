@@ -1,0 +1,246 @@
+/* 2026 Wrapped in the Classic style, part two: the chapters' own pieces.
+   Part one (classic.css) sets the plain dress for the whole page. */
+
+/* ---- Cream paper pieces become the site's grey tile -------------------- */
+
+html[data-style="classic"] .u26:not(.u26-room-root)
+  :is(
+    .u26-item-face,
+    .u26-year--next,
+    .u26-class-face,
+    .u26-quests,
+    .u26-founded,
+    .u26-sheet,
+    .u26-receipt,
+    .u26-tv-box
+  ) {
+  background: var(--muted);
+}
+
+/* Pieces that sit on a grey tile take the page colour, one step up */
+html[data-style="classic"] .u26:not(.u26-room-root)
+  :is(
+    .u26-founded-so,
+    .u26-founded-card,
+    .u26-year--next .u26-year-note,
+    .u26-class-logo,
+    .u26-tv-live,
+    .u26-tv-knob,
+    .u26-quests li,
+    .u26-quests li[data-done="true"],
+    .u26-item-art,
+    .u26-item-stats li,
+    .u26-build-art
+  ) {
+  background: var(--background);
+}
+
+html[data-style="classic"] .u26:not(.u26-room-root) .u26-trail span {
+  color: var(--foreground);
+  background: var(--muted);
+}
+
+/* ---- Every card frame and chip in one quiet colour ---------------------- */
+
+/* Item tiers and the class card had a colour or foil frame each */
+html[data-style="classic"] .u26:not(.u26-room-root)
+  :is(.u26-item-frame, .u26-item-frame.u26-foil, .u26-class-foil) {
+  background: var(--muted);
+}
+
+html[data-style="classic"] .u26:not(.u26-room-root) .u26-foil::after {
+  display: none;
+}
+
+html[data-style="classic"] .u26:not(.u26-room-root) .u26-item-back {
+  color: var(--muted-foreground);
+}
+
+html[data-style="classic"] .u26:not(.u26-room-root) .u26-build-card {
+  border-radius: 1.25rem;
+}
+
+html[data-style="classic"]
+  .u26:not(.u26-room-root)
+  :is(.u26-item-go, .u26-build-go, .u26-queue-proof a) {
+  text-decoration-color: currentColor;
+}
+
+html[data-style="classic"]
+  .u26:not(.u26-room-root)
+  :is(
+    .u26-delta,
+    .u26-delta--new,
+    .u26-first-new,
+    .u26-lead-gain,
+    .u26-build-tag,
+    .u26-build-tag--stat
+  ) {
+  color: var(--muted-foreground);
+  background: var(--muted);
+  rotate: 0deg;
+}
+
+html[data-style="classic"] .u26:not(.u26-room-root) .u26-build-tag--stat,
+html[data-style="classic"] .u26:not(.u26-room-root) .u26-first-new {
+  color: var(--foreground);
+  background: var(--background);
+}
+
+/* Dark chips: the one action or total in a group */
+html[data-style="classic"] .u26:not(.u26-room-root)
+  :is(
+    .u26-inv-open,
+    .u26-founded-logo,
+    .u26-receipt-lines .u26-receipt-total,
+    .u26-versus-switch[data-year="2026"] i,
+    .u26-versus-switch i
+  ) {
+  color: var(--background);
+  background: var(--foreground);
+  animation: none;
+}
+
+html[data-style="classic"]
+  .u26:not(.u26-room-root)
+  .u26-versus-switch
+  button[aria-pressed="true"] {
+  color: var(--background);
+}
+
+html[data-style="classic"] .u26:not(.u26-room-root) .u26-stamp {
+  color: var(--foreground);
+  background: var(--background);
+}
+
+html[data-style="classic"] .u26:not(.u26-room-root) .u26-sheet-group li::before,
+html[data-style="classic"]
+  .u26:not(.u26-room-root)
+  .u26-trail
+  a[aria-current="step"]
+  i {
+  background: var(--foreground);
+}
+
+/* ---- Bars: this year in black (white at night), last year in grey ------ */
+
+html[data-style="classic"] .u26:not(.u26-room-root)
+  :is(
+    .u26-versus-bar i,
+    .u26-xp-bar--now i,
+    .u26-climb li[data-peak="true"] i
+  ) {
+  background: var(--foreground);
+  animation: none;
+}
+
+html[data-style="classic"] .u26:not(.u26-room-root) .u26-xp-bar i {
+  background: var(--muted-foreground);
+}
+
+html[data-style="classic"] .u26:not(.u26-room-root) .u26-xp-bar--now i {
+  background: var(--foreground);
+}
+
+/* ---- The starburst stickers become a plain grey disc --------------------- */
+
+html[data-style="classic"] .u26:not(.u26-room-root) .u26-times {
+  width: clamp(130px, 16vw, 190px);
+  color: var(--foreground);
+}
+
+html[data-style="classic"] .u26:not(.u26-room-root) .u26-times-burst {
+  background: var(--muted);
+  clip-path: none;
+  border-radius: 50%;
+  animation: none;
+}
+
+/* ---- The hero: no clouds, the summit stands on the page ---------------- */
+
+html[data-style="classic"] .u26:not(.u26-room-root) .u26-clouds,
+html[data-style="classic"] .u26:not(.u26-room-root) .u26-cloud {
+  display: none;
+}
+
+/* ---- Icon discs and chips that had one colour each ---------------------- */
+
+html[data-style="classic"] .u26:not(.u26-room-root)
+  :is(.u26-pin, .u26-first-badge) {
+  color: var(--foreground);
+  background: var(--background);
+}
+
+html[data-style="classic"] .u26:not(.u26-room-root) .u26-ach:hover .u26-pin {
+  rotate: 0deg;
+}
+
+html[data-style="classic"] .u26:not(.u26-room-root) .u26-share-chip {
+  color: var(--muted-foreground);
+  font-weight: 600;
+  font-stretch: normal;
+  letter-spacing: 0.04em;
+  background: var(--muted);
+  border-radius: 999px;
+}
+
+html[data-style="classic"] .u26:not(.u26-room-root) .u26-share-chip:hover,
+html[data-style="classic"] .u26:not(.u26-room-root) .u26-share-chip:active {
+  color: var(--foreground);
+  translate: none;
+}
+
+html[data-style="classic"] .u26 .u26-share-card[data-ink] {
+  background: var(--muted);
+}
+
+/* Follower lines in the page's own ink, not pink */
+html[data-style="classic"] .u26:not(.u26-room-root) .u26-spark-fill {
+  fill: var(--foreground);
+}
+
+/* ---- The TV: a grey set; its screen stays a screen, in white light ----- */
+
+html[data-style="classic"] .u26:not(.u26-room-root) .u26-tv-big {
+  color: var(--paper);
+}
+
+html[data-style="classic"] .u26:not(.u26-room-root) .u26-tv-bars i {
+  background: color-mix(in oklch, var(--paper) 40%, transparent);
+}
+
+html[data-style="classic"]
+  .u26:not(.u26-room-root)
+  .u26-tv-bars
+  li[data-peak="true"]
+  i {
+  background: var(--paper);
+}
+
+html[data-style="classic"] .u26:not(.u26-room-root) .u26-tv-then .u26-delta {
+  color: var(--ink);
+  background: var(--paper);
+}
+
+html[data-style="classic"] .u26:not(.u26-room-root) .u26-xp-big {
+  color: var(--foreground);
+}
+
+/* Small print that was a fixed warm grey: the theme's grey, so it reads at
+   night too */
+html[data-style="classic"] .u26:not(.u26-room-root)
+  :is(.u26-item-body, .u26-stub span:last-child, .u26-promise-note) {
+  color: var(--muted-foreground);
+}
+
+/* The TV screen stays a dark screen in both themes */
+html[data-style="classic"] .u26:not(.u26-room-root) .u26-tv-screen {
+  --ink: oklch(0.18 0 0);
+  --paper: oklch(0.97 0 0);
+  --paper-3: oklch(0.97 0 0);
+}
+
+/* The diamond in a badge with no logo */
+html[data-style="classic"] .u26:not(.u26-room-root) .u26-first-gem {
+  background: var(--foreground);
+}

@@ -1,0 +1,279 @@
+/* 2026 Wrapped in the Classic style. Y2K stays the default; a visitor who
+   picks Classic gets the same story in the site's plain dress: its own sans,
+   the theme background, quiet grey tiles and black and white type. No ink
+   outlines, hard shadows, tilts, tape, stickers, halftone or sunbursts. The
+   spot inks stay only where they carry data (charts, the contribution map,
+   bars, item tiers). The room keeps its print: it is a world of its own. */
+
+html[data-style="classic"] .u26:not(.u26-room-root) {
+  --font-u26-display:
+    var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
+  --font-u26-body: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
+  --font-u26-hand: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
+
+  --bg: var(--background);
+  --bg-2: var(--background);
+  --card: var(--muted);
+  --fg: var(--foreground);
+  --fg-dim: var(--muted-foreground);
+  --line: transparent;
+  --shade: transparent;
+  --shade-2: transparent;
+  --btn-shade: transparent;
+  --title-shade: transparent;
+  --line-shade: transparent;
+  --dot: transparent;
+  --tilt: 0deg;
+  /* Ink and paper follow the theme, so text printed in ink on a paper
+     tile still reads at night, and ink chips turn white */
+  --ink: var(--foreground);
+  --paper: var(--background);
+  --paper-2: var(--muted);
+  --paper-3: var(--background);
+
+  font-size: 16px;
+}
+
+/* ---- Printing off: outlines, hard shadows, strokes and drop shadows ---- */
+
+html[data-style="classic"] .u26:not(.u26-room-root)
+  :is(*, *::before, *::after) {
+  border-color: transparent !important;
+  box-shadow: none !important;
+  text-shadow: none !important;
+  -webkit-text-stroke: 0 !important;
+}
+
+html[data-style="classic"]
+  .u26:not(.u26-room-root)
+  :is(.u26-seal, .u26-times, .u26-receipt-wrap, .u26-receipt-wrap.u26-rise) {
+  filter: none;
+}
+
+/* Halftone, tape and the sunbursts are print. Classic has none of them. */
+html[data-style="classic"] .u26:not(.u26-room-root) .u26-dots::before,
+html[data-style="classic"] .u26:not(.u26-room-root) .u26-tape,
+html[data-style="classic"] .u26:not(.u26-room-root) .u26-rays,
+html[data-style="classic"] .u26:not(.u26-room-root) .u26-class-rays,
+html[data-style="classic"] .u26:not(.u26-room-root) .u26-founded-rays,
+html[data-style="classic"] .u26:not(.u26-room-root) .u26-item-ring,
+html[data-style="classic"] .u26:not(.u26-room-root) .u26-room-sky::before,
+html[data-style="classic"] .u26:not(.u26-room-root) .u26-sun::after,
+html[data-style="classic"] .u26:not(.u26-room-root) .u26-plane {
+  display: none;
+}
+
+/* ---- Type: the site's sans, bold and tight, in sentence case ---------- */
+
+html[data-style="classic"] .u26:not(.u26-room-root) .u26-display,
+html[data-style="classic"] .u26:not(.u26-room-root) .u26-num {
+  font-weight: 700;
+  letter-spacing: -0.045em;
+  text-transform: none;
+}
+
+html[data-style="classic"] .u26:not(.u26-room-root) .u26-display {
+  line-height: 1;
+}
+
+html[data-style="classic"] .u26:not(.u26-room-root) .u26-head {
+  font-weight: 650;
+  font-stretch: normal;
+  letter-spacing: -0.015em;
+}
+
+html[data-style="classic"] .u26:not(.u26-room-root) .u26-kicker {
+  color: var(--muted-foreground);
+  font-weight: 600;
+  font-stretch: normal;
+  letter-spacing: 0.06em;
+}
+
+/* Margin notes were a marker hand; here they are small grey captions */
+html[data-style="classic"] .u26:not(.u26-room-root) .u26-hand {
+  color: var(--muted-foreground);
+  font-size: 0.875rem;
+  font-weight: 500;
+  line-height: 1.4;
+}
+
+html[data-style="classic"] .u26:not(.u26-room-root) .u26-mark {
+  padding: 0;
+  color: inherit;
+  font-weight: 650;
+  background: none;
+}
+
+html[data-style="classic"] .u26:not(.u26-room-root) .u26-chapter-title {
+  font-size: clamp(2.2rem, 5.6vw, 4.2rem);
+}
+
+html[data-style="classic"] .u26 ::selection {
+  color: var(--background);
+  background: var(--foreground);
+}
+
+/* ---- Everything sits straight ------------------------------------------ */
+
+html[data-style="classic"] .u26:not(.u26-room-root)
+  :is(
+    .u26-tag,
+    .u26-sign,
+    .u26-seal,
+    .u26-stubs-label,
+    .u26-finale-kicker,
+    .u26-year-note,
+    .u26-founder-note,
+    .u26-times,
+    .u26-quests,
+    .u26-stage-note,
+    .u26-founded-so,
+    .u26-founded-card,
+    .u26-sheet,
+    .u26-sheet.u26-rise,
+    .u26-sheet-date,
+    .u26-sheet-sign span,
+    .u26-mini-note,
+    .u26-delta,
+    .u26-stamp,
+    .u26-first-new,
+    .u26-climb-note,
+    .u26-bill-note,
+    .u26-receipt-wrap.u26-rise,
+    .u26-visitors-note
+  ) {
+  rotate: 0deg;
+}
+
+/* ---- Tiles, buttons and labels ----------------------------------------- */
+
+html[data-style="classic"] .u26:not(.u26-room-root) .u26-card {
+  border-radius: 1.25rem;
+}
+
+html[data-style="classic"] .u26:not(.u26-room-root) .u26-btn {
+  color: var(--foreground);
+  font-weight: 600;
+  font-stretch: normal;
+  letter-spacing: 0;
+  background: var(--muted);
+  border-radius: 999px;
+  transition: opacity 140ms ease;
+}
+
+/* The first button of a row is the one to press */
+html[data-style="classic"] .u26:not(.u26-room-root)
+  :is(.u26-btn--accent, .u26-btn--foil, .u26-btn--room) {
+  color: var(--background);
+  background: var(--foreground);
+  animation: none;
+}
+
+html[data-style="classic"] .u26:not(.u26-room-root) .u26-btn:hover,
+html[data-style="classic"] .u26:not(.u26-room-root) .u26-btn:active {
+  translate: none;
+  opacity: 0.82;
+}
+
+html[data-style="classic"] .u26:not(.u26-room-root) .u26-btn-gem {
+  display: none;
+}
+
+html[data-style="classic"] .u26:not(.u26-room-root) .u26-tag,
+html[data-style="classic"] .u26:not(.u26-room-root) .u26-tag--foil,
+html[data-style="classic"] .u26:not(.u26-room-root) .u26-tag--paper {
+  color: var(--muted-foreground);
+  font-weight: 600;
+  font-stretch: normal;
+  letter-spacing: 0.04em;
+  background: var(--muted);
+  border-radius: 999px;
+  animation: none;
+}
+
+html[data-style="classic"] .u26 a:focus-visible,
+html[data-style="classic"] .u26 button:focus-visible {
+  outline-color: var(--ring, var(--foreground));
+}
+
+/* The ticker becomes a quiet grey strip */
+html[data-style="classic"] .u26:not(.u26-room-root) .u26-ticker {
+  color: var(--muted-foreground);
+  background: var(--muted);
+}
+
+html[data-style="classic"] .u26:not(.u26-room-root) .u26-ticker-row {
+  font-size: 0.85rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+}
+
+html[data-style="classic"] .u26:not(.u26-room-root) .u26-ticker-row i {
+  width: 4px;
+  height: 4px;
+  background: currentColor;
+  border-radius: 50%;
+}
+
+/* ---- The hero: plain sky, the summit stays ------------------------------ */
+
+html[data-style="classic"] .u26:not(.u26-room-root) .u26-hero {
+  --sky-0: var(--background);
+  --sky-1: var(--background);
+  --sky-2: var(--background);
+  --cloud-far: var(--muted);
+  --cloud-mid: var(--muted);
+  --cloud-near: var(--muted);
+  --cloud-dot: transparent;
+  --cloud-line: transparent;
+}
+
+html[data-style="classic"] .u26:not(.u26-room-root) .u26-sun {
+  background: var(--muted);
+}
+
+html[data-style="classic"] .u26:not(.u26-room-root) .u26-title-line,
+html[data-style="classic"] .u26:not(.u26-room-root) .u26-title-line--b {
+  color: var(--foreground);
+}
+
+html[data-style="classic"] .u26:not(.u26-room-root) .u26-title {
+  font-size: clamp(2.8rem, 7.4vw, 7rem);
+  letter-spacing: -0.06em;
+}
+
+/* The year seal sticker goes; the line beside it carries on alone */
+html[data-style="classic"] .u26:not(.u26-room-root) .u26-seal {
+  display: none;
+}
+
+html[data-style="classic"] .u26:not(.u26-room-root) .u26-sign {
+  color: var(--foreground);
+  background: var(--muted);
+  border-radius: 1rem;
+}
+
+html[data-style="classic"] .u26:not(.u26-room-root) .u26-stub {
+  background: var(--muted);
+  border-radius: 1rem;
+}
+
+html[data-style="classic"] .u26:not(.u26-room-root) .u26-stub-num {
+  color: var(--background);
+  background: var(--foreground);
+}
+
+/* ---- Pieces that were printed patterns become grey tiles --------------- */
+
+html[data-style="classic"] .u26:not(.u26-room-root)
+  :is(.u26-lobby, .u26-promise-then, .u26-item-back, .u26-builds-then) {
+  background: var(--muted);
+}
+
+html[data-style="classic"] .u26:not(.u26-room-root) .u26-year {
+  background: var(--muted);
+}
+
+html[data-style="classic"] .u26:not(.u26-room-root) .u26-sheet-holes {
+  display: none;
+}

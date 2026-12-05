@@ -22,6 +22,9 @@ import "./u26-chapters/builds.css";
 import "./u26-chapters/sequel.css";
 import "./u26-chapters/room-model.css";
 import "./u26-chapters/tokens.css";
+// The Classic style's plain dress for the whole page. Last, so it wins.
+import "./u26/classic.css";
+import "./u26/classic-pieces.css";
 import { formatDay, MONTH_NAMES } from "@/lib/format";
 import { CODE_STATS } from "@/lib/wrapped-2026-data";
 import { Broadcast } from "./broadcast";
