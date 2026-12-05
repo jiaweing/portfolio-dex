@@ -61,8 +61,7 @@ export function PatchNotes({
       notes: [
         <>
           A Major, full time. My own company, building the foundation for AI
-          agents. A software company for the agent era. Bootstrapped, no outside
-          money.
+          agents. A software company for the agent era.
         </>,
         <>
           Ryu, introduced to the world on Oct 29. Managed infrastructure for AI
