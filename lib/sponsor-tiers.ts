@@ -1,17 +1,23 @@
-/* The three sponsor tiers. Safe for the browser: no keys live here. Each
-   tier is its own monthly product in Polar, so a price change there needs
-   the same change here. A higher tier also gets every placement of the tiers
-   below it. */
+/* The three sponsor tiers, named by metal the way most sponsor pages do:
+   Platinum (the bar on every page), Gold (the home page card) and Silver
+   (blog posts). The ids stay header, home and post: they are stored with
+   each sponsor and map to the Polar products. Safe for the browser: no keys
+   live here. Each tier is its own monthly product in Polar, so a price
+   change there needs the same change here. */
 
 export const SPONSOR_TIERS = ["header", "home", "post"] as const;
 
 export type SponsorTier = (typeof SPONSOR_TIERS)[number];
+
+/** The metal a tier is named after, and drawn in */
+export type Metal = "platinum" | "gold" | "silver";
 
 /** Where an ad can show */
 export type Placement = "header" | "homeCard" | "homeList" | "post";
 
 export interface TierOffer {
   name: string;
+  metal: Metal;
   /** US dollars a month, as charged by the tier's Polar product */
   priceUsd: number;
   /** How many sponsors of this tier the site carries at once */
@@ -23,7 +29,8 @@ export interface TierOffer {
 
 export const TIER_OFFERS: Record<SponsorTier, TierOffer> = {
   header: {
-    name: "Header",
+    name: "Platinum",
+    metal: "platinum",
     priceUsd: 99,
     slots: 1,
     summary: "A bar at the top of every page, for one sponsor at a time.",
@@ -31,14 +38,16 @@ export const TIER_OFFERS: Record<SponsorTier, TierOffer> = {
     placements: ["header", "homeCard"],
   },
   home: {
-    name: "Home",
+    name: "Gold",
+    metal: "gold",
     priceUsd: 49,
     slots: 3,
     summary: "A large card on the home page, right under the intro.",
     placements: ["homeCard", "post"],
   },
   post: {
-    name: "Blog",
+    name: "Silver",
+    metal: "silver",
     priceUsd: 29,
     slots: 6,
     summary: "At the top of every blog post, and named on the home page.",
@@ -63,10 +72,24 @@ export const tierHas = (tier: SponsorTier, placement: Placement) =>
 export const tierPrice = (tier: SponsorTier) =>
   `$${TIER_OFFERS[tier].priceUsd} a month`;
 
-/** A tier's odds for the slot at the top of a blog post, which every sponsor
-    shares: its price, so a Header sponsor shows there more often than a
-    Blog one */
+/** A tier's odds for the slot at the top of a blog post, which Gold and
+    Silver sponsors share: its price, so a Gold sponsor shows there more
+    often than a Silver one */
 export const postWeight = (tier: SponsorTier) => TIER_OFFERS[tier].priceUsd;
 
 /** The order tiers are listed in, highest first */
 export const tierRank = (tier: SponsorTier) => SPONSOR_TIERS.indexOf(tier);
+
+/** The tier right under this one, or null for the lowest */
+export const tierBelow = (tier: SponsorTier): SponsorTier | null =>
+  SPONSOR_TIERS[tierRank(tier) + 1] ?? null;
+
+/** True when a tier shows in every place the tier under it does, so its
+    card may say "Everything in Silver". Read from `placements`, never
+    assumed. */
+export function tierIncludesBelow(tier: SponsorTier) {
+  const below = tierBelow(tier);
+  return below
+    ? TIER_OFFERS[below].placements.every((place) => tierHas(tier, place))
+    : false;
+}

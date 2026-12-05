@@ -1,0 +1,286 @@
+/* The tier cards on the sponsor page: where the three plates sit and what
+   is on each. The metal itself is in components/sponsors/metal.css.
+
+   The cards measure their own band, not the screen. Narrow (a phone): one
+   under the other. Middle (the reading column): each card lies down, words
+   on the left and the drawing on the right. Wide: three side by side, with
+   Platinum the widest and tallest. */
+
+.tier-cards {
+  container-type: inline-size;
+}
+
+/* On a wide screen the band steps out of the reading column, like the wide
+   sections of the home page, and keeps clear of the wheel nav */
+@media (min-width: 1024px) {
+  .tier-cards {
+    --tier-wide: clamp(100%, 100vw - 24rem, 60rem);
+    width: var(--tier-wide);
+    margin-inline: calc((100% - var(--tier-wide)) / 2);
+  }
+}
+
+.tier-cards-grid {
+  display: grid;
+  gap: 1.25rem;
+}
+
+/* The plate fills its place in the grid, so the three end level */
+.tier-cards-item {
+  display: grid;
+}
+
+.tier-card {
+  display: grid;
+  grid-template-areas: "head" "diagram" "perks" "book";
+  grid-template-rows: auto auto 1fr auto;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1rem;
+  padding: 1.25rem;
+}
+
+.tier-card-head {
+  grid-area: head;
+}
+
+.tier-card-name {
+  font-size: 1.125rem;
+}
+
+.tier-card-price {
+  margin-top: 0.75rem;
+  line-height: 1;
+}
+
+.tier-card-price .metal-num {
+  font-size: 2.75rem;
+}
+
+.tier-card-perks {
+  display: grid;
+  grid-area: perks;
+  gap: 0.625rem;
+  align-content: start;
+  font-size: 0.8125rem;
+  line-height: 1.35;
+}
+
+.tier-perk-num {
+  font-size: 0.875rem;
+  color: var(--metal-ink);
+}
+
+.tier-card-book {
+  grid-area: book;
+  width: 100%;
+}
+
+/* Platinum leads: a bigger name and price everywhere */
+.tier-cards-item:first-child .tier-card-name {
+  font-size: 1.375rem;
+}
+
+.tier-cards-item:first-child .tier-card-price .metal-num {
+  font-size: 3.5rem;
+}
+
+/* ---- Spots ----------------------------------------------------------- */
+
+.tier-spots {
+  display: inline-flex;
+  gap: 0.5rem;
+  align-items: center;
+  font-size: 0.75rem;
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+.tier-pips {
+  display: inline-flex;
+  gap: 3px;
+}
+
+/* An open spot is a small well in the plate; a taken one is filled */
+.tier-pip {
+  width: 7px;
+  height: 7px;
+  background: color-mix(in srgb, var(--metal-ink) 14%, transparent);
+  border-radius: 999px;
+  box-shadow:
+    inset 0 1px 1px rgb(0 0 0 / 0.35),
+    0 1px 0 rgb(255 255 255 / 0.6);
+}
+
+.tier-pip[data-taken] {
+  background: var(--metal-ink);
+  box-shadow: 0 1px 0 rgb(255 255 255 / 0.6);
+}
+
+/* ---- The drawing ----------------------------------------------------- */
+
+.tier-diagram {
+  position: relative;
+  display: flex;
+  grid-area: diagram;
+  flex-direction: column;
+  height: 6.5rem;
+  overflow: hidden;
+}
+
+/* The page's reading column */
+.dg-column {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 6px;
+  justify-content: center;
+  width: 62%;
+  margin-inline: auto;
+}
+
+.dg-row {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+}
+
+.dg-line,
+.dg-title,
+.dg-dot,
+.dg-tile {
+  display: block;
+  flex: none;
+  background: color-mix(in srgb, var(--metal-ink) 24%, transparent);
+  border-radius: 999px;
+}
+
+.dg-line {
+  height: 5px;
+}
+
+.dg-title {
+  width: 74%;
+  height: 9px;
+  background: color-mix(in srgb, var(--metal-ink) 38%, transparent);
+}
+
+.dg-dot {
+  width: 14px;
+  height: 14px;
+}
+
+.dg-tile {
+  flex: 1;
+  height: 12px;
+  border-radius: 3px;
+}
+
+/* The ad: solid ink, with a site icon and a name in the plate's light */
+.dg-mark {
+  display: flex;
+  flex: none;
+  gap: 5px;
+  align-items: center;
+  background: var(--metal-ink);
+}
+
+.dg-mark-icon,
+.dg-mark-name {
+  display: block;
+  flex: none;
+  background: rgb(255 255 255 / 0.82);
+  border-radius: 999px;
+}
+
+.dg-mark-icon {
+  width: 6px;
+  height: 6px;
+  border-radius: 2px;
+}
+
+.dg-mark-name {
+  width: 28%;
+  height: 3px;
+}
+
+.dg-bar {
+  justify-content: center;
+  width: 100%;
+  height: 16px;
+}
+
+.dg-bar .dg-mark-name {
+  width: 16%;
+}
+
+.dg-card {
+  height: 26px;
+  padding-inline: 8px;
+  border-radius: 6px;
+}
+
+.dg-card .dg-mark-icon {
+  width: 10px;
+  height: 10px;
+  border-radius: 3px;
+}
+
+.dg-card .dg-mark-name {
+  width: 42%;
+  height: 4px;
+}
+
+.dg-strip {
+  height: 14px;
+  padding-inline: 6px;
+  border-radius: 5px;
+}
+
+/* ---- Middle: each card lies down ------------------------------------- */
+
+@container (min-width: 34rem) {
+  .tier-card {
+    grid-template-areas:
+      "head diagram"
+      "head perks"
+      "book perks";
+    grid-template-rows: auto 1fr auto;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr);
+    column-gap: 1.5rem;
+    padding: 1.5rem;
+  }
+
+  .tier-card-book {
+    align-self: end;
+  }
+}
+
+/* ---- Wide: three side by side ---------------------------------------- */
+
+@container (min-width: 48rem) {
+  .tier-cards-grid {
+    grid-template-columns: 1.16fr 1fr 1fr;
+    gap: 1rem;
+    /* Room for Platinum, which stands a little taller than the others */
+    padding-top: 1.25rem;
+  }
+
+  .tier-card {
+    grid-template-areas: "head" "diagram" "perks" "book";
+    grid-template-rows: auto auto 1fr auto;
+    grid-template-columns: minmax(0, 1fr);
+    padding: 1.25rem;
+  }
+
+  .tier-cards-item:first-child {
+    margin-top: -1.25rem;
+  }
+
+  .tier-cards-item:first-child .tier-card {
+    padding: 1.5rem;
+  }
+
+  .tier-cards-item:first-child .tier-diagram {
+    height: 7.5rem;
+  }
+}

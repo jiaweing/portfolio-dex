@@ -1,3 +1,4 @@
+import { TierCards } from "@/app/sponsor/tier-cards";
 import { TierTable } from "@/app/sponsor/tier-table";
 import { SiteStatsNotes } from "@/components/site-stats-notes";
 import { SponsorCheckout } from "@/components/sponsors/sponsor-checkout";
@@ -15,14 +16,15 @@ import { TIER_OFFERS } from "@/lib/sponsor-tiers";
 export const revalidate = 3600;
 
 const FROM = `from $${TIER_OFFERS.post.priceUsd}`;
+const { header: PLATINUM, home: GOLD, post: SILVER } = TIER_OFFERS;
 
 export const metadata = generateMetadata({
   title: "Sponsor",
-  description: `Put your product on jiaweing.com: a bar on every page, a card on the home page or a spot at the top of every blog post, ${FROM} a month. Self checkout, live in seconds.`,
+  description: `Sponsor jiaweing.com as ${PLATINUM.name}, ${GOLD.name} or ${SILVER.name}: a bar on every page, a card on the home page or a spot at the top of every blog post, ${FROM} a month. Self checkout, live in seconds.`,
   url: "/sponsor",
   image: dynamicOgImage({
     title: "Sponsor this site",
-    subtitle: `${FROM} a month, live in seconds`,
+    subtitle: `${PLATINUM.name}, ${GOLD.name} and ${SILVER.name}, ${FROM} a month`,
   }),
 });
 
@@ -55,7 +57,7 @@ export default async function SponsorPage() {
 
   const included = [
     "Your name, tagline, link and site icon, in the places your tier covers.",
-    `Home and Blog sponsors share the sponsor line at the top of every blog post, all ${posts.length} of them. Each page view shows one, picked with odds by tier price, so a Home sponsor shows there more often than a Blog one. The Header bar already runs above every post.`,
+    `${GOLD.name} and ${SILVER.name} sponsors share the sponsor line at the top of every blog post, all ${posts.length} of them. Each page view shows one, picked with odds by tier price, so a ${GOLD.name} sponsor shows there more often than a ${SILVER.name} one. The ${PLATINUM.name} bar already runs above every post.`,
     "Change your ad whenever you like. The site shows the new one at once.",
     "Clicks on your ad are counted, without any personal data. Email me for your numbers any time.",
   ];
@@ -94,6 +96,12 @@ export default async function SponsorPage() {
         </Section>
 
         <Section title="tiers">
+          <p className="mb-5 text-muted-foreground">
+            Each tier is a place on the site. The higher the tier, the bigger
+            the spot and the fewer sponsors share it.
+          </p>
+          <TierCards stats={stats} />
+          <h3 className="mt-12 mb-2 font-semibold">side by side</h3>
           <TierTable stats={stats} />
         </Section>
 

@@ -2,7 +2,8 @@
 
 import { ArrowRight, ArrowUpRight } from "lucide-react";
 import Link from "next/link";
-import { useState } from "react";
+import { Fragment, useState } from "react";
+import { MetalChip, TierName } from "@/components/sponsors/metal";
 import { useSponsors } from "@/components/sponsors/sponsor-api";
 import { SponsorCard, SponsorLink } from "@/components/sponsors/sponsor-card";
 import { Favicon } from "@/components/ui/Favicon";
@@ -10,6 +11,7 @@ import { adHost, type Sponsor, type SponsorList } from "@/lib/sponsor-config";
 import {
   postWeight,
   SPONSOR_TIERS,
+  type SponsorTier,
   TIER_OFFERS,
   tierHas,
   tierPrice,
@@ -29,7 +31,7 @@ function OpenSlot({
   className,
 }: {
   title: string;
-  line: string;
+  line: React.ReactNode;
   className?: string;
 }) {
   return (
@@ -58,24 +60,38 @@ function OpenSlot({
   );
 }
 
-/** "Header and Blog spots open, from $29 a month", or null when all full */
+/** What goes between two names in a list of `count`: ", " or " and " */
+function joiner(index: number, count: number) {
+  if (index === 0) {
+    return "";
+  }
+  return index === count - 1 ? " and " : ", ";
+}
+
+/** "Platinum and Silver spots open, from $29 a month", each tier with its
+    metal chip, or null when all are full */
 function openLine(list: SponsorList) {
   const open = SPONSOR_TIERS.filter((tier) => list.slots[tier].open > 0);
   if (!list.accepting || open.length === 0) {
     return null;
   }
-  const names = open.map((tier) => TIER_OFFERS[tier].name);
-  const listed =
-    names.length > 1
-      ? `${names.slice(0, -1).join(", ")} and ${names.at(-1)}`
-      : names[0];
   const cheapest = Math.min(...open.map((tier) => TIER_OFFERS[tier].priceUsd));
-  return `${listed} spots open, from $${cheapest} a month.`;
+  return (
+    <>
+      {open.map((tier, index) => (
+        <Fragment key={tier}>
+          {joiner(index, open.length)}
+          <TierName tier={tier} />
+        </Fragment>
+      ))}{" "}
+      spots open, from ${cheapest} a month.
+    </>
+  );
 }
 
-/** One sponsor for a blog post, picked with odds by tier price, so a Home
-    sponsor shows on posts more often than a Blog one. The Header sponsor
-    is left out: its bar is already on the page. */
+/** One sponsor for a blog post, picked with odds by tier price, so a Gold
+    sponsor shows on posts more often than a Silver one. The Platinum
+    sponsor is left out: its bar is already on the page. */
 function pickForPost(all: Sponsor[], draw: number) {
   const sponsors = all.filter((s) => tierHas(s.tier, "post"));
   const weights = sponsors.map((s) => postWeight(s.tier));
@@ -162,13 +178,13 @@ export function PostSponsor({ className }: { className?: string }) {
   );
 }
 
-/** Blog sponsors by name: a quiet line under the large cards */
+/** A tier's sponsors by name: a quiet line of links */
 function NamedSponsors({ sponsors }: { sponsors: Sponsor[] }) {
   return (
     <p className="text-muted-foreground text-sm leading-relaxed">
-      Also backed by{" "}
       {sponsors.map((sponsor, index) => (
         <span key={sponsor.id}>
+          {joiner(index, sponsors.length)}
           <SponsorLink
             className="text-foreground underline decoration-border underline-offset-4 hover:decoration-foreground"
             placement="homeList"
@@ -176,17 +192,63 @@ function NamedSponsors({ sponsors }: { sponsors: Sponsor[] }) {
           >
             {sponsor.name}
           </SponsorLink>
-          {index < sponsors.length - 1 ? ", " : "."}
         </span>
       ))}
     </p>
   );
 }
 
-/** Every sponsor under a "sponsors" heading: Header and Home sponsors as
-    large cards, Blog sponsors by name, and an open slot while there is one.
-    `invite` adds the links to the sponsor page; the sponsor page itself
-    leaves them out. */
+/** One tier's sponsors under the tier's name and metal chip: large cards
+    for the tiers that get one, names for the rest */
+function TierGroup({
+  tier,
+  sponsors,
+}: {
+  tier: SponsorTier;
+  sponsors: Sponsor[];
+}) {
+  const label = (
+    <p className="mb-2 flex items-center gap-1.5 text-muted-foreground text-xs">
+      <MetalChip tier={tier} />
+      {TIER_OFFERS[tier].name}
+    </p>
+  );
+  if (!tierHas(tier, "homeCard")) {
+    return (
+      <div data-sponsor-tier={tier}>
+        {label}
+        <NamedSponsors sponsors={sponsors} />
+      </div>
+    );
+  }
+  return (
+    <div data-sponsor-tier={tier}>
+      {label}
+      <div className="grid gap-3 sm:grid-cols-2">
+        {sponsors.map((sponsor, index) => (
+          <SponsorCard
+            className={cn(
+              "p-5",
+              // The Platinum sponsor leads with a full width card, and so
+              // does a card that would end a row alone
+              (tier === "header" ||
+                (index === sponsors.length - 1 && sponsors.length % 2 === 1)) &&
+                "sm:col-span-2"
+            )}
+            key={sponsor.id}
+            placement="homeCard"
+            sponsor={sponsor}
+          />
+        ))}
+      </div>
+    </div>
+  );
+}
+
+/** Every sponsor under a "sponsors" heading, grouped by tier with the
+    highest first: Platinum and Gold sponsors as large cards, Silver
+    sponsors by name, and an open slot while there is one. `invite` adds the
+    links to the sponsor page; the sponsor page itself leaves them out. */
 export function SponsorsSection({
   invite = true,
   className,
@@ -198,21 +260,21 @@ export function SponsorsSection({
   if (!data) {
     return null;
   }
-  const cards = data.sponsors.filter((s) => tierHas(s.tier, "homeCard"));
-  const named = data.sponsors.filter((s) => tierHas(s.tier, "homeList"));
   const open = invite ? openLine(data) : null;
   if (data.sponsors.length === 0 && !open) {
     return null;
   }
   const taken = data.sponsors.length;
-  // Cards that take half a row
-  const halves = cards.filter((s) => s.tier !== "header").length;
   const total = SPONSOR_TIERS.reduce((sum, t) => sum + data.slots[t].total, 0);
+  const groups = SPONSOR_TIERS.map((tier) => ({
+    tier,
+    sponsors: data.sponsors.filter((s) => s.tier === tier),
+  })).filter((group) => group.sponsors.length > 0);
 
   return (
     <section
       aria-labelledby="sponsors-title"
-      className={cn("space-y-3", className)}
+      className={cn("space-y-4", className)}
       data-sponsor-slot="list"
     >
       <div className="mb-4 flex items-baseline justify-between gap-4">
@@ -232,26 +294,13 @@ export function SponsorsSection({
           </p>
         )}
       </div>
-      {cards.length > 0 ? (
-        <div className="grid gap-3 sm:grid-cols-2">
-          {cards.map((sponsor, index) => (
-            <SponsorCard
-              className={cn(
-                "p-5",
-                // The Header sponsor leads with a full width card, and so
-                // does a card that would end a row alone
-                (sponsor.tier === "header" ||
-                  (index === cards.length - 1 && halves % 2 === 1)) &&
-                  "sm:col-span-2"
-              )}
-              key={sponsor.id}
-              placement="homeCard"
-              sponsor={sponsor}
-            />
-          ))}
-        </div>
-      ) : null}
-      {named.length > 0 ? <NamedSponsors sponsors={named} /> : null}
+      {groups.map((group) => (
+        <TierGroup
+          key={group.tier}
+          sponsors={group.sponsors}
+          tier={group.tier}
+        />
+      ))}
       {open ? <OpenSlot line={open} title="Your brand here" /> : null}
     </section>
   );
