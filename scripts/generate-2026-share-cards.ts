@@ -4,28 +4,34 @@ import puppeteer from "puppeteer";
 import {
   ALL_CARDS,
   CARD_DIR,
-  cardImagePath,
   type Ink,
   isMainCard,
   type ShareCard,
-  sharePath,
 } from "@/components/wrapped-2026/share/share-config";
+import {
+  type CardFormat,
+  cardImagePath,
+  cardThumbPath,
+  FORMATS,
+} from "@/components/wrapped-2026/share/share-formats";
+import { sharePath } from "@/components/wrapped-2026/share/share-links";
+import { STYLE } from "./share-cards-style";
 
-/* Draws the share cards for /2026 into public/2026/og: a 1200 x 630 card for
-   link previews and posts, and a 1080 x 1920 story for each chapter. They
-   are printed in the page's own art: cream paper, warm ink, the seven spot
-   inks, the sunburst and hard offset shadows.
+/* Draws the share cards for /2026 into public/2026/og, four per card: a
+   1200 x 630 card for link previews and posts, a 1080 x 1080 square and a
+   1080 x 1350 portrait for feeds, and a 1080 x 1920 story. The square and
+   portrait are posters that lead with the card's brag in the third person
+   ("Jia Wei spent $172.5K on AI in 2026"), so whoever posts one is telling
+   it. They are printed in the page's own art: cream paper, warm ink, the
+   seven spot inks, the sunburst and hard offset shadows.
 
-   bun scripts/generate-2026-share-cards.ts [slug ...]   (from the repo root)
+   bun scripts/generate-2026-share-cards.ts [slug ...] [format ...]
+   (from the repo root; no arguments draws every card in every format)
 
    Puppeteer uses its own Chrome, or the one in PUPPETEER_EXECUTABLE_PATH. */
 
 const ROOT = process.cwd();
 const PUBLIC = path.join(ROOT, "public");
-const FONTS = path.join(ROOT, "components", "wrapped-2026", "share", "fonts");
-
-const font = (file: string) =>
-  `url(data:font/woff;base64,${fs.readFileSync(path.join(FONTS, file)).toString("base64")}) format("woff")`;
 
 const esc = (s: string) =>
   s
@@ -33,175 +39,6 @@ const esc = (s: string) =>
     .replaceAll("<", "&lt;")
     .replaceAll(">", "&gt;")
     .replaceAll('"', "&quot;");
-
-const STYLE = `
-@font-face { font-family: "Dela Gothic One"; src: ${font("dela-gothic-one-latin-400-normal.woff")}; }
-@font-face { font-family: "Bricolage Grotesque"; font-weight: 500; src: ${font("bricolage-grotesque-latin-500-normal.woff")}; }
-@font-face { font-family: "Bricolage Grotesque"; font-weight: 800; src: ${font("bricolage-grotesque-latin-800-normal.woff")}; }
-@font-face { font-family: "Gochi Hand"; src: ${font("gochi-hand-latin-400-normal.woff")}; }
-
-:root {
-  --amber: oklch(0.831 0.139 72);
-  --pink: oklch(0.699 0.226 351.9);
-  --magenta: oklch(0.674 0.289 320.6);
-  --indigo: oklch(0.649 0.189 276);
-  --cyan: oklch(0.878 0.138 202.9);
-  --green: oklch(0.896 0.184 152.9);
-  --lime: oklch(0.938 0.2 122.8);
-  --ink: oklch(0.2 0.02 62);
-  --paper: oklch(0.955 0.032 88);
-  --paper-3: oklch(0.985 0.016 90);
-  --dim: oklch(0.43 0.03 62);
-  --foil: linear-gradient(90deg in oklch, var(--amber) 0%, var(--pink) 14%, var(--magenta) 29%, var(--indigo) 43%, var(--cyan) 57%, var(--green) 71%, var(--lime) 86%, var(--amber) 100%);
-  --rays-stops:
-    var(--amber) 0deg 5.4deg, transparent 5.4deg 12.857deg,
-    var(--pink) 12.857deg 18.257deg, transparent 18.257deg 25.714deg,
-    var(--magenta) 25.714deg 31.114deg, transparent 31.114deg 38.571deg,
-    var(--indigo) 38.571deg 43.971deg, transparent 43.971deg 51.428deg,
-    var(--cyan) 51.428deg 56.828deg, transparent 56.828deg 64.285deg,
-    var(--green) 64.285deg 69.685deg, transparent 69.685deg 77.142deg,
-    var(--lime) 77.142deg 82.542deg, transparent 82.542deg 90deg;
-}
-* { box-sizing: border-box; margin: 0; padding: 0; }
-html, body { background: var(--paper); }
-body {
-  position: relative;
-  overflow: hidden;
-  color: var(--ink);
-  font-family: "Bricolage Grotesque", sans-serif;
-  font-weight: 500;
-  -webkit-font-smoothing: antialiased;
-}
-.rays { position: absolute; overflow: hidden; }
-.rays::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  background: repeating-conic-gradient(from var(--from, 0deg) at var(--at), var(--rays-stops));
-}
-.pills { display: flex; gap: 14px; align-items: center; }
-.pill {
-  display: inline-flex;
-  align-items: center;
-  padding: 0.42em 0.85em 0.36em;
-  font-family: "Dela Gothic One", sans-serif;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
-  line-height: 1;
-  white-space: nowrap;
-  background: var(--accent);
-  border: 3px solid var(--ink);
-  border-radius: 999px;
-  box-shadow: 4px 4px 0 var(--ink);
-}
-.pill--foil { background: var(--foil); }
-.title {
-  font-family: "Dela Gothic One", sans-serif;
-  line-height: 0.95;
-  text-transform: uppercase;
-  white-space: nowrap;
-  text-shadow: 0.07em 0.07em 0 var(--accent);
-}
-.title span { display: block; }
-.lede { font-weight: 500; line-height: 1.3; }
-.hand { font-family: "Gochi Hand", cursive; line-height: 1.1; }
-.scrap { padding: 0.08em 0.4em 0.14em; background: var(--paper); border-radius: 6px; box-shadow: 3px 3px 0 color-mix(in oklch, var(--ink) 18%, transparent); }
-.chips { display: flex; flex-wrap: wrap; gap: 12px; }
-.chip {
-  display: inline-flex;
-  gap: 0.5em;
-  align-items: center;
-  padding: 0.38em 0.75em;
-  font-weight: 800;
-  line-height: 1.1;
-  white-space: nowrap;
-  background: var(--paper-3);
-  border: 3px solid var(--ink);
-  border-radius: 12px;
-  box-shadow: 4px 4px 0 var(--ink);
-}
-.chip i {
-  flex: none;
-  width: 0.62em;
-  height: 0.62em;
-  background: var(--dot);
-  border: 2px solid var(--ink);
-  border-radius: 50%;
-}
-.card {
-  position: relative;
-  background: var(--paper-3);
-  border: 4px solid var(--ink);
-  border-radius: 22px;
-  box-shadow: 12px 12px 0 var(--ink);
-}
-.kicker {
-  font-family: "Dela Gothic One", sans-serif;
-  color: var(--dim);
-  letter-spacing: 0.16em;
-  text-transform: uppercase;
-  line-height: 1;
-  white-space: nowrap;
-}
-.big {
-  font-family: "Dela Gothic One", sans-serif;
-  line-height: 1;
-  white-space: nowrap;
-  text-shadow: 0.05em 0.05em 0 var(--accent);
-}
-.rule { border-top: 3px dashed var(--ink); }
-.sticker {
-  position: absolute;
-  display: grid;
-  place-content: center;
-  text-align: center;
-  background: var(--accent);
-  border: 4px solid var(--ink);
-  border-radius: 50%;
-  box-shadow: 6px 6px 0 var(--ink);
-}
-.sticker b { font-family: "Dela Gothic One", sans-serif; font-weight: 400; line-height: 1; white-space: nowrap; }
-.sticker span { white-space: nowrap; }
-.sticker span { font-family: "Gochi Hand", cursive; line-height: 1; }
-.mark {
-  display: inline-block;
-  padding: 0.3em 0.55em 0.24em;
-  font-family: "Dela Gothic One", sans-serif;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  line-height: 1;
-  background: var(--mark);
-  border: 3px solid var(--ink);
-  border-radius: 6px;
-}
-.foot {
-  position: absolute;
-  inset: auto 0 0;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  background: var(--ink);
-  color: var(--paper);
-}
-.foot::before {
-  content: "";
-  position: absolute;
-  inset: -8px 0 auto;
-  height: 8px;
-  background: var(--foil);
-}
-.foot b { font-weight: 800; }
-.foot em { font-family: "Dela Gothic One", sans-serif; font-style: normal; color: var(--lime); letter-spacing: 0.06em; text-transform: uppercase; }
-.url {
-  display: inline-block;
-  padding: 0.35em 0.9em 0.4em;
-  font-weight: 800;
-  color: var(--paper);
-  background: var(--ink);
-  border-radius: 999px;
-  box-shadow: 8px 8px 0 var(--accent);
-}
-`;
 
 const inkVar = (ink: Ink) => `var(--${ink})`;
 /** The chip dots walk the inks, starting after the card's own */
@@ -401,6 +238,75 @@ function story(card: ShareCard) {
   </body>`;
 }
 
+/* ---------- 1080 x 1080 and 1080 x 1350 ---------- */
+
+/** The brag: "Jia Wei spent", the number huge, and the rest on a plate */
+function brag(
+  card: ShareCard,
+  z: { lead: number; value: number; tail: number; gap: number }
+) {
+  const b = card.brag;
+  if (!b) {
+    return `<div style="margin-top:${z.gap}px">${title(card, z.value * 0.5, 888)}</div>`;
+  }
+  return `<p class="title" data-fit="888" style="margin-top:${z.gap}px;font-size:${z.lead}px;text-shadow:none">${esc(b.lead)}</p>
+    <p class="big" data-fit="900" style="margin-top:${z.gap * 0.25}px;font-size:${z.value}px;text-shadow:0.045em 0.045em 0 var(--accent)">${esc(b.value)}</p>
+    <div style="align-self:flex-start;margin-top:${z.gap * 0.5}px;padding:0.2em 0.5em 0.08em;background:var(--accent);border:4px solid var(--ink);border-radius:16px;box-shadow:10px 10px 0 var(--ink);rotate:-1.5deg">
+      <p class="title" data-fit="820" style="font-size:${z.tail}px;text-shadow:none">${esc(b.tail)}</p>
+    </div>`;
+}
+
+/** Under the pills: the brag and the chips, or for the recap its title and
+    the patch notes */
+function posterBody(card: ShareCard, tall: boolean) {
+  if (!card.brag) {
+    return `<div style="margin-top:${tall ? 56 : 36}px">${title(card, 130, 888)}</div>
+      <div style="position:relative;margin:${tall ? 60 : 36}px 14px 0;rotate:1.5deg">${statCard(card, tall ? 1.42 : 1.16, 760)}</div>`;
+  }
+  const z = tall
+    ? { lead: 72, value: 330, tail: 60, gap: 92 }
+    : { lead: 60, value: 280, tail: 50, gap: 48 };
+  return `${brag(card, z)}
+    <div class="chips" style="margin-top:${tall ? 84 : 56}px;gap:${tall ? 20 : 16}px;font-size:${tall ? 31 : 26}px">${chips(card)}</div>`;
+}
+
+/** Along the bottom: the note in the margin, and the sticker beside it */
+function posterBase(card: ShareCard, tall: boolean) {
+  const size = tall ? 210 : 190;
+  const own = card.brag?.sticker ?? card.sticker;
+  const stick =
+    card.brag && own
+      ? `<div style="position:relative;width:${size}px;height:${size}px">${sticker({ ...card, sticker: own }, size, "inset:0;rotate:9deg")}</div>`
+      : "";
+  return `<div style="position:relative;display:flex;align-items:flex-end;justify-content:space-between;margin-top:auto">
+    <p class="hand scrap" style="margin-bottom:12px;font-size:${tall ? 44 : 40}px;rotate:-3deg">${esc(card.note)}</p>
+    ${stick}
+  </div>`;
+}
+
+function poster(card: ShareCard, format: "square" | "portrait") {
+  const tall = format === "portrait";
+  const { width, height } = FORMATS[format];
+  const chapter = isMainCard(card)
+    ? ""
+    : `<span class="pill" style="font-size:21px">${esc(card.chapter)}</span>`;
+
+  // The sunburst rises from under the footer and fades out upwards, so it
+  // never cuts a hard line through the poster
+  return `<body style="width:${width}px;height:${height}px;--accent:${inkVar(card.ink)}">
+    <div class="rays" style="left:0;right:0;bottom:92px;height:${tall ? 560 : 360}px;--at:50% 125%;--from:2deg;mask-image:linear-gradient(transparent, #000 55%)"></div>
+    <div style="position:absolute;left:84px;right:84px;top:${tall ? 96 : 76}px;bottom:142px;display:flex;flex-direction:column">
+      <div class="pills"><span class="pill pill--foil" style="font-size:21px">Jia Wei Ng · 2026 Wrapped</span>${chapter}</div>
+      ${posterBody(card, tall)}
+      ${posterBase(card, tall)}
+    </div>
+    <div class="foot" style="height:92px;padding:0 64px">
+      <b style="font-size:34px">${esc(pretty(card))}</b>
+      <em style="font-size:30px">2026 Wrapped</em>
+    </div>
+  </body>`;
+}
+
 /* Shrinks a title or number until its widest line fits its box */
 const FIT = `
 for (const el of document.querySelectorAll("[data-fit]")) {
@@ -416,9 +322,17 @@ for (const el of document.querySelectorAll("[data-fit]")) {
 `;
 
 async function main() {
-  const only = process.argv.slice(2);
-  const cards = only.length
-    ? ALL_CARDS.filter((c) => only.includes(c.slug))
+  // Card slugs and formats, in any order: "bill square portrait"
+  const args = process.argv.slice(2);
+  const pickedFormats = args.filter((a): a is CardFormat => a in FORMATS);
+  const slugs = args.filter((a) => !(a in FORMATS));
+  const only = {
+    formats: pickedFormats.length
+      ? pickedFormats
+      : (Object.keys(FORMATS) as CardFormat[]),
+  };
+  const cards = slugs.length
+    ? ALL_CARDS.filter((c) => slugs.includes(c.slug))
     : ALL_CARDS;
   fs.mkdirSync(path.join(PUBLIC, CARD_DIR), { recursive: true });
 
@@ -428,10 +342,15 @@ async function main() {
   const page = await browser.newPage();
 
   for (const card of cards) {
-    for (const [format, html, width, height] of [
-      ["wide", wide(card), 1200, 630],
-      ["story", story(card), 1080, 1920],
-    ] as const) {
+    const draw: Record<CardFormat, () => string> = {
+      wide: () => wide(card),
+      square: () => poster(card, "square"),
+      portrait: () => poster(card, "portrait"),
+      story: () => story(card),
+    };
+    for (const format of only.formats) {
+      const { width, height } = FORMATS[format];
+      const html = draw[format]();
       await page.setViewport({ width, height, deviceScaleFactor: 1 });
       await page.setContent(
         `<!doctype html><html><head><meta charset="utf-8"><style>${STYLE}</style></head>${html}</html>`,
@@ -442,6 +361,16 @@ async function main() {
       const file = path.join(PUBLIC, cardImagePath(card, format));
       await page.screenshot({ path: file as `${string}.png`, type: "png" });
       console.log(`${path.relative(ROOT, file)}  ${width} x ${height}`);
+      // The square, small, for the card picker in the share menu
+      if (format === "square") {
+        const thumb = path.join(PUBLIC, cardThumbPath(card));
+        await page.screenshot({
+          path: thumb as `${string}.webp`,
+          type: "webp",
+          quality: 82,
+          clip: { x: 0, y: 0, width, height, scale: 0.25 },
+        });
+      }
     }
   }
 

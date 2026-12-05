@@ -1,0 +1,199 @@
+/* The share sheet's pickers: a row of every card (on the main sheet) and the
+   four image formats. Loaded with share.css by share-button.tsx. */
+
+.u26-share-cards,
+.u26-share-formats {
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.u26-share-label {
+  margin: 0 0 8px;
+  font-weight: 800;
+  font-size: 0.78rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--fg-dim);
+}
+
+.u26-share-cards input,
+.u26-share-formats input {
+  position: absolute;
+  opacity: 0;
+  pointer-events: none;
+}
+
+/* Every card as a small square, in a row that scrolls sideways */
+.u26-share-cards-row {
+  display: flex;
+  gap: 12px;
+  margin: 0 -22px;
+  padding: 4px 22px 12px;
+  overflow-x: auto;
+  scroll-padding-inline: 22px;
+  scroll-snap-type: x proximity;
+  scrollbar-width: thin;
+}
+
+.u26-share-card {
+  --card-ink: var(--pink);
+
+  position: relative;
+  display: grid;
+  flex: none;
+  gap: 6px;
+  width: 92px;
+  font-size: 0.74rem;
+  font-weight: 800;
+  line-height: 1.15;
+  text-align: center;
+  cursor: pointer;
+  scroll-snap-align: start;
+}
+
+.u26-share-card[data-ink="lime"] {
+  --card-ink: var(--lime);
+}
+.u26-share-card[data-ink="cyan"] {
+  --card-ink: var(--cyan);
+}
+.u26-share-card[data-ink="amber"] {
+  --card-ink: var(--amber);
+}
+.u26-share-card[data-ink="magenta"] {
+  --card-ink: var(--magenta);
+}
+.u26-share-card[data-ink="indigo"] {
+  --card-ink: var(--indigo);
+}
+.u26-share-card[data-ink="green"] {
+  --card-ink: var(--green);
+}
+
+.u26-share-card img {
+  display: block;
+  width: 92px;
+  height: 92px;
+  border: 2px solid var(--line);
+  border-radius: 10px;
+  opacity: 0.72;
+  transition:
+    translate 140ms ease,
+    box-shadow 140ms ease,
+    opacity 140ms ease;
+}
+
+.u26-share-card span {
+  justify-self: center;
+  padding: 2px 6px;
+  color: var(--fg-dim);
+  border-radius: 6px;
+}
+
+.u26-share-card:hover img {
+  opacity: 1;
+}
+
+.u26-share-card:has(input:checked) img {
+  opacity: 1;
+  translate: -2px -2px;
+  border-color: var(--ink);
+  box-shadow: 5px 5px 0 var(--card-ink);
+}
+
+.u26-share-card:has(input:checked) span {
+  color: var(--ink);
+  background: var(--card-ink);
+}
+
+.u26-share-card:has(input:focus-visible) img,
+.u26-share-format:has(input:focus-visible) {
+  outline: 3px solid var(--share-ink);
+  outline-offset: 3px;
+}
+
+/* The four formats as one row of keys, each with a little frame drawn at
+   its own shape */
+.u26-share-formats-row {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.u26-share-format {
+  position: relative;
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  justify-content: center;
+  min-height: 46px;
+  padding: 6px 8px;
+  color: var(--ink);
+  font-weight: 800;
+  font-stretch: 90%;
+  line-height: 1.1;
+  cursor: pointer;
+  background: var(--paper-3);
+  border: 2.5px solid var(--ink);
+  border-radius: 12px;
+  box-shadow: 3px 3px 0 var(--btn-shade, var(--ink));
+  transition:
+    translate 140ms ease,
+    box-shadow 140ms ease;
+}
+
+.dark .u26 .u26-share-format {
+  --btn-shade: var(--share-ink);
+}
+
+.u26-share-format i {
+  display: block;
+  flex: none;
+  height: 20px;
+  background: var(--paper);
+  border: 2px solid var(--ink);
+  border-radius: 3px;
+}
+
+.u26-share-format:has(input:checked) {
+  translate: 2px 2px;
+  background: var(--share-ink);
+  box-shadow: 1px 1px 0 var(--btn-shade, var(--ink));
+}
+
+.u26-share-format:has(input:checked) i {
+  background: var(--paper-3);
+}
+
+.u26-share-says {
+  margin: 0;
+  color: var(--fg-dim);
+  font-size: 0.98rem;
+}
+
+.u26-share-says .u26-hand {
+  margin-right: 0.3em;
+  color: var(--fg);
+  font-size: 1.15rem;
+}
+
+@media (max-width: 640px) {
+  .u26-share-cards-row {
+    margin: 0 -16px;
+    padding-inline: 16px;
+    scroll-padding-inline: 16px;
+  }
+
+  .u26-share-formats-row {
+    gap: 8px;
+  }
+
+  .u26-share-format {
+    flex-direction: column;
+    gap: 4px;
+    min-height: 58px;
+    font-size: 0.84rem;
+  }
+}
