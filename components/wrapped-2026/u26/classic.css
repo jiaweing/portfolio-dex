@@ -44,9 +44,7 @@ html[data-style="classic"] .u26:not(.u26-room-root)
   -webkit-text-stroke: 0 !important;
 }
 
-html[data-style="classic"]
-  .u26:not(.u26-room-root)
-  :is(.u26-seal, .u26-times, .u26-receipt-wrap, .u26-receipt-wrap.u26-rise) {
+html[data-style="classic"] .u26:not(.u26-room-root) :is(.u26-seal, .u26-times) {
   filter: none;
 }
 
@@ -137,9 +135,6 @@ html[data-style="classic"] .u26:not(.u26-room-root)
     .u26-delta,
     .u26-stamp,
     .u26-first-new,
-    .u26-climb-note,
-    .u26-bill-note,
-    .u26-receipt-wrap.u26-rise,
     .u26-visitors-note
   ) {
   rotate: 0deg;
