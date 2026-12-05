@@ -16,7 +16,7 @@ import {
   tierHas,
 } from "@/lib/sponsor-tiers";
 
-/* The three tiers side by side, under the tier cards: price, spots, which
+/* The four tiers side by side, under the tier cards: price, spots, which
    places each one shows in with the pageviews a month those pages get, and
    how often it shows at the top of a blog post. Each tier's "book" link
    opens the checkout form with that tier picked. */

@@ -144,6 +144,11 @@ const PRODUCTION_TIERS: Record<SponsorTier, TierProduct> = {
     checkoutLink:
       "https://buy.polar.sh/polar_cl_HlJ4Mof6WffsovssW8lC35TNVcMnhSjzixPDS0xtxsQ",
   },
+  list: {
+    productId: "7d8fc368-51a5-4f1b-a39c-224de938fa8a",
+    checkoutLink:
+      "https://buy.polar.sh/polar_cl_qIV8F0Ni5A3E0bnr5M18AWVsFnmn894jxEABD1TibfY",
+  },
 };
 
 /** POLAR_SPONSOR_TIERS (JSON in the same shape) points a test build at

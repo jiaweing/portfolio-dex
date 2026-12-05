@@ -1,16 +1,17 @@
-/* The three sponsor tiers, named by metal the way most sponsor pages do:
-   Platinum (the bar on every page), Gold (the home page card) and Silver
-   (blog posts). The ids stay header, home and post: they are stored with
-   each sponsor and map to the Polar products. Safe for the browser: no keys
-   live here. Each tier is its own monthly product in Polar, so a price
-   change there needs the same change here. */
+/* The four sponsor tiers, named by metal the way most sponsor pages do:
+   Platinum (the bar on every page), Gold (the home page card), Silver
+   (blog posts) and Bronze (a name on the home page). The ids stay header,
+   home, post and list: they are stored with each sponsor and map to the
+   Polar products, so an id never changes. A new tier goes last. Safe for
+   the browser: no keys live here. Each tier is its own monthly product in
+   Polar, so a price change there needs the same change here. */
 
-export const SPONSOR_TIERS = ["header", "home", "post"] as const;
+export const SPONSOR_TIERS = ["header", "home", "post", "list"] as const;
 
 export type SponsorTier = (typeof SPONSOR_TIERS)[number];
 
 /** The metal a tier is named after, and drawn in */
-export type Metal = "platinum" | "gold" | "silver";
+export type Metal = "platinum" | "gold" | "silver" | "bronze";
 
 /** Where an ad can show */
 export type Placement = "header" | "homeCard" | "homeList" | "post";
@@ -52,6 +53,14 @@ export const TIER_OFFERS: Record<SponsorTier, TierOffer> = {
     slots: 6,
     summary: "At the top of every blog post, and named on the home page.",
     placements: ["homeList", "post"],
+  },
+  list: {
+    name: "Bronze",
+    metal: "bronze",
+    priceUsd: 15,
+    slots: 12,
+    summary: "Your name and link on the home page, right under the intro.",
+    placements: ["homeList"],
   },
 };
 

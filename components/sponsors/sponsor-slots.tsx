@@ -68,7 +68,7 @@ function joiner(index: number, count: number) {
   return index === count - 1 ? " and " : ", ";
 }
 
-/** "Platinum and Silver spots open, from $29 a month", each tier with its
+/** "Platinum and Bronze spots open, from $15 a month", each tier with its
     metal chip, or null when all are full */
 function openLine(list: SponsorList) {
   const open = SPONSOR_TIERS.filter((tier) => list.slots[tier].open > 0);
@@ -246,8 +246,8 @@ function TierGroup({
 }
 
 /** Every sponsor under a "sponsors" heading, grouped by tier with the
-    highest first: Platinum and Gold sponsors as large cards, Silver
-    sponsors by name, and an open slot while there is one. `invite` adds the
+    highest first: Platinum and Gold sponsors as large cards, Silver and
+    Bronze sponsors by name, and an open slot while there is one. `invite` adds the
     links to the sponsor page; the sponsor page itself leaves them out. */
 export function SponsorsSection({
   invite = true,

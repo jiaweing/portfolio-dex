@@ -61,7 +61,7 @@ const placesLine = (tier: SponsorTier) =>
 
 /** How a tier's ad is drawn in the form: Platinum shows its bar too */
 function adPreview(tier: SponsorTier) {
-  if (tier === "post") {
+  if (tier === "post" || tier === "list") {
     return undefined;
   }
   return (ad: AdInput) => (

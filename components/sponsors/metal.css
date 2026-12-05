@@ -1,5 +1,5 @@
-/* The sponsor tiers as metal: Platinum, Gold and Silver. A plate is a big
-   surface (the tier cards on the sponsor page); a chip is the same metal as
+/* The sponsor tiers as metal: Platinum, Gold, Silver and Bronze. A plate
+   is a big surface (the tier cards on the sponsor page); a chip is the same metal as
    a small tab beside a tier's name. Metal is bright in both themes, so the
    text on it keeps its own dark ink and never follows the page colours.
 
@@ -26,7 +26,7 @@
   initial-value: 0;
 }
 
-/* ---- The three metals ------------------------------------------------ */
+/* ---- The four metals ------------------------------------------------- */
 
 /* Platinum: cool, bright and polished, with a soft foil sheen */
 [data-metal="platinum"] {
@@ -128,6 +128,42 @@
   --metal-sheen-blend: normal;
   --metal-glare: 0.35;
   --metal-chip: linear-gradient(180deg, #c9cbce 0%, #8f9397 100%);
+}
+
+/* Bronze: warm cast copper, with a fine grain and a soft shine */
+[data-metal="bronze"] {
+  --metal-ink: #2a1307;
+  --metal-ink-soft: #4f2a13;
+  --metal-edge: #8a4b24;
+  --metal-face: linear-gradient(
+    118deg,
+    #e0a77c 0%,
+    #c98858 18%,
+    #eabf98 34%,
+    #bd7b4c 54%,
+    #dca37a 70%,
+    #b87447 86%,
+    #d89e74 100%
+  );
+  --metal-grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='n' x='0' y='0' width='100%25' height='100%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.75' numOctaves='2' seed='11' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0.5 0 0 0 0.25 0.5 0 0 0 0.25 0.5 0 0 0 0.25 0 0 0 0 1'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  --metal-grain-blend: soft-light;
+  --metal-sheen: linear-gradient(
+    114deg,
+    rgb(255 255 255 / 0) 33%,
+    rgb(255 226 200 / 0.4) 44%,
+    rgb(255 245 235 / 0.6) 50%,
+    rgb(255 220 190 / 0.4) 56%,
+    rgb(255 255 255 / 0) 67%
+  );
+  --metal-sheen-blend: normal;
+  --metal-glare: 0.55;
+  --metal-chip: linear-gradient(
+    125deg,
+    #f0c9a6 0%,
+    #c4814f 45%,
+    #e2ad84 62%,
+    #8f4f27 100%
+  );
 }
 
 /* ---- The plate ------------------------------------------------------- */
