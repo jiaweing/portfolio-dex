@@ -206,7 +206,7 @@ export default function RootLayout({
                     <section className="relative z-10 min-h-screen bg-background lg:mb-[560px]">
                       {/* The Wrapped announcement bar sits in the flow and pushes the page down */}
                       <WrappedBanner placement="bar" />
-                      {/* The Header sponsor tier: a bar on every page */}
+                      {/* The Platinum sponsor tier: a bar on every page */}
                       <HeaderSponsor />
                       <LayoutWidthWrapper>
                         <div className="relative z-[100] mx-auto max-w-2xl space-y-4 leading-relaxed">

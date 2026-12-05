@@ -3,6 +3,7 @@
 import { useQueryClient } from "@tanstack/react-query";
 import Link from "next/link";
 import { useEffect, useState } from "react";
+import { TierName } from "@/components/sponsors/metal";
 import {
   createAd,
   forgetMine,
@@ -56,7 +57,7 @@ const placesLine = (tier: SponsorTier) =>
     .map((place) => PLACEMENT_LABELS[place].toLowerCase())
     .join(", ");
 
-/** How a tier's ad is drawn in the form: Header shows its bar too */
+/** How a tier's ad is drawn in the form: Platinum shows its bar too */
 function adPreview(tier: SponsorTier) {
   if (tier === "post") {
     return undefined;
@@ -184,9 +185,14 @@ function MyAd({
       <Panel title="You're live. Thank you!">
         <SponsorCard placement="sponsor-page" sponsor={state.sponsor} />
         <Note>
-          {state.endsAt
-            ? `Your sponsorship is cancelled and the ad stays up until ${endDate(state.endsAt)}. `
-            : `Your ${TIER_OFFERS[state.sponsor.tier].name} ad is live: ${placesLine(state.sponsor.tier)}. `}
+          {state.endsAt ? (
+            `Your sponsorship is cancelled and the ad stays up until ${endDate(state.endsAt)}. `
+          ) : (
+            <>
+              Your <TierName tier={state.sponsor.tier} /> ad is live:{" "}
+              {placesLine(state.sponsor.tier)}.{" "}
+            </>
+          )}
           <Link className="text-foreground underline" href="/">
             See it on the home page
           </Link>
@@ -322,7 +328,7 @@ export function SponsorCheckout() {
   useEffect(() => {
     const sync = () => {
       setMine(readMine());
-      // The tier table links here with ?tier=header
+      // The tier cards and table link here with ?tier=header
       const asked = new URL(window.location.href).searchParams.get("tier");
       if (isSponsorTier(asked)) {
         setPicked(asked);
