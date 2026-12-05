@@ -4,7 +4,8 @@
    field and option on the site sounds without being marked by hand.
 
    A control marked by hand keeps its cue. Anything inside an element with
-   data-site-sounds="off" stays silent: the 3D room has sounds of its own. */
+   data-site-sounds="off" is left alone: the 3D room has sounds of its own,
+   and the side wheel and the search button play theirs from code. */
 
 const OFF = '[data-site-sounds="off"]';
 /** On a control this file marked, with the mark it gave */
@@ -227,7 +228,8 @@ export function cueUnder(target: EventTarget | null): string | null {
   }
   for (const kind of KINDS) {
     const value = marked.getAttribute(`data-cuelume-${kind}`);
-    if (value !== null) {
+    // A field sounds on its keys, not on the click that puts the caret in
+    if (value !== null && kind !== "type") {
       return value || kind;
     }
   }
