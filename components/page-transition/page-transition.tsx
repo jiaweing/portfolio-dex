@@ -1,5 +1,6 @@
 "use client";
 
+import { accentChain } from "glimm";
 import { GlimmProvider } from "glimm/next";
 import { useTheme } from "next-themes";
 import type { ReactNode } from "react";
@@ -12,6 +13,10 @@ import { SweepLinks } from "./sweep-links";
 
 /** The band reads as harsh white on a dark page, so it is dimmed there */
 const DARK_BRIGHTNESS = 0.85;
+// The band takes the warm run of the 2026 accent: lime, amber, then pink.
+// Three neighbours are as much as glimm can blend cleanly, and the purples
+// are left out on purpose.
+const BAND = accentChain(["#D2FF50", "#FFB857", "#FF50AD"]);
 
 export function PageTransition({ children }: { children: ReactNode }) {
   const { resolvedTheme } = useTheme();
@@ -19,7 +24,7 @@ export function PageTransition({ children }: { children: ReactNode }) {
   return (
     <GlimmProvider
       brightness={resolvedTheme === "dark" ? DARK_BRIGHTNESS : 1}
-      palette="prism"
+      palette={BAND}
     >
       <SweepLinks />
       {children}

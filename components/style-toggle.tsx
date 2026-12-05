@@ -21,7 +21,7 @@ export function StyleToggle() {
   return (
     <Button
       aria-label={`Style: ${STYLE_NAMES[style]}. Switch to ${STYLE_NAMES[next]}.`}
-      data-cuelume-toggle
+      data-cuelume-toggle=""
       data-site-chrome="button"
       onClick={() => setStyle(next)}
       title={`Style: ${STYLE_NAMES[style]}`}
