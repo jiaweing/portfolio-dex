@@ -96,7 +96,7 @@ export function LiveAsk({
         aria-expanded={unlocked ? undefined : listed}
         className="u26-room-ask"
         data-locked={!unlocked}
-        onClick={unlocked ? onAsk : () => setOpen((on) => !on)}
+        onClick={unlocked ? () => onAsk() : () => setOpen((on) => !on)}
         style={fill}
         title={
           unlocked

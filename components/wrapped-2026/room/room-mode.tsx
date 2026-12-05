@@ -16,7 +16,7 @@ import type { WrappedData } from "../types";
 import type { BookNow } from "./book-pages";
 import { FIGURE_COUNT } from "./figure-ids";
 import { roomItems } from "./items";
-import { livePick } from "./live";
+import { type LiveName, livePick } from "./live";
 import type { Arrival } from "./mini-bridge";
 import { Card, Done } from "./mode/card";
 import { GuestbookBar, StatsCard } from "./mode/guest-cards";
@@ -317,16 +317,20 @@ export function RoomMode({
     [collect]
   );
 
-  /** The visitor asks for one, which takes having found everything: any
-      card goes away first, the "room cleared" one too, and neither the
-      day's rest nor the once a visit rule applies to being asked */
-  const askLive = useCallback(() => {
-    if (liveRef.current || !lock.unlocked) {
-      return;
-    }
-    clearCards();
-    playLive(livePick(), true);
-  }, [clearCards, playLive, lock.unlocked]);
+  /** The visitor asks for one, which takes having found everything, or
+      for one they have seen again, from the events list: any card goes
+      away first, the "room cleared" one too, and neither the day's rest
+      nor the once a visit rule applies to being asked */
+  const askLive = useCallback(
+    (again?: LiveName) => {
+      if (liveRef.current || !(lock.unlocked || again)) {
+        return;
+      }
+      clearCards();
+      playLive(again ?? livePick(), true);
+    },
+    [clearCards, playLive, lock.unlocked]
+  );
 
   useNewYear({ status, leaving, liveRef, playLive, clearCards, setToast });
 
@@ -431,6 +435,7 @@ export function RoomMode({
             found={found.length}
             lights={lights}
             onLights={toggleLights}
+            onReplay={askLive}
             onSound={toggleSound}
             secrets={secrets}
             sound={sound}
