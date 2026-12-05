@@ -11,6 +11,7 @@ import {
   Scoreboard,
   type Vars,
 } from "./parts";
+import { ShareButton } from "./share/share-button";
 import { type MapUnit, TileMap } from "./tile-map";
 import { TOKEN_DAYS, TOKEN_DAYS_START } from "./token-days";
 
@@ -202,9 +203,12 @@ function AiBill() {
   const total = `$${(AI_BILL.total / 1000).toFixed(1)}K`;
   const perDay = Math.round(AI_BILL.total / AI_BILL.days / 10) * 10;
   return (
-    <div className="u26-bill">
+    <div className="u26-bill" id="bill">
       <Rise className="u26-bill-head">
-        <p className="u26-kicker">Spent on AI in 2026</p>
+        <div className="u26-bill-tags">
+          <p className="u26-kicker">Spent on AI in 2026</p>
+          <ShareButton label="Share the bill" slug="bill" />
+        </div>
         <p className="u26-num u26-bill-big">{total}</p>
         <p className="u26-hand u26-bill-note">
           about ${perDay} a day, all year

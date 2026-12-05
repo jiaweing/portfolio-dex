@@ -5,6 +5,7 @@ import {
   AI_BILL,
   BACKSTAGE,
   CHANNELS,
+  CLAUDE_CLOUD,
   CODE_STATS,
   GITHUB_PROFILE,
   HOOK,
@@ -44,6 +45,8 @@ function abbreviate(n: number) {
   return nf.format(n);
 }
 
+const dollars = (n: number) => `$${nf.format(n)}`;
+
 /** Followers across the channels the page charts, on the last day of the
     social data */
 const LAST_SOCIAL = socialGrowthData.at(-1);
@@ -59,6 +62,8 @@ export const HEADLINE = {
   tokens: abbreviate(TOKSCALE.tokens2026),
   /** What the year's AI cost, coding tools and Claude cloud agents */
   aiBill: `$${(AI_BILL.total / 1000).toFixed(1)}K`,
+  /** The bill spread over the days it covers, to the nearest $10 */
+  aiPerDay: String(Math.round(AI_BILL.total / AI_BILL.days / 10) * 10),
   tokscaleRank: `#${TOKSCALE.rank}`,
   /* The calendars of both accounts as saved on 30 Nov 2026. The cards are
      drawn ahead of time, so they print this figure; the page counts live. */
@@ -103,6 +108,14 @@ export interface ShareCard {
   sticker?: { value: string; label: string };
   /** Up to four smaller stats */
   chips: { value: string; label: string }[];
+  /** What the square and portrait posters lead with, in the third person */
+  brag?: {
+    lead: string;
+    value: string;
+    tail: string;
+    /** The posters' sticker when it differs from the card's own */
+    sticker?: { value: string; label: string };
+  };
   /** The recap's card is a page of patch notes instead of a number */
   notes?: { head: string; ink: Ink; text: string }[];
   ink: Ink;
@@ -126,6 +139,12 @@ export const MAIN_CARD: ShareCard = {
   big: HEADLINE.applied,
   bigLabel: "Applications sent",
   bigFoot: `Interviews: ${HEADLINE.interviews}`,
+  brag: {
+    lead: "Jia Wei applied to",
+    value: HEADLINE.applied,
+    tail: "jobs, then started a company",
+    sticker: { value: HEADLINE.interviews, label: "interviews" },
+  },
   chips: [
     { value: HEADLINE.contributions, label: "contributions" },
     { value: HEADLINE.aiBill, label: "spent on AI" },
@@ -150,6 +169,11 @@ export const SHARE_CARDS: ShareCard[] = [
     bigLabel: "Applications sent",
     bigFoot: "Quick play: find a job",
     sticker: { value: HEADLINE.interviews, label: "interviews" },
+    brag: {
+      lead: "Jia Wei sent",
+      value: HEADLINE.applied,
+      tail: "job applications in 2026",
+    },
     chips: [
       { value: HEADLINE.companies, label: "company started" },
       { value: HOOK.likes, label: "likes on the post" },
@@ -171,6 +195,11 @@ export const SHARE_CARDS: ShareCard[] = [
     bigLabel: "Achievements unlocked",
     bigFoot: "Bootstrapped, no outside money",
     sticker: { value: "CEO", label: "of A Major" },
+    brag: {
+      lead: "Jia Wei unlocked",
+      value: `${HEADLINE.achievements}/${HEADLINE.achievements}`,
+      tail: "achievements as a founder",
+    },
     chips: [
       { value: "Ryu", label: "launched Oct 29" },
       { value: "Backstage", label: "shipped" },
@@ -194,6 +223,11 @@ export const SHARE_CARDS: ShareCard[] = [
     bigLabel: "Contributions in 2026",
     bigFoot: `2025: ${nf.format(CODE_STATS.contributions2025)}`,
     sticker: { value: `${HEADLINE.contributionsTimes}x`, label: "last year" },
+    brag: {
+      lead: "Jia Wei made",
+      value: HEADLINE.contributions,
+      tail: "GitHub contributions in 2026",
+    },
     chips: [
       { value: nf.format(CODE_STATS.commits), label: "public commits" },
       { value: nf.format(CODE_STATS.pullRequests), label: "public PRs" },
@@ -220,6 +254,11 @@ export const SHARE_CARDS: ShareCard[] = [
     bigLabel: "Tokens in 2026",
     bigFoot: `${HEADLINE.aiBill} spent on AI this year`,
     sticker: { value: HEADLINE.tokscaleRank, label: "on Tokscale" },
+    brag: {
+      lead: "Jia Wei burned",
+      value: HEADLINE.tokens,
+      tail: "AI tokens in 2026",
+    },
     chips: [
       {
         value: String(TOKSCALE.activeDays2026),
@@ -235,6 +274,33 @@ export const SHARE_CARDS: ShareCard[] = [
     alt: `Side quest, Tokens burned: ${HEADLINE.tokens} AI tokens and ${HEADLINE.aiBill} spent on AI in 2026, ${HEADLINE.tokscaleRank} on Tokscale.`,
   },
   {
+    slug: "bill",
+    anchor: "bill",
+    chapter: "Side quest",
+    title: "The AI bill",
+    lines: ["The AI", "bill"],
+    lede: "Coding tools and Claude cloud agents, all year, on one receipt.",
+    big: HEADLINE.aiBill,
+    bigLabel: "Spent on AI in 2026",
+    bigFoot: `About $${HEADLINE.aiPerDay} a day, all year`,
+    sticker: { value: `$${HEADLINE.aiPerDay}`, label: "a day" },
+    brag: {
+      lead: "Jia Wei spent",
+      value: HEADLINE.aiBill,
+      tail: "on AI in 2026",
+    },
+    chips: [
+      { value: HEADLINE.tokens, label: "tokens" },
+      { value: dollars(TOKSCALE.cost2026), label: "on coding tools" },
+      { value: dollars(CLAUDE_CLOUD.cost), label: "on Claude cloud agents" },
+    ],
+    ink: "amber",
+    note: "thank you, see you in 2027",
+    text: `Jia Wei spent ${HEADLINE.aiBill} on AI in 2026, about $${HEADLINE.aiPerDay} a day. The receipt, from his 2026 Wrapped:`,
+    description: `Jia Wei Ng's AI bill for 2026: ${HEADLINE.aiBill} on AI, ${dollars(TOKSCALE.cost2026)} on coding tools and ${dollars(CLAUDE_CLOUD.cost)} on Claude cloud agents, about $${HEADLINE.aiPerDay} a day.`,
+    alt: `The AI bill: Jia Wei spent ${HEADLINE.aiBill} on AI in 2026, about $${HEADLINE.aiPerDay} a day.`,
+  },
+  {
     slug: "drops",
     anchor: "drops",
     chapter: "Chapter 4",
@@ -245,6 +311,11 @@ export const SHARE_CARDS: ShareCard[] = [
     bigLabel: "Apps inside Ryu",
     bigFoot: "Managed infrastructure for AI agents",
     sticker: { value: "Oct 29", label: "Ryu dropped" },
+    brag: {
+      lead: "Jia Wei shipped Ryu with",
+      value: HEADLINE.ryuApps,
+      tail: "apps inside",
+    },
     chips: [
       { value: `${CODE_STATS.models}+`, label: "models" },
       { value: `${CODE_STATS.mcpTools}+`, label: "MCP tools" },
@@ -267,6 +338,11 @@ export const SHARE_CARDS: ShareCard[] = [
     bigLabel: "Views on Threads",
     bigFoot: "Last 12 months",
     sticker: { value: "May 4", label: "went live" },
+    brag: {
+      lead: "Jia Wei pulled",
+      value: HEADLINE.threadsViews,
+      tail: "views on Threads",
+    },
     chips: [
       { value: abbreviate(X_STATS.impressions), label: "impressions on X" },
       { value: nf.format(LINKEDIN.impressions), label: "on LinkedIn" },
@@ -289,6 +365,11 @@ export const SHARE_CARDS: ShareCard[] = [
     bigLabel: "Public pull requests",
     bigFoot: `Up from ${LAST_YEAR.pullRequests} in 2025`,
     sticker: { value: "Kept", label: "the promise" },
+    brag: {
+      lead: "Jia Wei opened",
+      value: nf.format(CODE_STATS.pullRequests),
+      tail: "public pull requests in 2026",
+    },
     chips: [
       {
         value: `${nf.format(CODE_STATS.commits)} commits,`,
@@ -355,83 +436,3 @@ export function findCard(slug: string): ShareCard | undefined {
 
 /** The card of the whole Wrapped, not of one chapter */
 export const isMainCard = (card: ShareCard) => card.slug === MAIN_CARD.slug;
-
-/* ---------- Links ---------- */
-
-/** The networks in the desktop menu, beside Copy link */
-export const NETWORKS = [
-  "x",
-  "threads",
-  "whatsapp",
-  "telegram",
-  "linkedin",
-] as const;
-
-export type Network = (typeof NETWORKS)[number];
-
-export const NETWORK_LABEL: Record<Network | "copy" | "native", string> = {
-  x: "X",
-  threads: "Threads",
-  whatsapp: "WhatsApp",
-  telegram: "Telegram",
-  linkedin: "LinkedIn",
-  copy: "Copy link",
-  native: "Share",
-};
-
-/** The page a card belongs to: /2026, or /2026/<slug> for a chapter */
-export function sharePath(card: ShareCard) {
-  return isMainCard(card) ? WRAPPED_PATH : `${WRAPPED_PATH}/${card.slug}`;
-}
-
-/**
- * The link a share points at. A chapter gets its own page, so it unfurls
- * with its own card, and the hash takes the reader straight to it.
- */
-export function shareUrl(card: ShareCard, source: string, origin = SITE_URL) {
-  const url = new URL(sharePath(card), origin);
-  url.searchParams.set("utm_source", source);
-  url.searchParams.set("utm_medium", "social");
-  url.searchParams.set("utm_campaign", UTM_CAMPAIGN);
-  if (!isMainCard(card)) {
-    url.searchParams.set("utm_content", card.slug);
-    url.hash = card.anchor;
-  }
-  return url.toString();
-}
-
-/** Where each network's share button goes */
-export function networkHref(
-  network: Network,
-  card: ShareCard,
-  origin?: string
-) {
-  const url = shareUrl(card, network, origin);
-  const text = card.text;
-  const e = encodeURIComponent;
-  switch (network) {
-    case "x":
-      return `https://x.com/intent/post?text=${e(text)}&url=${e(url)}`;
-    case "threads":
-      return `https://www.threads.com/intent/post?text=${e(`${text} ${url}`)}`;
-    case "whatsapp":
-      return `https://wa.me/?text=${e(`${text} ${url}`)}`;
-    case "telegram":
-      return `https://t.me/share/url?url=${e(url)}&text=${e(text)}`;
-    case "linkedin":
-      return `https://www.linkedin.com/sharing/share-offsite/?url=${e(url)}`;
-    default:
-      return url;
-  }
-}
-
-/** The PNG of a card in /public: wide (1200 x 630) for link previews and
-    posts, tall (1080 x 1920) for stories */
-export function cardImagePath(card: ShareCard, format: "wide" | "story") {
-  return `${CARD_DIR}/${card.slug}${format === "story" ? "-story" : ""}.png`;
-}
-
-/** The same PNG as an absolute URL, for Open Graph and X */
-export function cardImageUrl(card: ShareCard, format: "wide" | "story") {
-  return `${SITE_URL}${cardImagePath(card, format)}`;
-}

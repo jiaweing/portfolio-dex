@@ -1,14 +1,14 @@
 import type { Metadata } from "next";
 import { generateMetadata } from "@/lib/metadata";
 import {
-  cardImageUrl,
   isMainCard,
   MAIN_CARD,
   type ShareCard,
   SITE_URL,
-  sharePath,
   WRAPPED_PATH,
 } from "./share-config";
+import { cardImageUrl } from "./share-formats";
+import { sharePath } from "./share-links";
 
 /* Link previews for /2026 and each chapter's page. Every one carries its own
    finished card (1200 x 630) for Open Graph and X's large image card. */

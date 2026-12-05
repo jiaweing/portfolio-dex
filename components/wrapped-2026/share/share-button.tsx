@@ -2,6 +2,7 @@
 
 import { copied as copiedCue } from "@/components/site-sounds/cue";
 import "./share.css";
+import "./share-pickers.css";
 import { Check, Download, Link2, Share2, X } from "lucide-react";
 import { type ReactNode, useEffect, useRef, useState } from "react";
 import {
@@ -12,24 +13,36 @@ import {
   FaXTwitter,
 } from "react-icons/fa6";
 import {
-  cardImagePath,
+  ALL_CARDS,
   findCard,
+  isMainCard,
   MAIN_CARD,
+  type ShareCard,
+} from "./share-config";
+import {
+  type CardFormat,
+  cardImagePath,
+  cardThumbPath,
+  FORMAT_ORDER,
+  FORMATS,
+} from "./share-formats";
+import {
   NETWORK_LABEL,
   NETWORKS,
   type Network,
   networkHref,
-  type ShareCard,
   shareUrl,
-} from "./share-config";
+} from "./share-links";
 
 /* The share button and the sheet it opens, in the 2026 print: cream paper and
-   ink by day, ink by night, a hard offset shadow in the card's own ink. On a
-   phone the button hands straight over to the system share sheet (the Web
-   Share API); everywhere else, and on a phone that can't, it opens the menu:
-   copy link, X, Threads, WhatsApp, Telegram and LinkedIn. One sheet per
-   button; the sheet is a native <dialog>, so it sits above the page, traps
-   focus, and closes on Escape. */
+   ink by day, ink by night, a hard offset shadow in the card's own ink. The
+   sheet offers the card as a ready-made image in four formats (square,
+   portrait, story and the wide post) to download, or, on a phone, to hand
+   straight to the system share sheet as a file. The main sheet ("Share this
+   Wrapped") also lets you pick any chapter's card. Then the links: copy, X,
+   Threads, WhatsApp, Telegram and LinkedIn. One sheet per button; the sheet
+   is a native <dialog>, so it sits above the page, traps focus, and closes
+   on Escape. */
 
 const ICONS: Record<Network, ReactNode> = {
   x: <FaXTwitter />,
@@ -55,6 +68,9 @@ function nativeData(card: ShareCard): ShareData {
   };
 }
 
+const fileName = (card: ShareCard, format: CardFormat) =>
+  `jiaweing-2026-wrapped-${card.slug}${FORMATS[format].suffix}.png`;
+
 export function ShareButton({
   slug = MAIN_CARD.slug,
   variant = "chip",
@@ -69,26 +85,12 @@ export function ShareButton({
   const card = findCard(slug) ?? MAIN_CARD;
   const dialog = useRef<HTMLDialogElement>(null);
   const [open, setOpen] = useState(false);
+  // The sheet takes the ink of the card picked inside it
+  const [ink, setInk] = useState(card.ink);
 
-  const openMenu = () => {
+  const show = () => {
     setOpen(true);
     dialog.current?.showModal();
-  };
-
-  const show = async () => {
-    if (!canShareNatively()) {
-      openMenu();
-      return;
-    }
-    try {
-      await navigator.share(nativeData(card));
-    } catch (error) {
-      // Closing the system sheet is an AbortError: leave it there. Anything
-      // else means the system sheet couldn't open, so offer the menu.
-      if (!(error instanceof DOMException && error.name === "AbortError")) {
-        openMenu();
-      }
-    }
   };
 
   const text = label ?? (variant === "chip" ? "Share" : "Share this Wrapped");
@@ -97,7 +99,9 @@ export function ShareButton({
     <>
       <button
         aria-haspopup="dialog"
-        aria-label={variant === "chip" ? `Share ${card.title}` : undefined}
+        aria-label={
+          variant === "chip" && !label ? `Share ${card.title}` : undefined
+        }
         className={
           variant === "chip" ? "u26-share-chip" : "u26-btn u26-share-trigger"
         }
@@ -111,27 +115,50 @@ export function ShareButton({
       <dialog
         aria-labelledby={`u26-share-title-${card.slug}`}
         className="u26-share-sheet"
-        data-ink={card.ink}
+        data-ink={ink}
         onClick={(e) => {
           // A press on the backdrop lands on the dialog itself
           if (e.target === e.currentTarget) {
             e.currentTarget.close();
           }
         }}
-        onClose={() => setOpen(false)}
+        onClose={() => {
+          setOpen(false);
+          setInk(card.ink);
+        }}
         ref={dialog}
       >
         {open ? (
-          <ShareSheet card={card} close={() => dialog.current?.close()} />
+          <ShareSheet
+            close={() => dialog.current?.close()}
+            initial={card}
+            onInk={setInk}
+          />
         ) : null}
       </dialog>
     </>
   );
 }
 
-function ShareSheet({ card, close }: { card: ShareCard; close: () => void }) {
+function ShareSheet({
+  initial,
+  close,
+  onInk,
+}: {
+  initial: ShareCard;
+  close: () => void;
+  onInk: (ink: ShareCard["ink"]) => void;
+}) {
+  const [card, setCard] = useState(initial);
+  const [format, setFormat] = useState<CardFormat>("square");
   const [canNative, setCanNative] = useState(false);
   const [copied, setCopied] = useState(false);
+  // The picked image as a File, fetched ahead so a tap can share it at once:
+  // phones only open the share sheet straight from the tap itself
+  const [file, setFile] = useState<File | null>(null);
+  const picker = isMainCard(initial);
+  const src = cardImagePath(card, format);
+  const size = FORMATS[format];
 
   useEffect(() => {
     setCanNative(canShareNatively());
@@ -144,6 +171,35 @@ function ShareSheet({ card, close }: { card: ShareCard; close: () => void }) {
     const id = window.setTimeout(() => setCopied(false), 2200);
     return () => window.clearTimeout(id);
   }, [copied]);
+
+  useEffect(() => {
+    if (!canNative) {
+      return;
+    }
+    let live = true;
+    setFile(null);
+    fetch(src)
+      .then((res) => (res.ok ? res.blob() : Promise.reject(res.status)))
+      .then((blob) => {
+        const next = new File([blob], fileName(card, format), {
+          type: "image/png",
+        });
+        if (live && navigator.canShare?.({ files: [next] })) {
+          setFile(next);
+        }
+      })
+      .catch(() => {
+        // No file to share; the link share below still works
+      });
+    return () => {
+      live = false;
+    };
+  }, [canNative, card, format, src]);
+
+  const pick = (next: ShareCard) => {
+    setCard(next);
+    onInk(next.ink);
+  };
 
   const copy = async () => {
     const url = shareUrl(card, "copy");
@@ -162,6 +218,20 @@ function ShareSheet({ card, close }: { card: ShareCard; close: () => void }) {
     setCopied(true);
   };
 
+  const shareImage = async () => {
+    if (!file) {
+      return;
+    }
+    try {
+      await navigator.share({
+        files: [file],
+        text: `${card.text} ${shareUrl(card, "native")}`,
+      });
+    } catch {
+      // The person closed the system sheet; nothing to do
+    }
+  };
+
   const native = async () => {
     try {
       await navigator.share(nativeData(card));
@@ -170,8 +240,6 @@ function ShareSheet({ card, close }: { card: ShareCard; close: () => void }) {
     }
   };
 
-  const file = `jiaweing-2026-wrapped-${card.slug}`;
-
   return (
     <div className="u26-share-body">
       <div className="u26-share-top">
@@ -179,7 +247,7 @@ function ShareSheet({ card, close }: { card: ShareCard; close: () => void }) {
           <p className="u26-tag u26-share-tag">Share</p>
           <h2
             className="u26-display u26-share-title"
-            id={`u26-share-title-${card.slug}`}
+            id={`u26-share-title-${initial.slug}`}
           >
             {card.title}
           </h2>
@@ -194,16 +262,112 @@ function ShareSheet({ card, close }: { card: ShareCard; close: () => void }) {
         </button>
       </div>
 
-      <figure className="u26-share-preview">
+      {picker ? (
+        <div
+          aria-labelledby={`u26-share-cards-${initial.slug}`}
+          className="u26-share-cards"
+          role="radiogroup"
+        >
+          <p className="u26-share-label" id={`u26-share-cards-${initial.slug}`}>
+            Pick a card
+          </p>
+          <div className="u26-share-cards-row">
+            {ALL_CARDS.map((c) => (
+              <label className="u26-share-card" data-ink={c.ink} key={c.slug}>
+                <input
+                  checked={c.slug === card.slug}
+                  name="u26-share-card"
+                  onChange={(e) => {
+                    pick(c);
+                    e.currentTarget.parentElement?.scrollIntoView({
+                      block: "nearest",
+                      inline: "nearest",
+                    });
+                  }}
+                  type="radio"
+                  value={c.slug}
+                />
+                {/* biome-ignore lint/performance/noImgElement: static thumbnail */}
+                <img
+                  alt=""
+                  height={270}
+                  loading="lazy"
+                  src={cardThumbPath(c)}
+                  width={270}
+                />
+                <span>{c.title}</span>
+              </label>
+            ))}
+          </div>
+        </div>
+      ) : null}
+
+      <div
+        aria-labelledby={`u26-share-formats-${initial.slug}`}
+        className="u26-share-formats"
+        role="radiogroup"
+      >
+        <p className="u26-share-label" id={`u26-share-formats-${initial.slug}`}>
+          Format
+        </p>
+        <div className="u26-share-formats-row">
+          {FORMAT_ORDER.map((f) => (
+            <label className="u26-share-format" key={f}>
+              <input
+                checked={f === format}
+                name="u26-share-format"
+                onChange={() => setFormat(f)}
+                type="radio"
+                value={f}
+              />
+              <i
+                aria-hidden="true"
+                style={{
+                  aspectRatio: `${FORMATS[f].width} / ${FORMATS[f].height}`,
+                }}
+              />
+              <span>{FORMATS[f].label}</span>
+            </label>
+          ))}
+        </div>
+      </div>
+
+      <figure className="u26-share-preview" data-format={format}>
         {/* A plain img: the card is a finished PNG in /public */}
         {/* biome-ignore lint/performance/noImgElement: static share card */}
         <img
           alt={card.alt}
-          height={630}
-          src={cardImagePath(card, "wide")}
-          width={1200}
+          height={size.height}
+          key={src}
+          src={src}
+          width={size.width}
         />
+        <figcaption>
+          {size.width} x {size.height}. {size.use}.
+        </figcaption>
       </figure>
+
+      <div className="u26-share-files">
+        {canNative && file ? (
+          <button
+            className="u26-share-native"
+            data-u26-share-image=""
+            onClick={shareImage}
+            type="button"
+          >
+            <Share2 aria-hidden="true" strokeWidth={2.6} />
+            Share image
+          </button>
+        ) : null}
+        <a
+          className="u26-share-file"
+          download={fileName(card, format)}
+          href={src}
+        >
+          <Download aria-hidden="true" strokeWidth={2.6} />
+          Download
+        </a>
+      </div>
 
       <p className="u26-share-says">
         <span className="u26-hand">says:</span> {card.text}
@@ -211,13 +375,13 @@ function ShareSheet({ card, close }: { card: ShareCard; close: () => void }) {
 
       {canNative ? (
         <button
-          className="u26-share-native"
+          className="u26-share-file u26-share-file--quiet"
           data-u26-share-native=""
           onClick={native}
           type="button"
         >
-          <Share2 aria-hidden="true" strokeWidth={2.6} />
-          Share from this device
+          <Link2 aria-hidden="true" strokeWidth={2.6} />
+          Share link from this device
         </button>
       ) : null}
 
@@ -254,29 +418,6 @@ function ShareSheet({ card, close }: { card: ShareCard; close: () => void }) {
           </li>
         ))}
       </ul>
-
-      <div className="u26-share-files">
-        <a
-          className="u26-share-file"
-          download={`${file}-story.png`}
-          href={cardImagePath(card, "story")}
-        >
-          <Download aria-hidden="true" strokeWidth={2.6} />
-          Download card
-        </a>
-        <a
-          className="u26-share-file u26-share-file--quiet"
-          download={`${file}.png`}
-          href={cardImagePath(card, "wide")}
-        >
-          <Download aria-hidden="true" strokeWidth={2.6} />
-          Post image
-        </a>
-      </div>
-      <p className="u26-share-note">
-        Download card saves the 1080 x 1920 story for Instagram and TikTok. The
-        post image is 1200 x 630.
-      </p>
     </div>
   );
 }
