@@ -1,7 +1,7 @@
 "use client";
 
 import "../styles/live-shelf.css";
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import type { Vars } from "../../parts";
 import { LIVE_SHELF, type LiveName } from "../live";
 import { useDismiss } from "./use-dismiss";
@@ -88,6 +88,21 @@ export function LivePill({
   const fill: Vars = { "--have": have / total };
 
   useDismiss(open, box, () => setOpen(false));
+
+  // Fetch the posters' stills while the room sits idle, so they are already
+  // there the first time the list opens instead of popping in
+  useEffect(() => {
+    const warm = () => {
+      for (const src of Object.values(ART)) {
+        const img = new Image();
+        img.decoding = "async";
+        img.src = src;
+      }
+    };
+    // A short wait, so the room's own first frames come first
+    const t = window.setTimeout(warm, 2500);
+    return () => window.clearTimeout(t);
+  }, []);
 
   return (
     <div className="u26-room-secrets u26-room-events" ref={box}>
