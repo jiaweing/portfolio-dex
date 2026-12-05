@@ -1,4 +1,6 @@
+import { ArrowRight } from "lucide-react";
 import Link from "next/link";
+import "./projects/ventures-head.css";
 import { AppIconTile } from "@/components/projects/app-icon-tile";
 import {
   isVenture,
@@ -41,23 +43,25 @@ export function AppDeck({ projects }: ProjectListProps) {
   );
 
   // Below xl: the heading, the prints, then the icons, one under the other.
-  // From xl: a rail on the left with the count and the icons, and the prints
-  // pinned up beside it, the middle column hung lower.
+  // From xl: a rail on the left with the heading and the icons, and the
+  // prints pinned up beside it, the middle column hung lower.
   return (
-    <div className="home-wide xl:grid xl:grid-cols-[14rem_minmax(0,1fr)] xl:grid-rows-[auto_1fr] xl:gap-x-14 xl:[grid-template-areas:'head_wall'_'icons_wall']">
-      <div className="mb-4 flex items-center justify-between xl:mb-0 xl:block xl:[grid-area:head]">
+    <div className="home-wide xl:grid xl:grid-cols-[16rem_minmax(0,1fr)] xl:grid-rows-[auto_1fr] xl:gap-x-12 xl:[grid-template-areas:'head_wall'_'icons_wall']">
+      <div className="mb-6 xl:mb-0 xl:[grid-area:head]">
         <h3 className="font-semibold">my ventures</h3>
-        <p className="mt-5 hidden font-semibold text-4xl text-foreground leading-[1.05] tracking-tight xl:block">
-          Things I&apos;ve started since I was 15.
+        <p className="vh-title">
+          <span className="vh-line">Shipping</span>{" "}
+          <span className="vh-tail">
+            <span className="vh-line">since I was</span>{" "}
+            <span className="vh-age">15</span>
+          </span>
         </p>
-        <p className="mt-3 hidden text-muted-foreground text-sm leading-snug xl:block">
+        <p className="vh-sub">
           From titan.tf to Ryu. Some worked, some didn&apos;t.
         </p>
-        <Link
-          className="text-muted-foreground text-sm hover:text-foreground xl:mt-4 xl:inline-block xl:font-medium xl:text-foreground xl:underline xl:decoration-foreground/30 xl:underline-offset-4 xl:hover:decoration-foreground"
-          href="/projects"
-        >
-          all {ventures.length} →
+        <Link className="vh-all" href="/projects">
+          See all {ventures.length}
+          <ArrowRight aria-hidden="true" strokeWidth={2.6} />
         </Link>
       </div>
       {withShot.length > 0 && (
