@@ -13,10 +13,10 @@ import {
 } from "@/components/contribution-graph";
 import type { Activity } from "@/components/contribution-graph/types";
 import {
-  Tooltip,
-  TooltipContent,
-  TooltipTrigger,
-} from "@/components/ui/tooltip";
+  TravelTooltip,
+  TravelTrigger,
+  useTravelTooltip,
+} from "@/components/ui/travel-tooltip";
 import { useContribPalette } from "@/hooks/use-contrib-palette";
 import { cn } from "@/lib/utils";
 
@@ -36,6 +36,8 @@ export function GitHubContributions({
   className?: string;
 }) {
   const data = use(contributions);
+  // One tooltip for every day, gliding from square to square
+  const dayTip = useTravelTooltip();
   const { solid } = useContribPalette();
   // Seasonal colours ride on CSS variables picked up in app/styles/seasonal.css
   const seasonalStyle = solid
@@ -63,8 +65,10 @@ export function GitHubContributions({
         title="GitHub Contributions"
       >
         {({ activity, dayIndex, weekIndex }) => (
-          <Tooltip>
-            <TooltipTrigger asChild>
+          <TravelTrigger
+            handle={dayTip}
+            label={`${activity.count} contribution${activity.count === 1 ? "" : "s"} on ${format(new Date(activity.date), "dd.MM.yyyy")}`}
+            render={
               <g>
                 <ContributionGraphBlock
                   activity={activity}
@@ -72,16 +76,11 @@ export function GitHubContributions({
                   weekIndex={weekIndex}
                 />
               </g>
-            </TooltipTrigger>
-            <TooltipContent className="font-sans">
-              <p>
-                {activity.count} contribution{activity.count > 1 ? "s" : null}{" "}
-                on {format(new Date(activity.date), "dd.MM.yyyy")}
-              </p>
-            </TooltipContent>
-          </Tooltip>
+            }
+          />
         )}
       </ContributionGraphCalendar>
+      <TravelTooltip className="font-normal font-sans" handle={dayTip} />
 
       {!hideLabels && (
         <ContributionGraphFooter className="px-2">
