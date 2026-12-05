@@ -78,7 +78,12 @@
 
 /* One tooltip shared by a row of icons glides to the icon under the
    pointer, resizing to its new label, while the label cross-fades */
+/* Base UI pins the popup absolutely inside the positioner, so the
+   positioner takes its size from these variables. Without them it has no
+   width and the tooltip sits half a label to the right of its trigger */
 .t-tip-travel {
+  width: var(--positioner-width);
+  height: var(--positioner-height);
   transition:
     top var(--tip-move) var(--ease-smooth-out),
     left var(--tip-move) var(--ease-smooth-out);
