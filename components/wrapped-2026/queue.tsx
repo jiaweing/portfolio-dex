@@ -108,7 +108,7 @@ function Founded() {
           <span>
             <b>A Major</b>
             Building the foundation for AI agents. A software company for the
-            agent era. Bootstrapped, no outside money.
+            agent era.
           </span>
         </div>
       </div>

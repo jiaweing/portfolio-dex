@@ -193,7 +193,7 @@ export const SHARE_CARDS: ShareCard[] = [
     lede: "Nobody hands you this class. You pick it.",
     big: `${HEADLINE.achievements}/${HEADLINE.achievements}`,
     bigLabel: "Achievements unlocked",
-    bigFoot: "Bootstrapped, no outside money",
+    bigFoot: "From student to CEO in one year",
     sticker: { value: "CEO", label: "of A Major" },
     brag: {
       lead: "Jia Wei unlocked",

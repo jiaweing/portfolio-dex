@@ -90,25 +90,6 @@
   font-weight: 800;
 }
 
-.u26-class-perks {
-  display: grid;
-  margin-top: 2px;
-  font-size: 0.95rem;
-  font-weight: 600;
-}
-
-.u26-class-perks li {
-  display: grid;
-  gap: 1px;
-  padding: 8px 0;
-  border-top: 2px dashed color-mix(in oklch, var(--ink) 35%, transparent);
-}
-
-.u26-class-perks .u26-kicker {
-  color: oklch(0.45 0.03 62);
-  font-size: 0.66rem;
-}
-
 .u26-founder-note {
   font-size: 1.5rem;
   rotate: -2deg;

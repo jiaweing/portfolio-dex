@@ -53,7 +53,7 @@ export const MILESTONES: Milestone[] = [
     id: "ceo",
     kicker: "Promoted myself",
     title: "Full-time CEO of A Major",
-    body: "Building the foundation for AI agents. A software company for the agent era. Bootstrapped, no outside money.",
+    body: "Building the foundation for AI agents. A software company for the agent era.",
     href: "https://amajor.ai",
     icon: "/logos/amajor.svg",
     invertDark: true,

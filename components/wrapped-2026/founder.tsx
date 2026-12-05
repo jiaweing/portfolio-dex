@@ -202,20 +202,6 @@ function ClassCard() {
           </div>
           <p className="u26-display u26-class-name">Founder</p>
           <p className="u26-class-role">Full-time CEO of A Major</p>
-          <ul className="u26-class-perks">
-            <li>
-              <span className="u26-kicker">Funding</span>
-              Bootstrapped, no outside money
-            </li>
-            <li>
-              <span className="u26-kicker">Loadout</span>
-              Two dev machines, on 24/7
-            </li>
-            <li>
-              <span className="u26-kicker">Stamina</span>
-              15 hour days, 7 days a week
-            </li>
-          </ul>
         </div>
       </div>
     </Tilt>
