@@ -1,0 +1,312 @@
+/* The sponsor tiers as metal: Platinum, Gold and Silver. A plate is a big
+   surface (the tier cards on the sponsor page); a chip is the same metal as
+   a small tab beside a tier's name. Metal is bright in both themes, so the
+   text on it keeps its own dark ink and never follows the page colours.
+
+   The pointer moves three numbers on a plate: --plate-x and --plate-y (0 to 1, where
+   the pointer is) and --plate-tilt (0 at rest, 1 under the pointer). They only
+   feed transform, background-position and opacity, so nothing is laid out
+   again. See metal-plate.tsx. */
+
+@property --plate-x {
+  syntax: "<number>";
+  inherits: true;
+  initial-value: 0.3;
+}
+
+@property --plate-y {
+  syntax: "<number>";
+  inherits: true;
+  initial-value: 0.2;
+}
+
+@property --plate-tilt {
+  syntax: "<number>";
+  inherits: true;
+  initial-value: 0;
+}
+
+/* ---- The three metals ------------------------------------------------ */
+
+/* Platinum: cool, bright and polished, with a soft foil sheen */
+[data-metal="platinum"] {
+  --metal-ink: #0f141b;
+  --metal-ink-soft: #364252;
+  --metal-edge: #93a2b5;
+  --metal-face: linear-gradient(
+    118deg,
+    #f7f9fc 0%,
+    #dde4ed 13%,
+    #ffffff 27%,
+    #c5cfdc 45%,
+    #f4f7fa 58%,
+    #cfd8e4 77%,
+    #fafbfd 100%
+  );
+  --metal-grain: none;
+  --metal-grain-blend: normal;
+  /* The foil: one narrow band of soft colour, the rest stays white metal */
+  --metal-sheen: linear-gradient(
+    114deg,
+    rgb(255 255 255 / 0) 40%,
+    rgb(110 205 255 / 0.4) 44.5%,
+    rgb(150 250 205 / 0.3) 47.5%,
+    rgb(255 228 140 / 0.32) 50%,
+    rgb(255 170 190 / 0.3) 52.5%,
+    rgb(170 185 255 / 0.36) 55.5%,
+    rgb(255 255 255 / 0) 60%
+  );
+  --metal-sheen-blend: multiply;
+  --metal-glare: 0.9;
+  --metal-chip: linear-gradient(
+    125deg,
+    #ffffff 0%,
+    #c9e6fb 32%,
+    #fdf3cf 50%,
+    #dcd6fb 66%,
+    #ffffff 80%,
+    #b7c4d6 100%
+  );
+}
+
+/* Gold: warm foil, with a fine grain */
+[data-metal="gold"] {
+  --metal-ink: #281a02;
+  --metal-ink-soft: #4a3003;
+  --metal-edge: #a36f0e;
+  --metal-face: linear-gradient(
+    118deg,
+    #f6d976 0%,
+    #e6b842 16%,
+    #fcebab 33%,
+    #dcaa39 52%,
+    #f5d87c 68%,
+    #dba734 85%,
+    #f2d06c 100%
+  );
+  --metal-grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='n' x='0' y='0' width='100%25' height='100%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.75' numOctaves='2' seed='7' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0.5 0 0 0 0.25 0.5 0 0 0 0.25 0.5 0 0 0 0.25 0 0 0 0 1'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  --metal-grain-blend: soft-light;
+  --metal-sheen: linear-gradient(
+    114deg,
+    rgb(255 255 255 / 0) 33%,
+    rgb(255 246 208 / 0.55) 44%,
+    rgb(255 255 255 / 0.85) 50%,
+    rgb(255 240 190 / 0.55) 56%,
+    rgb(255 255 255 / 0) 67%
+  );
+  --metal-sheen-blend: normal;
+  --metal-glare: 0.7;
+  --metal-chip: linear-gradient(
+    125deg,
+    #fcebab 0%,
+    #dfae3d 42%,
+    #f8df8e 60%,
+    #b68012 100%
+  );
+}
+
+/* Silver: neutral steel, brushed side to side, with no shine of its own */
+[data-metal="silver"] {
+  --metal-ink: #111316;
+  --metal-ink-soft: #2e3238;
+  --metal-edge: #74787d;
+  --metal-face: linear-gradient(
+    180deg,
+    #c9cbce 0%,
+    #b4b7ba 36%,
+    #c3c5c8 56%,
+    #a9acb0 100%
+  );
+  --metal-grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='600' height='200'%3E%3Cfilter id='n' x='0' y='0' width='100%25' height='100%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.004 0.9' numOctaves='2' seed='4' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0.9 0 0 0 0.05 0.9 0 0 0 0.05 0.9 0 0 0 0.05 0 0 0 0 1'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  --metal-grain-blend: soft-light;
+  --metal-sheen: linear-gradient(
+    100deg,
+    rgb(255 255 255 / 0) 28%,
+    rgb(255 255 255 / 0.3) 50%,
+    rgb(255 255 255 / 0) 72%
+  );
+  --metal-sheen-blend: normal;
+  --metal-glare: 0.35;
+  --metal-chip: linear-gradient(180deg, #c9cbce 0%, #8f9397 100%);
+}
+
+/* ---- The plate ------------------------------------------------------- */
+
+.metal-plate {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  color: var(--metal-ink);
+  background-color: var(--metal-edge);
+  background-image:
+    linear-gradient(
+      rgb(10 12 16 / var(--metal-dim, 0)),
+      rgb(10 12 16 / var(--metal-dim, 0))
+    ), var(--metal-grain), var(--metal-face);
+  background-blend-mode: normal, var(--metal-grain-blend), normal;
+  border-radius: calc(var(--radius) + 0.375rem);
+  /* A lit top edge, the plate's own thickness, then the shadow it casts */
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.85),
+    inset 0 -1px 0 rgb(0 0 0 / 0.14),
+    0 3px 0 var(--metal-edge),
+    0 20px 28px -18px rgb(0 0 0 / 0.5);
+  transition:
+    --plate-x 0.6s ease,
+    --plate-y 0.6s ease,
+    --plate-tilt 0.6s ease;
+}
+
+/* The sheen: a band of light twice the plate's size, slid so its middle
+   sits under the pointer */
+.metal-plate::before,
+.metal-plate::after {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  content: "";
+  background-repeat: no-repeat;
+  background-position: calc((1 - var(--plate-x)) * 100%)
+    calc((1 - var(--plate-y)) * 100%);
+  background-size: 200% 200%;
+}
+
+.metal-plate::before {
+  background-image: var(--metal-sheen);
+  mix-blend-mode: var(--metal-sheen-blend);
+}
+
+/* The glare: a soft spot of light, there only while the pointer is */
+.metal-plate::after {
+  background-image: radial-gradient(
+    closest-side,
+    rgb(255 255 255 / 0.75) 0%,
+    rgb(255 255 255 / 0) 62%
+  );
+  opacity: calc(var(--plate-tilt) * var(--metal-glare));
+}
+
+.metal-plate[data-live] {
+  --plate-tilt: 1;
+  transition:
+    --plate-x 0.1s linear,
+    --plate-y 0.1s linear,
+    --plate-tilt 0.35s ease;
+}
+
+/* A mouse tilts the plate a few degrees toward itself. Touch screens and
+   visitors who asked for less motion get the plate flat and the sheen
+   where it rests. */
+@media (hover: hover) and (pointer: fine) and (
+    prefers-reduced-motion: no-preference
+  ) {
+  .metal-plate {
+    transform: perspective(60rem)
+      rotateX(calc((0.5 - var(--plate-y)) * var(--plate-tilt) * 7deg))
+      rotateY(calc((var(--plate-x) - 0.5) * var(--plate-tilt) * 7deg));
+  }
+}
+
+/* Night: the same metals, a touch dimmer so they don't glare off the page */
+.dark .metal-plate {
+  --metal-dim: 0.08;
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.7),
+    inset 0 -1px 0 rgb(0 0 0 / 0.2),
+    0 3px 0 color-mix(in srgb, var(--metal-edge) 70%, black),
+    0 22px 30px -18px rgb(0 0 0 / 0.8);
+}
+
+/* Platinum stays the brightest thing on the page */
+.dark .metal-plate[data-metal="platinum"] {
+  --metal-dim: 0.02;
+}
+
+/* ---- Words and parts on a plate -------------------------------------- */
+
+.metal-soft {
+  color: var(--metal-ink-soft);
+}
+
+/* The number face: the site's heavy narrow grotesque in Y2K, its own sans
+   in Classic */
+.metal-num {
+  font-weight: 700;
+  font-variant-numeric: proportional-nums lining-nums;
+  letter-spacing: -0.02em;
+}
+
+html:not([data-style="classic"]) .metal-num {
+  font-family: var(--font-u26-body), ui-sans-serif, system-ui, sans-serif;
+  font-weight: 800;
+  font-stretch: 88%;
+}
+
+.metal-name {
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  line-height: 1.1;
+}
+
+html:not([data-style="classic"]) .metal-name {
+  font-family: var(--font-display);
+  font-weight: 400;
+  letter-spacing: 0.005em;
+}
+
+/* Something set into the plate: a shallow well, lit from above */
+.metal-well {
+  background: color-mix(in srgb, var(--metal-ink) 9%, transparent);
+  border-radius: calc(var(--radius) - 0.125rem);
+  box-shadow:
+    inset 0 1px 2px rgb(0 0 0 / 0.28),
+    0 1px 0 rgb(255 255 255 / 0.55);
+}
+
+/* The button on a plate: the plate's ink, whatever the theme */
+.metal-book {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 2.75rem;
+  padding-inline: 1.25rem;
+  font-weight: 600;
+  font-size: 0.875rem;
+  color: #ffffff;
+  white-space: nowrap;
+  background: var(--metal-ink);
+  border-radius: 999px;
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.18),
+    0 1px 0 rgb(255 255 255 / 0.45);
+  transition: background-color 0.15s ease;
+}
+
+.metal-book:hover {
+  background: color-mix(in srgb, var(--metal-ink) 86%, white);
+}
+
+.metal-book:active {
+  translate: 0 1px;
+}
+
+.metal-book:focus-visible {
+  outline: 2px solid var(--metal-ink);
+  outline-offset: 2px;
+}
+
+/* ---- The chip -------------------------------------------------------- */
+
+.metal-chip {
+  display: inline-block;
+  flex: none;
+  width: 0.875rem;
+  height: 0.625rem;
+  background: var(--metal-chip);
+  border-radius: 3px;
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.85),
+    inset 0 -1px 0 rgb(0 0 0 / 0.2),
+    0 1px 1.5px rgb(0 0 0 / 0.35);
+}

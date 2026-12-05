@@ -36,6 +36,7 @@ import { AgentationProvider } from "@/components/agentation-provider";
 import { BackToTop } from "@/components/BackToTop";
 import { EasterEggs } from "@/components/easter-eggs/EasterEggs";
 import { OpenSourceToast } from "@/components/open-source-toast";
+import { PageTransition } from "@/components/page-transition/page-transition";
 import { QueryProvider } from "@/components/QueryProvider";
 import { SileoToaster } from "@/components/SileoToaster";
 import { HeaderSponsor } from "@/components/sponsors/sponsor-header";
@@ -198,55 +199,57 @@ export default function RootLayout({
             disableTransitionOnChange
             enableSystem
           >
-            <PlausibleWrapper>
-              <div className="relative flex min-h-screen flex-col">
-                <div>
-                  <section className="relative z-10 min-h-screen bg-background lg:mb-[560px]">
-                    {/* The Wrapped announcement bar sits in the flow and pushes the page down */}
-                    <WrappedBanner placement="bar" />
-                    {/* The Header sponsor tier: a bar on every page */}
-                    <HeaderSponsor />
-                    <LayoutWidthWrapper>
-                      <div className="relative z-[100] mx-auto max-w-2xl space-y-4 leading-relaxed">
-                        <SiteHeader />
-                      </div>
-                      <ProgressiveBlur
-                        className="site-edge-blur site-edge-blur-top"
-                        height="100px"
-                        position="top"
-                        useThemeBackground
-                      />
-                      <div className="flex-1 pt-20">{children}</div>
-                      <ProgressiveBlur
-                        className="site-edge-blur"
-                        height="100px"
-                        position="bottom"
-                        useThemeBackground
-                      />
-                    </LayoutWidthWrapper>
-                    <SeasonalSeparator />
-                  </section>
+            <PageTransition>
+              <PlausibleWrapper>
+                <div className="relative flex min-h-screen flex-col">
+                  <div>
+                    <section className="relative z-10 min-h-screen bg-background lg:mb-[560px]">
+                      {/* The Wrapped announcement bar sits in the flow and pushes the page down */}
+                      <WrappedBanner placement="bar" />
+                      {/* The Platinum sponsor tier: a bar on every page */}
+                      <HeaderSponsor />
+                      <LayoutWidthWrapper>
+                        <div className="relative z-[100] mx-auto max-w-2xl space-y-4 leading-relaxed">
+                          <SiteHeader />
+                        </div>
+                        <ProgressiveBlur
+                          className="site-edge-blur site-edge-blur-top"
+                          height="100px"
+                          position="top"
+                          useThemeBackground
+                        />
+                        <div className="flex-1 pt-20">{children}</div>
+                        <ProgressiveBlur
+                          className="site-edge-blur"
+                          height="100px"
+                          position="bottom"
+                          useThemeBackground
+                        />
+                      </LayoutWidthWrapper>
+                      <SeasonalSeparator />
+                    </section>
+                  </div>
                 </div>
-              </div>
-            </PlausibleWrapper>
+              </PlausibleWrapper>
 
-            <MobileBottomNav />
-            <SiteFooter contributions={getCachedContributions("jiaweing")} />
-            {modal}
-            <ThemeToggle />
-            <PrintChrome />
-            <TailwindIndicator />
-            <AgentationProvider />
-            <SeasonalEffects />
-            <SileoToaster />
-            <OpenSourceToast />
-            <BackToTop />
-            <EasterEggs />
-            <Suspense>
-              <YouTubeLiveFloat />
-            </Suspense>
-            <WebMCPProvider />
-            <GoogleAnalytics gaId="G-MJ0F694R8J" />
+              <MobileBottomNav />
+              <SiteFooter contributions={getCachedContributions("jiaweing")} />
+              {modal}
+              <ThemeToggle />
+              <PrintChrome />
+              <TailwindIndicator />
+              <AgentationProvider />
+              <SeasonalEffects />
+              <SileoToaster />
+              <OpenSourceToast />
+              <BackToTop />
+              <EasterEggs />
+              <Suspense>
+                <YouTubeLiveFloat />
+              </Suspense>
+              <WebMCPProvider />
+              <GoogleAnalytics gaId="G-MJ0F694R8J" />
+            </PageTransition>
           </ThemeProvider>
         </QueryProvider>
       </body>

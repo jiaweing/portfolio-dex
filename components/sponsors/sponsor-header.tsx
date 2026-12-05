@@ -12,8 +12,8 @@ import { tierPrice } from "@/lib/sponsor-tiers";
 import { useSiteBar } from "@/lib/use-site-bar";
 import { cn } from "@/lib/utils";
 
-/* The Header tier: one slim bar across the top of every page, under the
-   site's announcement bar. It shows the Header sponsor, or offers the spot
+/* The Platinum tier: one slim bar across the top of every page, under the
+   site's announcement bar. It shows the Platinum sponsor, or offers the spot
    while there is none. The Wrapped pages are full screen
    stories, so they carry no bar. */
 
@@ -85,7 +85,7 @@ function LiveBar({ sponsor }: { sponsor: Sponsor }) {
 
 const HEADER_BOOK = "/sponsor?tier=header#book";
 
-/** The bar while the Header spot is free: the invitation to take it, shown
+/** The bar while the Platinum spot is free: the invitation to take it, shown
     where the ad would run */
 function OpenBar() {
   const ref = useRef<HTMLElement>(null);

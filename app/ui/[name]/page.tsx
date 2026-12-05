@@ -266,6 +266,7 @@ export default async function ComponentDocPage(props: RouteProps<"name">) {
       </header>
 
       <ComponentPreview
+        bleed={doc.preview === "bleed"}
         code={
           <CodeBlock
             code={demoCode}
