@@ -56,7 +56,6 @@ const FOLLOWERS = LAST_SOCIAL
 
 /** The headline numbers, formatted the way the page prints them */
 export const HEADLINE = {
-  applied: nf.format(HOOK.applied),
   interviews: String(HOOK.interviews),
   companies: String(HOOK.companies),
   tokens: abbreviate(TOKSCALE.tokens2026),
@@ -77,7 +76,7 @@ export const HEADLINE = {
 } as const;
 
 /** One line with the real numbers, for descriptions and alt text */
-export const HEADLINE_LINE = `${HEADLINE.applied} job applications, ${HEADLINE.interviews} interviews, ${HEADLINE.companies} company started. ${HEADLINE.tokens} AI tokens and ${HEADLINE.aiBill} spent on AI, ${HEADLINE.contributions} GitHub contributions and Ryu with ${HEADLINE.ryuApps} apps inside.`;
+export const HEADLINE_LINE = `${HEADLINE.interviews} job interviews, ${HEADLINE.companies} company started. ${HEADLINE.tokens} AI tokens and ${HEADLINE.aiBill} spent on AI, ${HEADLINE.contributions} GitHub contributions and Ryu with ${HEADLINE.ryuApps} apps inside.`;
 
 export type Ink =
   | "lime"
@@ -135,15 +134,15 @@ export const MAIN_CARD: ShareCard = {
   chapter: "Jia Wei Ng",
   title: "2026 Wrapped",
   lines: ["2026", "Wrapped"],
-  lede: `I applied to ${HEADLINE.applied} jobs and got ${HEADLINE.interviews} interviews. So I started my own company.`,
-  big: HEADLINE.applied,
-  bigLabel: "Applications sent",
-  bigFoot: `Interviews: ${HEADLINE.interviews}`,
+  lede: `I kept applying for jobs and got ${HEADLINE.interviews} interviews. So I started my own company.`,
+  big: HEADLINE.interviews,
+  bigLabel: "Job interviews",
+  bigFoot: "So I started a company",
   brag: {
-    lead: "Jia Wei applied to",
-    value: HEADLINE.applied,
-    tail: "jobs, then started a company",
-    sticker: { value: HEADLINE.interviews, label: "interviews" },
+    lead: "Jia Wei got",
+    value: HEADLINE.interviews,
+    tail: "job interviews, then started a company",
+    sticker: { value: HEADLINE.companies, label: "company started" },
   },
   chips: [
     { value: HEADLINE.contributions, label: "contributions" },
@@ -152,9 +151,9 @@ export const MAIN_CARD: ShareCard = {
   ],
   ink: "pink",
   note: "The year I stopped waiting for permission.",
-  text: `${HEADLINE.applied} job applications. ${HEADLINE.interviews} interviews. So Jia Wei started his own company. His 2026 Wrapped:`,
-  description: `I applied to ${HEADLINE.applied} jobs, got ${HEADLINE.interviews} interviews and started my own company. My 2026 in numbers: ${HEADLINE.tokens} AI tokens, ${HEADLINE.aiBill} spent on AI, ${HEADLINE.contributions} GitHub contributions and Ryu with ${HEADLINE.ryuApps} apps.`,
-  alt: `Jia Wei Ng's 2026 Wrapped: ${HEADLINE.applied} applications sent, ${HEADLINE.interviews} interviews, ${HEADLINE.contributions} contributions, ${HEADLINE.tokens} tokens, ${HEADLINE.aiBill} spent on AI and Ryu with ${HEADLINE.ryuApps} apps inside.`,
+  text: `${HEADLINE.interviews} job interviews. So Jia Wei started his own company. His 2026 Wrapped:`,
+  description: `I kept applying for jobs, got ${HEADLINE.interviews} interviews and started my own company. My 2026 in numbers: ${HEADLINE.tokens} AI tokens, ${HEADLINE.aiBill} spent on AI, ${HEADLINE.contributions} GitHub contributions and Ryu with ${HEADLINE.ryuApps} apps.`,
+  alt: `Jia Wei Ng's 2026 Wrapped: ${HEADLINE.interviews} job interviews, ${HEADLINE.companies} company started, ${HEADLINE.contributions} contributions, ${HEADLINE.tokens} tokens, ${HEADLINE.aiBill} spent on AI and Ryu with ${HEADLINE.ryuApps} apps inside.`,
 };
 
 export const SHARE_CARDS: ShareCard[] = [
@@ -165,14 +164,14 @@ export const SHARE_CARDS: ShareCard[] = [
     title: "Matchmaking failed",
     lines: ["Matchmaking", "failed"],
     lede: "The year starts in a queue that never popped.",
-    big: HEADLINE.applied,
-    bigLabel: "Applications sent",
+    big: HEADLINE.interviews,
+    bigLabel: "Interviews found",
     bigFoot: "Quick play: find a job",
-    sticker: { value: HEADLINE.interviews, label: "interviews" },
+    sticker: { value: "Lots", label: "applications" },
     brag: {
-      lead: "Jia Wei sent",
-      value: HEADLINE.applied,
-      tail: "job applications in 2026",
+      lead: "Jia Wei got",
+      value: HEADLINE.interviews,
+      tail: "job interviews in 2026",
     },
     chips: [
       { value: HEADLINE.companies, label: "company started" },
@@ -180,9 +179,9 @@ export const SHARE_CARDS: ShareCard[] = [
     ],
     ink: "pink",
     note: "nobody is letting me in. fine.",
-    text: `${HEADLINE.applied} job applications, ${HEADLINE.interviews} interviews. So Jia Wei hosted his own: he started a company.`,
-    description: `Chapter 1 of Jia Wei Ng's 2026 Wrapped: ${HEADLINE.applied} job applications, ${HEADLINE.interviews} interviews, so he started his own company, A Major.`,
-    alt: `Chapter 1, Matchmaking failed: ${HEADLINE.applied} applications sent and ${HEADLINE.interviews} interviews.`,
+    text: `Application after application, ${HEADLINE.interviews} interviews. So Jia Wei hosted his own: he started a company.`,
+    description: `Chapter 1 of Jia Wei Ng's 2026 Wrapped: application after application, ${HEADLINE.interviews} interviews, so he started his own company, A Major.`,
+    alt: `Chapter 1, Matchmaking failed: ${HEADLINE.interviews} interviews found.`,
   },
   {
     slug: "founder",
@@ -402,7 +401,7 @@ export const SHARE_CARDS: ShareCard[] = [
       {
         head: "Removed",
         ink: "pink",
-        text: `Job hunting. ${HEADLINE.applied} applications, ${HEADLINE.interviews} interviews.`,
+        text: `Job hunting. Lots of applications, ${HEADLINE.interviews} interviews.`,
       },
       {
         head: "Added",
@@ -423,7 +422,7 @@ export const SHARE_CARDS: ShareCard[] = [
     ink: "green",
     note: "thanks for reading it.",
     text: "Removed: job hunting. Added: A Major, Ryu, streaming every day. Jia Wei's 2026, as patch notes:",
-    description: `The recap of Jia Wei Ng's 2026 Wrapped, as patch notes. Removed: job hunting (${HEADLINE.applied} applications, ${HEADLINE.interviews} interviews). Added: A Major, Ryu and a daily stream. Changed: contributions from ${nf.format(CODE_STATS.contributions2025)} to ${HEADLINE.contributions}.`,
+    description: `The recap of Jia Wei Ng's 2026 Wrapped, as patch notes. Removed: job hunting (${HEADLINE.interviews} interviews). Added: A Major, Ryu and a daily stream. Changed: contributions from ${nf.format(CODE_STATS.contributions2025)} to ${HEADLINE.contributions}.`,
     alt: "The recap, as patch notes: job hunting removed; A Major, Ryu and daily streams added; contributions up; two crashed dev machines as known issues.",
   },
 ];

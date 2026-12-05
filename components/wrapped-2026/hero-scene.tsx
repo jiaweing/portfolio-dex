@@ -1,9 +1,10 @@
+import { HOOK } from "@/lib/wrapped-2026-data";
 import { Cloud, CloudSea } from "./hero-clouds";
 import { Mountain } from "./hero-mountain";
 import type { Vars } from "./parts";
 
 /* The key art, printed in four depth layers: the sunburst and its sun, the
-   sea of cloud, the mountain of 4,100 applications that rises out of it with
+   sea of cloud, the mountain of applications that rises out of it with
    a desk built on top, and the ground. HeroParallax moves each layer by its
    depth (--d). All of it is decoration, hidden from assistive technology. */
 
@@ -57,8 +58,8 @@ export function HeroScene() {
           w={300}
         />
         <p className="u26-sign u26-hand">
-          <b>4,100</b>
-          applications
+          <b>{HOOK.interviews}</b>
+          interviews
         </p>
       </div>
       <div className="u26-layer" style={depth(-27)}>

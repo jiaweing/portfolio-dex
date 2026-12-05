@@ -41,7 +41,7 @@ export function PatchNotes({
       ink: "var(--pink)",
       notes: [
         <>
-          Job hunting. {nf.format(HOOK.applied)} applications went in and{" "}
+          Job hunting. Application after application went in and{" "}
           {HOOK.interviews} interviews came out, so the feature was cut.
         </>,
         <>

@@ -128,7 +128,7 @@
 
 .u26-lobby-feed li {
   display: grid;
-  grid-template-columns: 4.6em 1fr auto;
+  grid-template-columns: 1fr auto;
   gap: 12px;
   align-items: center;
   padding: 9px 12px;
@@ -153,11 +153,6 @@
 
 .u26-lobby-feed li[data-empty="true"] {
   visibility: hidden;
-}
-
-.u26-lobby-no {
-  font-variant-numeric: tabular-nums;
-  font-weight: 800;
 }
 
 .u26-lobby-chip {

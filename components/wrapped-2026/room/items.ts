@@ -80,10 +80,9 @@ export function roomItems(data: WrappedData): RoomItem[] {
       id: "mail",
       thing: "The stack of mail",
       kicker: "Matchmaking failed",
-      title: `${nf.format(HOOK.applied)} applications`,
-      body: `I applied to ${nf.format(HOOK.applied)} jobs and got ${HOOK.interviews} interviews. So I started my own company.`,
+      title: "A stack of applications",
+      body: `I kept applying for jobs and got ${HOOK.interviews} interviews. So I started my own company.`,
       stats: [
-        { value: nf.format(HOOK.applied), label: "jobs applied to" },
         { value: String(HOOK.interviews), label: "interviews" },
         { value: String(HOOK.companies), label: "company started" },
       ],
