@@ -18,6 +18,9 @@ export interface ComponentDocExtra {
   props: PropTable[];
   /** Setup the component needs beyond installing it */
   notes?: string[];
+  /** "bleed" lets the demo fill the preview box edge to edge, for a demo
+      that is a scene of its own. The default pads and centres it. */
+  preview?: "bleed";
 }
 
 /** CSS rules in a registry item: selectors to declarations, or at-rules

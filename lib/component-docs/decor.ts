@@ -126,6 +126,7 @@ export const DECOR_DOCS: Record<string, ComponentDocExtra> = {
   },
   room: {
     group: "Decor",
+    preview: "bleed",
     usage: {
       imports: `import { Room } from "@/components/room/room";`,
       code: `<div className="h-[480px] w-full">
@@ -198,6 +199,8 @@ export const DECOR_DOCS: Record<string, ComponentDocExtra> = {
     ],
     notes: [
       "Drag to turn the room, pinch or scroll to zoom, and press things to set them off. Escape puts down whatever is picked up.",
+      "The room takes the scroll wheel and touch drags that land on it. Leave some page beside or below it, so visitors can still scroll past.",
+      "Changing festive or name builds the room again, so set name when the visitor is done typing, not on every key.",
       "three.js is only fetched in the browser, once the room is on the page. Nothing is drawn while it is scrolled out of sight.",
       "For visitors who ask for reduced motion, nothing moves on its own and the camera cuts instead of gliding.",
       "The room keeps its WebGL context only while it is mounted, and lets it go on unmount.",
