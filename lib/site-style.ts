@@ -5,8 +5,9 @@
 
    Wrapped also prints the site chrome (header buttons, search, footer, the
    phone bar, toasts). Those sheets, in components/u26-chrome/styles, read a
-   class on <body>, which is on for every page in Wrapped and always on for
-   the pages that are printed whatever the style, such as /2026. */
+   class on <body>, which is on for every page in Wrapped. /2026 follows the
+   style too: Y2K by default, and its own Classic print when a visitor picks
+   Classic (components/wrapped-2026/u26/classic.css). */
 
 export const SITE_STYLES = ["wrapped", "classic"] as const;
 export type SiteStyle = (typeof SITE_STYLES)[number];
@@ -23,7 +24,7 @@ export const STYLE_EVENT = "site-style-change";
 
 /** On <body> while the chrome is printed */
 export const CHROME_CLASS = "u26-chrome";
-/** On <body> while a page that is always printed is open */
+/** On <body> while /2026 is open (it blocks dragging there) */
 export const PRINT_PAGE_CLASS = "u26-page";
 /** Sent when the printed chrome goes on or off */
 export const CHROME_EVENT = "site-chrome-change";
@@ -45,11 +46,10 @@ export function readSiteStyle(): SiteStyle {
 export const isChromePrinted = () =>
   document.body.classList.contains(CHROME_CLASS);
 
-/** Puts the chrome class on or off to match the style and the page */
+/** Puts the chrome class on or off to match the style */
 export function syncChrome() {
   const body = document.body;
-  const printed =
-    readSiteStyle() === "wrapped" || body.classList.contains(PRINT_PAGE_CLASS);
+  const printed = readSiteStyle() === "wrapped";
   if (printed !== body.classList.contains(CHROME_CLASS)) {
     body.classList.toggle(CHROME_CLASS, printed);
   }

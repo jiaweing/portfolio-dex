@@ -9,11 +9,10 @@ import { PRINT_PAGE_CLASS, syncChrome } from "@/lib/site-style";
 // The header controls, the search dialog and the egg menu live in the root
 // layout and portal to <body>, outside the page's .u26 root. The sheets in
 // styles/ dress them in the page's print whenever <body> carries the chrome
-// class: on every page in the Wrapped style, and on this page whatever the
-// style, since 2026 Wrapped is always printed. This marks the body as such a
-// page while it is open (lib/site-style.ts turns that into the chrome class),
-// and leaving hands the chrome back to the visitor's style. The sheets load
-// from app/globals.css and the page fonts sit on <html>.
+// class, which follows the visitor's style here as on every other page:
+// Y2K by default, plain in Classic. This marks the body while the page is
+// open, which stops things being dragged off it (styles/no-drag.css). The
+// sheets load from app/globals.css and the page fonts sit on <html>.
 
 const previewing = () =>
   new URLSearchParams(window.location.search).has("xmas") && isFestive();
