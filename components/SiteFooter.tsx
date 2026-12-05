@@ -11,12 +11,12 @@ import {
   GitHubContributionsFallback,
 } from "@/components/github-contributions";
 import { Button } from "@/components/ui/button";
+import { TooltipProvider } from "@/components/ui/tooltip";
 import {
-  Tooltip,
-  TooltipContent,
-  TooltipProvider,
-  TooltipTrigger,
-} from "@/components/ui/tooltip";
+  TravelTooltip,
+  TravelTrigger,
+  useTravelTooltip,
+} from "@/components/ui/travel-tooltip";
 import { siteConfig } from "@/lib/metadata";
 import { TelegramPlane } from "./icons/telegram-plane";
 
@@ -45,6 +45,7 @@ export function SiteFooter({
 }: {
   contributions: Promise<Activity[]>;
 }) {
+  const socialTip = useTravelTooltip();
   return (
     <footer
       className="fixed right-0 bottom-0 left-0 z-0 hidden h-[560px] w-full flex-col justify-between overflow-hidden bg-muted/10 lg:flex"
@@ -99,38 +100,30 @@ export function SiteFooter({
               </a>
             </div>
           </div>
-          <TooltipProvider delay={0}>
-            <div
-              className="flex items-center gap-3"
-              data-site-chrome="footer-social"
-            >
-              {socialLinks.map((s) => (
-                <Tooltip key={s.name}>
-                  <TooltipTrigger asChild>
-                    <Link
-                      href={s.href}
-                      rel="noopener noreferrer"
-                      target="_blank"
-                    >
-                      <Image
-                        alt={s.name}
-                        className={`opacity-60 grayscale transition-all hover:opacity-100 hover:grayscale-0 ${s.sizeClass ?? "h-4 w-4"} brightness-0 dark:brightness-0 dark:invert`}
-                        height={16}
-                        src={s.icon}
-                        width={16}
-                      />
-                    </Link>
-                  </TooltipTrigger>
-                  <TooltipContent
-                    className="px-2 py-1 font-medium text-xs"
-                    side="top"
-                  >
-                    {s.name}
-                  </TooltipContent>
-                </Tooltip>
-              ))}
-            </div>
-          </TooltipProvider>
+          <div
+            className="flex items-center gap-3"
+            data-site-chrome="footer-social"
+          >
+            {socialLinks.map((s) => (
+              <TravelTrigger
+                handle={socialTip}
+                key={s.name}
+                label={s.name}
+                render={
+                  <Link href={s.href} rel="noopener noreferrer" target="_blank">
+                    <Image
+                      alt={s.name}
+                      className={`opacity-60 grayscale transition-all hover:opacity-100 hover:grayscale-0 ${s.sizeClass ?? "h-4 w-4"} brightness-0 dark:brightness-0 dark:invert`}
+                      height={16}
+                      src={s.icon}
+                      width={16}
+                    />
+                  </Link>
+                }
+              />
+            ))}
+            <TravelTooltip handle={socialTip} />
+          </div>
         </div>
 
         <div

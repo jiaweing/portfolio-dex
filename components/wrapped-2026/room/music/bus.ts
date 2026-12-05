@@ -4,6 +4,7 @@
    ./engine and is only fetched once the visitor turns the music on. */
 
 import {
+  pickedSeasonalEffect,
   SEASONAL_EVENT,
   type SeasonalEffect,
 } from "@/hooks/use-seasonal-effect";
@@ -88,8 +89,9 @@ export function parseMusicSeason(value: string | null): MusicSeason | null {
 
 /**
  * The season the music starts in: ?season=<name> first (so any season can be
- * previewed), then ?xmas=1 (the room's own Christmas switch), then the date,
- * the same way the site picks its seasonal effect.
+ * previewed), then ?xmas=1 (the room's own Christmas switch), then an effect
+ * picked by hand earlier this visit, then the date, the same way the site
+ * picks its seasonal effect.
  */
 export function initialMusicSeason(
   search: string = window.location.search
@@ -101,6 +103,10 @@ export function initialMusicSeason(
   const xmas = queryParam("xmas", search);
   if (xmas !== null && !isOff(xmas)) {
     return "christmas";
+  }
+  const picked = pickedSeasonalEffect();
+  if (picked !== undefined) {
+    return seasonForEffect(picked) ?? "default";
   }
   return currentSeason() ?? "default";
 }

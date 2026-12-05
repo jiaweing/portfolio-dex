@@ -1,0 +1,208 @@
+/* Motion, after transitions.dev (Jakub Antalik, free for personal and
+   commercial use). One scale of durations and easings, and the open and
+   close of every popup on the site: menus and popovers grow from their
+   trigger, tooltips fade in fast and leave at once, dialogs scale up and
+   close a little quicker than they open. Each rule stands down for people
+   who ask for less motion. */
+
+:root {
+  --duration-micro: 80ms;
+  --duration-quick: 150ms;
+  --duration-fast: 250ms;
+  --duration-medium: 350ms;
+  --ease-smooth-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-bounce: cubic-bezier(0.34, 1.36, 0.64, 1);
+
+  /* Menus, popovers and selects */
+  --pop-open: var(--duration-fast);
+  --pop-close: var(--duration-quick);
+  --pop-from: 0.97;
+  --pop-to: 0.99;
+
+  /* Tooltips: in fast, out almost at once, and a short glide when one
+     tooltip moves from icon to icon */
+  --tip-in: var(--duration-quick);
+  --tip-out: 50ms;
+  --tip-from: 0.98;
+  --tip-move: 160ms;
+
+  /* Dialogs */
+  --modal-open: var(--duration-fast);
+  --modal-close: var(--duration-quick);
+  --modal-from: 0.96;
+}
+
+/* Menus, popovers and selects (Base UI). The popup grows out of the point
+   it is anchored to; Base UI marks the first and last frame. */
+.t-pop {
+  transform-origin: var(--transform-origin);
+  transition:
+    opacity var(--pop-open) var(--ease-smooth-out),
+    scale var(--pop-open) var(--ease-smooth-out);
+}
+
+.t-pop[data-starting-style] {
+  opacity: 0;
+  scale: var(--pop-from);
+}
+
+.t-pop[data-ending-style] {
+  opacity: 0;
+  scale: var(--pop-to);
+  transition-duration: var(--pop-close);
+  /* A popup that fades its scrolled edges (scroll-fade-effect-y) runs
+     scroll-driven animations on itself, which only finish at the end of
+     the scroll. Base UI waits for every animation before it removes a
+     closing popup, so these stop as it closes. */
+  animation: none;
+}
+
+/* Tooltips (Base UI) */
+.t-tip {
+  transform-origin: var(--transform-origin);
+  transition:
+    opacity var(--tip-in) ease-out,
+    scale var(--tip-in) ease-out;
+}
+
+.t-tip[data-starting-style] {
+  opacity: 0;
+  scale: var(--tip-from);
+}
+
+.t-tip[data-ending-style] {
+  opacity: 0;
+  transition-duration: var(--tip-out);
+}
+
+/* Moving between triggers that share one tooltip, or leaving one for the
+   next: no fade, the tooltip is already up */
+.t-tip[data-instant] {
+  transition: none;
+}
+
+/* One tooltip shared by a row of icons glides to the icon under the
+   pointer, resizing to its new label, while the label cross-fades.
+   Base UI pins the popup absolutely inside the positioner, so the
+   positioner takes its size from these variables; without them it has no
+   width and the tooltip sits half a label to the right of its trigger.
+   A tooltip above its trigger is placed with bottom, one on the left with
+   right, so all four insets glide. */
+.t-tip-travel {
+  width: var(--positioner-width);
+  height: var(--positioner-height);
+  transition:
+    top var(--tip-move) var(--ease-smooth-out),
+    right var(--tip-move) var(--ease-smooth-out),
+    bottom var(--tip-move) var(--ease-smooth-out),
+    left var(--tip-move) var(--ease-smooth-out);
+}
+
+.t-tip-travel[data-instant] {
+  transition: none;
+}
+
+.t-tip-travel .t-tip {
+  width: var(--popup-width, auto);
+  transition:
+    opacity var(--tip-in) ease-out,
+    scale var(--tip-in) ease-out,
+    width var(--tip-move) var(--ease-smooth-out);
+}
+
+.t-tip-view {
+  position: relative;
+}
+
+.t-tip-view > [data-previous],
+.t-tip-view > [data-current] {
+  white-space: nowrap;
+  transition:
+    opacity var(--tip-move) ease-out,
+    filter var(--tip-move) ease-out;
+}
+
+.t-tip-view > [data-previous] {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.t-tip-view > [data-previous][data-ending-style],
+.t-tip-view > [data-current][data-starting-style] {
+  opacity: 0;
+  filter: blur(2px);
+}
+
+/* Dialogs (Radix). Radix waits for an animation, not a transition, before
+   it removes a closing dialog, so these are keyframes. `scale` leaves the
+   centring translate alone. */
+.t-modal[data-state="open"] {
+  animation: t-modal-in var(--modal-open) var(--ease-smooth-out);
+}
+
+.t-modal[data-state="closed"] {
+  animation: t-modal-out var(--modal-close) var(--ease-smooth-out) forwards;
+}
+
+.t-veil[data-state="open"] {
+  animation: t-fade-in var(--modal-open) var(--ease-smooth-out);
+}
+
+.t-veil[data-state="closed"] {
+  animation: t-fade-out var(--modal-close) var(--ease-smooth-out) forwards;
+}
+
+@keyframes t-modal-in {
+  from {
+    opacity: 0;
+    scale: var(--modal-from);
+  }
+}
+
+@keyframes t-modal-out {
+  to {
+    opacity: 0;
+    scale: var(--modal-from);
+  }
+}
+
+@keyframes t-fade-in {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes t-fade-out {
+  to {
+    opacity: 0;
+  }
+}
+
+/* A link's arrow leans forward on hover */
+.t-learn-arrow {
+  display: inline-block;
+  transition: translate var(--duration-medium) var(--ease-smooth-out);
+}
+
+:is(a, button):hover > .t-learn-arrow {
+  translate: 3px 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .t-pop,
+  .t-tip,
+  .t-tip-travel,
+  .t-tip-travel .t-tip,
+  .t-tip-view > *,
+  .t-learn-arrow {
+    transition: none !important;
+  }
+
+  .t-modal,
+  .t-veil {
+    animation: none !important;
+  }
+}

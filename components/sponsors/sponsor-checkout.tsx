@@ -2,7 +2,9 @@
 
 import { useQueryClient } from "@tanstack/react-query";
 import Link from "next/link";
-import { useEffect, useState } from "react";
+import { useSearchParams } from "next/navigation";
+import { Suspense, useEffect, useState } from "react";
+import { TierName } from "@/components/sponsors/metal";
 import {
   createAd,
   forgetMine,
@@ -33,6 +35,7 @@ import {
 import {
   isSponsorTier,
   PLACEMENT_LABELS,
+  SPONSOR_TIER_EVENT,
   SPONSOR_TIERS,
   type SponsorTier,
   TIER_OFFERS,
@@ -56,7 +59,7 @@ const placesLine = (tier: SponsorTier) =>
     .map((place) => PLACEMENT_LABELS[place].toLowerCase())
     .join(", ");
 
-/** How a tier's ad is drawn in the form: Header shows its bar too */
+/** How a tier's ad is drawn in the form: Platinum shows its bar too */
 function adPreview(tier: SponsorTier) {
   if (tier === "post") {
     return undefined;
@@ -184,9 +187,14 @@ function MyAd({
       <Panel title="You're live. Thank you!">
         <SponsorCard placement="sponsor-page" sponsor={state.sponsor} />
         <Note>
-          {state.endsAt
-            ? `Your sponsorship is cancelled and the ad stays up until ${endDate(state.endsAt)}. `
-            : `Your ${TIER_OFFERS[state.sponsor.tier].name} ad is live: ${placesLine(state.sponsor.tier)}. `}
+          {state.endsAt ? (
+            `Your sponsorship is cancelled and the ad stays up until ${endDate(state.endsAt)}. `
+          ) : (
+            <>
+              Your <TierName tier={state.sponsor.tier} /> ad is live:{" "}
+              {placesLine(state.sponsor.tier)}.{" "}
+            </>
+          )}
           <Link className="text-foreground underline" href="/">
             See it on the home page
           </Link>
@@ -311,6 +319,18 @@ function closedPanel(list: SponsorList | undefined) {
   return null;
 }
 
+/** Follows ?tier= while the page stays mounted: a link to this page from
+    the header bar changes only the address, and the form must follow it */
+function TierFromAddress({ onTier }: { onTier: (tier: SponsorTier) => void }) {
+  const asked = useSearchParams().get("tier");
+  useEffect(() => {
+    if (isSponsorTier(asked)) {
+      onTier(asked);
+    }
+  }, [asked, onTier]);
+  return null;
+}
+
 export function SponsorCheckout() {
   const queryClient = useQueryClient();
   // undefined until the browser's saved ad has been read
@@ -322,7 +342,7 @@ export function SponsorCheckout() {
   useEffect(() => {
     const sync = () => {
       setMine(readMine());
-      // The tier table links here with ?tier=header
+      // The tier cards and table link here with ?tier=header
       const asked = new URL(window.location.href).searchParams.get("tier");
       if (isSponsorTier(asked)) {
         setPicked(asked);
@@ -336,7 +356,18 @@ export function SponsorCheckout() {
     // Coming back from the checkout with the back button can restore this
     // page as it was, so read the saved ad again
     window.addEventListener("pageshow", sync);
-    return () => window.removeEventListener("pageshow", sync);
+    // A "Book" link on this page picks its tier, even one already picked
+    const pick = (event: Event) => {
+      const tier = (event as CustomEvent<unknown>).detail;
+      if (isSponsorTier(tier)) {
+        setPicked(tier);
+      }
+    };
+    window.addEventListener(SPONSOR_TIER_EVENT, pick);
+    return () => {
+      window.removeEventListener("pageshow", sync);
+      window.removeEventListener(SPONSOR_TIER_EVENT, pick);
+    };
   }, []);
 
   const my = useMine(mine ?? null, { watch: returned });
@@ -428,6 +459,9 @@ export function SponsorCheckout() {
 
   return (
     <div className="space-y-4">
+      <Suspense fallback={null}>
+        <TierFromAddress onTier={setPicked} />
+      </Suspense>
       {returned ? (
         <Note>
           Thanks for sponsoring! Your ad shows in the list below as soon as

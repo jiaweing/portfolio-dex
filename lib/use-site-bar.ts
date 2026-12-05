@@ -2,7 +2,7 @@
 
 import { type RefObject, useEffect } from "react";
 
-/* Bars at the top of the page (the Wrapped announcement, the Header sponsor)
+/* Bars at the top of the page (the Wrapped announcement, the Platinum sponsor)
    sit in the page flow, while the header controls are fixed. Each bar
    registers here, and the page publishes how far down the lowest bar still
    reaches on screen as --site-bar, so the fixed controls move down by that

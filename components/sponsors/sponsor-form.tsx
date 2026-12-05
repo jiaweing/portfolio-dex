@@ -15,7 +15,7 @@ import {
 
 /* The three fields of an ad, with the ad drawn live under them as it will
    show on the site. Used to write a new ad and to edit a running one.
-   `preview` draws the ad another way, such as the Header tier's bar. */
+   `preview` draws the ad another way, such as the Platinum tier's bar. */
 
 const EMPTY: AdInput = { name: "", tagline: "", url: "" };
 

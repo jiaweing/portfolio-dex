@@ -1,7 +1,8 @@
 "use client";
 
-import { usePathname, useRouter } from "next/navigation";
+import { usePathname } from "next/navigation";
 import { isNavItemActive, NAV_ITEMS } from "@/components/nav-items";
+import { useSweepPush } from "@/components/page-transition/use-sweep-push";
 import { useWheelTick } from "@/components/site-sounds/use-wheel-tick";
 import { OptionWheel } from "@/components/ui/option-wheel";
 
@@ -15,7 +16,7 @@ function activeIndex(pathname: string) {
 // Scroll, drag or click the wheel to move between pages
 export function WheelSidebarNav() {
   const pathname = usePathname();
-  const router = useRouter();
+  const push = useSweepPush();
   const current = activeIndex(pathname);
   const [nav, tick] = useWheelTick(current);
 
@@ -40,7 +41,7 @@ export function WheelSidebarNav() {
         onCommit={(index) => {
           const href = NAV_ITEMS[index]?.href;
           if (href && index !== activeIndex(window.location.pathname)) {
-            router.push(href as never);
+            push(href);
           }
         }}
         selected={current === -1 ? undefined : current}

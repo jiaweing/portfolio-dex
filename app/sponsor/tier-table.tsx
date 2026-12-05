@@ -1,55 +1,37 @@
+import { BookTierLink } from "@/app/sponsor/tier-live";
+import {
+  monthlyViews,
+  PAGE_NAMES,
+  PLACEMENT_PAGES,
+  PLACEMENTS,
+  postOdds,
+} from "@/app/sponsor/tier-reach";
+import { MetalChip } from "@/components/sponsors/metal";
 import type { SiteStats } from "@/lib/plausible";
 import { shortCount } from "@/lib/site-stats-format";
 import {
   PLACEMENT_LABELS,
-  type Placement,
-  postWeight,
   SPONSOR_TIERS,
-  type SponsorTier,
   TIER_OFFERS,
   tierHas,
 } from "@/lib/sponsor-tiers";
 
-/* The three tiers side by side: price, spots, which places each one shows
-   in with the pageviews a month those pages get, and how often it shows
-   at the top of a blog post. Each tier's "book" link opens the checkout form with
-   that tier picked. */
+/* The three tiers side by side, under the tier cards: price, spots, which
+   places each one shows in with the pageviews a month those pages get, and
+   how often it shows at the top of a blog post. Each tier's "book" link
+   opens the checkout form with that tier picked. */
 
-const PLACEMENTS: Placement[] = ["header", "homeCard", "homeList", "post"];
-
-/** The pages each placement shows on */
-const PLACEMENT_PAGES: Record<Placement, "all" | "home" | "blog"> = {
-  header: "all",
-  homeCard: "home",
-  homeList: "home",
-  post: "blog",
-};
-
-const PAGE_NAMES = {
-  all: "All pages",
-  home: "Home page",
-  blog: "Blog posts",
-} as const;
-
-/** Pageviews a month on the pages a placement shows on, or 0 when the site
-    doesn't know them */
-function monthlyViews(placement: Placement, stats: SiteStats) {
-  const yearly = {
-    all: stats.pageviews,
-    home: stats.pagePageviews.home,
-    blog: stats.pagePageviews.blog,
-  }[PLACEMENT_PAGES[placement]];
-  return yearly / 12;
-}
-
-/** "1.7x": how often a tier shows at the top of a blog post next to a Blog
-    sponsor, or a dash for a tier that is not in that spot */
-function postOdds(tier: SponsorTier) {
-  if (!tierHas(tier, "post")) {
-    return "—";
-  }
-  const times = postWeight(tier) / postWeight("post");
-  return `${Number(times.toFixed(1))}x`;
+/** A tier does not have this: a quiet dot, read out as "No" */
+function None() {
+  return (
+    <>
+      <span
+        aria-hidden
+        className="inline-block size-1.5 rounded-full bg-muted-foreground/35 align-middle"
+      />
+      <span className="sr-only">No</span>
+    </>
+  );
 }
 
 function Cell({ children }: { children: React.ReactNode }) {
@@ -74,7 +56,10 @@ export function TierTable({ stats }: { stats: SiteStats }) {
                 className="w-16 px-1.5 py-2.5 text-center font-semibold sm:w-24 sm:px-3"
                 key={tier}
               >
-                {TIER_OFFERS[tier].name}
+                <span className="inline-flex flex-col items-center gap-1.5">
+                  <MetalChip tier={tier} />
+                  {TIER_OFFERS[tier].name}
+                </span>
               </th>
             ))}
           </tr>
@@ -112,9 +97,14 @@ export function TierTable({ stats }: { stats: SiteStats }) {
                 {SPONSOR_TIERS.map((tier) => (
                   <Cell key={tier}>
                     {tierHas(tier, placement) ? (
-                      <span className="text-foreground">✓</span>
+                      <>
+                        <span aria-hidden className="text-foreground">
+                          ✓
+                        </span>
+                        <span className="sr-only">Yes</span>
+                      </>
                     ) : (
-                      "—"
+                      <None />
                     )}
                   </Cell>
                 ))}
@@ -125,13 +115,18 @@ export function TierTable({ stats }: { stats: SiteStats }) {
             <th className="px-3 py-2.5 text-left font-normal">
               Odds for the spot at the top of a post
               <span className="block text-xs">
-                Home and Blog sponsors share that spot. Shown against a Blog
+                {TIER_OFFERS.home.name} and {TIER_OFFERS.post.name} sponsors
+                share that spot. Shown against a {TIER_OFFERS.post.name}{" "}
                 sponsor.
               </span>
             </th>
             {SPONSOR_TIERS.map((tier) => (
               <Cell key={tier}>
-                <span className="text-foreground">{postOdds(tier)}</span>
+                {postOdds(tier) ? (
+                  <span className="text-foreground">{postOdds(tier)}</span>
+                ) : (
+                  <None />
+                )}
               </Cell>
             ))}
           </tr>
@@ -141,16 +136,16 @@ export function TierTable({ stats }: { stats: SiteStats }) {
             </th>
             {SPONSOR_TIERS.map((tier) => (
               <Cell key={tier}>
-                <a
+                <BookTierLink
                   className="text-foreground underline decoration-border underline-offset-4 hover:decoration-foreground"
-                  href={`?tier=${tier}#book`}
+                  tier={tier}
                 >
                   Book
                   <span className="sr-only sm:not-sr-only">
                     {" "}
                     {TIER_OFFERS[tier].name}
                   </span>
-                </a>
+                </BookTierLink>
               </Cell>
             ))}
           </tr>

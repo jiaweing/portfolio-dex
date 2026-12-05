@@ -1,5 +1,6 @@
 "use client";
 
+import { MetalChip } from "@/components/sponsors/metal";
 import type { SponsorList } from "@/lib/sponsor-config";
 import {
   SPONSOR_TIERS,
@@ -8,8 +9,9 @@ import {
 } from "@/lib/sponsor-tiers";
 import { cn } from "@/lib/utils";
 
-/* The three tiers as a choice on the checkout form: price, where the ad goes
-   and how many spots are open. A full tier can't be picked. */
+/* The three tiers as a choice on the checkout form: the tier's metal chip
+   and name, price, where the ad goes and how many spots are open. A full
+   tier can't be picked. */
 
 function spotsLine(open: number, total: number) {
   if (open === 0) {
@@ -66,7 +68,10 @@ export function TierPicker({
               value={tier}
             />
             <span className="flex items-baseline justify-between gap-2">
-              <span className="font-semibold text-sm">{offer.name}</span>
+              <span className="flex items-center gap-1.5 font-semibold text-sm">
+                <MetalChip tier={tier} />
+                {offer.name}
+              </span>
               <span className="text-sm tabular-nums">
                 ${offer.priceUsd}
                 <span className="text-muted-foreground text-xs">/mo</span>
