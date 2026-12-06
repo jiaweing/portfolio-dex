@@ -10,6 +10,7 @@
     "shots:sites": "bun --preload ./scripts/fumadocs-preload.ts scripts/capture-site-shots.ts",
     "start": "next start",
     "lint": "next lint",
+    "test": "bun test lib",
     "registry:room": "bun scripts/registry-room.ts",
     "registry:build": "bun run registry:room && shadcn build && biome format --write public/r",
     "registry:validate": "shadcn registry validate",

@@ -19,8 +19,8 @@ export interface Mine {
   token: string;
 }
 
-/** The author's view, with where to pay while the ad is not live */
-export type MyState = SponsorState & { checkoutUrl: string | null };
+/** The author's view, with whether it can be paid for now */
+export type MyState = SponsorState & { payable: boolean };
 
 export function readMine(): Mine | null {
   const mine = loadJson<Partial<Mine> | null>(MINE_STORAGE, null);
@@ -65,6 +65,20 @@ export const updateAd = (mine: Mine, ad: AdInput) =>
   fetch(`/api/sponsors/${mine.id}`, send("PATCH", ad, mine.token)).then((r) =>
     answer<MyState>(r)
   );
+
+const post = (path: string, mine: Mine): Promise<Response> =>
+  fetch(`/api/sponsors/${mine.id}/${path}`, {
+    method: "POST",
+    headers: { "x-sponsor-token": mine.token },
+  });
+
+/** A fresh Stripe Checkout for this browser's unpaid or ended ad */
+export const openCheckout = (mine: Mine) =>
+  post("checkout", mine).then((r) => answer<{ checkoutUrl: string }>(r));
+
+/** A one-off link into Stripe's customer portal for this browser's ad */
+export const openPortal = (mine: Mine) =>
+  post("portal", mine).then((r) => answer<{ portalUrl: string }>(r));
 
 /** Where this browser's ad stands, or null when the server no longer has it */
 export async function fetchMine(mine: Mine): Promise<MyState | null> {

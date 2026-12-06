@@ -18,6 +18,7 @@ import {
   useSponsors,
   writeMine,
 } from "@/components/sponsors/sponsor-api";
+import { PayButton, PortalLine } from "@/components/sponsors/sponsor-billing";
 import {
   SponsorCard,
   SponsorCardPreview,
@@ -25,7 +26,7 @@ import {
 import { AdForm } from "@/components/sponsors/sponsor-form";
 import { HeaderBarPreview } from "@/components/sponsors/sponsor-header";
 import { firstOpenTier, TierPicker } from "@/components/sponsors/tier-picker";
-import { Button, buttonVariants } from "@/components/ui/button";
+import { Button } from "@/components/ui/button";
 import { CircularLoader } from "@/components/ui/loader";
 import {
   type AdInput,
@@ -41,12 +42,11 @@ import {
   TIER_OFFERS,
   tierPrice,
 } from "@/lib/sponsor-tiers";
-import { cn } from "@/lib/utils";
 
-/* The self checkout on the sponsor page. A visitor writes an ad, pays on
-   Polar and lands back here; the page then waits the few seconds until
-   Polar confirms, and shows the ad live. The same browser can change the ad
-   later. */
+/* The self checkout on the sponsor page. A visitor writes an ad, pays in a
+   Stripe Checkout and lands back here; the page then waits the few seconds
+   until Stripe confirms, and shows the ad live. The same browser can change
+   the ad later. */
 
 /** After this long a payment is called slow, and the page says so */
 const SLOW_MS = 45_000;
@@ -100,12 +100,13 @@ const endDate = (iso: string) =>
     year: "numeric",
   });
 
-/** What Polar adds to the address on the way back. The second one signs
+/** What the checkout adds to the address on the way back: the Stripe
+    Checkout session id. The second one is what Polar used to add; it signed
     its bearer in to Polar's customer portal, so it must not stay there. */
 const RETURN_PARAMS = ["checkout_id", "customer_session_token"];
 
-/** Takes Polar's parameters off the address. Answers whether the visitor
-    just came back from the checkout. */
+/** Takes the checkout's parameters off the address. Answers whether the
+    visitor just came back from the checkout. */
 function takeReturnParams() {
   const url = new URL(window.location.href);
   const returned = url.searchParams.has("checkout_id");
@@ -157,17 +158,6 @@ function EditAd({ mine, state }: { mine: Mine; state: MyState }) {
   );
 }
 
-function PayButton({ href, label }: { href: string; label: string }) {
-  return (
-    <a
-      className={cn(buttonVariants({ size: "lg" }), "normal-case")}
-      href={href}
-    >
-      {label}
-    </a>
-  );
-}
-
 /** What the author of an ad sees, by where the ad stands */
 function MyAd({
   mine,
@@ -202,17 +192,8 @@ function MyAd({
         </Note>
         <EditAd mine={mine} state={state} />
         <Note>
-          Invoices, card and cancelling are in{" "}
-          <a
-            className="text-foreground underline"
-            href={SPONSOR_OFFER.portalUrl}
-            rel="noopener noreferrer"
-            target="_blank"
-          >
-            the Polar customer portal
-          </a>
-          . Sign in there with the email you paid with. Changes to the ad work
-          from this browser; anywhere else,{" "}
+          <PortalLine mine={mine} show={state.canManage} />
+          Changes to the ad work from this browser; anywhere else,{" "}
           <a className="text-foreground underline" href={mailto}>
             email me
           </a>
@@ -229,8 +210,8 @@ function MyAd({
           <CircularLoader size="sm" />
           <Note>
             {slow
-              ? "Polar is taking longer than usual to confirm the payment. This page keeps checking, so you can leave it open."
-              : "Waiting for Polar to confirm the payment. This takes a few seconds."}
+              ? "Stripe is taking longer than usual to confirm the payment. This page keeps checking, so you can leave it open."
+              : "Waiting for Stripe to confirm the payment. This takes a few seconds."}
           </Note>
         </output>
         <SponsorCard placement="sponsor-page" sponsor={state.sponsor} />
@@ -261,14 +242,14 @@ function MyAd({
       </Note>
       <SponsorCard placement="sponsor-page" sponsor={state.sponsor} />
       <div className="flex flex-wrap items-center gap-3">
-        {state.checkoutUrl ? (
+        {state.payable ? (
           <PayButton
-            href={state.checkoutUrl}
             label={
               ended
                 ? `Renew for ${tierPrice(state.sponsor.tier)}`
                 : `Pay ${tierPrice(state.sponsor.tier)}`
             }
+            mine={mine}
           />
         ) : null}
         <Button
@@ -410,7 +391,7 @@ export function SponsorCheckout() {
     const created = await createAd(ad, tier);
     const saved = { id: created.id, token: created.token };
     writeMine(saved);
-    // Off to Polar. Until the browser leaves, the page shows the saved ad.
+    // Off to Stripe. Until the browser leaves, the page shows the saved ad.
     window.location.assign(created.checkoutUrl);
     setMine(saved);
   }
@@ -465,7 +446,7 @@ export function SponsorCheckout() {
       {returned ? (
         <Note>
           Thanks for sponsoring! Your ad shows in the list below as soon as
-          Polar confirms the payment.
+          Stripe confirms the payment.
         </Note>
       ) : null}
       <AdForm
@@ -477,7 +458,7 @@ export function SponsorCheckout() {
         <TierPicker list={list.data} onChange={setPicked} value={tier} />
       </AdForm>
       <Note>
-        You pay on Polar, then land back here with your ad already live.
+        You pay on Stripe, then land back here with your ad already live.
       </Note>
     </div>
   );

@@ -10,8 +10,6 @@ import type { SponsorTier } from "@/lib/sponsor-tiers";
 export type { AdInput } from "@/lib/sponsor-schema";
 
 export const SPONSOR_OFFER = {
-  /** Where a sponsor changes their card, gets invoices or cancels */
-  portalUrl: "https://polar.sh/amajor/portal",
   contactEmail: "hey@jiaweing.com",
 } as const;
 
@@ -75,6 +73,8 @@ export interface SponsorState {
   status: SponsorStatus;
   /** Set once a cancelled sponsorship has an end date */
   endsAt: string | null;
+  /** True once paid: the Stripe customer portal can be opened for it */
+  canManage: boolean;
 }
 
 /** What GET /api/sponsors answers */
