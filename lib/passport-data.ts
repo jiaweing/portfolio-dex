@@ -11,6 +11,9 @@ import { wrappedData } from "@/lib/wrapped-data";
    Hat Yai is there because Jia Wei listed it on 4 Dec 2026. No vlog shows
    that trip, so its stamp has no date. Penang, Kuala Lumpur and Genting
    Highlands are there because he listed them on 5 Dec 2026, also undated.
+   Taipei, Taichung, Zhangjiajie and Changsha are there because he listed
+   them on 6 Dec 2026. No vlog shows those trips either, so they are
+   undated too.
    Add a place only when a source shows the trip. */
 
 export type StampShape =
@@ -155,6 +158,15 @@ const GROUPS: { date: string; stamps: Raw[] }[] = [
       raw("Genting Highlands", "Malaysia", "triangle", "green", -6),
     ],
   },
+  {
+    date: "",
+    stamps: [
+      raw("Taipei", "Taiwan", "rect", "red", -6),
+      raw("Taichung", "Taiwan", "circle-dots", "teal", 9),
+      raw("Zhangjiajie", "China", "oval", "green", -10),
+      raw("Changsha", "China", "hexagon", "orange", 7),
+    ],
+  },
 ];
 
 /** How wide each shape is printed, in % of the page, and its height over
@@ -258,6 +270,10 @@ export const COORDS: Record<string, readonly [number, number]> = {
   Busan: [35.18, 129.076],
   Gyeongju: [35.79, 129.332],
   Daegu: [35.871, 128.602],
+  Taipei: [25.033, 121.565],
+  Taichung: [24.148, 120.674],
+  Zhangjiajie: [29.117, 110.479],
+  Changsha: [28.228, 112.939],
 };
 
 /** Home, where every line on the map starts */

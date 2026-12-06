@@ -1,7 +1,8 @@
 import { arches, ticks, waves } from "./parts";
 
-/* Manila, Batam, Johor Bahru, Tanjung Pinang, Bangkok, Khao Yai and Hat
-   Yai, drawn in a box 100 wide and 64 tall */
+/* Manila, Batam, Johor Bahru, Tanjung Pinang, Bangkok, Khao Yai, Hat Yai,
+   Taipei, Taichung, Zhangjiajie and Changsha, drawn in a box 100 wide and
+   64 tall */
 
 /** A jeepney, Manila's painted road king */
 export const manila = (
@@ -116,5 +117,89 @@ export const hatYai = (
     <path d="M48 23.6V30M40 30H56V44H40Z" />
     <path className="t" d="M42 33H54V38H42ZM48 33V38" />
     <path d="M82 45L84 31M88 45L86 31M83 31H87" />
+  </>
+);
+
+/** Taipei 101: eight flared tiers on a tapered base, the hills of Xinyi
+    behind it */
+export const taipei = (
+  <>
+    <path d="M2 62H98" />
+    <path
+      className="t"
+      d="M2 62Q12 48 22 54Q28 50 36 56M64 56Q72 46 82 52Q90 46 98 54"
+    />
+    <path d="M38 62L42 44H58L62 62" />
+    <path className="t" d="M41.4 50H58.6M40.3 56H59.7" />
+    <circle className="t" cx={50} cy={47} r={1.6} />
+    <path d="M44 44L42 40H58L56 44M44 40L42 36H58L56 40M44 36L42 32H58L56 36M44 32L42 28H58L56 32M44 28L42 24H58L56 28M44 24L42 20H58L56 24M44 20L42 16H58L56 20M44 16L42 12H58L56 16" />
+    <path className="t" d="M50 44V12" />
+    <path d="M46 12V8H54V12M48 8V5H52V8M50 5V0" />
+  </>
+);
+
+/** The wind turbines along the shore at Gaomei Wetlands, Taichung, at
+    sunset, with the boardwalk out over the water */
+export const taichung = (
+  <>
+    <path d="M2 46H98" />
+    <path d="M38 46A10 10 0 0 1 58 46" />
+    <path className="t" d="M42 50H54M45 53H51" />
+    <path d="M14 46V15M14 14V2M14 14L3.6 20M14 14L24.4 20" />
+    <circle className="pp-fill" cx={14} cy={14} r={1.4} />
+    <path d="M30 46V31M30 30L36.6 27.6M30 30L28.8 36.9M30 30L24.6 25.5" />
+    <circle className="pp-fill" cx={30} cy={30} r={1.1} />
+    <path d="M80 46V19M80 18L86.4 10.3M80 18L83.4 27.4M80 18L70.2 16.3" />
+    <circle className="pp-fill" cx={80} cy={18} r={1.3} />
+    <path d="M38 62L46 47M62 62L54 47" />
+    <path className="t" d="M44.9 51H55.1M42.8 55H57.2M40.6 59H59.4" />
+    <path className="t" d={waves(54, 2, 34, 4)} />
+    <path className="t" d={waves(54, 66, 98, 4)} />
+    <path className="t" d={waves(59, 6, 30, 3)} />
+    <path className="t" d={waves(59, 70, 94, 3)} />
+  </>
+);
+
+/** The sandstone pillars of Zhangjiajie, pines on their tops, rising out
+    of the mist */
+export const zhangjiajie = (
+  <>
+    <path d="M2 62H98" />
+    <path d="M6 62L7 48L6 38L8 30L7 24Q9 20 11.5 21Q15 20 16 24L15 32L17 42L16 62" />
+    <path d="M24 62L25 44L23 34L25 26L24 16Q27 12 29.5 13Q33 12 34 16L33 28L35 40L34 62" />
+    <path d="M42 62L43 40L41 28L43 18L42 8Q46 3 49 5Q54 4 55 9L53 22L55 34L54 62" />
+    <path d="M64 62L65 46L63 36L65 28L64 22Q67 18 69.5 19Q73 18 74 22L73 32L75 44L74 62" />
+    <path d="M84 62L85 50L83 42L85 36Q87 32 90 33Q93 33 94 37L93 46L95 62" />
+    <path
+      className="t"
+      d="M10 21l1.5 -4l1.5 4M28 13l1.5 -4l1.5 4M44.5 5.5l2 -5l2 5M50.5 5l1.5 -3.5l1.5 3.5M68 19l1.5 -4l1.5 4M88 33l1.5 -4l1.5 4"
+    />
+    <path
+      className="t"
+      d="M11 28V40M28 20V34M47 14V30M50 34V46M69 26V38M89 40V50"
+    />
+    <path className="t" d={waves(52, 2, 98, 8)} />
+    <path className="t" d={waves(57, 10, 90, 6)} />
+  </>
+);
+
+/** Aiwan Pavilion on Yuelu Mountain, Changsha: two sweeping eaves among
+    the maples */
+export const changsha = (
+  <>
+    <path d="M2 62H98" />
+    <path d="M30 62V57H70V62" />
+    <path d="M36 57V40M64 57V40" />
+    <path className="t" d="M44 57V40M56 57V40M34 59.5H66" />
+    <path d="M22 36Q30 41 50 40Q70 41 78 36Q68 36 64 32H36Q32 36 22 36Z" />
+    <path className="t" d="M40 33V39M45 33V40M50 33V40M55 33V40M60 33V39" />
+    <path d="M40 32V26M60 32V26" />
+    <path d="M30 26Q37 29 50 28Q63 29 70 26Q63 26 59 21H41Q37 26 30 26Z" />
+    <path className="t" d="M45 22V27.5M50 22V28M55 22V27.5" />
+    <path d="M47 21Q50 17 53 21M50 18V13" />
+    <circle className="pp-fill" cx={50} cy={11.6} r={1.5} />
+    <path d="M12 62V48M4 48Q0 40 6 36Q6 28 13 30Q19 27 20 34Q22 41 17 46Q11 50 4 48Z" />
+    <path d="M88 62V48M96 48Q100 40 94 36Q94 28 87 30Q81 27 80 34Q78 41 83 46Q89 50 96 48Z" />
+    <path className="t" d="M8 40l3 3M13 34l3 3M84 34l3 3M89 40l3 3" />
   </>
 );
