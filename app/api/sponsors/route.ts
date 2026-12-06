@@ -5,7 +5,7 @@ import { adError, newAdInput, type SponsorList } from "@/lib/sponsor-config";
 import { TIER_OFFERS } from "@/lib/sponsor-tiers";
 import {
   CREATE_LIMIT,
-  checkoutUrl,
+  checkoutFor,
   createPending,
   getSponsorDb,
   listSponsors,
@@ -65,8 +65,20 @@ export async function POST(request: NextRequest) {
     return refuse("Busy right now, try again in a bit", 503);
   }
 
+  let checkoutUrl: string | null;
+  try {
+    checkoutUrl = await checkoutFor({ id: created.id, tier });
+  } catch (error) {
+    console.error("[sponsors] checkout failed:", (error as Error).message);
+    checkoutUrl = null;
+  }
+  if (!checkoutUrl) {
+    // The unpaid row is dropped with the other stale ones after a week
+    return refuse("Checkout didn't open, try again in a bit", 502);
+  }
+
   return NextResponse.json(
-    { ...created, checkoutUrl: checkoutUrl({ id: created.id, tier }) },
+    { ...created, checkoutUrl },
     { status: 201, headers: NO_STORE }
   );
 }

@@ -71,7 +71,7 @@ export default async function SponsorPage() {
   ];
 
   const terms = [
-    "Charged monthly by Polar, which handles the payment, tax and invoices.",
+    "Charged monthly through Stripe, which handles the payment and invoices.",
     "Cancel any time. The ad stays up until the end of the month you paid for.",
     "To change tier, email me and I'll move your subscription over. The ad keeps running in between.",
     "No adult, gambling or misleading ads. I can take down an ad that doesn't fit the site, and you get that month back.",

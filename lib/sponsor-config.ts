@@ -5,8 +5,6 @@ import { SPONSOR_TIERS, type SponsorTier } from "@/lib/sponsor-tiers";
    keys live here. Tiers, prices and slots are in lib/sponsor-tiers.ts. */
 
 export const SPONSOR_OFFER = {
-  /** Where a sponsor changes their card, gets invoices or cancels */
-  portalUrl: "https://polar.sh/amajor/portal",
   contactEmail: "hey@jiaweing.com",
 } as const;
 
@@ -104,6 +102,8 @@ export interface SponsorState {
   status: SponsorStatus;
   /** Set once a cancelled sponsorship has an end date */
   endsAt: string | null;
+  /** True once paid: the Stripe customer portal can be opened for it */
+  canManage: boolean;
 }
 
 /** What GET /api/sponsors answers */
