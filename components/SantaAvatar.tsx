@@ -222,7 +222,7 @@ export function SantaAvatar({
         )}
         {...props}
       >
-        <AvatarImage alt="Jia Wei Ng" src="/images/avatars/jiawei2.png" />
+        <AvatarImage alt="Jia Wei Ng" src="/images/avatars/jiawei2-192.webp" />
         <AvatarFallback>JW</AvatarFallback>
       </Avatar>
     </span>

@@ -112,6 +112,9 @@
       },
     },
   },
+  "patchedDependencies": {
+    "next-themes@0.4.6": "patches/next-themes@0.4.6.patch",
+  },
   "overrides": {
     "brace-expansion": "1.1.12",
     "serialize-javascript": "6.0.2",

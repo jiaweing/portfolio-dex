@@ -1,6 +1,7 @@
 "use client";
 
 import type * as React from "react";
+import { useEffect } from "react";
 import { Drawer as DrawerPrimitive } from "vaul";
 
 import { cn } from "@/lib/utils";
@@ -45,6 +46,26 @@ function DrawerOverlay({
   );
 }
 
+/* Marks <html> with drawer-open while any drawer is up, so page chrome (the
+   live stream float) can step aside with a plain class rule. A
+   body:has([data-vaul-drawer]) rule did the same, but made every change
+   anywhere on the page restyle the whole document. */
+let openDrawers = 0;
+/* Rendered inside the drawer's content, which only mounts while it is open */
+function DrawerOpenMark() {
+  useEffect(() => {
+    openDrawers++;
+    document.documentElement.classList.add("drawer-open");
+    return () => {
+      openDrawers--;
+      if (openDrawers === 0) {
+        document.documentElement.classList.remove("drawer-open");
+      }
+    };
+  }, []);
+  return null;
+}
+
 function DrawerContent({
   className,
   overlayClassName,
@@ -64,6 +85,7 @@ function DrawerContent({
         data-slot="drawer-content"
         {...props}
       >
+        <DrawerOpenMark />
         <div className="mx-auto mt-4 hidden h-1.5 w-[100px] shrink-0 rounded-full bg-muted group-data-[vaul-drawer-direction=bottom]/drawer-content:block" />
         {children}
       </DrawerPrimitive.Content>

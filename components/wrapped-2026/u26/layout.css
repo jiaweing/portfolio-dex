@@ -16,6 +16,17 @@
   background: var(--bg-2);
 }
 
+/* The chapters all start below the first screen and the page is some twenty
+   screens long, so the browser leaves each one unstyled and unlaid until
+   the reader is near it. That roughly halves the work of opening the page.
+   The height is a stand-in until a chapter has been drawn once, after which
+   its real height is remembered. Nothing in a chapter draws outside its
+   band, which this would cut off; keep it that way. */
+.u26 main > .u26-band {
+  content-visibility: auto;
+  contain-intrinsic-size: auto none auto 1600px;
+}
+
 /* Halftone dots printed across a band */
 .u26-dots::before {
   position: absolute;

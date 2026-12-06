@@ -1,15 +1,13 @@
-import { GoogleAnalytics } from "@next/third-parties/google";
 import type { Metadata } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
 import Script from "next/script";
+import { GoogleAnalytics } from "@/components/google-analytics";
 import { LayoutWidthWrapper } from "@/components/LayoutWidthWrapper";
 import { MobileBottomNav } from "@/components/MobileBottomNav";
 import { PlausibleWrapper } from "@/components/PlausibleWrapper";
 import { SiteFooter } from "@/components/SiteFooter";
 import { SiteHeader } from "@/components/SiteHeader";
-import { SeasonalEffects } from "@/components/seasonal-effects";
 import { SeasonalSeparator } from "@/components/seasonal-separator";
-import { SiteSounds } from "@/components/site-sounds/site-sounds";
 import { ThemeProvider } from "@/components/ThemeProvider";
 import { ThemeToggle } from "@/components/ThemeToggle";
 import { TailwindIndicator } from "@/components/tailwind-indicator";
@@ -21,29 +19,31 @@ import { CHROME_SCRIPT, DEFAULT_STYLE, STYLE_SCRIPT } from "@/lib/site-style";
 import JsonLd from "./jsonld";
 import "./globals.css";
 
+// Neither is preloaded. The site opens in the Wrapped style, which sets its
+// text in its own faces (app/styles/wrapped.css), so a preload fetched 50 KB
+// of fonts that most visits never draw, ahead of the page's own styles.
+// Classic and code blocks fetch them when they first use them.
 const geistSans = Geist({
   variable: "--font-geist-sans",
   subsets: ["latin"],
+  preload: false,
 });
 
 const geistMono = Geist_Mono({
   variable: "--font-geist-mono",
   subsets: ["latin"],
+  preload: false,
 });
 
-import { Suspense } from "react";
 import { AgentationProvider } from "@/components/agentation-provider";
 import { BackToTop } from "@/components/BackToTop";
-import { EasterEggs } from "@/components/easter-eggs/EasterEggs";
-import { OpenSourceToast } from "@/components/open-source-toast";
+import { DeferredExtras } from "@/components/deferred-extras";
 import { PageTransition } from "@/components/page-transition/page-transition";
 import { QueryProvider } from "@/components/QueryProvider";
-import { SileoToaster } from "@/components/SileoToaster";
 import { HeaderSponsor } from "@/components/sponsors/sponsor-header";
-import { WebMCPProvider } from "@/components/WebMCPProvider";
-import { YouTubeLiveFloat } from "@/components/YouTubeLiveFloat";
 import { getCachedContributions } from "@/lib/get-cached-contributions";
 import { siteConfig, twitterCreator } from "@/lib/metadata";
+import { WRAPPED_BAR_SCRIPT } from "@/lib/wrapped-bar";
 
 export const metadata: Metadata = {
   title: {
@@ -191,7 +191,6 @@ export default function RootLayout({
           // biome-ignore lint/security/noDangerouslySetInnerHtml: a fixed inline string, no user input
           dangerouslySetInnerHTML={{ __html: CHROME_SCRIPT }}
         />
-        <SiteSounds />
         <QueryProvider>
           <ThemeProvider
             attribute="class"
@@ -206,6 +205,10 @@ export default function RootLayout({
                     <section className="relative z-10 min-h-screen bg-background lg:mb-[560px]">
                       {/* The Wrapped announcement bar sits in the flow and pushes the page down */}
                       <WrappedBanner placement="bar" />
+                      <script
+                        // biome-ignore lint/security/noDangerouslySetInnerHtml: a fixed inline string, no user input
+                        dangerouslySetInnerHTML={{ __html: WRAPPED_BAR_SCRIPT }}
+                      />
                       {/* The Platinum sponsor tier: a bar on every page */}
                       <HeaderSponsor />
                       <LayoutWidthWrapper>
@@ -239,15 +242,9 @@ export default function RootLayout({
               <PrintChrome />
               <TailwindIndicator />
               <AgentationProvider />
-              <SeasonalEffects />
-              <SileoToaster />
-              <OpenSourceToast />
               <BackToTop />
-              <EasterEggs />
-              <Suspense>
-                <YouTubeLiveFloat />
-              </Suspense>
-              <WebMCPProvider />
+              {/* Toasts, sounds, snow, eggs, the live float: after the page settles */}
+              <DeferredExtras />
               <GoogleAnalytics gaId="G-MJ0F694R8J" />
             </PageTransition>
           </ThemeProvider>

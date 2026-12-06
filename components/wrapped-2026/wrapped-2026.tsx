@@ -44,6 +44,7 @@ import { Sequel } from "./sequel";
 import { Tokens } from "./tokens";
 import { Trail } from "./trail";
 import type { WrappedData } from "./types";
+import { NoEdgeBlur } from "./u26/no-edge-blur";
 
 /* 2026 Wrapped: the year laid out with the art direction of a game's big
    release page. Each chapter lives in its own file; this one puts them in
@@ -75,6 +76,7 @@ export function Wrapped2026({
 
   return (
     <div className={`u26 ${fonts}`}>
+      <NoEdgeBlur />
       <Hero contributions={contributions} />
       <Trail />
       <main>

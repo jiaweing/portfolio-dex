@@ -1,16 +1,14 @@
 "use client";
 
 import { useReducedMotion } from "framer-motion";
-import dynamic from "next/dynamic";
 import {
   CONFETTI_COLORS,
   Confetti,
   useWindowSize,
 } from "@/components/confetti";
 import { SeasonalParticles } from "@/components/seasonal-particles";
+import { SnowCanvas } from "@/components/snow-canvas";
 import { useSeasonalEffect } from "@/hooks/use-seasonal-effect";
-
-const Snowfall = dynamic(() => import("react-snowfall"), { ssr: false });
 
 export function SeasonalEffects() {
   const effect = useSeasonalEffect();
@@ -28,20 +26,7 @@ export function SeasonalEffects() {
 
   // Falling snow is all motion: with reduced motion asked for, it stays off
   if (effect === "snow" && !still) {
-    return (
-      <Snowfall
-        snowflakeCount={50}
-        style={{
-          position: "fixed",
-          width: "100vw",
-          height: "100vh",
-          zIndex: 50,
-          top: 0,
-          left: 0,
-          pointerEvents: "none",
-        }}
-      />
-    );
+    return <SnowCanvas count={50} />;
   }
 
   if (effect === "confetti") {

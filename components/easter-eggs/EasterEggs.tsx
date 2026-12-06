@@ -13,7 +13,7 @@ import {
   TOTAL_EGGS,
 } from "@/lib/easter-eggs";
 import { loadList, saveList, within } from "@/lib/storage";
-import { RewardDialog } from "./EggReward";
+import { RewardDialog } from "./EggRewardDialog";
 import { EggUnlock, type Unlock } from "./EggUnlock";
 
 const KEY_SEQUENCE = [

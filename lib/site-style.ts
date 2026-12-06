@@ -35,8 +35,18 @@ export const isSiteStyle = (value: unknown): value is SiteStyle =>
 /** The script in <head>: the saved style, or Wrapped */
 export const STYLE_SCRIPT = `try{var s=localStorage.getItem(${JSON.stringify(STYLE_KEY)});document.documentElement.dataset.style=s===${JSON.stringify("classic")}?s:${JSON.stringify(DEFAULT_STYLE)}}catch(e){document.documentElement.dataset.style=${JSON.stringify(DEFAULT_STYLE)}}`;
 
-/** The script at the top of <body>: prints the chrome before first paint */
-export const CHROME_SCRIPT = `document.body.classList.toggle(${JSON.stringify(CHROME_CLASS)},document.documentElement.dataset.style!==${JSON.stringify("classic")})`;
+/** On <body> while the Christmas print is on (components/u26-chrome/u26-xmas.css) */
+export const XMAS_CLASS = "u26-xmas";
+
+/** The script at the top of <body>. It puts the body classes on before the
+    first paint: the printed chrome, the /2026 page mark and the Christmas
+    print. Adding any of them later restyles every element on the page, which
+    costs about half a second on a phone. The parts that own each class
+    (PrintChrome, U26Chrome) keep it right after that; this only gives them
+    the right start. The page rule is isWrapped2026Path() in nav-items.ts.
+    The Christmas rule is isFestive() with the christmas season in
+    lib/seasons.ts: December up to the 30th, and ?xmas=0 turns it off. */
+export const CHROME_SCRIPT = `(function(){var b=document.body.classList,p=document.documentElement.dataset.style!==${JSON.stringify("classic")},t=new Date(),x=null;try{x=new URLSearchParams(location.search).get("xmas")}catch(e){}b.toggle(${JSON.stringify(CHROME_CLASS)},p);b.toggle(${JSON.stringify(PRINT_PAGE_CLASS)},location.pathname==="/2026"||location.pathname.indexOf("/2026/")===0);b.toggle(${JSON.stringify(XMAS_CLASS)},p&&t.getMonth()===11&&t.getDate()<=30&&["0","off","false"].indexOf(x)<0)})()`;
 
 export function readSiteStyle(): SiteStyle {
   const value = document.documentElement.dataset.style;

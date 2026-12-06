@@ -3,12 +3,13 @@
 import { motion } from "framer-motion";
 import { ArrowRight, XIcon } from "lucide-react";
 import Link from "next/link";
-import { useRef, useState } from "react";
+import { useLayoutEffect, useRef, useState } from "react";
 import { WRAPPED_2026_COLORS } from "@/components/wrapped/wrapped-colors";
 import { WrappedPageGlow } from "@/components/wrapped/wrapped-page-border";
 import { FONT_CLASSES } from "@/components/wrapped-2026/fonts";
 import { useSiteBar } from "@/lib/use-site-bar";
 import { cn } from "@/lib/utils";
+import { WRAPPED_BAR_MARK } from "@/lib/wrapped-bar";
 import "./wrapped-banner-2026.css";
 
 // A four point spark, drawn like the doodles in the margins of the 2026 page
@@ -28,19 +29,23 @@ function Spark({ className }: { className?: string }) {
  * The 2026 Wrapped announcement as a full width bar at the top of the page,
  * printed like the page it opens. It sits in the page flow, so the content
  * starts under it. It counts as a site bar, so the fixed header controls
- * move down below it (lib/use-site-bar.ts).
+ * move down below it (lib/use-site-bar.ts). The bar that comes with the
+ * page is simply there; one that shows later (`entering`) slides open, and
+ * clears the mark that hid the first one.
  */
 export function WrappedBar2026({
   before,
   highlight,
   after,
   href,
+  entering,
   onDismiss,
 }: {
   before: string;
   highlight: string;
   after: string;
   href: string;
+  entering: boolean;
   onDismiss: (e: React.MouseEvent) => void;
 }) {
   const ref = useRef<HTMLDivElement>(null);
@@ -48,12 +53,19 @@ export function WrappedBar2026({
 
   useSiteBar(ref);
 
+  useLayoutEffect(() => {
+    if (entering) {
+      delete document.documentElement.dataset[WRAPPED_BAR_MARK];
+    }
+  }, [entering]);
+
   return (
     <>
       <motion.div
         animate={{ height: "auto" }}
         className={cn("relative z-[110] overflow-hidden", FONT_CLASSES)}
-        initial={{ height: 0 }}
+        data-wrapped-bar-slot=""
+        initial={entering ? { height: 0 } : false}
         transition={{ duration: 0.35, ease: [0.23, 1, 0.32, 1] }}
       >
         <div className="u26-bar" data-wrapped-banner="2026" ref={ref}>

@@ -22,6 +22,12 @@ function update() {
   for (const bar of bars) {
     bottom = Math.max(bottom, bar.getBoundingClientRect().bottom);
   }
+  // No bar on screen is the same as no bar: every reader falls back to 0px.
+  // Writing 0px over nothing would still restyle the whole page.
+  if (bottom <= 0) {
+    root.style.removeProperty("--site-bar");
+    return;
+  }
   root.style.setProperty("--site-bar", `${Math.round(bottom)}px`);
 }
 

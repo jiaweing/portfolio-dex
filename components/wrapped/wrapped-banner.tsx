@@ -20,12 +20,13 @@ import {
   seasonYear,
 } from "@/lib/seasons";
 import { loadItem, saveItem } from "@/lib/storage";
-
-// Bump these when a new Wrapped ships. For RECENT_DAYS after release the
-// Wrapped announcement wins over any seasonal greeting.
-const WRAPPED_YEAR = 2026;
-const WRAPPED_RELEASED = new Date("2026-11-27");
-const RECENT_DAYS = 45;
+import {
+  RECENT_DAYS,
+  WRAPPED_BAR_KEY,
+  WRAPPED_BAR_MARK,
+  WRAPPED_RELEASED,
+  WRAPPED_YEAR,
+} from "@/lib/wrapped-bar";
 
 const GREETINGS: Record<
   Season,
@@ -101,6 +102,16 @@ interface Announcement {
   isWrapped: boolean;
 }
 
+const WRAPPED_ANNOUNCEMENT: Announcement = {
+  key: WRAPPED_BAR_KEY,
+  href: `/${WRAPPED_YEAR}`,
+  before: "My",
+  highlight: `${WRAPPED_YEAR} Wrapped`,
+  after: "is here!",
+  colors: WRAPPED_COLORS,
+  isWrapped: true,
+};
+
 // `season` comes from the active seasonal effect. A manual pick from the footer
 // always shows its greeting, the date based one gives way to a fresh Wrapped.
 function pickAnnouncement(
@@ -108,15 +119,7 @@ function pickAnnouncement(
   manual = false,
   now = new Date()
 ): Announcement {
-  const wrapped: Announcement = {
-    key: `wrapped-banner-dismissed-${WRAPPED_YEAR}`,
-    href: `/${WRAPPED_YEAR}`,
-    before: "My",
-    highlight: `${WRAPPED_YEAR} Wrapped`,
-    after: "is here!",
-    colors: WRAPPED_COLORS,
-    isWrapped: true,
-  };
+  const wrapped = WRAPPED_ANNOUNCEMENT;
   const sinceRelease =
     (now.getTime() - WRAPPED_RELEASED.getTime()) / 86_400_000;
   const wrappedIsFresh = sinceRelease >= 0 && sinceRelease < RECENT_DAYS;
@@ -146,7 +149,16 @@ export function WrappedBanner({
   placement?: "bar" | "float";
 }) {
   const pathname = usePathname();
-  const [announcement, setAnnouncement] = useState<Announcement | null>(null);
+  // The bar starts as the Wrapped announcement, on the server too, so it is
+  // part of the page from the first paint and nothing under it jumps. The
+  // script after it in the root layout hides it before paint when it should
+  // not show (lib/wrapped-bar.ts); the effect below then decides for good.
+  const [announcement, setAnnouncement] = useState<Announcement | null>(
+    placement === "bar" ? WRAPPED_ANNOUNCEMENT : null
+  );
+  // False for the bar that came with the page, which is simply there. True
+  // for every bar after it, which slides open.
+  const [entering, setEntering] = useState(false);
 
   useEffect(() => {
     const show = (next: Announcement, ignoreDismissed: boolean) => {
@@ -158,6 +170,11 @@ export function WrappedBanner({
       setAnnouncement(next);
     };
 
+    // The script hid the bar that came with the page: any bar from here on
+    // is a new one
+    if (document.documentElement.dataset[WRAPPED_BAR_MARK] === "off") {
+      setEntering(true);
+    }
     show(pickAnnouncement(currentSeason()), false);
 
     // Follow effects picked from the footer so the greeting matches what's on screen
@@ -170,6 +187,19 @@ export function WrappedBanner({
     return () => window.removeEventListener(SEASONAL_EVENT, onEffect);
   }, []);
 
+  // The 2026 page is the destination, so it shows no announcement at all
+  const shown =
+    announcement !== null &&
+    !isWrapped2026Path(pathname) &&
+    announcement.isWrapped === (placement === "bar");
+
+  // Once the first bar is gone, the next one is new
+  useEffect(() => {
+    if (!shown) {
+      setEntering(true);
+    }
+  }, [shown]);
+
   const handleDismiss = (e: React.MouseEvent) => {
     e.preventDefault();
     e.stopPropagation();
@@ -181,14 +211,7 @@ export function WrappedBanner({
     setAnnouncement(null);
   };
 
-  if (!announcement) {
-    return null;
-  }
-  // The 2026 page is the destination, so it shows no announcement at all
-  if (isWrapped2026Path(pathname)) {
-    return null;
-  }
-  if (announcement.isWrapped !== (placement === "bar")) {
+  if (!(announcement && shown)) {
     return null;
   }
 
@@ -200,8 +223,10 @@ export function WrappedBanner({
       <WrappedBar2026
         after={announcement.after}
         before={announcement.before}
+        entering={entering}
         highlight={announcement.highlight}
         href={href}
+        key={entering ? "new" : "page"}
         onDismiss={handleDismiss}
       />
     );

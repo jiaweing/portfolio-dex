@@ -1,7 +1,8 @@
 import { type NextRequest, NextResponse } from "next/server";
 import { clientIp } from "@/lib/client-ip";
 import { allowWithin } from "@/lib/guestbook";
-import { adError, newAdInput, type SponsorList } from "@/lib/sponsor-config";
+import type { SponsorList } from "@/lib/sponsor-config";
+import { adError, newAdInput } from "@/lib/sponsor-schema";
 import { TIER_OFFERS } from "@/lib/sponsor-tiers";
 import {
   CREATE_LIMIT,

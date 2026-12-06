@@ -1,9 +1,53 @@
 /* Page state kept in the URL query: filters and search boxes that survive a
-   reload and follow back and forward. */
+   reload and follow back and forward.
+
+   The query is read from the address bar, not from Next's useSearchParams.
+   A page that calls useSearchParams cannot be rendered on the server at all:
+   the whole page was left out of the HTML and drawn in the browser. Read
+   this way, the server renders the page as it is with no query, and the
+   browser applies the query right after. */
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import {
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+  useSyncExternalStore,
+} from "react";
 
 type QueryEdit = (params: URLSearchParams) => void;
+
+const listeners = new Set<() => void>();
+
+function subscribe(onChange: () => void) {
+  listeners.add(onChange);
+  window.addEventListener("popstate", onChange);
+  return () => {
+    listeners.delete(onChange);
+    window.removeEventListener("popstate", onChange);
+  };
+}
+
+const readQuery = () => window.location.search;
+const noQuery = () => "";
+
+/**
+ * Renders nothing. Next changes the address without an event when a link or
+ * the router moves to the same page with another query; this tells
+ * useUrlQuery to read it again. Put it once on a page that uses the hook,
+ * inside its own <Suspense>, so only this is left to the browser.
+ */
+export function UrlQuerySync() {
+  const searchParams = useSearchParams();
+  // biome-ignore lint/correctness/useExhaustiveDependencies: the query is the trigger, each listener reads the address itself
+  useEffect(() => {
+    for (const listener of listeners) {
+      listener();
+    }
+  }, [searchParams]);
+  return null;
+}
 
 /**
  * The current query, and `updateQuery`, which applies `edit` to a copy of it
@@ -12,28 +56,26 @@ type QueryEdit = (params: URLSearchParams) => void;
 export function useUrlQuery() {
   const router = useRouter();
   const pathname = usePathname();
-  const searchParams = useSearchParams();
+  const query = useSyncExternalStore(subscribe, readQuery, noQuery);
+  const searchParams = useMemo(() => new URLSearchParams(query), [query]);
 
   const updateQuery = useCallback(
     (edit: QueryEdit) => {
-      const params = new URLSearchParams(searchParams.toString());
+      const params = new URLSearchParams(window.location.search);
       edit(params);
-      const query = params.toString();
-      router.replace(query ? `${pathname}?${query}` : pathname, {
+      const next = params.toString();
+      router.replace(next ? `${pathname}?${next}` : pathname, {
         scroll: false,
       });
     },
-    [searchParams, router, pathname]
+    [router, pathname]
   );
 
   return { searchParams, updateQuery };
 }
 
 /** A comma separated query param as a list, trimmed, with empty items dropped */
-export function useListParam(
-  searchParams: ReturnType<typeof useSearchParams>,
-  key: string
-) {
+export function useListParam(searchParams: URLSearchParams, key: string) {
   return useMemo(() => {
     const value = searchParams.get(key);
     if (!value) {
@@ -69,7 +111,7 @@ export function toggleListParam(
  * value back in the box. `urlSearch` is the value the URL holds now.
  */
 export function useSearchParamInput(
-  searchParams: ReturnType<typeof useSearchParams>,
+  searchParams: URLSearchParams,
   updateQuery: (edit: QueryEdit) => void
 ) {
   const urlSearch = searchParams.get("search") ?? "";

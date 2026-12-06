@@ -1,8 +1,13 @@
-import { z } from "zod";
-import { SPONSOR_TIERS, type SponsorTier } from "@/lib/sponsor-tiers";
+import type { AdInput } from "@/lib/sponsor-schema";
+import type { SponsorTier } from "@/lib/sponsor-tiers";
 
 /* The shape of an ad and where sponsors manage it. Safe for the browser: no
-   keys live here. Tiers, prices and slots are in lib/sponsor-tiers.ts. */
+   keys live here. Tiers, prices and slots are in lib/sponsor-tiers.ts. The
+   rules an ad is checked against are in lib/sponsor-schema.ts, apart from
+   this file so the pages that only show an ad (every page: the header bar)
+   do not load the checking library with it. */
+
+export type { AdInput } from "@/lib/sponsor-schema";
 
 export const SPONSOR_OFFER = {
   contactEmail: "hey@jiaweing.com",
@@ -18,11 +23,6 @@ const WWW = /^www\./;
 /** One line of plain text: single spaces, nothing invisible */
 export const cleanLine = (text: string) =>
   text.replace(SPACES, " ").replace(HIDDEN_CHARS, "").trim();
-
-// Ads the site does not carry. A match is refused before checkout. Whole
-// words only, so "Grape" and "Scunthorpe" pass.
-const REFUSED =
-  /\b(porn\w*|xxx|nsfw|escorts?|casinos?|betting|gambl\w*|viagra|onlyfans|nudes?|fuck\w*|shit\w*|cunts?|nigg\w*|fag+s?|nazis?|rape)\b/i;
 
 const HOST = /^(?!-)[a-z0-9-]+(\.[a-z0-9-]+)*\.[a-z]{2,}$/;
 
@@ -59,35 +59,6 @@ export function adHost(url: string) {
   }
 }
 
-const line = (max: number) =>
-  z
-    .string()
-    .transform(cleanLine)
-    .pipe(z.string().max(max))
-    .refine((text) => !REFUSED.test(text), "refused");
-
-/** What a sponsor writes: who they are, one line about them, where to go */
-export const adInput = z.object({
-  name: line(AD_LIMITS.name).pipe(z.string().min(2)),
-  tagline: line(AD_LIMITS.tagline).optional().default(""),
-  url: z
-    .string()
-    .max(AD_LIMITS.url + 8)
-    .transform((raw, ctx) => {
-      const url = cleanAdUrl(raw);
-      if (!url || REFUSED.test(url)) {
-        ctx.addIssue({ code: "custom", message: "url" });
-        return z.NEVER;
-      }
-      return url;
-    }),
-});
-
-export type AdInput = z.infer<typeof adInput>;
-
-/** A new ad: the ad and the tier it is for */
-export const newAdInput = adInput.extend({ tier: z.enum(SPONSOR_TIERS) });
-
 /** An ad as the site shows it */
 export interface Sponsor extends AdInput {
   id: string;
@@ -113,22 +84,4 @@ export interface SponsorList {
   slots: Record<SponsorTier, { total: number; open: number }>;
   /** False while the server cannot take a payment, so nothing is offered */
   accepting: boolean;
-}
-
-/** The message for the first thing wrong with an ad */
-export function adError(error: z.ZodError) {
-  const issue = error.issues[0];
-  if (issue?.message === "refused") {
-    return "This site doesn't carry that kind of ad";
-  }
-  if (issue?.path[0] === "url") {
-    return "Use a full https link, like https://yoursite.com";
-  }
-  if (issue?.path[0] === "tier") {
-    return "Pick a tier";
-  }
-  if (issue?.path[0] === "name") {
-    return `Name needs 2 to ${AD_LIMITS.name} characters`;
-  }
-  return `Keep the tagline under ${AD_LIMITS.tagline} characters`;
 }

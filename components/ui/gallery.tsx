@@ -186,6 +186,7 @@ export const PhotoGallery = ({
               className="aspect-[4/5] w-full"
               direction={photo.direction}
               height="auto"
+              sizes="60vw"
               src={photo.src}
               width="115%"
             />
@@ -232,6 +233,7 @@ export const PhotoGallery = ({
                       alt="Gallery photo"
                       direction={photo.direction}
                       height={220}
+                      sizes="264px"
                       src={photo.src}
                       width={220}
                     />
@@ -271,6 +273,7 @@ export const Photo = ({
   direction,
   width,
   height,
+  sizes,
   ...props
 }: {
   src: string;
@@ -279,6 +282,8 @@ export const Photo = ({
   direction?: Direction;
   width: number | string;
   height: number | string;
+  /** How wide the photo shows, so the browser fetches no bigger a file */
+  sizes: string;
 }) => {
   const [rotation, setRotation] = useState<number>(0);
   const x = useMotionValue(0); // Set initial to 0 since we control layout differently
@@ -349,6 +354,7 @@ export const Photo = ({
           className={cn("rounded-3xl object-cover")}
           draggable={false}
           fill
+          sizes={sizes}
           src={src}
         />
       </div>

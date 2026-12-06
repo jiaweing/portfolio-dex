@@ -63,7 +63,7 @@
   }
 }
 
-html:has(.u26-share-sheet[open]) {
+html.u26-share-locked {
   overflow: hidden;
 }
 
