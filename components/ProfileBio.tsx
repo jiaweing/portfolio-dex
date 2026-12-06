@@ -187,21 +187,13 @@ export function ProfileBio() {
           ]}
         />
         to{" "}
-        <SpringNumber
-          className="text-black text-foreground dark:text-white"
-          reserve={PLAYERS}
-          stiffness={15}
-          value={players}
-        />
-        <span className="text-black text-foreground dark:text-white">k</span>{" "}
+        <span className="whitespace-nowrap text-black text-foreground dark:text-white">
+          <SpringNumber reserve={PLAYERS} stiffness={15} value={players} />k
+        </span>{" "}
         unique players and{" "}
-        <SpringNumber
-          className="text-black text-foreground dark:text-white"
-          reserve={MAU}
-          stiffness={20}
-          value={mau}
-        />
-        <span className="text-black text-foreground dark:text-white">k</span>{" "}
+        <span className="whitespace-nowrap text-black text-foreground dark:text-white">
+          <SpringNumber reserve={MAU} stiffness={20} value={mau} />k
+        </span>{" "}
         monthly active users.
       </p>
 
