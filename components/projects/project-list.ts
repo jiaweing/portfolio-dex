@@ -21,3 +21,9 @@ export function sortByYearDesc<T extends Project>(projects: T[]): T[] {
 // page shows ventures, and only ventures get a photo of their landing page
 export const isVenture = (project: Pick<Project, "status">) =>
   project.status?.toLowerCase() !== "open source";
+
+// How many ventures there are. The home page says this number twice, on
+// the ventures heading and on the lead "at a glance" tile, and both read
+// it from here so they cannot drift apart
+export const ventureCount = (projects: Pick<Project, "status">[]) =>
+  projects.filter(isVenture).length;
