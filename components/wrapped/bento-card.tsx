@@ -146,11 +146,25 @@ export function BentoCard({ item, className, index }: BentoCardProps) {
     );
   }
 
+  // A card with nowhere to go is not a link.
+  if (!item.href) {
+    return (
+      <motion.div
+        animate={{ opacity: 1, y: 0 }}
+        className={containerClasses}
+        initial={{ opacity: 0, y: 20 }}
+        transition={{ duration: 0.5, delay: index * 0.05 }}
+      >
+        {CardBody}
+      </motion.div>
+    );
+  }
+
   return (
     <MotionLink
       animate={{ opacity: 1, y: 0 }}
       className={containerClasses}
-      href={item.href || "#"}
+      href={item.href}
       initial={{ opacity: 0, y: 20 }}
       target="_blank"
       transition={{ duration: 0.5, delay: index * 0.05 }}
