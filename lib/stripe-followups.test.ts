@@ -1,0 +1,112 @@
+import { afterEach, describe, expect, test } from "bun:test";
+import type { Pool } from "pg";
+import { paysForNothing, type SubscriptionChange } from "@/lib/sponsors";
+import { createPortalSession, createSponsorCheckout } from "@/lib/stripe";
+
+/* Duplicate payments, card-only checkout and the portal's own setup.
+   Run with: bun test lib */
+
+const SPONSOR = "0b6b5c1e-2f5d-4c43-9d71-1f0c3f6a2b10";
+const originalFetch = globalThis.fetch;
+
+afterEach(() => {
+  globalThis.fetch = originalFetch;
+  for (const name of ["STRIPE_SECRET_KEY", "STRIPE_PORTAL_CONFIGURATION"]) {
+    Reflect.deleteProperty(process.env, name);
+  }
+});
+
+const change = (
+  over: Partial<SubscriptionChange> = {}
+): SubscriptionChange => ({
+  sponsorId: SPONSOR,
+  subscriptionId: "sub_2",
+  customerId: "cus_1",
+  tier: "home",
+  live: true,
+  endsAt: null,
+  at: new Date(0),
+  ...over,
+});
+
+/** A pool that answers one row of counts and remembers what was asked */
+function fakeDb(row: { carried: number; taken: number }) {
+  const asked: unknown[][] = [];
+  const db = {
+    query: (_sql: string, params: unknown[]) => {
+      asked.push(params);
+      return Promise.resolve({ rows: [row] });
+    },
+  } as unknown as Pool;
+  return { db, asked };
+}
+
+describe("paysForNothing", () => {
+  test("a second paid subscription for an ad already up pays for nothing", async () => {
+    const { db, asked } = fakeDb({ carried: 0, taken: 1 });
+    expect(await paysForNothing(db, change())).toBe(true);
+    expect(asked).toEqual([["sub_2", SPONSOR]]);
+  });
+  test("a late event for the subscription an ad carries is not one", async () => {
+    const { db } = fakeDb({ carried: 1, taken: 0 });
+    expect(await paysForNothing(db, change())).toBe(false);
+  });
+  test("an ad that is not up yet is not taken", async () => {
+    const { db } = fakeDb({ carried: 0, taken: 0 });
+    expect(await paysForNothing(db, change())).toBe(false);
+  });
+  test("ended subscriptions and ones without our ad id are never cancelled", async () => {
+    const { db, asked } = fakeDb({ carried: 0, taken: 1 });
+    expect(await paysForNothing(db, change({ live: false }))).toBe(false);
+    expect(await paysForNothing(db, change({ sponsorId: null }))).toBe(false);
+    expect(await paysForNothing(db, change({ sponsorId: "x" }))).toBe(false);
+    expect(asked).toEqual([]);
+  });
+});
+
+/** Stands in for Stripe; answers `json` and keeps each request body */
+function fakeStripe(json: unknown) {
+  const bodies: string[] = [];
+  globalThis.fetch = ((_url: string, init?: RequestInit) => {
+    bodies.push(String(init?.body ?? ""));
+    return Promise.resolve(Response.json(json));
+  }) as unknown as typeof fetch;
+  return bodies;
+}
+
+test("checkout takes cards only", async () => {
+  process.env.STRIPE_SECRET_KEY = "sk_live_test_only";
+  const bodies = fakeStripe({ url: "https://checkout.stripe.com/c/pay/x" });
+  await createSponsorCheckout({
+    sponsorId: SPONSOR,
+    tier: "list",
+    priceId: "price_x",
+    customerId: null,
+  });
+  const sent = new URLSearchParams(bodies[0]);
+  expect(sent.getAll("payment_method_types[0]")).toEqual(["card"]);
+  expect(sent.get("client_reference_id")).toBe(SPONSOR);
+  expect(sent.get("subscription_data[metadata][sponsor_id]")).toBe(SPONSOR);
+});
+
+describe("createPortalSession", () => {
+  test("refuses without the site's own portal setup", async () => {
+    process.env.STRIPE_SECRET_KEY = "sk_live_test_only";
+    const bodies = fakeStripe({ url: "https://billing.stripe.com/p/x" });
+    await expect(createPortalSession("cus_1")).rejects.toThrow(
+      "STRIPE_PORTAL_CONFIGURATION"
+    );
+    expect(bodies).toEqual([]);
+  });
+  test("passes the site's setup when it is set", async () => {
+    process.env.STRIPE_SECRET_KEY = "sk_live_test_only";
+    process.env.STRIPE_PORTAL_CONFIGURATION = "bpc_site";
+    const bodies = fakeStripe({ url: "https://billing.stripe.com/p/x" });
+    expect(await createPortalSession("cus_1")).toBe(
+      "https://billing.stripe.com/p/x"
+    );
+    expect(new URLSearchParams(bodies[0]).get("configuration")).toBe(
+      "bpc_site"
+    );
+  });
+});

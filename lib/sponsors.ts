@@ -254,6 +254,27 @@ export interface SubscriptionChange {
   at: Date;
 }
 
+/** True when a paid subscription lost the race for its ad: two checkouts
+    for one ad were both paid, the ad is already kept up by the other one,
+    and no ad carries this one. Such a subscription pays for nothing. A late
+    copy of an event for a subscription an ad does carry is not one. */
+export async function paysForNothing(db: Pool, change: SubscriptionChange) {
+  const sponsorId = isSponsorId(change.sponsorId) ? change.sponsorId : null;
+  if (!(change.live && sponsorId)) {
+    return false;
+  }
+  const { rows } = await db.query<{ carried: number; taken: number }>(
+    `SELECT
+       (SELECT count(*) FROM sponsors WHERE subscription_id = $1)::int
+         AS carried,
+       (SELECT count(*) FROM sponsors WHERE id = $2 AND status = 'active'
+         AND subscription_id IS NOT NULL AND subscription_id <> $1)::int
+         AS taken`,
+    [change.subscriptionId, sponsorId]
+  );
+  return rows[0]?.carried === 0 && (rows[0]?.taken ?? 0) > 0;
+}
+
 /** Turns an ad on or off to match its subscription. Answers how many rows
     changed: 0 means the event was not about a sponsor here, or was stale. */
 export async function applySubscription(db: Pool, change: SubscriptionChange) {

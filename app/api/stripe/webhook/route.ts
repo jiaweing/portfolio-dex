@@ -4,10 +4,11 @@ import {
   applySubscription,
   getSponsorDb,
   listSponsors,
+  paysForNothing,
   type SubscriptionChange,
   webhookSecret,
 } from "@/lib/sponsors";
-import { getSubscription, tierOfPrice } from "@/lib/stripe";
+import { cancelSubscription, getSubscription, tierOfPrice } from "@/lib/stripe";
 import {
   isSignedByStripe,
   readStripeEvent,
@@ -74,8 +75,18 @@ export async function POST(request: NextRequest) {
   }
   const changed = await applySubscription(db, change);
   if (changed === 0 && change.live) {
-    // Paid, but for no ad the site knows: the ad was dropped, or another
-    // subscription already keeps it up. Left in the log to follow up.
+    if (await paysForNothing(db, change)) {
+      // A second paid checkout for an ad that is already up: stop it, so
+      // the sponsor is not charged every month for nothing. Its first
+      // payment is refunded by hand from the log line.
+      await cancelSubscription(change.subscriptionId);
+      console.warn(
+        `[sponsors] cancelled duplicate subscription ${change.subscriptionId} for ad ${change.sponsorId}; refund its first payment`
+      );
+      return reply(200, "duplicate cancelled");
+    }
+    // Paid, but for no ad the site knows: the ad was dropped. Left in the
+    // log to follow up.
     console.warn(
       `[sponsors] subscription ${change.subscriptionId} matches no ad`
     );

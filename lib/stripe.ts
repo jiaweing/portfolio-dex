@@ -126,7 +126,7 @@ export function stripeForm(
 export class StripeError extends Error {}
 
 async function stripe<T>(
-  method: "GET" | "POST",
+  method: "GET" | "POST" | "DELETE",
   path: string,
   params?: Record<string, unknown>
 ): Promise<T> {
@@ -142,7 +142,7 @@ async function stripe<T>(
       "Stripe-Version": STRIPE_API_VERSION,
       "Content-Type": "application/x-www-form-urlencoded",
     },
-    body: method === "POST" ? stripeForm(params ?? {}) : undefined,
+    body: method === "GET" ? undefined : stripeForm(params ?? {}),
     cache: "no-store",
     signal: AbortSignal.timeout(15_000),
   });
@@ -185,6 +185,8 @@ export async function createSponsorCheckout({
     "/checkout/sessions",
     {
       mode: "subscription",
+      // Card only: a bank debit can fail days after the ad went up
+      payment_method_types: ["card"],
       line_items: [{ price: priceId, quantity: 1 }],
       client_reference_id: sponsorId,
       customer: customerId ?? undefined,
@@ -205,11 +207,19 @@ export async function createSponsorCheckout({
 export const getSubscription = (id: string) =>
   stripe<unknown>("GET", `/subscriptions/${encodeURIComponent(id)}`);
 
-/** A one-off link into the customer portal, signed in as this customer.
-    STRIPE_PORTAL_CONFIGURATION picks the site's own portal setup; without
-    it the account's default one is used. */
+/** Ends a subscription at once, with no proration and no final invoice */
+export const cancelSubscription = (id: string) =>
+  stripe<unknown>("DELETE", `/subscriptions/${encodeURIComponent(id)}`);
+
+/** A one-off link into the customer portal, signed in as this customer,
+    with the site's own portal setup (STRIPE_PORTAL_CONFIGURATION). Without
+    it this refuses: the account's default setup belongs to the account's
+    other products. */
 export async function createPortalSession(customerId: string) {
-  const configuration = process.env.STRIPE_PORTAL_CONFIGURATION || undefined;
+  const configuration = process.env.STRIPE_PORTAL_CONFIGURATION ?? "";
+  if (!configuration.startsWith("bpc_")) {
+    throw new StripeError("STRIPE_PORTAL_CONFIGURATION is not set");
+  }
   const session = await stripe<{ url: string }>(
     "POST",
     "/billing_portal/sessions",
