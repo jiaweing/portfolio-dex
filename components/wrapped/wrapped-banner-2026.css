@@ -198,6 +198,12 @@
   }
 }
 
+/* The bar comes with the page; the script after it marks <html> when this
+   visitor should not see it (lib/wrapped-bar.ts) */
+html[data-wrapped-bar="off"] [data-wrapped-bar-slot] {
+  display: none;
+}
+
 /* The fixed blur at the top of the page starts under the bar */
 .site-edge-blur-top {
   translate: 0 var(--site-bar, 0px);

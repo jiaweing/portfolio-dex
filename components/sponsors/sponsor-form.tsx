@@ -7,11 +7,10 @@ import { Input } from "@/components/ui/input";
 import {
   AD_LIMITS,
   type AdInput,
-  adError,
-  adInput,
   cleanAdUrl,
   cleanLine,
 } from "@/lib/sponsor-config";
+import { adError, adInput } from "@/lib/sponsor-schema";
 
 /* The three fields of an ad, with the ad drawn live under them as it will
    show on the site. Used to write a new ad and to edit a running one.

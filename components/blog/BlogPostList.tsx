@@ -3,7 +3,7 @@
 import { useQuery } from "@tanstack/react-query";
 import { formatDate, isSameDay, startOfMonth } from "date-fns";
 import { CalendarDays, List } from "lucide-react";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { Suspense, useEffect, useMemo, useRef, useState } from "react";
 import { BlogPostCalendar } from "@/components/blog/post-list/blog-post-calendar";
 import { BlogPostListFilters } from "@/components/blog/post-list/blog-post-list-filters";
 import { BlogPostListView } from "@/components/blog/post-list/blog-post-list-view";
@@ -23,6 +23,7 @@ import { Toggle } from "@/components/ui/toggle";
 import type { BlogPost } from "@/lib/content";
 import {
   toggleListParam,
+  UrlQuerySync,
   useListParam,
   useSearchParamInput,
   useUrlQuery,
@@ -95,6 +96,14 @@ export function BlogPostList({ allPosts, ssrGeneratedAt }: BlogPostListProps) {
   const [tagsExpanded, setTagsExpanded] = useState(
     () => selectedPostTags.length > 0
   );
+  // The query is applied just after the page loads, so a link that arrives
+  // with tags picked opens the tag list then
+  const hasPostTags = selectedPostTags.length > 0;
+  useEffect(() => {
+    if (hasPostTags) {
+      setTagsExpanded(true);
+    }
+  }, [hasPostTags]);
 
   const hasActiveFilters =
     search.trim().length > 0 ||
@@ -191,6 +200,9 @@ export function BlogPostList({ allPosts, ssrGeneratedAt }: BlogPostListProps) {
 
   return (
     <div className="space-y-6 pt-3 pb-10 text-sm leading-relaxed">
+      <Suspense>
+        <UrlQuerySync />
+      </Suspense>
       <ScrollProgress className="fixed top-0 left-0 z-50 w-full bg-[#0090FF]" />
       <FadeIn delay={0}>
         <div className="mb-4 flex items-center gap-2">

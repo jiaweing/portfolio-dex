@@ -2,7 +2,8 @@ import { type NextRequest, NextResponse } from "next/server";
 import { clientIp } from "@/lib/client-ip";
 import { allowWithin } from "@/lib/guestbook";
 import type { RouteProps } from "@/lib/route-props";
-import { adError, adInput, type SponsorState } from "@/lib/sponsor-config";
+import type { SponsorState } from "@/lib/sponsor-config";
+import { adError, adInput } from "@/lib/sponsor-schema";
 import {
   checkoutUrl,
   EDIT_LIMIT,

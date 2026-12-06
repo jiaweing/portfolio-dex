@@ -1,7 +1,6 @@
 "use client";
 
 import { useInView } from "framer-motion";
-import Image from "next/image";
 import Link from "next/link";
 import {
   type CSSProperties,
@@ -14,6 +13,7 @@ import {
 import profileData from "@/data/profile.json";
 import { useSeasonalEffect } from "@/hooks/use-seasonal-effect";
 import { SEASONAL_EMOJI } from "@/lib/seasonal-assets";
+import { AnimatedEmoji } from "./animated-emoji";
 import { Quotes } from "./core/quotes";
 import { HoldEgg, TapEgg } from "./easter-eggs/EggTriggers";
 import { TextShimmer } from "./motion-primitives/text-shimmer";
@@ -101,23 +101,19 @@ export function ProfileBio() {
         <span className="whitespace-nowrap text-lg text-muted-foreground">
           (Jay, <SpringNumber stiffness={20} value={age} />, from{" "}
           {weatherAdjective}
-          <Image
+          <AnimatedEmoji
             alt="Singapore Weather Icon"
             className="corner-squircle mx-1 inline-block align-text-bottom transition-transform duration-300 hover:scale-110"
-            height={30}
             src={singaporeIcon}
-            width={30}
           />
           Singapore)
         </span>
         , a founder, designer & engineer
         <TapEgg className="mx-1 align-text-bottom" effect="flare" id="fire">
-          <Image
+          <AnimatedEmoji
             alt="Fire"
             className="corner-squircle inline-block align-text-bottom transition-transform duration-300 hover:scale-110"
-            height={30}
             src="/images/icons/Fire.webp"
-            width={30}
           />
         </TapEgg>
       </p>
@@ -231,12 +227,10 @@ export function ProfileBio() {
           quantum mechanics
         </Link>
         , strange anomalies and mysteries of the universe
-        <Image
+        <AnimatedEmoji
           alt="Milky Way"
           className="corner-squircle mx-1 inline-block align-text-bottom transition-transform duration-300 hover:scale-110"
-          height={30}
           src="/images/icons/Milky Way.webp"
-          width={30}
         />
       </motion.p> */}
 

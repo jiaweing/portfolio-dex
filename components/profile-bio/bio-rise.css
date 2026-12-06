@@ -1,8 +1,10 @@
 /* The bio's lines fade up one after another on load: 0.1s in, then 0.12s
-   apart, each over 0.6s on the site's soft reveal ease. */
+   apart, each over 0.6s on the site's soft reveal ease. They start faint,
+   not hidden: the words are the first thing on the page, so they can be read
+   from the first paint, and the browser counts them as shown from then. */
 @keyframes bio-rise {
   from {
-    opacity: 0;
+    opacity: 0.4;
     transform: translateY(15px);
   }
 }

@@ -152,9 +152,11 @@
   color: var(--lime);
 }
 
+/* The title drops into place. It is the biggest thing on the page, so it
+   shows from the first paint and only moves: a title that starts hidden is
+   counted as shown seconds later, when the page next repaints. */
 @keyframes u26-drop {
   from {
-    opacity: 0;
     transform: translateY(-40px) rotate(-3deg);
   }
 }

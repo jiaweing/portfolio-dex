@@ -6,21 +6,35 @@ import {
   Sun01Icon as Sun,
 } from "hugeicons-react";
 import { Search } from "lucide-react";
+import dynamic from "next/dynamic";
 import { useTheme } from "next-themes";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { EggTracker } from "@/components/easter-eggs/EggTracker";
 import { createBurst, findEgg } from "@/lib/easter-eggs";
-import { CommandPalette } from "./search/command-palette";
 import { cue, sinceCue } from "./site-sounds/cue";
 import { SoundToggle } from "./site-sounds/sound-toggle";
 import { SiteStatsChip } from "./site-stats-chip";
 import { StyleToggle } from "./style-toggle";
 import { Button } from "./ui/button";
 
+// Search is a dialog with its own list, drawer and matching code, and most
+// visits never open it. It loads when the button is pointed at or focused,
+// or on the first open, not with every page.
+const loadSearch = () => import("./search/command-palette");
+const CommandPalette = dynamic(
+  () => loadSearch().then((m) => m.CommandPalette),
+  { ssr: false }
+);
+
 export function ThemeToggle() {
   const [mounted, setMounted] = useState(false);
   const { theme, setTheme } = useTheme();
   const [isSearchOpen, setIsSearchOpen] = useState(false);
+  // Once opened, search stays in the page so it closes with its animation
+  const [searchUsed, setSearchUsed] = useState(false);
+  if (isSearchOpen && !searchUsed) {
+    setSearchUsed(true);
+  }
   const themeBurst = useMemo(
     () => createBurst(6, 10_000, () => findEgg("indecisive")),
     []
@@ -103,7 +117,9 @@ export function ThemeToggle() {
 
   return (
     <>
-      <CommandPalette onOpenChange={setIsSearchOpen} open={isSearchOpen} />
+      {searchUsed && (
+        <CommandPalette onOpenChange={setIsSearchOpen} open={isSearchOpen} />
+      )}
       <div
         className="fixed top-[calc(1.5rem+var(--site-bar,0px))] right-6 z-50 flex items-center gap-1"
         data-site-chrome="controls"
@@ -116,6 +132,8 @@ export function ThemeToggle() {
           data-site-chrome="button"
           data-site-sounds="off"
           onClick={() => setIsSearchOpen(true)}
+          onFocus={loadSearch}
+          onPointerEnter={loadSearch}
           type="button"
         >
           <Search className="h-4 w-4" />

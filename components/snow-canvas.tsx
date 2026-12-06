@@ -135,6 +135,7 @@ export function SnowCanvas({ count = 50 }: { count?: number }) {
   return (
     <canvas
       className="pointer-events-none fixed inset-0 z-50 h-screen w-screen"
+      data-snow=""
       ref={ref}
     />
   );

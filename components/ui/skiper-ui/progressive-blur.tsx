@@ -1,7 +1,3 @@
-"use client";
-
-import { useEffect, useState } from "react";
-
 type ProgressiveBlurProps = {
   className?: string;
   backgroundColor?: string;
@@ -28,12 +24,6 @@ const ProgressiveBlur = ({
   const isRight = position === "right";
   const isHorizontal = isLeft || isRight;
 
-  const [mounted, setMounted] = useState(false);
-
-  useEffect(() => {
-    setMounted(true);
-  }, []);
-
   // The page colour comes from the --background token, so the fade follows
   // light and dark and the site style without reading either here
   const getBackgroundColor = () => {
@@ -42,11 +32,8 @@ const ProgressiveBlur = ({
     return "#ffffff"; // default
   };
 
-  // Don't render until mounted to prevent hydration mismatch
-  if (!mounted) {
-    return null;
-  }
-
+  // Rendered on the server too. Nothing here depends on the browser, and
+  // adding the fade after load made its neighbours (the whole page) restyle.
   const bgColor = getBackgroundColor();
 
   const horizontalStyle = isHorizontal

@@ -40,7 +40,7 @@ body.u26-chrome.u26-xmas {
 
 /* The site's own snowfall layer. White flakes vanish on cream paper, so in
    the day print each flake gets a faint ink edge. */
-html:not(.dark) body.u26-xmas canvas[data-testid="SnowfallCanvas"] {
+html:not(.dark) body.u26-xmas canvas[data-snow] {
   filter: drop-shadow(0 0 1px oklch(0.2 0.02 62 / 0.45));
 }
 

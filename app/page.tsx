@@ -11,6 +11,7 @@ import { StatsBento } from "@/components/StatsBento";
 import { SponsorsSection } from "@/components/sponsors/sponsor-slots";
 import { FadeIn } from "@/components/ui/fade-in";
 import { PhotoGallery } from "@/components/ui/gallery";
+import { LazyMount } from "@/components/ui/lazy-mount";
 import { getBlogPosts, getProjects } from "@/lib/content";
 import { generateMetadata } from "@/lib/metadata";
 import "@/components/home-wide.css";
@@ -66,9 +67,13 @@ export default async function Home() {
               <StatsBento />
             </div>
           </FadeIn>
-          {/* The 2025 trip as a passport; /passport sends people here */}
+          {/* The 2025 trip as a passport; /passport sends people here. It is
+              close to half of everything on this page and sits far down
+              it, so it is put in when the reader gets near. */}
           <div className="home-wide mt-16 lg:mt-24">
-            <PassportBook />
+            <LazyMount className="h-[612px] lg:h-[711px]" id="passport">
+              <PassportBook />
+            </LazyMount>
           </div>
           {recentPosts.length > 0 && (
             <FadeIn delay={0.3}>
