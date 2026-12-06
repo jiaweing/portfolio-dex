@@ -7,6 +7,7 @@ import { RssFeedLink } from "@/components/blog/rss-feed-link";
 import { ExperienceSection } from "@/components/ExperienceSection";
 import { ProfileBio } from "@/components/ProfileBio";
 import { PassportBook } from "@/components/passport/passport-book";
+import { ventureCount } from "@/components/projects/project-list";
 import { StatsBento } from "@/components/StatsBento";
 import { SponsorsSection } from "@/components/sponsors/sponsor-slots";
 import { FadeIn } from "@/components/ui/fade-in";
@@ -63,7 +64,7 @@ export default async function Home() {
           <FadeIn delay={0.3}>
             <div className="home-wide mt-16 lg:mt-24">
               <h3 className="mb-4 font-semibold">at a glance</h3>
-              <StatsBento />
+              <StatsBento ventures={ventureCount(projects)} />
             </div>
           </FadeIn>
           {/* The 2025 trip as a passport; /passport sends people here */}

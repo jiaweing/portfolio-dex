@@ -58,6 +58,13 @@ const layout = [
   },
 ];
 
+// The fan is six 220px photos set 150px apart, 970px from edge to edge. On
+// a screen narrower than that plus a margin for the tilt and the hover
+// grow, the whole fan shrinks to fit, so it never pushes the page sideways
+const FAN_WIDTH = 970;
+const FAN_MARGIN = 64;
+const FAN_HEIGHT = 350;
+
 const imageSources = [
   "/images/gallery/0.JPG",
   "/images/gallery/1.JPG",
@@ -75,6 +82,17 @@ export const PhotoGallery = ({
   const [isVisible, setIsVisible] = useState(false);
   const [isLoaded, setIsLoaded] = useState(false);
   const [photos, setPhotos] = useState<any[]>([]);
+  const [fanScale, setFanScale] = useState(1);
+
+  useEffect(() => {
+    const fit = () => {
+      const room = document.documentElement.clientWidth - FAN_MARGIN;
+      setFanScale(Math.min(1, room / FAN_WIDTH));
+    };
+    fit();
+    window.addEventListener("resize", fit);
+    return () => window.removeEventListener("resize", fit);
+  }, []);
 
   useEffect(() => {
     // Shuffle images on mount
@@ -177,7 +195,10 @@ export const PhotoGallery = ({
 
       {/* Desktop Scattered Layout */}
       <div className="relative mt-4 hidden md:block">
-        <div className="relative mb-8 h-[350px] w-full items-center justify-center lg:flex">
+        <div
+          className="relative mb-8 w-full items-center justify-center lg:flex"
+          style={{ height: FAN_HEIGHT * fanScale }}
+        >
           <motion.div
             animate={{ opacity: isVisible ? 1 : 0 }}
             className="relative mx-auto flex w-full max-w-7xl justify-center"
@@ -190,7 +211,10 @@ export const PhotoGallery = ({
               initial="hidden"
               variants={containerVariants}
             >
-              <div className="relative h-[220px] w-[220px]">
+              <div
+                className="relative h-[220px] w-[220px] origin-top"
+                style={{ scale: fanScale }}
+              >
                 {/* Render photos in reverse order so that higher z-index photos are rendered later in the DOM */}
                 {photos.toReversed().map((photo) => (
                   <motion.div
