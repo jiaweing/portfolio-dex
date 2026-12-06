@@ -1,7 +1,11 @@
 import { afterEach, describe, expect, test } from "bun:test";
 import type { Pool } from "pg";
 import { paysForNothing, type SubscriptionChange } from "@/lib/sponsors";
-import { createPortalSession, createSponsorCheckout } from "@/lib/stripe";
+import {
+  cancelIfCharging,
+  createPortalSession,
+  createSponsorCheckout,
+} from "@/lib/stripe";
 
 /* Duplicate payments, card-only checkout and the portal's own setup.
    Run with: bun test lib */
@@ -87,6 +91,35 @@ test("checkout takes cards only", async () => {
   expect(sent.getAll("payment_method_types[0]")).toEqual(["card"]);
   expect(sent.get("client_reference_id")).toBe(SPONSOR);
   expect(sent.get("subscription_data[metadata][sponsor_id]")).toBe(SPONSOR);
+});
+
+describe("cancelIfCharging", () => {
+  /** Stripe answering a subscription in `status`; keeps each method used */
+  function fakeSubscription(status: string) {
+    const methods: string[] = [];
+    globalThis.fetch = ((_url: string, init?: RequestInit) => {
+      methods.push(init?.method ?? "GET");
+      return Promise.resolve(Response.json({ id: "sub_2", status }));
+    }) as unknown as typeof fetch;
+    return methods;
+  }
+
+  test("cancels a duplicate that still charges", async () => {
+    process.env.STRIPE_SECRET_KEY = "sk_live_test_only";
+    for (const status of ["active", "trialing", "past_due"]) {
+      const methods = fakeSubscription(status);
+      expect(await cancelIfCharging("sub_2")).toBe(true);
+      expect(methods).toEqual(["GET", "DELETE"]);
+    }
+  });
+  test("a late event about one already ended cancels nothing", async () => {
+    process.env.STRIPE_SECRET_KEY = "sk_live_test_only";
+    for (const status of ["canceled", "incomplete_expired", "unpaid"]) {
+      const methods = fakeSubscription(status);
+      expect(await cancelIfCharging("sub_2")).toBe(false);
+      expect(methods).toEqual(["GET"]);
+    }
+  });
 });
 
 describe("createPortalSession", () => {

@@ -207,9 +207,21 @@ export async function createSponsorCheckout({
 export const getSubscription = (id: string) =>
   stripe<unknown>("GET", `/subscriptions/${encodeURIComponent(id)}`);
 
-/** Ends a subscription at once, with no proration and no final invoice */
-export const cancelSubscription = (id: string) =>
-  stripe<unknown>("DELETE", `/subscriptions/${encodeURIComponent(id)}`);
+/** States in which a subscription still charges and can be cancelled */
+const CHARGING = new Set(["active", "trialing", "past_due"]);
+
+/** Ends a subscription at once, with no proration and no final invoice,
+    when Stripe says it still charges. Asked fresh, so a late event about one
+    that has already ended changes nothing. Answers true when it cancelled. */
+export async function cancelIfCharging(id: string) {
+  const path = `/subscriptions/${encodeURIComponent(id)}`;
+  const now = await stripe<{ status?: string }>("GET", path);
+  if (!CHARGING.has(now.status ?? "")) {
+    return false;
+  }
+  await stripe<unknown>("DELETE", path);
+  return true;
+}
 
 /** A one-off link into the customer portal, signed in as this customer,
     with the site's own portal setup (STRIPE_PORTAL_CONFIGURATION). Without

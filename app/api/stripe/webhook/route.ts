@@ -1,4 +1,5 @@
 import { type NextRequest, NextResponse } from "next/server";
+import type { Pool } from "pg";
 import { TIER_OFFERS } from "@/lib/sponsor-tiers";
 import {
   applySubscription,
@@ -8,7 +9,7 @@ import {
   type SubscriptionChange,
   webhookSecret,
 } from "@/lib/sponsors";
-import { cancelSubscription, getSubscription, tierOfPrice } from "@/lib/stripe";
+import { cancelIfCharging, getSubscription, tierOfPrice } from "@/lib/stripe";
 import {
   isSignedByStripe,
   readStripeEvent,
@@ -75,34 +76,45 @@ export async function POST(request: NextRequest) {
   }
   const changed = await applySubscription(db, change);
   if (changed === 0 && change.live) {
-    if (await paysForNothing(db, change)) {
-      // A second paid checkout for an ad that is already up: stop it, so
-      // the sponsor is not charged every month for nothing. Its first
-      // payment is refunded by hand from the log line.
-      await cancelSubscription(change.subscriptionId);
+    return reply(200, await settleUnmatched(db, change));
+  }
+  if (changed > 0 && change.live) {
+    await warnIfOverbooked(db, change);
+  }
+  return reply(200, changed > 0 ? "applied" : "no matching sponsor");
+}
+
+/** A paid subscription that no ad took. A second paid checkout for an ad
+    that is already up is stopped, so the sponsor is not charged every month
+    for nothing; its first payment is refunded by hand from the log line. A
+    late event about an old subscription that has already ended cancels
+    nothing. Anything else (the ad was dropped) is logged to follow up. */
+async function settleUnmatched(db: Pool, change: SubscriptionChange) {
+  if (await paysForNothing(db, change)) {
+    if (await cancelIfCharging(change.subscriptionId)) {
       console.warn(
         `[sponsors] cancelled duplicate subscription ${change.subscriptionId} for ad ${change.sponsorId}; refund its first payment`
       );
-      return reply(200, "duplicate cancelled");
+      return "duplicate cancelled";
     }
-    // Paid, but for no ad the site knows: the ad was dropped. Left in the
-    // log to follow up.
+    return "already ended";
+  }
+  console.warn(
+    `[sponsors] subscription ${change.subscriptionId} matches no ad`
+  );
+  return "no matching sponsor";
+}
+
+/** Two payments for a tier's last spot can both land. Both ads run and
+    share the placement; the log says so, to follow up. */
+async function warnIfOverbooked(db: Pool, change: SubscriptionChange) {
+  const { slots } = TIER_OFFERS[change.tier];
+  const running = (await listSponsors(db)).filter(
+    (sponsor) => sponsor.tier === change.tier
+  ).length;
+  if (running > slots) {
     console.warn(
-      `[sponsors] subscription ${change.subscriptionId} matches no ad`
+      `[sponsors] ${change.tier} tier runs ${running} ads on ${slots} spots`
     );
   }
-  if (changed > 0 && change.live) {
-    // Two payments for a tier's last spot can both land. Both ads run and
-    // share the placement; the log says so, to follow up.
-    const { slots } = TIER_OFFERS[change.tier];
-    const running = (await listSponsors(db)).filter(
-      (sponsor) => sponsor.tier === change.tier
-    ).length;
-    if (running > slots) {
-      console.warn(
-        `[sponsors] ${change.tier} tier runs ${running} ads on ${slots} spots`
-      );
-    }
-  }
-  return reply(200, changed > 0 ? "applied" : "no matching sponsor");
 }
