@@ -7,8 +7,7 @@ import {
   useSpring,
   useTransform,
 } from "framer-motion";
-import { useEffect, useId } from "react";
-import useMeasure from "react-use-measure";
+import { useEffect } from "react";
 
 const DEFAULT_TRANSITION = {
   type: "spring" as const,
@@ -41,50 +40,27 @@ function Digit({
     <span className="relative inline-block overflow-y-clip overflow-x-visible leading-none">
       <span className="invisible">{valueRoundedToPlace}</span>
       {Array.from({ length: 10 }, (_, i) => (
-        <Number key={i} mv={animatedValue} number={i} transition={transition} />
+        <Number key={i} mv={animatedValue} number={i} />
       ))}
     </span>
   );
 }
 
-function Number({
-  mv,
-  number,
-  transition,
-}: {
-  mv: MotionValue<number>;
-  number: number;
-  transition?: typeof DEFAULT_TRANSITION;
-}) {
-  const uniqueId = useId();
-  const [ref, bounds] = useMeasure();
-
+/* A digit cell is one line tall and the line height is 1, so each step of
+   the wheel is exactly 1em. Sliding in em needs no measuring: no resize
+   observer per digit and no layout tracking that would make the animation
+   library re-measure the page on every React update. */
+function Number({ mv, number }: { mv: MotionValue<number>; number: number }) {
   const y = useTransform(mv, (latest) => {
-    if (!bounds.height) return 0;
     const placeValue = latest % 10;
     const offset = (10 + number - placeValue) % 10;
-    let memo = offset * bounds.height;
-    if (offset > 5) {
-      memo -= 10 * bounds.height;
-    }
-    return memo;
+    return `${offset > 5 ? offset - 10 : offset}em`;
   });
-
-  if (!bounds.height) {
-    return (
-      <span className="invisible absolute" ref={ref}>
-        {number}
-      </span>
-    );
-  }
 
   return (
     <motion.span
       className="absolute inset-0 flex items-center justify-center"
-      layoutId={`${uniqueId}-${number}`}
-      ref={ref}
       style={{ y }}
-      transition={transition ?? DEFAULT_TRANSITION}
     >
       {number}
     </motion.span>

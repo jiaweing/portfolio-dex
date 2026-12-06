@@ -41,7 +41,7 @@ export const MILESTONES: Milestone[] = [
     kicker: "School's out",
     title: "Graduated with Distinction",
     body: "BSc (Hons) Computing Science from SIT and the University of Glasgow.",
-    icon: "/images/icons/Shooting Star.png",
+    icon: "/images/icons/Shooting Star.webp",
   },
   {
     id: "better-age",
@@ -107,7 +107,7 @@ export const MILESTONES: Milestone[] = [
     title: "15 hour days, 7 days a week",
     body: "Two dev machines running 24/7 crashed more times than I can count.",
     href: "https://x.com/jiaweing",
-    icon: "/images/icons/Fire.png",
+    icon: "/images/icons/Fire.webp",
   },
 ];
 

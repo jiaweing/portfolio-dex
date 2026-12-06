@@ -1,12 +1,18 @@
 "use client";
 
-import { motion, useInView } from "framer-motion";
+import { useInView } from "framer-motion";
 import Image from "next/image";
 import Link from "next/link";
-import { type ReactNode, Suspense, useEffect, useRef, useState } from "react";
+import {
+  type CSSProperties,
+  type ReactNode,
+  Suspense,
+  useEffect,
+  useRef,
+  useState,
+} from "react";
 import profileData from "@/data/profile.json";
 import { useSeasonalEffect } from "@/hooks/use-seasonal-effect";
-import { fadeUpVariants, staggerVariants } from "@/lib/reveal-variants";
 import { SEASONAL_EMOJI } from "@/lib/seasonal-assets";
 import { Quotes } from "./core/quotes";
 import { HoldEgg, TapEgg } from "./easter-eggs/EggTriggers";
@@ -16,9 +22,13 @@ import { StackedFavicons } from "./profile-bio/stacked-favicons";
 import { SantaAvatar } from "./SantaAvatar";
 import { SpringNumber } from "./spring-number";
 import { YouTubeLiveBanner } from "./YouTubeLiveBanner";
+import "./profile-bio/bio-rise.css";
 
-const containerVariants = staggerVariants(0.12, 0.1);
-const itemVariants = fadeUpVariants(15, 0.6);
+/* Each line of the bio fades up in turn. A CSS animation, not a scripted
+   one, so the words show from the first paint instead of waiting for the
+   page's JavaScript to load and start them. */
+const rise = (index: number) =>
+  ({ "--bio-rise-index": index }) as CSSProperties;
 
 // An external link in the bio, underlined with a dashed line
 function BioLink({ href, children }: { href: string; children: ReactNode }) {
@@ -55,8 +65,8 @@ export function ProfileBio() {
   const singaporeIcon =
     seasonal?.icon ??
     (isSunny
-      ? "/images/icons/Sun Behind Small Cloud.png"
-      : "/images/icons/Umbrella with Rain Drops.png");
+      ? "/images/icons/Sun Behind Small Cloud.webp"
+      : "/images/icons/Umbrella with Rain Drops.webp");
   const weatherAdjective = seasonal
     ? seasonal.adjectives[Math.floor(pick * seasonal.adjectives.length)]
     : isSunny
@@ -64,14 +74,11 @@ export function ProfileBio() {
       : "rainy";
 
   return (
-    <motion.div
-      animate={isInView ? "show" : "hidden"}
+    <div
       className="mx-auto max-w-2xl space-y-8 pt-4 text-muted-foreground text-xl leading-relaxed md:text-2xl lg:pt-16"
-      initial="hidden"
       ref={ref}
-      variants={containerVariants}
     >
-      <motion.p variants={itemVariants}>
+      <p className="bio-rise" style={rise(0)}>
         <span className="font-normal text-muted-foreground">Hi, I&apos;m </span>
         <TapEgg className="mr-1 align-middle" id="poke">
           <SantaAvatar
@@ -109,13 +116,13 @@ export function ProfileBio() {
             alt="Fire"
             className="corner-squircle inline-block align-text-bottom transition-transform duration-300 hover:scale-110"
             height={30}
-            src="/images/icons/Fire.png"
+            src="/images/icons/Fire.webp"
             width={30}
           />
         </TapEgg>
-      </motion.p>
+      </p>
 
-      <motion.p variants={itemVariants}>
+      <p className="bio-rise" style={rise(1)}>
         I&apos;m currently the CEO at{" "}
         <BioLink href="https://amajor.ai">A Major</BioLink>{" "}
         <StackedFavicons
@@ -147,9 +154,9 @@ export function ProfileBio() {
             },
           ]}
         />
-      </motion.p>
+      </p>
 
-      <motion.p variants={itemVariants}>
+      <p className="bio-rise" style={rise(2)}>
         I also wear <BioLink href="https://supply.tf">supply.tf</BioLink>{" "}
         <StackedFavicons
           isProject
@@ -163,9 +170,9 @@ export function ProfileBio() {
         />
         , a clothing brand for those who dare to stand out, chase their dreams,
         and refuse to blend in.
-      </motion.p>
+      </p>
 
-      <motion.p variants={itemVariants}>
+      <p className="bio-rise" style={rise(3)}>
         Previously, I scaled <BioLink href="https://titan.tf">titan.tf</BioLink>{" "}
         <StackedFavicons
           isProject
@@ -193,7 +200,7 @@ export function ProfileBio() {
         />
         <span className="text-black text-foreground dark:text-white">k</span>{" "}
         monthly active users.
-      </motion.p>
+      </p>
 
       {/* <motion.p variants={itemVariants}>
         I love{" "}
@@ -228,12 +235,12 @@ export function ProfileBio() {
           alt="Milky Way"
           className="corner-squircle mx-1 inline-block align-text-bottom transition-transform duration-300 hover:scale-110"
           height={30}
-          src="/images/icons/Milky Way.png"
+          src="/images/icons/Milky Way.webp"
           width={30}
         />
       </motion.p> */}
 
-      <motion.div variants={itemVariants}>
+      <div className="bio-rise" style={rise(4)}>
         {/* Temporarily hidden
         <p>
           I livestream{" "}
@@ -264,9 +271,9 @@ export function ProfileBio() {
         <Suspense>
           <YouTubeLiveBanner />
         </Suspense>
-      </motion.div>
+      </div>
 
-      <motion.div className="space-y-1.5" variants={itemVariants}>
+      <div className="bio-rise space-y-1.5" style={rise(5)}>
         <p>
           <span className="chroma-text chroma-text-animate">
             I document my life &amp; build in public at
@@ -281,11 +288,11 @@ export function ProfileBio() {
               name: s.name,
             }))}
         />
-      </motion.div>
+      </div>
 
-      <motion.div variants={itemVariants}>
+      <div className="bio-rise" style={rise(6)}>
         <Quotes />
-      </motion.div>
-    </motion.div>
+      </div>
+    </div>
   );
 }

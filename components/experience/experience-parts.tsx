@@ -32,6 +32,8 @@ export function ExperienceLogo({ item }: { item: ExperienceItemType }) {
               item.invertImage === "light" && "invert dark:invert-0",
               item.invertImage === "always" && "invert"
             )}
+            decoding="async"
+            loading="lazy"
             src={item.image}
           />
         </div>

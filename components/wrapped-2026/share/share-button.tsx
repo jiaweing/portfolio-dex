@@ -93,6 +93,18 @@ export function ShareButton({
     dialog.current?.showModal();
   };
 
+  // Holds the page still behind the open sheet. A class on <html>, not an
+  // html:has() rule: that rule made every change anywhere on the page
+  // restyle the whole document.
+  useEffect(() => {
+    if (!open) {
+      return;
+    }
+    const root = document.documentElement;
+    root.classList.add("u26-share-locked");
+    return () => root.classList.remove("u26-share-locked");
+  }, [open]);
+
   const text = label ?? (variant === "chip" ? "Share" : "Share this Wrapped");
 
   return (

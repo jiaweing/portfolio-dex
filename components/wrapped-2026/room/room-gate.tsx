@@ -4,6 +4,7 @@ import dynamic from "next/dynamic";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import type { WrappedData } from "../types";
+import { NoEdgeBlur } from "../u26/no-edge-blur";
 import { type Arrival, bridge } from "./mini-bridge";
 import { Veil } from "./veil";
 
@@ -195,6 +196,7 @@ export function RoomGate({
       data-shown={shown || undefined}
       role="dialog"
     >
+      <NoEdgeBlur />
       {phase === "waiting" ? null : (
         <RoomMode
           arrival={arrival}

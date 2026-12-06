@@ -94,12 +94,6 @@
   --dot: color-mix(in oklch, var(--paper) 12%, transparent);
 }
 
-/* The site fades its pages into the theme background at the top and bottom
-   edges; this page has its own backdrop */
-body:has(.u26) .site-edge-blur {
-  display: none;
-}
-
 .u26 *,
 .u26 *::before,
 .u26 *::after {

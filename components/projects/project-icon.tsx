@@ -15,6 +15,9 @@ interface ProjectIconProps {
 
 const HAS_SCHEME = /^https?:\/\//;
 
+const isOptimizable = (src: string) =>
+  src.startsWith("/") && !src.toLowerCase().endsWith(".svg");
+
 const hostOf = (url: string) => {
   try {
     return new URL(HAS_SCHEME.test(url) ? url : `https://${url}`).hostname;
@@ -39,7 +42,9 @@ export function ProjectIcon({ project, sizes, isEager }: ProjectIconProps) {
         priority={isEager}
         sizes={sizes}
         src={project.logo}
-        unoptimized
+        // Local logos go through the image optimizer, sized for the tile;
+        // SVGs and logos hosted elsewhere load as they are
+        unoptimized={!isOptimizable(project.logo)}
       />
     );
   }

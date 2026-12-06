@@ -1,0 +1,19 @@
+/* The bio's lines fade up one after another on load: 0.1s in, then 0.12s
+   apart, each over 0.6s on the site's soft reveal ease. */
+@keyframes bio-rise {
+  from {
+    opacity: 0;
+    transform: translateY(15px);
+  }
+}
+
+.bio-rise {
+  animation: bio-rise 0.6s cubic-bezier(0.21, 0.47, 0.32, 0.98) backwards;
+  animation-delay: calc(0.1s + var(--bio-rise-index, 0) * 0.12s);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bio-rise {
+    animation: none;
+  }
+}

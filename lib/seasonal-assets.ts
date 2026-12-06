@@ -6,32 +6,32 @@ export const SEASONAL_EMOJI: Record<
   { icon: string; label: string; adjectives: string[] }
 > = {
   embers: {
-    icon: "/images/icons/Jack-O-Lantern.png",
+    icon: "/images/icons/Jack-O-Lantern.webp",
     label: "Jack-o'-lantern",
     adjectives: ["spooky"],
   },
   snow: {
-    icon: "/images/icons/Snowman.png",
+    icon: "/images/icons/Snowman.webp",
     label: "Snowman",
     adjectives: ["snowy", "festive"],
   },
   confetti: {
-    icon: "/images/icons/Fireworks.png",
+    icon: "/images/icons/Fireworks.webp",
     label: "Fireworks",
     adjectives: ["sparkly"],
   },
   blossoms: {
-    icon: "/images/icons/Red Paper Lantern.png",
+    icon: "/images/icons/Red Paper Lantern.webp",
     label: "Red lantern",
     adjectives: ["prosperous", "huat"],
   },
   hearts: {
-    icon: "/images/icons/Heart with Ribbon.png",
+    icon: "/images/icons/Heart with Ribbon.webp",
     label: "Heart with ribbon",
     adjectives: ["lovely"],
   },
   eggs: {
-    icon: "/images/icons/Rabbit Face.png",
+    icon: "/images/icons/Rabbit Face.webp",
     label: "Rabbit",
     adjectives: ["hoppy"],
   },

@@ -63,7 +63,10 @@ export function VentureCard({
             className="pointer-events-none object-cover object-top"
             draggable={false}
             fill
-            priority={isEager}
+            // The first rows start loading straight away, but without a
+            // preload: the wall sits below the fold, so it must not hold
+            // up the bio's first paint
+            loading={isEager ? "eager" : "lazy"}
             sizes="(min-width: 1280px) 300px, (min-width: 640px) 200px, 45vw"
             src={shot}
           />
