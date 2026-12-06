@@ -47,8 +47,11 @@ export function PassportBook({
           ...STAMP_PAGES.map((stamps, page) => (
             <StampPage key={stamps[0]?.city} number={page + 3} page={page} />
           )),
+          // Blank pages to finish on, enough that the book has an odd page
+          // count and the last spread is full
           <EmptyPage key="empty-1" />,
           <EmptyPage key="empty-2" />,
+          <EmptyPage key="empty-3" />,
         ]}
       />
     </>

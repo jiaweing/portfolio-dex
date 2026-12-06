@@ -2,11 +2,15 @@ import type { CSSProperties, ReactNode } from "react";
 import {
   bangkok,
   batam,
+  changsha,
   hatYai,
   johorBahru,
   khaoYai,
   manila,
+  taichung,
+  taipei,
   tanjungPinang,
+  zhangjiajie,
 } from "./asia";
 import { bellagio, london, lugano, milan, paris } from "./europe";
 import {
@@ -72,6 +76,10 @@ const LANDMARKS: Record<string, { art: ReactNode; name: string }> = {
   Busan: { art: busan, name: "Gamcheon Culture Village" },
   Gyeongju: { art: gyeongju, name: "Seokgatap at Bulguksa" },
   Daegu: { art: daegu, name: "83 Tower" },
+  Taipei: { art: taipei, name: "Taipei 101" },
+  Taichung: { art: taichung, name: "the wind turbines at Gaomei Wetlands" },
+  Zhangjiajie: { art: zhangjiajie, name: "the sandstone pillars" },
+  Changsha: { art: changsha, name: "Aiwan Pavilion" },
 };
 
 export const landmarkName = (city: string) => LANDMARKS[city]?.name;
