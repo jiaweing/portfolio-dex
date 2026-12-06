@@ -151,29 +151,66 @@ const PRODUCTION_TIERS: Record<SponsorTier, TierProduct> = {
   },
 };
 
+function isTierProduct(value: unknown): value is TierProduct {
+  if (typeof value !== "object" || value === null) {
+    return false;
+  }
+  const { productId, checkoutLink } = value as Record<string, unknown>;
+  return (
+    typeof productId === "string" &&
+    productId !== "" &&
+    typeof checkoutLink === "string" &&
+    URL.canParse(checkoutLink)
+  );
+}
+
+/** The override as written, or null when it is not JSON or misses a tier */
+function readTierOverride(
+  raw: string
+): Record<SponsorTier, TierProduct> | null {
+  let parsed: unknown;
+  try {
+    parsed = JSON.parse(raw);
+  } catch {
+    return null;
+  }
+  if (typeof parsed !== "object" || parsed === null) {
+    return null;
+  }
+  const tiers = parsed as Record<string, unknown>;
+  return SPONSOR_TIERS.every((tier) => isTierProduct(tiers[tier]))
+    ? (tiers as Record<SponsorTier, TierProduct>)
+    : null;
+}
+
+let warnedOverride = false;
+
 /** POLAR_SPONSOR_TIERS (JSON in the same shape) points a test build at
-    Polar's sandbox. A malformed value falls back to production. */
-function tierProducts(): Record<SponsorTier, TierProduct> {
+    Polar's sandbox, and has to name every tier. One that is malformed or
+    misses a tier gives no products at all, never production's: a test build
+    must not be able to send its payments to live Polar. Null shuts
+    sponsoring. */
+function tierProducts(): Record<SponsorTier, TierProduct> | null {
   const raw = process.env.POLAR_SPONSOR_TIERS;
   if (!raw) {
     return PRODUCTION_TIERS;
   }
-  try {
-    const parsed = JSON.parse(raw) as Partial<Record<SponsorTier, TierProduct>>;
-    const complete = SPONSOR_TIERS.every(
-      (tier) => parsed[tier]?.productId && parsed[tier]?.checkoutLink
+  const override = readTierOverride(raw);
+  if (!(override || warnedOverride)) {
+    warnedOverride = true;
+    console.warn(
+      `[sponsors] POLAR_SPONSOR_TIERS needs a productId and a checkoutLink for each of ${SPONSOR_TIERS.join(", ")}; sponsoring stays shut`
     );
-    return complete
-      ? (parsed as Record<SponsorTier, TierProduct>)
-      : PRODUCTION_TIERS;
-  } catch {
-    return PRODUCTION_TIERS;
   }
+  return override;
 }
 
 /** The tier a Polar product pays for, or null for any other product */
 export function tierOfProduct(productId: string): SponsorTier | null {
   const products = tierProducts();
+  if (!products) {
+    return null;
+  }
   return (
     SPONSOR_TIERS.find((tier) => products[tier].productId === productId) ?? null
   );
@@ -189,16 +226,22 @@ export const webhookSecret = () => process.env.POLAR_WEBHOOK_SECRET ?? "";
 export const checkoutEnabled = () =>
   process.env.SPONSOR_CHECKOUT_ENABLED === "true";
 
-/** True when a payment can put an ad up. Without storage or the webhook
-    secret a sponsor would pay and nothing would show, so the form stays shut.
-    The owner's switch above can shut it too. */
+/** True when a payment can put an ad up. Without storage, the webhook
+    secret or the tier products a sponsor would pay and nothing would show,
+    so the form stays shut. The owner's switch above can shut it too. */
 export const sponsoringOpen = () =>
-  checkoutEnabled() && Boolean(process.env.DATABASE_URL && webhookSecret());
+  checkoutEnabled() &&
+  Boolean(process.env.DATABASE_URL && webhookSecret() && tierProducts());
 
 /** Where a sponsor pays: the tier's checkout link, carrying the ad's id so
-    the webhook knows which ad the payment is for */
+    the webhook knows which ad the payment is for. Null while sponsoring is
+    shut for want of products; `sponsoringOpen` is false then too. */
 export function checkoutUrl(sponsor: Pick<Sponsor, "id" | "tier">) {
-  const url = new URL(tierProducts()[sponsor.tier].checkoutLink);
+  const products = tierProducts();
+  if (!products) {
+    return null;
+  }
+  const url = new URL(products[sponsor.tier].checkoutLink);
   url.searchParams.set("reference_id", sponsor.id);
   return url.toString();
 }
