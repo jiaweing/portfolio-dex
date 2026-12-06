@@ -2,8 +2,9 @@
 // (contributions, blog posts, social growth) are read in app/2026/page.tsx.
 // Static numbers below were checked on 27 Nov 2026.
 
+/* How many jobs were applied to is left out on purpose: Wrapped never
+   prints that number. */
 export const HOOK = {
-  applied: 4100,
   interviews: 0,
   companies: 1,
   likes: "2.6K",

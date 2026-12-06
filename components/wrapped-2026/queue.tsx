@@ -3,16 +3,16 @@
 import { DistortionWave, type DistortionWaveHandle } from "distortion-waves";
 import Image from "next/image";
 import { useRef } from "react";
-import { nf } from "@/lib/format";
 import { easeOutCubic } from "@/lib/math";
 import { HOOK, SIDE_QUESTS } from "@/lib/wrapped-2026-data";
 import { useAutoSwitch, useCountUp, useSeen, useWarmWhenNear } from "./hooks";
 import { WAVE_PALETTE } from "./inks";
 import { ChapterHead } from "./parts";
 
-/* Chapter 1, the plot twist. A grey matchmaking lobby counts up 4,100
-   applications and finds 0 interviews. Pressing "Host my own" sends a
-   Distortion Wave up from the button and leaves the company behind. */
+/* Chapter 1, the plot twist. A grey matchmaking lobby fills with
+   applications and finds 0 interviews. How many jobs is never printed.
+   Pressing "Host my own" sends a Distortion Wave up from the button and
+   leaves the company behind. */
 
 const FEED = [0, 1, 2, 3, 4, 5];
 
@@ -56,10 +56,7 @@ function Lobby({ count, done }: { count: number; done: boolean }) {
         <div className="u26-lobby-stats">
           <div>
             <p className="u26-kicker">Applications sent</p>
-            <p className="u26-num u26-lobby-big">
-              <span className="sr-only">{nf.format(HOOK.applied)}</span>
-              <span aria-hidden="true">{nf.format(count)}</span>
-            </p>
+            <p className="u26-num u26-lobby-big">Lots</p>
           </div>
           <div>
             <p className="u26-kicker">Interviews found</p>
@@ -71,12 +68,8 @@ function Lobby({ count, done }: { count: number; done: boolean }) {
         <div className="u26-lobby-side">
           <ol aria-hidden="true" className="u26-lobby-feed">
             {FEED.map((back) => {
-              const n = count - back;
               return (
-                <li data-empty={n < 1} key={back}>
-                  <span className="u26-lobby-no">
-                    #{nf.format(Math.max(n, 0))}
-                  </span>
+                <li data-empty={count - back < 1} key={back}>
                   <span>Application sent</span>
                   <span className="u26-lobby-chip">No interview</span>
                 </li>
@@ -121,8 +114,8 @@ export function Queue() {
   const button = useRef<HTMLButtonElement>(null);
   const wave = useRef<DistortionWaveHandle>(null);
   useWarmWhenNear(ref, wave);
-  // Count the applications up once the lobby is on screen
-  const [count, done] = useCountUp(HOOK.applied, seen, 2600, easeOutCubic);
+  // Fill the feed one row at a time once the lobby is on screen
+  const [count, done] = useCountUp(FEED.length, seen, 2600, easeOutCubic);
   // Nobody should leave thinking the story ends in the queue: if the button
   // is left alone for a while, it presses itself
   const [revealed, setRevealed] = useAutoSwitch(done, 5200);
@@ -142,8 +135,8 @@ export function Queue() {
           share="queue"
           title="Matchmaking failed"
         >
-          The year starts in a queue that never popped: 4,100 job applications,
-          and not one interview.
+          The year starts in a queue that never popped: application after
+          application, and not one interview.
         </ChapterHead>
         <div ref={ref}>
           <DistortionWave

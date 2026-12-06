@@ -113,7 +113,7 @@
   }
 
   .u26-lobby-feed li {
-    grid-template-columns: 4.2em 1fr auto;
+    grid-template-columns: 1fr auto;
     gap: 8px;
     padding: 9px 10px;
     font-size: 0.82rem;
