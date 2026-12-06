@@ -2,6 +2,7 @@
 
 import { useQuery } from "@tanstack/react-query";
 import Link from "next/link";
+import { useSyncExternalStore } from "react";
 import { fetchSiteStats } from "@/components/site-stats-chip";
 import type { SiteStats } from "@/lib/plausible";
 import { shortCount } from "@/lib/site-stats-format";
@@ -14,6 +15,20 @@ import { type BoardRow, Rise, Scoreboard } from "./parts";
 
 const HOUR = 3_600_000;
 
+const noSubscribe = () => () => {};
+
+/** False while React matches the server's HTML, true right after. The
+    header's stats button shares this read, so its live numbers can already
+    be in the cache when this block hydrates; drawing them then would differ
+    from the HTML the server sent (React error 418), so the first render
+    always uses the numbers the page was built with */
+const useHydrated = () =>
+  useSyncExternalStore(
+    noSubscribe,
+    () => true,
+    () => false
+  );
+
 export function VisitorsBoard({ initial }: { initial: SiteStats }) {
   const { data } = useQuery({
     queryKey: ["site-stats"],
@@ -21,7 +36,8 @@ export function VisitorsBoard({ initial }: { initial: SiteStats }) {
     staleTime: HOUR,
     retry: 1,
   });
-  const s = data ?? initial;
+  const hydrated = useHydrated();
+  const s = (hydrated && data) || initial;
   // No average visit: Plausible's live figure (8s) is far under the
   // dashboard's (31s) and says little about a year of work
   const rows: BoardRow[] = [
