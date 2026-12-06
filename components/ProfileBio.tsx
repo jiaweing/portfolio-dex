@@ -44,14 +44,19 @@ function BioLink({ href, children }: { href: string; children: ReactNode }) {
   );
 }
 
+// What the bio's numbers count up to; each keeps its final width from the start
+const AGE = getAge("2000-08-11");
+const PLAYERS = 470;
+const MAU = 10;
+
 export function ProfileBio() {
   const ref = useRef(null);
   const isInView = useInView(ref, { once: true, margin: "-10% 0px" });
 
   // The numbers count up once the bio scrolls into view
-  const age = isInView ? getAge("2000-08-11") : 0;
-  const players = isInView ? 470 : 0;
-  const mau = isInView ? 10 : 0;
+  const age = isInView ? AGE : 0;
+  const players = isInView ? PLAYERS : 0;
+  const mau = isInView ? MAU : 0;
   // Follows the active seasonal effect, so switching it from the footer updates this too
   const effect = useSeasonalEffect();
   const [isSunny, setIsSunny] = useState(true);
@@ -99,7 +104,7 @@ export function ProfileBio() {
           </TextShimmer>
         </HoldEgg>{" "}
         <span className="whitespace-nowrap text-lg text-muted-foreground">
-          (Jay, <SpringNumber stiffness={20} value={age} />, from{" "}
+          (Jay, <SpringNumber reserve={AGE} stiffness={20} value={age} />, from{" "}
           {weatherAdjective}
           <AnimatedEmoji
             alt="Singapore Weather Icon"
@@ -184,6 +189,7 @@ export function ProfileBio() {
         to{" "}
         <SpringNumber
           className="text-black text-foreground dark:text-white"
+          reserve={PLAYERS}
           stiffness={15}
           value={players}
         />
@@ -191,6 +197,7 @@ export function ProfileBio() {
         unique players and{" "}
         <SpringNumber
           className="text-black text-foreground dark:text-white"
+          reserve={MAU}
           stiffness={20}
           value={mau}
         />
