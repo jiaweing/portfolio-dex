@@ -66,7 +66,7 @@ export function AppDeck({ projects }: ProjectListProps) {
         </Link>
       </div>
       {withShot.length > 0 && (
-        <div className="grid grid-cols-2 gap-x-3 gap-y-5 px-1 py-2 sm:grid-cols-3 sm:gap-x-4 sm:gap-y-6 lg:grid-cols-4 xl:grid-cols-3 xl:gap-x-8 xl:gap-y-10 xl:pb-12 xl:[grid-area:wall] xl:[&>:nth-child(3n+2)]:translate-y-12">
+        <div className="vc-wall grid grid-cols-2 gap-x-3 gap-y-5 px-1 py-2 sm:grid-cols-3 sm:gap-x-4 sm:gap-y-6 lg:grid-cols-4 xl:grid-cols-3 xl:gap-x-8 xl:gap-y-10 xl:pb-12 xl:[grid-area:wall] xl:[&>:nth-child(3n+2)]:translate-y-12">
           {withShot.map(({ project, shot }, index) => (
             <VentureCard
               index={index}
