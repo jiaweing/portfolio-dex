@@ -182,10 +182,18 @@ export function tierOfProduct(productId: string): SponsorTier | null {
 /** The signing secret of the webhook endpoint; only the server has it */
 export const webhookSecret = () => process.env.POLAR_WEBHOOK_SECRET ?? "";
 
+/** The owner's switch for checkout. Off unless SPONSOR_CHECKOUT_ENABLED is
+    exactly "true", so a missing or mistyped value keeps checkout shut. While
+    it is off, no new checkout starts and saved ads show no pay link; ads,
+    the webhook and the products are left as they are. */
+export const checkoutEnabled = () =>
+  process.env.SPONSOR_CHECKOUT_ENABLED === "true";
+
 /** True when a payment can put an ad up. Without storage or the webhook
-    secret a sponsor would pay and nothing would show, so the form stays shut. */
+    secret a sponsor would pay and nothing would show, so the form stays shut.
+    The owner's switch above can shut it too. */
 export const sponsoringOpen = () =>
-  Boolean(process.env.DATABASE_URL && webhookSecret());
+  checkoutEnabled() && Boolean(process.env.DATABASE_URL && webhookSecret());
 
 /** Where a sponsor pays: the tier's checkout link, carrying the ad's id so
     the webhook knows which ad the payment is for */
