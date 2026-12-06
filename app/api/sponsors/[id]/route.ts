@@ -8,6 +8,7 @@ import {
   EDIT_LIMIT,
   getSponsorDb,
   getSponsorState,
+  sponsoringOpen,
   updateAd,
 } from "@/lib/sponsors";
 
@@ -25,13 +26,16 @@ const refuse = (error: string, status: number) =>
 // A missing ad and a wrong token look the same from outside
 const notYours = () => refuse("Not found", 404);
 
-/** The state, plus where to pay while the ad still waits for its payment */
+/** The state, plus where to pay while the ad still waits for its payment
+    and checkout is open */
 const answer = (state: SponsorState) =>
   NextResponse.json(
     {
       ...state,
       checkoutUrl:
-        state.status === "active" ? null : checkoutUrl(state.sponsor),
+        state.status === "active" || !sponsoringOpen()
+          ? null
+          : checkoutUrl(state.sponsor),
     },
     { headers: NO_STORE }
   );
