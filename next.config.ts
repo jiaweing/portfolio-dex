@@ -55,6 +55,12 @@ const nextConfig: NextConfig = {
         destination: "/blog",
         permanent: true,
       },
+      {
+        // Backstage had a second page under its old working name
+        source: "/projects/youtube-pub",
+        destination: "/projects/backstage",
+        permanent: true,
+      },
     ];
   },
   async headers() {

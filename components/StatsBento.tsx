@@ -3,7 +3,7 @@
 import { motion, useInView } from "framer-motion";
 import { Briefcase, Trophy } from "lucide-react";
 import Image from "next/image";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { SeasonalCardAccent } from "@/components/SeasonalCardAccent";
 import type { SnowLook } from "@/components/SeasonalSnow";
 import { SpringNumber } from "@/components/spring-number";
@@ -64,8 +64,8 @@ const InstagramIcon = logo("/logos/instagram.svg", "Instagram", true);
 const UnsplashIcon = logo("/logos/unsplash.svg", "Unsplash", true);
 
 // Layout (3-col, grid-flow-dense):
-// Row 1: [18 ventures 2×2] [2 companies]
-// Row 2: [18 ventures 2×2] [10 years]
+// Row 1: [ventures 2×2] [2 companies]
+// Row 2: [ventures 2×2] [10 years]
 // Row 3: [4000 jobs wide ] [5 hackathons tall]
 // Row 4: [2 wins][460k   ] [5 hackathons tall]
 // Row 5: [100k YT][870sub] [60k LinkedIn     ]
@@ -74,14 +74,17 @@ const UnsplashIcon = logo("/logos/unsplash.svg", "Unsplash", true);
 // Row 8: [15k Instagram]
 //
 // From xl (6-col, 176px rows, the `xl` sizes):
-// Rows 1-2: [18 ventures 3×2] [2 companies][10 years][5 hackathons 1×2]
+// Rows 1-2: [ventures 3×2] [2 companies][10 years][5 hackathons 1×2]
 //                              [4.1k jobs 2×1      ]
 // Row 3:    [2 wins][460k][100k][870][60k LinkedIn 2×1]
 // Row 4:    [185][1.3m Threads 3×1][737k][15k]
-const STATS: StatDef[] = [
+//
+// `ventures` is the number of ventures on the site, counted from the
+// projects themselves, so the tile never falls behind the list it links to
+const statsFor = (ventures: number): StatDef[] => [
   // ── Building ─────────────────────────────────────────────
   {
-    target: 18,
+    target: ventures,
     label: "ventures built",
     sublabel: "serial entrepreneur",
     icon: (
@@ -311,16 +314,17 @@ function StatCard({ stat, value }: { stat: StatDef; value: number }) {
   );
 }
 
-export function StatsBento() {
+export function StatsBento({ ventures }: { ventures: number }) {
   const ref = useRef(null);
   const isInView = useInView(ref, { once: true, margin: "-10% 0px" });
-  const [values, setValues] = useState<number[]>(STATS.map(() => 0));
+  const stats = useMemo(() => statsFor(ventures), [ventures]);
+  const [values, setValues] = useState<number[]>(stats.map(() => 0));
 
   useEffect(() => {
     if (isInView) {
-      setValues(STATS.map((s) => s.target));
+      setValues(stats.map((s) => s.target));
     }
-  }, [isInView]);
+  }, [isInView, stats]);
 
   return (
     <div ref={ref}>
@@ -330,7 +334,7 @@ export function StatsBento() {
         initial="hidden"
         variants={containerVariants}
       >
-        {STATS.map((stat, i) => (
+        {stats.map((stat, i) => (
           <StatCard key={stat.label + i} stat={stat} value={values[i]} />
         ))}
       </motion.div>

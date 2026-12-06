@@ -5,6 +5,7 @@ import { AppIconTile } from "@/components/projects/app-icon-tile";
 import {
   isVenture,
   type ProjectListProps,
+  ventureCount,
 } from "@/components/projects/project-list";
 import { VentureCard } from "@/components/projects/venture-card";
 import type { Project } from "@/lib/content";
@@ -60,7 +61,7 @@ export function AppDeck({ projects }: ProjectListProps) {
           From titan.tf to Ryu. Some worked, some didn&apos;t.
         </p>
         <Link className="vh-all" href="/projects">
-          See all {ventures.length}
+          See all {ventureCount(projects)}
           <ArrowRight aria-hidden="true" strokeWidth={2.6} />
         </Link>
       </div>
