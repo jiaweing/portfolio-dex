@@ -14,13 +14,14 @@ import {
   TIER_OFFERS,
   tierRank,
 } from "@/lib/sponsor-tiers";
+import { createSponsorCheckout, stripeKey, tierPrices } from "@/lib/stripe";
 
 /* Sponsors live in Postgres, next to the guestbook. A sponsor writes their
-   ad and picks a tier first (a pending row), then pays on Polar. Polar's
-   webhook turns the row on, at the tier of the product that was paid for,
-   and off again when the subscription ends. Each row carries a hash of the
-   edit token handed to its author, so only they can change the ad.
-   Server only. */
+   ad and picks a tier first (a pending row), then pays in a Stripe
+   Checkout. Stripe's webhook turns the row on, at the tier of the price
+   that was paid for, and off again when the subscription ends. Each row
+   carries a hash of the edit token handed to its author, so only they can
+   change the ad. Server only. */
 
 const SCHEMA = `
   CREATE TABLE IF NOT EXISTS sponsors (
@@ -38,6 +39,7 @@ const SCHEMA = `
   );
   ALTER TABLE sponsors ADD COLUMN IF NOT EXISTS tier text NOT NULL
     DEFAULT 'post';
+  ALTER TABLE sponsors ADD COLUMN IF NOT EXISTS customer_id text;
   CREATE INDEX IF NOT EXISTS sponsors_status_idx
     ON sponsors (status, activated_at);
 `;
@@ -81,9 +83,11 @@ interface SponsorRow {
   tier: string;
   status: SponsorStatus;
   ends_at: Date | null;
+  /** The Stripe customer who pays for it, once paid */
+  customer_id: string | null;
 }
 
-const COLUMNS = "id, name, url, tagline, tier, status, ends_at";
+const COLUMNS = "id, name, url, tagline, tier, status, ends_at, customer_id";
 
 const toSponsor = (row: SponsorRow): Sponsor => ({
   id: row.id,
@@ -97,6 +101,19 @@ const toState = (row: SponsorRow): SponsorState => ({
   sponsor: toSponsor(row),
   status: row.status,
   endsAt: row.ends_at?.toISOString() ?? null,
+  canManage: Boolean(row.customer_id),
+});
+
+/** A sponsorship for its author: what they see, and the Stripe customer
+    behind it, which stays on the server */
+export interface MySponsorship {
+  state: SponsorState;
+  customerId: string | null;
+}
+
+const toMine = (row: SponsorRow): MySponsorship => ({
+  state: toState(row),
+  customerId: row.customer_id,
 });
 
 /** The ads on the site now: highest tier first, then longest running */
@@ -121,129 +138,44 @@ export function slotsByTier(sponsors: Sponsor[]) {
   ) as Record<SponsorTier, { total: number; open: number }>;
 }
 
-interface TierProduct {
-  productId: string;
-  checkoutLink: string;
-}
-
-/** Each tier's product in production Polar and its checkout link. All of
-    them are public. */
-const PRODUCTION_TIERS: Record<SponsorTier, TierProduct> = {
-  header: {
-    productId: "4a900fd9-0a57-4855-baad-fc20aae2ae23",
-    checkoutLink:
-      "https://buy.polar.sh/polar_cl_M5NUv45AnkdSFztzQln7usG3qaXgskW3JcBdB0fweI0",
-  },
-  home: {
-    productId: "d0b62ff4-899d-46a5-914f-c42febc9f0f8",
-    checkoutLink:
-      "https://buy.polar.sh/polar_cl_vdnpdFOQrnmx3nxUQ3iovfnidBB0WDXfDz5l11Vpyfw",
-  },
-  post: {
-    productId: "5a16d553-ac76-4308-bc74-175834addd1f",
-    checkoutLink:
-      "https://buy.polar.sh/polar_cl_HlJ4Mof6WffsovssW8lC35TNVcMnhSjzixPDS0xtxsQ",
-  },
-  list: {
-    productId: "7d8fc368-51a5-4f1b-a39c-224de938fa8a",
-    checkoutLink:
-      "https://buy.polar.sh/polar_cl_qIV8F0Ni5A3E0bnr5M18AWVsFnmn894jxEABD1TibfY",
-  },
-};
-
-function isTierProduct(value: unknown): value is TierProduct {
-  if (typeof value !== "object" || value === null) {
-    return false;
-  }
-  const { productId, checkoutLink } = value as Record<string, unknown>;
-  return (
-    typeof productId === "string" &&
-    productId !== "" &&
-    typeof checkoutLink === "string" &&
-    URL.canParse(checkoutLink)
-  );
-}
-
-/** The override as written, or null when it is not JSON or misses a tier */
-function readTierOverride(
-  raw: string
-): Record<SponsorTier, TierProduct> | null {
-  let parsed: unknown;
-  try {
-    parsed = JSON.parse(raw);
-  } catch {
-    return null;
-  }
-  if (typeof parsed !== "object" || parsed === null) {
-    return null;
-  }
-  const tiers = parsed as Record<string, unknown>;
-  return SPONSOR_TIERS.every((tier) => isTierProduct(tiers[tier]))
-    ? (tiers as Record<SponsorTier, TierProduct>)
-    : null;
-}
-
-let warnedOverride = false;
-
-/** POLAR_SPONSOR_TIERS (JSON in the same shape) points a test build at
-    Polar's sandbox, and has to name every tier. One that is malformed or
-    misses a tier gives no products at all, never production's: a test build
-    must not be able to send its payments to live Polar. Null shuts
-    sponsoring. */
-function tierProducts(): Record<SponsorTier, TierProduct> | null {
-  const raw = process.env.POLAR_SPONSOR_TIERS;
-  if (!raw) {
-    return PRODUCTION_TIERS;
-  }
-  const override = readTierOverride(raw);
-  if (!(override || warnedOverride)) {
-    warnedOverride = true;
-    console.warn(
-      `[sponsors] POLAR_SPONSOR_TIERS needs a productId and a checkoutLink for each of ${SPONSOR_TIERS.join(", ")}; sponsoring stays shut`
-    );
-  }
-  return override;
-}
-
-/** The tier a Polar product pays for, or null for any other product */
-export function tierOfProduct(productId: string): SponsorTier | null {
-  const products = tierProducts();
-  if (!products) {
-    return null;
-  }
-  return (
-    SPONSOR_TIERS.find((tier) => products[tier].productId === productId) ?? null
-  );
-}
-
-/** The signing secret of the webhook endpoint; only the server has it */
-export const webhookSecret = () => process.env.POLAR_WEBHOOK_SECRET ?? "";
+/** The signing secret of the Stripe webhook endpoint; only the server has it */
+export const webhookSecret = () => process.env.STRIPE_WEBHOOK_SECRET ?? "";
 
 /** The owner's switch for checkout. Off unless SPONSOR_CHECKOUT_ENABLED is
     exactly "true", so a missing or mistyped value keeps checkout shut. While
-    it is off, no new checkout starts and saved ads show no pay link; ads,
-    the webhook and the products are left as they are. */
+    it is off, no new checkout starts and saved ads show no pay button; ads,
+    the webhook and the Stripe prices are left as they are. */
 export const checkoutEnabled = () =>
   process.env.SPONSOR_CHECKOUT_ENABLED === "true";
 
-/** True when a payment can put an ad up. Without storage, the webhook
-    secret or the tier products a sponsor would pay and nothing would show,
-    so the form stays shut. The owner's switch above can shut it too. */
+/** True when a payment can put an ad up. Without storage, the Stripe key,
+    the webhook secret or the tier prices a sponsor would pay and nothing
+    would show, so the form stays shut. */
 export const sponsoringOpen = () =>
-  checkoutEnabled() &&
-  Boolean(process.env.DATABASE_URL && webhookSecret() && tierProducts());
+  Boolean(
+    checkoutEnabled() &&
+      process.env.DATABASE_URL &&
+      stripeKey() &&
+      webhookSecret() &&
+      tierPrices()
+  );
 
-/** Where a sponsor pays: the tier's checkout link, carrying the ad's id so
-    the webhook knows which ad the payment is for. Null while sponsoring is
-    shut for want of products; `sponsoringOpen` is false then too. */
-export function checkoutUrl(sponsor: Pick<Sponsor, "id" | "tier">) {
-  const products = tierProducts();
-  if (!products) {
+/** A Stripe Checkout for an ad, at its tier's price. Null while sponsoring
+    is shut. Throws when Stripe cannot be reached. */
+export async function checkoutFor(
+  sponsor: Pick<Sponsor, "id" | "tier">,
+  customerId: string | null = null
+) {
+  const prices = tierPrices();
+  if (!(sponsoringOpen() && prices)) {
     return null;
   }
-  const url = new URL(products[sponsor.tier].checkoutLink);
-  url.searchParams.set("reference_id", sponsor.id);
-  return url.toString();
+  return await createSponsorCheckout({
+    sponsorId: sponsor.id,
+    tier: sponsor.tier,
+    priceId: prices[sponsor.tier],
+    customerId,
+  });
 }
 
 /** Saves an ad that waits for its payment. The token is shown once. */
@@ -270,7 +202,11 @@ export async function createPending(db: Pool, ad: AdInput, tier: SponsorTier) {
 }
 
 /** A sponsorship as its author sees it, or null when the token is not theirs */
-export async function getSponsorState(db: Pool, id: string, token: string) {
+export async function getMine(
+  db: Pool,
+  id: string,
+  token: string
+): Promise<MySponsorship | null> {
   if (!(isSponsorId(id) && token)) {
     return null;
   }
@@ -278,7 +214,7 @@ export async function getSponsorState(db: Pool, id: string, token: string) {
     `SELECT ${COLUMNS} FROM sponsors WHERE id = $1 AND token_hash = $2`,
     [id, hashToken(token)]
   );
-  return rows[0] ? toState(rows[0]) : null;
+  return rows[0] ? toMine(rows[0]) : null;
 }
 
 /** Rewrites an ad, live at once. Null when the token is not its author's.
@@ -288,7 +224,7 @@ export async function updateAd(
   id: string,
   token: string,
   ad: AdInput
-) {
+): Promise<MySponsorship | null> {
   if (!(isSponsorId(id) && token)) {
     return null;
   }
@@ -298,28 +234,30 @@ export async function updateAd(
      RETURNING ${COLUMNS}`,
     [id, hashToken(token), ad.name, ad.url, ad.tagline]
   );
-  return rows[0] ? toState(rows[0]) : null;
+  return rows[0] ? toMine(rows[0]) : null;
 }
 
-/** What a Polar subscription event says about one sponsorship */
+/** What a Stripe subscription says about one sponsorship */
 export interface SubscriptionChange {
   /** The sponsor id the checkout carried, when it carried one */
   sponsorId: string | null;
   subscriptionId: string;
-  /** The tier of the product the subscription pays for */
+  /** The Stripe customer paying, for the customer portal */
+  customerId: string | null;
+  /** The tier of the price the subscription pays for */
   tier: SponsorTier;
   /** True while the subscription pays for the slot */
   live: boolean;
   /** When a cancelled subscription stops, if that is known */
   endsAt: Date | null;
-  /** When Polar raised the event; an older one never undoes a newer one */
+  /** When Stripe raised the event; an older one never undoes a newer one */
   at: Date;
 }
 
 /** Turns an ad on or off to match its subscription. Answers how many rows
     changed: 0 means the event was not about a sponsor here, or was stale. */
 export async function applySubscription(db: Pool, change: SubscriptionChange) {
-  const { subscriptionId, live, endsAt, at, tier } = change;
+  const { subscriptionId, customerId, live, endsAt, at, tier } = change;
   if (!live) {
     const { rowCount } = await db.query(
       `UPDATE sponsors SET status = 'ended', ends_at = COALESCE($2, ends_at),
@@ -329,18 +267,18 @@ export async function applySubscription(db: Pool, change: SubscriptionChange) {
     );
     return rowCount ?? 0;
   }
-  // The id came through a checkout link anyone can edit, so it is only used
-  // when it has the shape of one of ours
+  // Only an id with the shape of one of ours is looked up
   const sponsorId = isSponsorId(change.sponsorId) ? change.sponsorId : null;
   // A paid checkout claims the ad it was started for, unless another
   // subscription already keeps that ad on the site. The tier is the one paid
   // for, whatever was picked on the form, and follows a plan change made in
-  // Polar. The time check applies to every subscription: a late copy of an
+  // Stripe. The time check applies to every subscription: a late copy of an
   // old subscription's event must not put an ad back up after a newer
   // subscription has ended.
   const { rowCount } = await db.query(
     `UPDATE sponsors SET status = 'active', subscription_id = $1,
        ends_at = $3, event_at = $4, tier = $5,
+       customer_id = COALESCE($6, customer_id),
        activated_at = CASE WHEN status = 'active'
          THEN activated_at ELSE now() END
      WHERE (
@@ -348,7 +286,7 @@ export async function applySubscription(db: Pool, change: SubscriptionChange) {
          OR (id = $2 AND (subscription_id IS NULL OR status <> 'active'))
        )
        AND (event_at IS NULL OR event_at <= $4)`,
-    [subscriptionId, sponsorId, endsAt, at, tier]
+    [subscriptionId, sponsorId, endsAt, at, tier, customerId]
   );
   return rowCount ?? 0;
 }

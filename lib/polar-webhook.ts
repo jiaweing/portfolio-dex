@@ -3,7 +3,11 @@ import { z } from "zod";
 import type { SponsorTier } from "@/lib/sponsor-tiers";
 import type { SubscriptionChange } from "@/lib/sponsors";
 
-/* Reads Polar's webhook calls: checks that Polar signed them, then works out
+/* UNUSED since sponsors moved to Stripe (lib/stripe-webhook.ts); kept only
+   so the move can be undone. Delete with lib/polar-sponsors.ts and
+   app/api/polar/webhook.
+
+   Reads Polar's webhook calls: checks that Polar signed them, then works out
    what a subscription event means for a sponsor. Server only.
 
    POLAR_WEBHOOK_SECRET is the endpoint's signing secret from Polar. Only
@@ -117,6 +121,7 @@ export function readSubscriptionChange(
   return {
     sponsorId: typeof reference === "string" ? reference : null,
     subscriptionId: data.id,
+    customerId: null,
     tier,
     live,
     endsAt: (live ? (data.ends_at ?? ending) : data.ended_at) ?? null,

@@ -2,9 +2,9 @@
    Platinum (the bar on every page), Gold (the home page card), Silver
    (blog posts) and Bronze (a name on the home page). The ids stay header,
    home, post and list: they are stored with each sponsor and map to the
-   Polar products, so an id never changes. A new tier goes last. Safe for
+   Stripe prices, so an id never changes. A new tier goes last. Safe for
    the browser: no keys live here. Each tier is its own monthly product in
-   Polar, so a price change there needs the same change here. */
+   Stripe, so a price change there needs the same change here. */
 
 export const SPONSOR_TIERS = ["header", "home", "post", "list"] as const;
 
@@ -19,7 +19,7 @@ export type Placement = "header" | "homeCard" | "homeList" | "post";
 export interface TierOffer {
   name: string;
   metal: Metal;
-  /** US dollars a month, as charged by the tier's Polar product */
+  /** US dollars a month, as charged by the tier's Stripe price */
   priceUsd: number;
   /** How many sponsors of this tier the site carries at once */
   slots: number;
