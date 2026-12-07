@@ -13,6 +13,8 @@ import {
 import { clamp, DEG, easeInOutCubic, nearestAngle } from "@/lib/math";
 import type { LiveName, LiveWhen } from "../live";
 import { createBackdrop } from "./live-event/backdrop";
+import { createDrift } from "./live-event/drift";
+import { createFloat } from "./live-event/float";
 import { createCloud, createRings } from "./live-event/fx";
 import type { Cue, LiveKit, LiveShow, LiveState, Run } from "./live-event/kit";
 import { createLaunch } from "./live-event/launch";
@@ -24,6 +26,7 @@ import { createSouvenirs } from "./live-event/souvenirs";
 import { createStrike } from "./live-event/strike";
 import { DUR, knock, OUTRO, WARN } from "./live-event/timing";
 import type { LiveFx, LiveStage } from "./live-event/types";
+import { createWhale } from "./live-event/whale";
 
 /* The live events: now and then, for someone who has left the room open a
    good while, or who asks for one, something big happens once and is gone.
@@ -37,6 +40,13 @@ import type { LiveFx, LiveStage } from "./live-event/types";
    - rift: a hole tears open over the room and swallows everything in it, one
      thing at a time, then the room itself. A beat of dark, and it all comes
      back out with a bang.
+   - whale: a paper whale the size of the street swims up behind the room,
+     looks in at the window, blows confetti over the roof and slaps its tail
+     on the way out.
+   - float: gravity switches off. Everything loose lifts and turns over in
+     the air, the room with it, and then it all comes down at once.
+   - drift: the room loses its signal and slips out among the stars, past a
+     ringed paper planet, and jumps home in a flash.
 
    Each starts with a countdown (alarm, the lights dip, the monitors tear),
    takes the camera for about twenty seconds of hard cuts, and then hands it
@@ -182,6 +192,9 @@ export function createLiveEvents(s: LiveStage) {
     strike: createStrike,
     launch: createLaunch,
     rift: createRift,
+    whale: createWhale,
+    float: createFloat,
+    drift: createDrift,
     newyear: createNewYear,
   };
   const shows: Partial<Record<LiveName, LiveShow>> = {};

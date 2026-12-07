@@ -41,6 +41,9 @@ export interface LiveStage {
       the hidden figures still standing about, and the gold one */
   loose: () => Object3D[];
   screens: Screens;
+  /** Holds the curtains open or shut while an event needs the window, and
+      hands them back to the visitor with null */
+  holdCurtains: (value: boolean | null) => void;
   /** Where the camera is heading; the events write this while they run */
   goal: LiveView;
   /** Where the camera is this frame */

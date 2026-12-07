@@ -279,6 +279,88 @@ export function liveCues(voice: Voice): Record<LiveSfx, CuePlay> {
       thump(a, t, 0, 56, 0.4, 0.3);
       thump(a, t, 0.17, 48, 0.3, 0.34);
     },
+    /** The whale calling: two long low notes that bend up and fall away */
+    song(a, t) {
+      tone(a, t, {
+        freq: 118,
+        to: 236,
+        glide: 1.1,
+        len: 1.5,
+        loud: 0.13,
+        rise: 0.25,
+        hold: 0.8,
+      });
+      tone(a, t, {
+        freq: 250,
+        to: 150,
+        glide: 1.2,
+        at: 1.3,
+        len: 1.7,
+        loud: 0.11,
+        rise: 0.3,
+        hold: 0.7,
+      });
+      tone(a, t, {
+        freq: 472,
+        to: 300,
+        glide: 1.2,
+        at: 1.3,
+        len: 1.5,
+        wave: "triangle",
+        loud: 0.025,
+        rise: 0.4,
+        hold: 0.5,
+      });
+    },
+    /** It blows: a burst of spray, then the hiss of it coming down */
+    splash(a, t) {
+      thump(a, t, 0, 96, 0.3, 0.5);
+      hiss(a, t, {
+        len: 0.5,
+        loud: 0.24,
+        filter: "bandpass",
+        freq: 700,
+        to: 3600,
+        q: 0.9,
+        rise: 0.03,
+      });
+      hiss(a, t, {
+        at: 0.3,
+        len: 1.8,
+        loud: 0.1,
+        filter: "highpass",
+        freq: 2600,
+        rise: 0.3,
+        hold: 0.5,
+        flutter: [26, 13, 0.6],
+      });
+    },
+    /** Weight going out of everything: a soft chord sliding up */
+    lift(a, t) {
+      [196, 294, 392].forEach((freq, i) => {
+        tone(a, t, {
+          freq,
+          to: freq * 1.5,
+          glide: 1.5,
+          at: i * 0.12,
+          len: 1.9,
+          wave: "triangle",
+          loud: 0.055,
+          rise: 0.3,
+          hold: 1,
+        });
+      });
+      hiss(a, t, {
+        len: 1.8,
+        loud: 0.05,
+        filter: "bandpass",
+        freq: 500,
+        to: 3000,
+        q: 2,
+        rise: 0.7,
+        hold: 0.6,
+      });
+    },
     /** A shell on its way up: a thin note, climbing */
     whistle(a, t) {
       tone(a, t, {

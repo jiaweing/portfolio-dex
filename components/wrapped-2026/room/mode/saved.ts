@@ -27,6 +27,15 @@ export const saveFound = (found: string[]) => saveList(STORE_FOUND, found);
 
 export const clearFound = () => removeItem(STORE_FOUND);
 
+/** Everything the room keeps of what was found, gone: the finds, the
+    little figures, the secrets and the open ask. The sound stays. */
+export function clearProgress() {
+  removeItem(STORE_FOUND);
+  removeItem(STORE_FIGURES);
+  removeItem(STORE_SECRETS);
+  removeItem(STORE_LIVE_OPEN);
+}
+
 export const readFigures = () =>
   loadList(STORE_FIGURES, within(new Set<string>(FIGURE_IDS)));
 

@@ -65,5 +65,12 @@ export function useSecrets({
     });
   }, []);
 
-  return { secrets, secretsRef, collectSecret };
+  /** Starting over: none of them is out. The saved list is cleared by
+      whoever asks. */
+  const forgetSecrets = useCallback(() => {
+    secretsRef.current = [];
+    setSecrets([]);
+  }, []);
+
+  return { secrets, secretsRef, collectSecret, forgetSecrets };
 }

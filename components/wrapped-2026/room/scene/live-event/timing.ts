@@ -11,6 +11,9 @@ export const DUR: Record<LiveName, number> = {
   strike: 20,
   launch: 21,
   rift: 17,
+  whale: 19,
+  float: 16,
+  drift: 17,
   newyear: 16,
 };
 

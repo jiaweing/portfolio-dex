@@ -47,6 +47,7 @@ export function useRoomScene({
   setStatus,
   setLights,
   lightsRef,
+  round,
 }: {
   data: WrappedData;
   canvas: RefObject<HTMLCanvasElement | null>;
@@ -77,6 +78,9 @@ export function useRoomScene({
   setLights: Dispatch<SetStateAction<boolean>>;
   /** Where the lights are now: a room built again starts the same way */
   lightsRef: RefObject<boolean>;
+  /** Goes up by one when everything is reset: the room is built again, with
+      every figure, secret and keepsake back where it started */
+  round: number;
 }) {
   // Fetch three.js and the scene, then build the room
   // biome-ignore lint/correctness/useExhaustiveDependencies: the refs and state setters passed in from RoomMode are stable, so the list is the one it had there
@@ -161,7 +165,7 @@ export function useRoomScene({
       handle.current = null;
       made?.dispose();
     };
-  }, [data, collect, collectFigure, collectSecret, onLive, onBeat]);
+  }, [data, collect, collectFigure, collectSecret, onLive, onBeat, round]);
 
   // Follow the site's light and dark switch
   // biome-ignore lint/correctness/useExhaustiveDependencies: the refs and state setters passed in from RoomMode are stable, so the list is the one it had there
