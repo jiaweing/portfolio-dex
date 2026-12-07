@@ -2,6 +2,7 @@ import {
   type Dispatch,
   type RefObject,
   type SetStateAction,
+  useCallback,
   useEffect,
   useState,
 } from "react";
@@ -80,5 +81,13 @@ export function useLiveLock({
     return () => window.clearTimeout(t);
   }, [open, complete, ready, quiet]);
 
-  return { unlocked: open, parts, progress: of > 0 ? have / of : 0 };
+  /** Starting over: locked again. The saved word is cleared by whoever asks. */
+  const lockAgain = useCallback(() => setOpen(false), []);
+
+  return {
+    unlocked: open,
+    parts,
+    progress: of > 0 ? have / of : 0,
+    lockAgain,
+  };
 }

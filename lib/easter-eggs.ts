@@ -243,6 +243,19 @@ export function resetEggs() {
   foundEggs.write([]);
 }
 
+/** Takes some back, so they can be earned again: the room on the 2026
+    Wrapped does this for its own three when it is reset. */
+export function forgetEggs(ids: EggId[]) {
+  if (typeof window === "undefined") {
+    return;
+  }
+  const current = foundEggs.read();
+  const next = current.filter((id) => !ids.includes(id));
+  if (next.length !== current.length) {
+    foundEggs.write(next);
+  }
+}
+
 const EMPTY: EggId[] = [];
 
 export function useFoundEggs(): EggId[] {

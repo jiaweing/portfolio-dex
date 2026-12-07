@@ -263,5 +263,12 @@ export function useLiveEvents({
     };
   }, [status, leaving, playLive]);
 
-  return { onLive, onBeat, call, playLive, skipLive, seen };
+  /** Starting over: none seen. The saved list is cleared by whoever asks. */
+  const forgetLive = useCallback(() => {
+    window.clearTimeout(calm.current);
+    calm.current = 0;
+    setSeen([]);
+  }, []);
+
+  return { onLive, onBeat, call, playLive, skipLive, seen, forgetLive };
 }

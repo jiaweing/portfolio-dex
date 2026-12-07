@@ -8,6 +8,7 @@ import type { SecretId } from "../secrets";
 import { FigureFace, GLYPH_STROKE } from "./glyphs";
 import { LightsToggle } from "./lights-toggle";
 import { LivePill } from "./live-pill";
+import { ResetButton } from "./reset";
 import { SecretsPill } from "./secrets-pill";
 
 export function Meter({
@@ -21,6 +22,8 @@ export function Meter({
   lights,
   onLights,
   onReplay,
+  onReset,
+  unlocked = false,
 }: {
   found: number;
   total: number;
@@ -37,7 +40,15 @@ export function Meter({
   onLights: () => void;
   /** Plays a live event the visitor has already seen, again */
   onReplay?: (name: LiveName) => void;
+  /** Starts the whole room over. Left out while the room is not up, or a
+      live event has it. */
+  onReset?: () => void;
+  /** The ask for a live event has been earned: that is progress too */
+  unlocked?: boolean;
 }) {
+  // Nothing to put back on a first visit, so no button for it
+  const progress =
+    found > 0 || figures > 0 || secrets.length > 0 || events.length > 0;
   const all = found === total && total > 0;
   const meter: Vars = { "--have": found / Math.max(1, total) };
   return (
@@ -69,6 +80,9 @@ export function Meter({
       {secrets.length > 0 ? <SecretsPill found={secrets} /> : null}
       {events.length > 0 ? (
         <LivePill onReplay={onReplay} seen={events} />
+      ) : null}
+      {onReset && (progress || unlocked) ? (
+        <ResetButton onReset={onReset} />
       ) : null}
       <LightsToggle on={lights} onToggle={onLights} />
       <MusicToggle />

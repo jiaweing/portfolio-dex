@@ -11,12 +11,11 @@ import "./styles/figures.css";
 import "./styles/live.css";
 import "./styles/secrets.css";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { findEgg } from "@/lib/easter-eggs";
+import { forgetEggs } from "@/lib/easter-eggs";
 import type { WrappedData } from "../types";
 import type { BookNow } from "./book-pages";
-import { FIGURE_COUNT } from "./figure-ids";
 import { roomItems } from "./items";
-import { type LiveName, livePick } from "./live";
+import { type LiveName, liveForget, livePick } from "./live";
 import type { Arrival } from "./mini-bridge";
 import { Card, Done } from "./mode/card";
 import { GuestbookBar, StatsCard } from "./mode/guest-cards";
@@ -26,10 +25,9 @@ import { Meter } from "./mode/meter";
 import { Hint, Standby, Tray } from "./mode/panels";
 import {
   clearFound,
-  readFigures,
+  clearProgress,
   readFound,
   readSound,
-  saveFigures,
   saveFound,
   saveSound,
 } from "./mode/saved";
@@ -37,6 +35,7 @@ import { tagFor } from "./mode/tags";
 import type { LiveNow, Status, Toast } from "./mode/types";
 import { useCardInsets } from "./mode/use-card-insets";
 import { useEscape } from "./mode/use-escape";
+import { useFigures } from "./mode/use-figures";
 import { useLiveEvents } from "./mode/use-live-events";
 import { useLiveLock } from "./mode/use-live-lock";
 import { useNewYear } from "./mode/use-new-year";
@@ -83,11 +82,11 @@ export function RoomMode({
   const [touched, setTouched] = useState(false);
   const [done, setDone] = useState(false);
   const [festive, setFestive] = useState(false);
-  const [figures, setFigures] = useState<string[]>([]);
   const [toast, setToast] = useState<Toast | null>(null);
   const [live, setLive] = useState<LiveNow | null>(null);
   const [book, setBook] = useState<BookNow | null>(null);
-  const figuresRef = useRef<string[]>([]);
+  /** Goes up when everything is reset, and the room is built again */
+  const [round, setRound] = useState(0);
   const liveRef = useRef<LiveNow | null>(null);
   /** A card is open, so this is no moment to take the camera away */
   const busyRef = useRef(false);
@@ -109,9 +108,6 @@ export function RoomMode({
     const saved = readFound(ids);
     foundRef.current = saved;
     setFound(saved);
-    const figs = readFigures();
-    figuresRef.current = figs;
-    setFigures(figs);
     setSound(readSound());
     audio.current = createSound();
     stage.current?.focus({ preventScroll: true });
@@ -150,37 +146,12 @@ export function RoomMode({
     [ids]
   );
 
-  /** A hidden figure picked up: count it, keep it, and on the last one
-      bring out the gold one */
-  const collectFigure = useCallback((id: string) => {
-    const have = figuresRef.current;
-    if (have.includes(id)) {
-      return;
-    }
-    const next = [...have, id];
-    figuresRef.current = next;
-    setFigures(next);
-    setTouched(true);
-    saveFigures(next);
-    handle.current?.setFigures(next, true);
-    if (next.length >= FIGURE_COUNT) {
-      audio.current?.fanfare();
-      handle.current?.celebrate();
-      findEgg("collector");
-      setToast({
-        key: Date.now(),
-        big: true,
-        title: "Collector",
-        body: `All ${FIGURE_COUNT} little figures found. The gold one is waiting on the drawers.`,
-      });
-    } else {
-      audio.current?.unlock();
-      setToast({
-        key: Date.now(),
-        title: `Figure ${next.length} of ${FIGURE_COUNT} found`,
-      });
-    }
-  }, []);
+  const { figures, figuresRef, collectFigure, forgetFigures } = useFigures({
+    handle,
+    audio,
+    setToast,
+    setTouched,
+  });
 
   useEffect(() => {
     if (!toast) {
@@ -193,7 +164,7 @@ export function RoomMode({
     return () => window.clearTimeout(t);
   }, [toast]);
 
-  const { secrets, secretsRef, collectSecret } = useSecrets({
+  const { secrets, secretsRef, collectSecret, forgetSecrets } = useSecrets({
     handle,
     audio,
     setToast,
@@ -206,6 +177,7 @@ export function RoomMode({
     playLive,
     skipLive,
     seen: liveSeenList,
+    forgetLive,
   } = useLiveEvents({
     handle,
     audio,
@@ -286,6 +258,7 @@ export function RoomMode({
     setStatus,
     setLights,
     lightsRef,
+    round,
   });
 
   // The button and the switch on the wall share one state; a rebuilt room
@@ -353,6 +326,28 @@ export function RoomMode({
     putBack();
     handle.current?.redraw();
     clearFound();
+  };
+
+  /** The whole room back to how a first visit finds it: nothing found, no
+      figures, no secrets, no events seen and the ask locked. What is saved
+      goes first, then the room is built again from nothing. */
+  const resetAll = () => {
+    clearProgress();
+    liveForget();
+    // And the three achievements only the room gives out
+    forgetEggs(["collector", "secrets", "witness"]);
+    foundRef.current = [];
+    setFound([]);
+    forgetFigures();
+    forgetSecrets();
+    forgetLive();
+    lock.lockAgain();
+    clearCards();
+    setHover(null);
+    setTouched(false);
+    setToast({ key: Date.now(), title: "Everything is back in hiding" });
+    setStatus("loading");
+    setRound((n) => n + 1);
   };
 
   const toggleSound = () => {
@@ -436,10 +431,12 @@ export function RoomMode({
             lights={lights}
             onLights={toggleLights}
             onReplay={askLive}
+            onReset={status === "ready" && !live ? resetAll : undefined}
             onSound={toggleSound}
             secrets={secrets}
             sound={sound}
             total={items.length}
+            unlocked={lock.unlocked}
           />
         )}
       </header>

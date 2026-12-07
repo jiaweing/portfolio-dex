@@ -251,7 +251,9 @@
     right: 12px;
     left: 12px;
     width: auto;
-    max-height: calc(100dvh - 150px);
+    /* The bar can run to three lines of pills, and the wall ends on the
+       screen under all of them */
+    max-height: calc(100dvh - 176px);
     padding: 14px 12px 14px;
   }
 

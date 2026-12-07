@@ -11,11 +11,14 @@ const ART: Record<LiveName, string> = {
   strike: "/images/room-live/strike.webp",
   launch: "/images/room-live/launch.webp",
   rift: "/images/room-live/rift.webp",
+  whale: "/images/room-live/whale.webp",
+  float: "/images/room-live/float.webp",
+  drift: "/images/room-live/drift.webp",
   newyear: "/images/room-live/newyear.webp",
 };
 
 /** Each poster hangs a little crooked, and straightens on hover */
-const TILTS = [-1.6, 1.2, -0.8, 1.8];
+const TILTS = [-1.6, 1.2, -0.8, 1.8, 1.1, -1.4, 0.7];
 
 /** One event on the wall: a still and what it was once seen, a dark
     question mark and a nudge until then */

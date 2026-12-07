@@ -1,18 +1,32 @@
 /* The room's live events: a one-off set piece for a visitor who leaves the
    room open long enough, or who has found everything in the room and presses
    "What's this?". Each one is loud on purpose: a countdown, hard
-   camera cuts, things blowing up, and the room back in one piece at the end.
+   camera cuts, things blowing up or lifting off or swimming past, and the
+   room back in one piece at the end.
    This file holds what the interface and the scene share: the events by
    name, what the cards say, what is called out and heard as one plays, and
    when one may happen.
    No three.js in here, so the interface can use it before the scene loads. */
 
-import { loadItem, loadList, saveItem, saveList } from "@/lib/storage";
+import {
+  loadItem,
+  loadList,
+  removeItem,
+  saveItem,
+  saveList,
+} from "@/lib/storage";
 import { newYearLines } from "./new-year";
 import { isOff, queryParam } from "./query";
 
 /** The ones that come by chance, or when asked for */
-const LIVE_POOL = ["strike", "launch", "rift"] as const;
+const LIVE_POOL = [
+  "strike",
+  "launch",
+  "rift",
+  "whale",
+  "float",
+  "drift",
+] as const;
 /** And New Year, which comes by the clock: see new-year.ts */
 export const LIVE_NAMES = [...LIVE_POOL, "newyear"] as const;
 export type LiveName = (typeof LIVE_NAMES)[number];
@@ -45,7 +59,10 @@ export type LiveSfx =
   | "suck"
   | "heart"
   | "whistle"
-  | "firework";
+  | "firework"
+  | "song"
+  | "splash"
+  | "lift";
 
 /** One moment of an event: a word stamped across the room, a sound, or both */
 export interface LiveBeat {
@@ -89,6 +106,27 @@ const LIVE_COPY: Record<(typeof LIVE_POOL)[number], LiveLines> = {
       "A rift tore open over the room and swallowed everything in it. Then it all came back with a bang. A little piece of it stayed on the air conditioner.",
     calm: "A rift just swallowed the room and spat it back out.",
   },
+  whale: {
+    title: "The Paper Whale",
+    seen: "A paper whale the size of the street swam up to the window, had a good look in, and blew confetti on its way out. Only people who stay a while get to see it.",
+    asked:
+      "A paper whale the size of the street swam up to the window, had a good look in, and blew confetti on its way out. It left a small one on the air conditioner.",
+    calm: "A paper whale just swam past the window.",
+  },
+  float: {
+    title: "Gravity Took a Break",
+    seen: "Gravity switched off. Everything in the room lifted off and tumbled about, then it all came down at once. You stayed long enough to see it.",
+    asked:
+      "Gravity switched off. Everything in the room lifted off and tumbled about, then it all came down at once. Something small never came down: it is on the air conditioner.",
+    calm: "Everything in the room just lifted off for a moment.",
+  },
+  drift: {
+    title: "Adrift",
+    seen: "The room lost its signal, slipped out among the stars, sailed past a ringed planet and jumped home. Hardly anyone sees that.",
+    asked:
+      "The room lost its signal, slipped out among the stars, sailed past a ringed planet and jumped home. It brought a small planet back.",
+    calm: "The room just slipped out among the stars and back.",
+  },
 };
 
 const STORE_AT = "u26-room-live-at";
@@ -111,8 +149,8 @@ export const liveVisit = { ms: 0, played: false };
 const isName = (value: unknown): value is LiveName =>
   (LIVE_NAMES as readonly unknown[]).includes(value);
 
-/** ?event=now (or ?event=1) plays one at once, and ?event=strike, launch or
-    rift picks which */
+/** ?event=now (or ?event=1) plays one at once, and ?event=strike, launch,
+    rift, whale, float or drift picks which */
 export function liveForced(
   search: string = window.location.search
 ): LiveName | "any" | null {
@@ -138,6 +176,14 @@ export function liveMarkSeen(name: LiveName) {
   const next = [...new Set([...liveSeen(), name])];
   saveList(STORE_SEEN, next);
   return next;
+}
+
+/** Starting over: nothing seen, and no day's rest before the next one */
+export function liveForget() {
+  removeItem(STORE_SEEN);
+  removeItem(STORE_AT);
+  liveVisit.ms = 0;
+  liveVisit.played = false;
 }
 
 /** One at random, from the ones not seen yet while there are any. Never
@@ -173,6 +219,24 @@ export const LIVE_SHELF: {
     title: "The Rift",
     seen: "The room got swallowed whole and came back with a bang.",
     hint: "Some visitors see the sky over the room tear open.",
+  },
+  {
+    name: "whale",
+    title: "The Paper Whale",
+    seen: "It swam up to the window, looked in, and blew confetti.",
+    hint: "Something very big swims past now and then. Stay a while.",
+  },
+  {
+    name: "float",
+    title: "Gravity Took a Break",
+    seen: "Everything lifted off, tumbled, and came down at once.",
+    hint: "Some visitors see everything in the room let go of the floor.",
+  },
+  {
+    name: "drift",
+    title: "Adrift",
+    seen: "Out among the stars, past a ringed planet, and home again.",
+    hint: "Stay long enough and the room might lose its signal.",
   },
   {
     name: "newyear",

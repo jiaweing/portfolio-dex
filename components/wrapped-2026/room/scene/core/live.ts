@@ -37,6 +37,7 @@ export function createLiveLoader(
             (node) => node.visible
           ),
         screens,
+        holdCurtains: room.holdCurtains,
         goal,
         view,
         camera,
