@@ -6,6 +6,7 @@ import { ICON_SHADOW } from "@/components/projects/icon-shadow";
 import { ProjectIcon } from "@/components/projects/project-icon";
 import type { Project } from "@/lib/content";
 import { hash } from "@/lib/math";
+import "./venture-card.css";
 
 // Most a card leans either way, and least, so none sits dead straight
 const MAX_TILT_DEG = 4;
@@ -24,6 +25,19 @@ function scatter(index: number) {
   return { tilt, dx, dy };
 }
 
+// The spot ink of a year's sticker in the Y2K print. It turns with the
+// year, so every venture of one year wears the same colour.
+const YEAR_INKS = ["pink", "amber", "cyan", "lime"] as const;
+
+// Folding the year through 7 first keeps years four or twelve apart, such
+// as 2013 and 2025, off the same ink.
+function yearInk(year: string) {
+  const value = Number.parseInt(year, 10);
+  return Number.isNaN(value)
+    ? undefined
+    : YEAR_INKS[(value % 7) % YEAR_INKS.length];
+}
+
 interface VentureCardProps {
   project: Project;
   /** Photo of the venture's landing page */
@@ -33,7 +47,8 @@ interface VentureCardProps {
 }
 
 // A venture as a photo print: its landing page in a frame, and its app icon,
-// name and year on the strip below
+// name and year on the strip below. In the Y2K style the print becomes a
+// Wrapped card with the year on a sticker (see venture-card.css).
 export function VentureCard({
   project,
   shot,
@@ -52,12 +67,13 @@ export function VentureCard({
       aria-label={
         project.year ? `${project.title}, ${project.year}` : project.title
       }
-      className="group relative block outline-none hover:z-20 focus-visible:z-20"
+      className="vc group relative block outline-none hover:z-20 focus-visible:z-20"
+      data-ink={project.year ? yearInk(project.year) : undefined}
       href={`/projects/${project.slug}`}
       style={lean}
     >
-      <div className="rounded-[16px] border border-black/[0.06] bg-white p-1.5 pb-2 shadow-[0_1px_2px_rgba(0,0,0,0.06),0_10px_24px_-8px_rgba(0,0,0,0.22)] transition-[transform,box-shadow] duration-300 ease-out [transform:translate(var(--dx),var(--dy))_rotate(var(--tilt))] group-hover:shadow-[0_2px_4px_rgba(0,0,0,0.08),0_18px_36px_-10px_rgba(0,0,0,0.32)] group-focus-visible:ring-2 group-focus-visible:ring-ring motion-reduce:transition-none sm:rounded-[20px] sm:p-2 sm:pb-2.5 dark:border-white/10 dark:bg-zinc-900 dark:shadow-[0_1px_2px_rgba(0,0,0,0.4),0_10px_24px_-8px_rgba(0,0,0,0.7)] group-hover:[transform:translateY(-6px)_rotate(0deg)_scale(1.04)]">
-        <div className="relative aspect-[8/5] select-none overflow-hidden rounded-[10px] bg-zinc-100 ring-1 ring-black/5 ring-inset sm:rounded-[12px] dark:bg-zinc-800 dark:ring-white/10">
+      <div className="vc-card rounded-[16px] border border-black/[0.06] bg-white p-1.5 pb-2 shadow-[0_1px_2px_rgba(0,0,0,0.06),0_10px_24px_-8px_rgba(0,0,0,0.22)] transition-[transform,box-shadow] duration-300 ease-out [transform:translate(var(--dx),var(--dy))_rotate(var(--tilt))] group-hover:shadow-[0_2px_4px_rgba(0,0,0,0.08),0_18px_36px_-10px_rgba(0,0,0,0.32)] group-focus-visible:ring-2 group-focus-visible:ring-ring motion-reduce:transition-none sm:rounded-[20px] sm:p-2 sm:pb-2.5 dark:border-white/10 dark:bg-zinc-900 dark:shadow-[0_1px_2px_rgba(0,0,0,0.4),0_10px_24px_-8px_rgba(0,0,0,0.7)] group-hover:[transform:translateY(-6px)_rotate(0deg)_scale(1.04)]">
+        <div className="vc-shot relative aspect-[8/5] select-none overflow-hidden rounded-[10px] bg-zinc-100 ring-1 ring-black/5 ring-inset sm:rounded-[12px] dark:bg-zinc-800 dark:ring-white/10">
           <Image
             alt={`${project.title} landing page`}
             className="pointer-events-none object-cover object-top"
@@ -71,7 +87,7 @@ export function VentureCard({
             src={shot}
           />
         </div>
-        <div className="mt-1.5 flex min-w-0 items-center gap-1.5 px-0.5 sm:mt-2 sm:gap-2">
+        <div className="vc-strip mt-1.5 flex min-w-0 items-center gap-1.5 px-0.5 sm:mt-2 sm:gap-2">
           <div
             className="relative size-5 shrink-0 overflow-hidden rounded-[22%] sm:size-6"
             style={{ boxShadow: ICON_SHADOW }}
@@ -80,13 +96,13 @@ export function VentureCard({
           </div>
           <div className="min-w-0 flex-1 select-none leading-tight">
             <p className="flex min-w-0 items-center gap-1.5">
-              <span className="truncate font-medium text-[12px] text-foreground/85 sm:text-[13px]">
+              <span className="vc-name truncate font-medium text-[12px] text-foreground/85 sm:text-[13px]">
                 {project.title}
               </span>
               {isBeta(project) && <BetaTag />}
             </p>
             {project.year && (
-              <p className="text-[10px] text-muted-foreground tabular-nums sm:text-[11px]">
+              <p className="vc-year text-[10px] text-muted-foreground tabular-nums sm:text-[11px]">
                 {project.year}
               </p>
             )}

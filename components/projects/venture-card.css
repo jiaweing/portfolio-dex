@@ -1,0 +1,218 @@
+/* The Y2K print of a venture card. Classic keeps the soft photo print set
+   in the component's own classes. The Y2K print is a card from the Wrapped
+   page: card paper, an ink outline and a hard shadow, the name in the
+   display face, and the year on a spot-ink sticker stuck to the corner. */
+
+/* The year's ink: every venture of one year wears the same sticker */
+.vc[data-ink="amber"] {
+  --vc-ink: var(--spot-amber);
+}
+
+.vc[data-ink="cyan"] {
+  --vc-ink: var(--spot-cyan);
+}
+
+.vc[data-ink="lime"] {
+  --vc-ink: var(--spot-lime);
+}
+
+.vc[data-ink="pink"] {
+  --vc-ink: var(--spot-pink);
+}
+
+/* The stickers stand proud of the cards, so the rows sit a little further
+   apart than the Classic prints do */
+html[data-style="wrapped"] .vc-wall {
+  row-gap: 1.75rem;
+  column-gap: 1rem;
+}
+
+@media (min-width: 40rem) {
+  html[data-style="wrapped"] .vc-wall {
+    row-gap: 2rem;
+    column-gap: 1.25rem;
+  }
+}
+
+@media (min-width: 80rem) {
+  html[data-style="wrapped"] .vc-wall {
+    row-gap: 2.5rem;
+    column-gap: 2rem;
+  }
+}
+
+html[data-style="wrapped"] .vc-card {
+  position: relative;
+  padding: 0.3rem 0.3rem 0.45rem;
+  background: var(--card);
+  border: 2.5px solid var(--foreground);
+  border-radius: 14px;
+  box-shadow: 4px 4px 0 var(--shade);
+  transition:
+    transform 0.3s cubic-bezier(0.3, 1.4, 0.5, 1),
+    box-shadow 0.2s ease;
+}
+
+/* Lifted off the page, the shadow takes the year's ink */
+html[data-style="wrapped"] .vc:hover .vc-card,
+html[data-style="wrapped"] .vc:focus-visible .vc-card {
+  transform: translate(-3px, -5px) rotate(0deg) scale(1.03);
+  box-shadow: 8px 9px 0 var(--vc-ink, var(--shade));
+}
+
+html[data-style="wrapped"] .vc:active .vc-card {
+  transform: translate(2px, 2px) rotate(0deg);
+  box-shadow: 2px 2px 0 var(--vc-ink, var(--shade));
+}
+
+html[data-style="wrapped"] .vc:focus-visible .vc-card {
+  outline: 3px solid var(--spot-pink);
+  outline-offset: 3px;
+}
+
+/* The photo, cut square into the card with its own ink rule */
+html[data-style="wrapped"] .vc-shot {
+  background: var(--muted);
+  border: 2px solid var(--foreground);
+  border-radius: 8px;
+  box-shadow: none;
+}
+
+html[data-style="wrapped"] .vc-strip {
+  margin-top: 0.4rem;
+  padding: 0 0.15rem;
+}
+
+html[data-style="wrapped"] .vc-name {
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: 0.72rem;
+  letter-spacing: 0.01em;
+  color: var(--foreground);
+}
+
+/* The year, on a sticker over the card's top corner. It leans against the
+   card's own tilt, so no two sit alike. */
+html[data-style="wrapped"] .vc-year {
+  position: absolute;
+  top: -0.6rem;
+  right: -0.5rem;
+  z-index: 1;
+  padding: 0.14rem 0.42rem 0.1rem;
+  font-family: var(--font-display);
+  font-size: 0.66rem;
+  line-height: 1.2;
+  letter-spacing: 0.02em;
+  color: oklch(0.2 0.02 62);
+  background: var(--vc-ink, var(--spot-lime));
+  border: 2px solid oklch(0.2 0.02 62);
+  border-radius: 999px;
+  box-shadow: 2px 2px 0 oklch(0.2 0.02 62);
+  rotate: calc(var(--tilt) * -2.2);
+  transition: rotate 0.35s cubic-bezier(0.3, 1.4, 0.5, 1);
+}
+
+html[data-style="wrapped"] .vc:hover .vc-year {
+  rotate: calc(var(--tilt) * 2.2);
+}
+
+/* Beta, as a second sticker in the print's own ink */
+html[data-style="wrapped"] .vc-card [data-slot="beta-tag"] {
+  padding: 0 0.35rem;
+  font-size: 0.5rem;
+  line-height: 1.7;
+  color: oklch(0.2 0.02 62);
+  background: var(--spot-amber);
+  border: 1.5px solid oklch(0.2 0.02 62);
+}
+
+@media (min-width: 40rem) {
+  html[data-style="wrapped"] .vc-card {
+    padding: 0.4rem 0.4rem 0.55rem;
+    border-radius: 16px;
+    box-shadow: 5px 5px 0 var(--shade);
+  }
+
+  html[data-style="wrapped"] .vc-shot {
+    border-radius: 9px;
+  }
+
+  html[data-style="wrapped"] .vc-strip {
+    margin-top: 0.5rem;
+  }
+
+  html[data-style="wrapped"] .vc-name {
+    font-size: 0.8rem;
+  }
+
+  html[data-style="wrapped"] .vc-year {
+    top: -0.7rem;
+    right: -0.65rem;
+    padding: 0.18rem 0.55rem 0.12rem;
+    font-size: 0.74rem;
+    box-shadow: 3px 3px 0 oklch(0.2 0.02 62);
+  }
+
+  html[data-style="wrapped"] .vc-card [data-slot="beta-tag"] {
+    font-size: 0.56rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html[data-style="wrapped"] .vc-card,
+  html[data-style="wrapped"] .vc-year {
+    transition: none;
+  }
+}
+
+/* ---- The app icons beside the cards -------------------------------------
+   Ventures with no photo. The same print: an ink outline and a hard shadow
+   in place of the soft one, which is set inline and so needs the override. */
+
+html[data-style="wrapped"] .ait {
+  transition:
+    translate 0.15s ease,
+    scale 0.15s ease;
+}
+
+html[data-style="wrapped"] .ait:hover {
+  translate: -2px -2px;
+  scale: 1;
+}
+
+html[data-style="wrapped"] .ait:active {
+  translate: 2px 2px;
+  scale: 1;
+}
+
+html[data-style="wrapped"] .ait-icon {
+  border: 2.5px solid var(--foreground);
+  box-shadow: 3px 3px 0 var(--shade) !important;
+  transition: box-shadow 0.15s ease;
+}
+
+html[data-style="wrapped"] .ait:hover .ait-icon {
+  box-shadow: 5px 5px 0 var(--shade) !important;
+}
+
+html[data-style="wrapped"] .ait:active .ait-icon {
+  box-shadow: 1px 1px 0 var(--shade) !important;
+}
+
+html[data-style="wrapped"] .ait:focus-visible {
+  outline: 3px solid var(--spot-pink);
+  outline-offset: 3px;
+  border-radius: 0.5rem;
+}
+
+html[data-style="wrapped"] .ait-name {
+  margin-top: 0.45rem;
+  color: var(--foreground);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html[data-style="wrapped"] .ait,
+  html[data-style="wrapped"] .ait-icon {
+    transition: none;
+  }
+}

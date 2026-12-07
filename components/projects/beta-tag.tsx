@@ -13,6 +13,7 @@ export function BetaTag({ className }: { className?: string }) {
         "inline-flex shrink-0 items-center rounded-full bg-amber-300 px-1.5 font-bold text-[9px] text-amber-950 uppercase leading-[1.6] tracking-[0.08em]",
         className
       )}
+      data-slot="beta-tag"
     >
       Beta
     </span>
