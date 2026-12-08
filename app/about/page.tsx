@@ -1,20 +1,28 @@
 import { About } from "@/components/about/about";
-import { getBlogPosts } from "@/lib/content";
-import { dynamicOgImage, generateMetadata } from "@/lib/metadata";
+import { ventureCount } from "@/components/projects/project-list";
+import { getBlogPosts, getProjects } from "@/lib/content";
+import {
+  dynamicOgImage,
+  generateMetadata as pageMetadata,
+} from "@/lib/metadata";
 
 // Rebuilt hourly, so the post count and the latest posts stay current
 export const revalidate = 3600;
 
-export const metadata = generateMetadata({
-  title: "About Me",
-  description:
-    "Jia Wei Ng is a software engineer and founder based in Singapore. He launched titan.tf at 15, has founded 18 startups, and is now building Ryu, a local-first AI runtime.",
-  url: "/about",
-  image: dynamicOgImage({
+// The venture count is the home page's, read from the projects, so the
+// two pages always say the same number
+export async function generateMetadata() {
+  const ventures = ventureCount(await getProjects());
+  return pageMetadata({
     title: "About Me",
-    subtitle: "A founder, designer and engineer based in Singapore",
-  }),
-});
+    description: `Jia Wei Ng is a software engineer and founder based in Singapore. He launched titan.tf at 15, has built ${ventures} ventures, and is now building Ryu, a local-first AI runtime.`,
+    url: "/about",
+    image: dynamicOgImage({
+      title: "About Me",
+      subtitle: "A founder, designer and engineer based in Singapore",
+    }),
+  });
+}
 
 const LATEST = 3;
 
@@ -23,7 +31,7 @@ const tenBelow = (count: number) =>
   Math.floor(Math.max(count - 1, 0) / 10) * 10;
 
 export default async function AboutPage() {
-  const posts = await getBlogPosts();
+  const [posts, projects] = await Promise.all([getBlogPosts(), getProjects()]);
   // The year of the newest post: the one the writing is busiest in
   const year = posts[0]
     ? new Date(posts[0].date).getFullYear()
@@ -39,6 +47,7 @@ export default async function AboutPage() {
         .map(({ slug, title, date }) => ({ slug, title, date }))}
       posts={tenBelow(posts.length)}
       thisYear={tenBelow(thisYear)}
+      ventures={ventureCount(projects)}
       year={year}
     />
   );

@@ -1,6 +1,6 @@
 import { ArrowRight, ArrowUpRight } from "lucide-react";
 import Link from "next/link";
-import { TOPICS } from "@/components/about/data";
+import { beliefs, TOPICS } from "@/components/about/data";
 import { BeliefDeck, CountUp } from "@/components/about/interactive";
 import { Section, TEXT_LINK } from "@/components/about/parts";
 
@@ -133,7 +133,8 @@ export function Writing({
   );
 }
 
-export function Beliefs() {
+/** `ventures` is the venture count the home page shows */
+export function Beliefs({ ventures }: { ventures: number }) {
   return (
     <Section
       id="beliefs"
@@ -141,7 +142,7 @@ export function Beliefs() {
       lede="Six of them, on cards. Press the top one for the next."
       title="Some things I believe"
     >
-      <BeliefDeck />
+      <BeliefDeck beliefs={beliefs(ventures)} />
     </Section>
   );
 }

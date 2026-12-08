@@ -2,7 +2,7 @@
 
 import { ArrowLeft, ArrowRight, Check, Copy, Pause, Play } from "lucide-react";
 import { type ReactNode, useEffect, useRef, useState } from "react";
-import { BELIEFS, EMAIL, NORTH } from "@/components/about/data";
+import { type Belief, EMAIL, NORTH } from "@/components/about/data";
 import { cue } from "@/components/site-sounds/cue";
 import { cn } from "@/lib/utils";
 
@@ -149,29 +149,29 @@ export function NorthStar() {
 }
 
 /** Where a card sits in the pile, counted from the top */
-function placeOf(index: number, top: number) {
-  const place = (index - top + BELIEFS.length) % BELIEFS.length;
+function placeOf(index: number, top: number, count: number) {
+  const place = (index - top + count) % count;
   return place < 3 ? String(place) : "away";
 }
 
 /** Things I believe, as a pile of cards: press the top one for the next */
-export function BeliefDeck() {
+export function BeliefDeck({ beliefs }: { beliefs: Belief[] }) {
   const [top, setTop] = useState(0);
-  const count = BELIEFS.length;
+  const count = beliefs.length;
   const go = (step: number) => setTop((now) => (now + step + count) % count);
 
   return (
     <div className="grid grid-cols-1 gap-8 md:grid-cols-[minmax(0,7fr)_minmax(0,5fr)] md:items-center md:gap-10">
       <div>
         <div className="ab-deck">
-          {BELIEFS.map((belief, index) => {
+          {beliefs.map((belief, index) => {
             const onTop = index === top;
             return (
               <button
                 aria-hidden={!onTop}
                 className="ab-card"
                 data-ink={belief.ink}
-                data-place={placeOf(index, top)}
+                data-place={placeOf(index, top, count)}
                 key={belief.name}
                 onClick={() => go(1)}
                 tabIndex={onTop ? 0 : -1}
@@ -212,7 +212,7 @@ export function BeliefDeck() {
       </div>
 
       <ol className="space-y-1">
-        {BELIEFS.map((belief, index) => (
+        {beliefs.map((belief, index) => (
           <li key={belief.name}>
             <button
               aria-current={index === top ? "true" : undefined}

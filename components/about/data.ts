@@ -41,8 +41,9 @@ export interface Stat {
   wide?: boolean;
 }
 
-/** `posts` is the live number of blog posts */
-export const stats = (posts: number): Stat[] => [
+/** `posts` is the live number of blog posts; `ventures` the number of
+    ventures on the site, counted the same way as on the home page */
+export const stats = (posts: number, ventures: number): Stat[] => [
   {
     value: 460,
     suffix: "k+",
@@ -52,9 +53,9 @@ export const stats = (posts: number): Stat[] => [
     wide: true,
   },
   {
-    value: 18,
+    value: ventures,
     suffix: "",
-    label: "startups founded",
+    label: "ventures built",
     note: "Some worked, some didn't. All of them taught me something.",
     ink: "ink",
   },
@@ -277,10 +278,17 @@ export const TOPICS = [
   },
 ];
 
-export const BELIEFS: { name: string; text: string; ink: Ink }[] = [
+export interface Belief {
+  name: string;
+  text: string;
+  ink: Ink;
+}
+
+/** `ventures` is the same venture count the home page shows */
+export const beliefs = (ventures: number): Belief[] => [
   {
     name: "Build more than you plan",
-    text: "I've learned more from shipping 18 startups than I ever could from planning one perfect product. The bias should always be toward making things.",
+    text: `I've learned more from shipping ${ventures} ventures than I ever could from planning one perfect product. The bias should always be toward making things.`,
     ink: "lime",
   },
   {
