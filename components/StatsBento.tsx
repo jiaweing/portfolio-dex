@@ -9,6 +9,7 @@ import type { SnowLook } from "@/components/SeasonalSnow";
 import { SpringNumber } from "@/components/spring-number";
 import { fadeUpVariants, staggerVariants } from "@/lib/reveal-variants";
 import { cn } from "@/lib/utils";
+import { HOOK } from "@/lib/wrapped-2026-data";
 
 const containerVariants = staggerVariants(0.04, 0.05);
 const itemVariants = fadeUpVariants(10, 0.5);
@@ -66,7 +67,7 @@ const UnsplashIcon = logo("/logos/unsplash.svg", "Unsplash", true);
 // Layout (3-col, grid-flow-dense):
 // Row 1: [ventures 2×2] [2 companies]
 // Row 2: [ventures 2×2] [10 years]
-// Row 3: [4000 jobs wide ] [5 hackathons tall]
+// Row 3: [0 interviews wide] [5 hackathons tall]
 // Row 4: [2 wins][460k   ] [5 hackathons tall]
 // Row 5: [100k YT][870sub] [60k LinkedIn     ]
 // Row 6: [150sub][600k Threads 2×2]
@@ -75,7 +76,7 @@ const UnsplashIcon = logo("/logos/unsplash.svg", "Unsplash", true);
 //
 // From xl (6-col, 176px rows, the `xl` sizes):
 // Rows 1-2: [ventures 3×2] [2 companies][10 years][5 hackathons 1×2]
-//                              [4.1k jobs 2×1      ]
+//                              [0 interviews 2×1   ]
 // Row 3:    [2 wins][460k][100k][870][60k LinkedIn 2×1]
 // Row 4:    [185][1.3m Threads 3×1][737k][15k]
 //
@@ -125,14 +126,14 @@ const statsFor = (ventures: number): StatDef[] => [
     snow: "drift",
   },
   // ── Career ───────────────────────────────────────────────
+  // How many jobs were applied to is never printed (as on Wrapped): the
+  // tile leads with the interviews, from the same data Wrapped reads
   {
-    target: 4.1,
-    suffix: "k",
-    label: "jobs applied",
-    sublabel: "0 interviews",
+    target: HOOK.interviews,
+    label: "job interviews",
+    sublabel: "lots of applications",
     icon: <Briefcase className="h-4 w-4" />,
     wide: true,
-    decimals: 1,
     href: "https://www.linkedin.com/in/jiaweing",
     xl: "2x1",
     snow: "flurry",

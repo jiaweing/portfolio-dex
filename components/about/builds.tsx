@@ -78,14 +78,15 @@ function BuildCard({ build }: { build: Build }) {
   );
 }
 
-/** What I've built: titan.tf across the top, the rest two by two */
-export function Builds() {
+/** What I've built: titan.tf across the top, the rest two by two.
+    `ventures` is the venture count the home page shows */
+export function Builds({ ventures }: { ventures: number }) {
   const first = FEATURED_BUILD;
   return (
     <Section
       id="builds"
       index={3}
-      lede="Since titan.tf I've founded 18 startups, and shipped 17 apps in one 3-month stretch at my most intense. Some of them worked. Some didn't. All of them taught me something."
+      lede={`Since titan.tf I've built ${ventures} ventures, and shipped 17 apps in one 3-month stretch at my most intense. Some of them worked. Some didn't. All of them taught me something.`}
       title="What I've built"
     >
       <div className="grid grid-cols-1 gap-3 md:grid-cols-2">

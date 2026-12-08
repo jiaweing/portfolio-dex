@@ -10,14 +10,16 @@ import "./about-classic.css";
 
 /** The About page. `posts` is the number of blog posts, rounded down to
     the ten; `thisYear` how many of them are from `year`; `latest` the
-    newest few. */
+    newest few; `ventures` the venture count the home page shows. */
 export function About({
   posts,
   thisYear,
   year,
   latest,
+  ventures,
 }: {
   posts: number;
+  ventures: number;
   thisYear: number;
   year: number;
   latest: PostLine[];
@@ -38,13 +40,13 @@ export function About({
         ))}
       </nav>
 
-      <Numbers stats={stats(posts)} />
+      <Numbers stats={stats(posts, ventures)} />
       <Story />
-      <Builds />
+      <Builds ventures={ventures} />
       <Now />
       <North />
       <Writing latest={latest} posts={posts} thisYear={thisYear} year={year} />
-      <Beliefs />
+      <Beliefs ventures={ventures} />
       <Background />
       <Contact />
     </div>
