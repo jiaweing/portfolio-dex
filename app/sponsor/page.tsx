@@ -1,3 +1,4 @@
+import { notFound } from "next/navigation";
 import { TierCards } from "@/app/sponsor/tier-cards";
 import { TierTable } from "@/app/sponsor/tier-table";
 import { SiteStatsNotes } from "@/components/site-stats-notes";
@@ -11,6 +12,7 @@ import { getSiteStats } from "@/lib/plausible";
 import { shortCount } from "@/lib/site-stats-format";
 import { SPONSOR_OFFER } from "@/lib/sponsor-config";
 import { TIER_OFFERS } from "@/lib/sponsor-tiers";
+import { sponsoringOpen } from "@/lib/sponsors";
 
 // Rebuilt hourly, like the landing page, so the visitor numbers stay current
 export const revalidate = 3600;
@@ -52,6 +54,11 @@ function Section({
 }
 
 export default async function SponsorPage() {
+  // Hidden until checkout is switched on (lib/sponsors.ts sponsoringOpen):
+  // a rate card with no way to book is a dead end
+  if (!sponsoringOpen()) {
+    notFound();
+  }
   const [stats, posts] = await Promise.all([getSiteStats(), getBlogPosts()]);
   const perMonth = (yearly: number) => shortCount(yearly / 12);
   const fromGoogle = Math.round((stats.google / stats.visitors) * 100);

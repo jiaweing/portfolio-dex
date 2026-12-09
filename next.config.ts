@@ -3,25 +3,27 @@ import type { NextConfig } from "next";
 
 const withMDX = createMDX();
 
-const withPWA = require("next-pwa")({
-  dest: "public",
-  register: true,
-  skipWaiting: true,
-  disable: process.env.NODE_ENV === "development",
-  runtimeCaching: [
-    {
-      urlPattern: ({ request }: { request: Request }) =>
-        request.mode === "navigate",
-      handler: "StaleWhileRevalidate",
-      options: {
-        cacheName: "pages",
-      },
-    },
-  ],
-});
+/**
+ * This build's id: Next's own build id and the id in the page and in
+ * /version.json (lib/build-id.ts). Coolify passes the git commit as
+ * SOURCE_COMMIT; without it every build makes a random one, so every deploy
+ * still reaches returning visitors. Set in the environment the first time
+ * this file is read, so the build workers Next starts later read the same id.
+ *
+ * No service worker is built: the site builds with Turbopack, which next-pwa
+ * never ran under. Browsers that kept the old worker get one that removes
+ * itself (app/sw.js/route.ts).
+ */
+process.env.SITE_BUILD_ID ||=
+  process.env.SOURCE_COMMIT ||
+  `${Date.now().toString(36)}${Math.random().toString(36).slice(2, 8)}`;
+const BUILD_ID = process.env.SITE_BUILD_ID;
 
 const nextConfig: NextConfig = {
   poweredByHeader: false,
+  // Inlined into the code at build time (lib/build-id.ts)
+  env: { SITE_BUILD_ID: BUILD_ID },
+  generateBuildId: () => BUILD_ID,
   async redirects() {
     return [
       {
@@ -164,4 +166,4 @@ const nextConfig: NextConfig = {
   turbopack: {},
 };
 
-export default withMDX(withPWA(nextConfig));
+export default withMDX(nextConfig);

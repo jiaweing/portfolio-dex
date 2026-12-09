@@ -38,11 +38,14 @@ const geistMono = Geist_Mono({
 import { AgentationProvider } from "@/components/agentation-provider";
 import { BackToTop } from "@/components/BackToTop";
 import { DeferredExtras } from "@/components/deferred-extras";
+import { FreshBuild } from "@/components/fresh-build";
 import { PageTransition } from "@/components/page-transition/page-transition";
 import { QueryProvider } from "@/components/QueryProvider";
 import { HeaderSponsor } from "@/components/sponsors/sponsor-header";
+import { BUILD_ID } from "@/lib/build-id";
 import { getCachedContributions } from "@/lib/get-cached-contributions";
 import { siteConfig, twitterCreator } from "@/lib/metadata";
+import { staleCodeGuardScript } from "@/lib/stale-code-guard";
 import { WRAPPED_BAR_SCRIPT } from "@/lib/wrapped-bar";
 
 export const metadata: Metadata = {
@@ -146,6 +149,12 @@ export default function RootLayout({
       suppressHydrationWarning
     >
       <head>
+        {/* First in the page: code of a build that is gone loads the page
+            again once (lib/stale-code-guard.ts) */}
+        <script
+          // biome-ignore lint/security/noDangerouslySetInnerHtml: our own code, the build id escaped
+          dangerouslySetInnerHTML={{ __html: staleCodeGuardScript(BUILD_ID) }}
+        />
         {/* Sets the saved site style before paint, so Classic never flashes Wrapped */}
         <script
           // biome-ignore lint/security/noDangerouslySetInnerHtml: a fixed inline string, no user input
@@ -243,6 +252,8 @@ export default function RootLayout({
               <TailwindIndicator />
               <AgentationProvider />
               <BackToTop />
+              {/* Keeps an open tab on the deployed build, quietly */}
+              <FreshBuild />
               {/* Toasts, sounds, snow, eggs, the live float: after the page settles */}
               <DeferredExtras />
               <GoogleAnalytics gaId="G-MJ0F694R8J" />

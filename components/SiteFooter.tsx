@@ -10,6 +10,7 @@ import {
   GitHubContributions,
   GitHubContributionsFallback,
 } from "@/components/github-contributions";
+import { useSponsors } from "@/components/sponsors/sponsor-api";
 import { Button } from "@/components/ui/button";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import {
@@ -46,6 +47,7 @@ export function SiteFooter({
   contributions: Promise<Activity[]>;
 }) {
   const socialTip = useTravelTooltip();
+  const { data: sponsors } = useSponsors();
   return (
     <footer
       className="fixed right-0 bottom-0 left-0 z-0 hidden h-[560px] w-full flex-col justify-between overflow-hidden bg-muted/10 lg:flex"
@@ -140,12 +142,15 @@ export function SiteFooter({
             >
               UI
             </Link>
-            <Link
-              className="text-muted-foreground text-xs transition-colors hover:text-foreground"
-              href="/sponsor"
-            >
-              Sponsor
-            </Link>
+            {/* Only while checkout is on: the page is hidden otherwise */}
+            {sponsors?.accepting ? (
+              <Link
+                className="text-muted-foreground text-xs transition-colors hover:text-foreground"
+                href="/sponsor"
+              >
+                Sponsor
+              </Link>
+            ) : null}
             <Link
               className="whitespace-nowrap text-muted-foreground text-xs transition-colors hover:text-foreground"
               href="/brand"

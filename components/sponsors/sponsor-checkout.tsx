@@ -284,19 +284,6 @@ function closedPanel(list: SponsorList | undefined) {
   if (!list) {
     return null;
   }
-  if (!list.accepting) {
-    return (
-      <Panel title="Opening soon">
-        <Note>
-          Checkout isn't switched on yet.{" "}
-          <a className="text-foreground underline" href={mailto}>
-            Email me
-          </a>{" "}
-          and I'll tell you when it is.
-        </Note>
-      </Panel>
-    );
-  }
   if (SPONSOR_TIERS.every((tier) => list.slots[tier].open === 0)) {
     return (
       <Panel title="Every spot is taken">
@@ -446,6 +433,11 @@ export function SponsorCheckout() {
     );
   }
 
+  // Checkout switched off: the page itself is hidden then (app/sponsor),
+  // so a tab opened before it was switched off shows no form either
+  if (list.data && !list.data.accepting) {
+    return null;
+  }
   const closed = closedPanel(list.data);
   if (closed) {
     return closed;

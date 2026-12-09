@@ -7,6 +7,7 @@ import {
   getStackItems,
 } from "@/lib/content";
 import { publicBaseUrl } from "@/lib/metadata";
+import { sponsoringOpen } from "@/lib/sponsors";
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const [pages, projects, posts, stackItems] = await Promise.all([
@@ -83,10 +84,15 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       url: `${publicBaseUrl}/2025`,
       lastModified: new Date("2025-12-20"),
     },
-    {
-      url: `${publicBaseUrl}/sponsor`,
-      lastModified: new Date("2026-12-02"),
-    },
+    // Listed only while checkout is on: the page is hidden otherwise
+    ...(sponsoringOpen()
+      ? [
+          {
+            url: `${publicBaseUrl}/sponsor`,
+            lastModified: new Date("2026-12-02"),
+          },
+        ]
+      : []),
     {
       url: `${publicBaseUrl}/brand`,
       lastModified: new Date("2026-12-03"),

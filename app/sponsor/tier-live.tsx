@@ -17,7 +17,7 @@ import {
 function useSpots(tier: SponsorTier) {
   const { data } = useSponsors();
   const total = data?.slots[tier].total ?? TIER_OFFERS[tier].slots;
-  return { total, open: data?.slots[tier].open, accepting: data?.accepting };
+  return { total, open: data?.slots[tier].open };
 }
 
 function spotsLine(open: number | undefined, total: number) {
@@ -97,11 +97,11 @@ export function BookTierLink({
   );
 }
 
-/** The card's button: to the form with this tier picked, to an email for
-    the next spot when the tier is full, or to an email to book while the
-    checkout is switched off */
+/** The card's button: to the form with this tier picked, or to an email for
+    the next spot when the tier is full. The page is hidden while checkout
+    is switched off (app/sponsor/page.tsx). */
 export function TierBook({ tier }: { tier: SponsorTier }) {
-  const { open, accepting } = useSpots(tier);
+  const { open } = useSpots(tier);
   const { name } = TIER_OFFERS[tier];
   const mail = (subject: string) =>
     `mailto:${SPONSOR_OFFER.contactEmail}?subject=${encodeURIComponent(subject)}`;
@@ -112,17 +112,6 @@ export function TierBook({ tier }: { tier: SponsorTier }) {
         href={mail(`Next ${name} sponsor spot`)}
       >
         Ask for the next spot
-      </a>
-    );
-  }
-  // Until the list is in, the card shows the book button, so it never jumps
-  if (accepting === false) {
-    return (
-      <a
-        className="metal-book tier-card-book"
-        href={mail(`${name} sponsor spot`)}
-      >
-        Email to book {name}
       </a>
     );
   }
