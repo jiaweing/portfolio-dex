@@ -114,6 +114,7 @@
   },
   "patchedDependencies": {
     "next-themes@0.4.6": "patches/next-themes@0.4.6.patch",
+    "glimm@0.4.2": "patches/glimm@0.4.2.patch",
   },
   "overrides": {
     "brace-expansion": "1.1.12",

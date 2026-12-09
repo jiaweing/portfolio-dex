@@ -1,0 +1,232 @@
+diff --git a/dist/chunk-OHMWZRB5.js b/dist/chunk-OHMWZRB5.js
+index 446b272dd6b188a4979e3152ad475693e7b4f5a0..862039d45158332ca02146eec8ab80b331dc2e79 100644
+--- a/dist/chunk-OHMWZRB5.js
++++ b/dist/chunk-OHMWZRB5.js
+@@ -275,6 +275,7 @@ uniform float uSwellAmount;  // 0..1, depth/iridescence intensity. 0 = flat band
+ uniform float uCurve;        // how far the band's ends trail its middle, in travel-axis UV
+ uniform float uSpan;         // 0..1, share of the cross axis the band covers, centred
+ uniform float uCenter;       // where the curve and span centre on the cross axis, in UV
++uniform float uTilt;         // lean of the band: travel-axis UV per cross-axis UV, about the middle
+ uniform vec3 uPalA;
+ uniform vec3 uPalB;
+ uniform vec3 uPalC;
+@@ -310,7 +311,8 @@ void main(){
+   float lag = uCurve * cc * cc;
+   float spanMask = uSpan >= 1.0 ? 1.0 : 1.0 - smoothstep(0.45, 1.0, abs(c));
+ 
+-  float d = (axis - pos) - waveX + sign(uPosEnd - uPosStart) * lag;
++  float d = (axis - pos) - waveX + sign(uPosEnd - uPosStart) * lag
++          + uTilt * (cross - 0.5);
+   float band = exp(-d * d * uBandTight);
+ 
+   // Analytic slope of the band's pseudo-elevation map along the travel
+@@ -401,6 +403,30 @@ void main(){
+   gl_FragColor = vec4(bodyPM + highEmit, min(bodyA + highA, 1.0)) * edgeFade;
+ }
+ `;
++var tiltUV = (deg, w, h, axis) => {
++  if (!deg || !(w > 0 && h > 0)) return 0;
++  const lean = Math.tan(Math.max(-60, Math.min(60, deg)) * Math.PI / 180);
++  return axis === 1 ? lean * (w / h) : lean * (h / w);
++};
++var tiltEdgeClip = (direction, deg, w, h, m, keep) => {
++  const axis = direction === "ttb" || direction === "btt" ? 1 : 0;
++  const t = tiltUV(deg, w, h, axis);
++  const mm = m + Math.abs(t) / 2;
++  const forward = direction === "ltr" || direction === "ttb";
++  const at = (p) => forward ? -mm + p * (1 + 2 * mm) : 1 + mm - p * (1 + 2 * mm);
++  const pc = (v) => `${(v * 100).toFixed(3)}%`;
++  const ahead = keep === "ahead";
++  const lowSide = forward ? !ahead : ahead;
++  const poly = (e) => {
++    const a = e - t / 2;
++    const b = e + t / 2;
++    if (axis === 0) {
++      return lowSide ? `polygon(0% 0%, ${pc(a)} 0%, ${pc(b)} 100%, 0% 100%)` : `polygon(${pc(a)} 0%, 100% 0%, 100% 100%, ${pc(b)} 100%)`;
++    }
++    return lowSide ? `polygon(0% 0%, 100% 0%, 100% ${pc(b)}, 0% ${pc(a)})` : `polygon(0% ${pc(a)}, 100% ${pc(b)}, 100% 100%, 0% 100%)`;
++  };
++  return { at: (p) => poly(at(p)), from: poly(at(0)), to: poly(at(1)) };
++};
+ var containedOverscan = (bandTight) => Math.max(0.2, Math.sqrt(4.6 / Math.max(0.1, bandTight)));
+ var dirToUniforms = (d, m = 0.2) => {
+   switch (d) {
+@@ -488,6 +514,7 @@ function createShader(opts = {}) {
+   const uCurve = u("uCurve");
+   const uSpan = u("uSpan");
+   const uCenter = u("uCenter");
++  const uTilt = u("uTilt");
+   const uPalA = u("uPalA");
+   const uPalB = u("uPalB");
+   const uPalC = u("uPalC");
+@@ -508,7 +535,8 @@ function createShader(opts = {}) {
+     swellAmount: clamp(opts.swellAmount ?? 0.55, 0, 1),
+     curve: opts.curve ?? 0,
+     span: clamp(opts.span ?? 1, 0.05, 1),
+-    center: opts.center ?? 0.5
++    center: opts.center ?? 0.5,
++    tilt: Number.isFinite(opts.tilt) ? opts.tilt : 0
+   };
+   const hueShift = Math.random() * 0.4;
+   let feather = opts.feather ?? "auto";
+@@ -547,7 +575,9 @@ function createShader(opts = {}) {
+     raf = 0;
+     if (destroyed || state.alpha === 0) return;
+     const t = (performance.now() - start) / 1e3;
+-    const dirU = dirToUniforms(state.direction, contained ? containedOverscan(state.bandTight) : 0.2);
++    const lean = tiltUV(state.tilt, canvas.width, canvas.height, state.direction === "ttb" || state.direction === "btt" ? 1 : 0);
++    const dirU = dirToUniforms(state.direction, (contained ? containedOverscan(state.bandTight) : 0.2) + Math.abs(lean) / 2);
++    gl.uniform1f(uTilt, lean);
+     gl.clearColor(0, 0, 0, 0);
+     gl.clear(gl.COLOR_BUFFER_BIT);
+     gl.uniform2f(uRes, canvas.width, canvas.height);
+@@ -619,6 +649,9 @@ function createShader(opts = {}) {
+     setCenter: (v) => {
+       state.center = v;
+     },
++    setTilt: (v) => {
++      state.tilt = Number.isFinite(v) ? v : 0;
++    },
+     setFeather: (v) => {
+       feather = v;
+       updateFeather();
+@@ -650,6 +683,7 @@ function playSweep(ctrl, opts = {}) {
+   if (opts.palette) ctrl.setPalette(resolvePalette(opts.palette));
+   if (opts.bandTight !== void 0) ctrl.setBandTight(opts.bandTight);
+   if (opts.direction) ctrl.setDirection(opts.direction);
++  if (opts.tilt !== void 0) ctrl.setTilt?.(opts.tilt);
+   if (opts.waveAmount !== void 0) ctrl.setWaveAmount(opts.waveAmount);
+   if (opts.rippleAmount !== void 0) ctrl.setRippleAmount(opts.rippleAmount);
+   if (opts.waveSpeed !== void 0) ctrl.setWaveSpeed(opts.waveSpeed);
+@@ -767,12 +801,21 @@ function createCurtain(host) {
+   });
+   host.prepend(element);
+   let direction = "ltr";
++  let tilt = 0;
+   let progress = 0;
+   let phase = "idle";
+   const update = (p, nextPhase) => {
+     progress = p;
+     phase = nextPhase;
+     element.dataset.glimmCurtain = phase;
++    if (tilt) {
++      const clip = tiltEdgeClip(direction, tilt, window.innerWidth, window.innerHeight, 0.2, phase === "cover" ? "behind" : "ahead").at(p);
++      element.style.maskImage = "none";
++      element.style.webkitMaskImage = "none";
++      element.style.clipPath = clip;
++      return;
++    }
++    element.style.clipPath = "";
+     const edge = (-0.2 + 1.4 * p) * 100;
+     const axis = { ltr: "right", rtl: "left", ttb: "bottom", btt: "top" }[direction];
+     const before = phase === "cover" ? "#000" : "transparent";
+@@ -789,10 +832,11 @@ function createCurtain(host) {
+   };
+   return {
+     element,
+-    begin(nextDirection) {
++    begin(nextDirection, nextTilt) {
+       const start = phase === "cover" && direction === nextDirection ? progress : 0;
+       const wasCovered = phase === "hold" || phase === "reveal";
+       direction = nextDirection;
++      tilt = Number.isFinite(nextTilt) ? nextTilt : 0;
+       element.style.background = surfaceColor(host);
+       element.style.display = "block";
+       update(wasCovered ? 1 : start, "cover");
+@@ -805,6 +849,7 @@ function createCurtain(host) {
+       element.dataset.glimmCurtain = phase;
+       element.style.maskImage = "none";
+       element.style.webkitMaskImage = "none";
++      element.style.clipPath = "";
+     },
+     hide,
+     destroy() {
+@@ -837,7 +882,7 @@ function playCoveredSweep(ctrl, curtain, commit, opts) {
+   });
+   const duration = Number.isFinite(opts.sweepMs) ? Math.max(0, opts.sweepMs) : 1100;
+   const split = Number.isFinite(opts.midpoint) ? Math.max(0.1, Math.min(0.9, opts.midpoint)) : 0.56;
+-  const start = curtain.begin(opts.direction ?? "ltr");
++  const start = curtain.begin(opts.direction ?? "ltr", opts.tilt);
+   let locked = false;
+   let late = false;
+   const cancel = (preserve) => {
+@@ -1039,7 +1084,26 @@ function playMaskedSweep(ctrl, curtain, commit, opts) {
+     html[data-glimm-transition]::view-transition-old(glimm-layer) { display: none; }
+   `;
+   let clipAnimation;
++  const leaning = Number.isFinite(opts.tilt) && opts.tilt !== 0;
+   const updateClip = (p) => {
++    if (leaning) {
++      if (!clipAnimation) {
++        const edge = tiltEdgeClip(opts.direction ?? "ltr", opts.tilt, window.innerWidth, window.innerHeight, 0.2, "ahead");
++        try {
++          clipAnimation = root.animate({ clipPath: [edge.from, edge.to] }, {
++            duration: 1e3,
++            fill: "both",
++            easing: "linear",
++            pseudoElement: "::view-transition-old(root)"
++          });
++          clipAnimation.pause();
++        } catch {
++          return;
++        }
++      }
++      clipAnimation.currentTime = Math.max(0, Math.min(1, p)) * 1e3;
++      return;
++    }
+     if (!clipAnimation) {
+       const side = { ltr: [0, 0, 0, 1], rtl: [0, 1, 0, 0], ttb: [1, 0, 0, 0], btt: [0, 0, 1, 0] }[opts.direction ?? "ltr"];
+       const inset = (k) => `inset(${side.map((on) => on * k + "%").join(" ")})`;
+diff --git a/dist/index.d.ts b/dist/index.d.ts
+index fc425c5a5cc647e64db76ec65a3ec599d8c1342c..93f1df6d6e2ac19b7b566a3d68e0db0e4c75b017 100644
+--- a/dist/index.d.ts
++++ b/dist/index.d.ts
+@@ -101,6 +101,7 @@ type ShaderController = {
+     /** See the `feather` option. Optional so custom shader factories keep type-checking. */
+     setFeather?: (v: number | 'auto') => void;
+     setCenter?: (v: number) => void;
++    setTilt?: (deg: number) => void;
+     getProgress: () => number;
+     getAlpha: () => number;
+     destroy: () => void;
+@@ -126,6 +127,8 @@ declare function createShader(opts?: {
+     /** Where the curve and span centre on the cross axis, in GL UV (0..1,
+      *  bottom-up for horizontal sweeps). Default 0.5. */
+     center?: number;
++    /** Degrees the band leans off square to its travel. Default 0. */
++    tilt?: number;
+     /** CSS px over which the band fades out at the canvas edges, so a sweep
+      *  inside a container doesn't end on a hard border. 'auto' (default)
+      *  feathers by up to 24 px (15% of the shorter side on small boxes) and
+@@ -261,6 +264,9 @@ declare const resolveEasing: (e: EasingName | Easing | undefined) => Easing;
+ 
+ type Easing = (p: number) => number;
+ type SweepOptions = {
++    /** Degrees the band leans off square to its travel, so the sweep runs
++     *  diagonally (patched in for jiaweing.com). Default 0. */
++    tilt?: number;
+     /** ms for the band to traverse. Default 1100. */
+     sweepMs?: number;
+     /** ms for the post-traversal fade-out. Default 220. */
+diff --git a/dist/react.d.ts b/dist/react.d.ts
+index dea7f5d2b5e8f4f7ac3b29c71b45d555ef309fe5..a2dd7ea1d2ed9b4d8adbc8d6006d91a42a94016d 100644
+--- a/dist/react.d.ts
++++ b/dist/react.d.ts
+@@ -40,6 +40,7 @@ type ShaderController = {
+     /** See the `feather` option. Optional so custom shader factories keep type-checking. */
+     setFeather?: (v: number | 'auto') => void;
+     setCenter?: (v: number) => void;
++    setTilt?: (deg: number) => void;
+     getProgress: () => number;
+     getAlpha: () => number;
+     destroy: () => void;
+@@ -61,6 +62,9 @@ type EasingName = keyof typeof EASINGS;
+ 
+ type Easing = (p: number) => number;
+ type SweepOptions = {
++    /** Degrees the band leans off square to its travel, so the sweep runs
++     *  diagonally (patched in for jiaweing.com). Default 0. */
++    tilt?: number;
+     /** ms for the band to traverse. Default 1100. */
+     sweepMs?: number;
+     /** ms for the post-traversal fade-out. Default 220. */

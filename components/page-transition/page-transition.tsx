@@ -17,6 +17,10 @@ const DARK_BRIGHTNESS = 0.85;
 // Three neighbours are as much as glimm can blend cleanly, and the purples
 // are left out on purpose.
 const BAND = accentChain(["#D2FF50", "#FFB857", "#FF50AD"]);
+/** The band leans this many degrees off upright, so it cuts across the
+    screen on a slant instead of a straight wipe. The tilt option comes from
+    our patch on glimm 0.4.2 (patches/glimm@0.4.2.patch). */
+const TILT = 22;
 
 export function PageTransition({ children }: { children: ReactNode }) {
   const { resolvedTheme } = useTheme();
@@ -25,6 +29,7 @@ export function PageTransition({ children }: { children: ReactNode }) {
     <GlimmProvider
       brightness={resolvedTheme === "dark" ? DARK_BRIGHTNESS : 1}
       palette={BAND}
+      tilt={TILT}
     >
       <SweepLinks />
       {children}

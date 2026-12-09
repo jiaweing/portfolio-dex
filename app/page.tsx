@@ -5,6 +5,7 @@ import { PostDayBadge } from "@/components/blog/post-day-badge";
 import { groupByMonth } from "@/components/blog/post-list/post-months";
 import { RssFeedLink } from "@/components/blog/rss-feed-link";
 import { ExperienceSection } from "@/components/ExperienceSection";
+import { GuestbookBook } from "@/components/guestbook/guestbook-book";
 import { ProfileBio } from "@/components/ProfileBio";
 import { PassportBook } from "@/components/passport/passport-book";
 import { ventureCount } from "@/components/projects/project-list";
@@ -74,6 +75,14 @@ export default async function Home() {
           <div className="home-wide mt-16 lg:mt-24">
             <LazyMount className="h-[612px] lg:h-[711px]" id="passport">
               <PassportBook />
+            </LazyMount>
+          </div>
+          {/* The guestbook itself, to read and sign right here; /guestbook
+              shows the same book on its own. Put in when the reader gets
+              near, like the passport above it. */}
+          <div className="mt-16 lg:mt-24">
+            <LazyMount className="h-[560px] lg:h-[700px]" id="guestbook">
+              <GuestbookBook id="guestbook" section />
             </LazyMount>
           </div>
           {recentPosts.length > 0 && (

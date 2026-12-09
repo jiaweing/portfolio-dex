@@ -32,7 +32,7 @@ import { C, Cover, hand, Paper, TitlePage } from "./guestbook-pages";
 import { type PageSpot, signedPages } from "./guestbook-signatures";
 import { type Owned, readOwned, writeOwned } from "./owned";
 
-/* The guestbook on /guestbook: the same book as the one on the lectern in
+/* The guestbook on /guestbook and on the home page: the same book as the one on the lectern in
    the room. A title page, then plain pages: a visitor picks any spot on
    any page and signs there, the way stamps land in the passport, and can
    pick their own signature up and put it down again. */
@@ -48,7 +48,16 @@ function hint({ signed, placing }: { signed: boolean; placing: boolean }) {
     : "Leave your mark anywhere, on any page.";
 }
 
-export function GuestbookBook() {
+export function GuestbookBook({
+  id,
+  section = false,
+}: {
+  /** The anchor the book answers to, when it sits inside another page */
+  id?: string;
+  /** On the home page it is one section among many, so its heading is a
+      section heading rather than the page's own title */
+  section?: boolean;
+} = {}) {
   const book = useRef<BookHandle>(null);
   const [entries, setEntries] = useState<GuestbookEntry[]>([]);
   const [owned, setOwned] = useState<Owned>({});
@@ -209,6 +218,8 @@ export function GuestbookBook() {
     setMark(null);
   };
 
+  const Heading = section ? "h3" : "h1";
+
   const pages = [
     <TitlePage
       key="title"
@@ -228,12 +239,12 @@ export function GuestbookBook() {
   ];
 
   return (
-    <div className={cn("space-y-10", ...FONT_CLASSES)}>
+    <div className={cn("space-y-10", ...FONT_CLASSES)} id={id}>
       <div className="space-y-3 text-center">
-        <h1 className="flex items-center justify-center gap-1.5 font-semibold">
+        <Heading className="flex items-center justify-center gap-1.5 font-semibold">
           guestbook
           <SeasonalEmoji size={16} />
-        </h1>
+        </Heading>
         <p aria-live="polite" className="text-muted-foreground text-sm">
           {hint({ signed, placing: placing && canSign })}
         </p>
