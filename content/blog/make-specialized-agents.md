@@ -7,31 +7,41 @@ tagColors: {"AI":"purple"}
 postTags: ["Agents","MCP","Models","Safety","Security","OpenAI","Google","Microsoft","Anthropic","DeepSeek"]
 ---
 
-We're living through a cambrian explosion of AI agents. Every major framework, from OpenAI's Agents SDK to LangGraph to Google ADK, now makes it trivially easy to spin up a general-purpose agent that can browse the web, write code, manage files, and hold a conversation. The temptation is obvious: build one smart agent that does everything.
-But if you've ever managed a team, you know that the person who "does a bit of everything" is rarely the one you trust with the critical stuff. The same principle applies to agents. Instead of building one all-knowing generalist, you should be building a team of specialists.
+There are AI agents everywhere now. Every major framework, from OpenAI's Agents SDK to LangGraph to Google ADK, makes it easy to spin up a general-purpose agent that browses the web, writes code, manages files and holds a conversation. The temptation is obvious: build one smart agent that does everything.
+If you've ever managed a team, you know the person who "does a bit of everything" is rarely the one you trust with the critical stuff. Agents are the same. Don't build one all-knowing generalist. Build a team of specialists.
 ## Why generalists fall short
-A general-purpose agent is impressive in demos. It can answer questions, call APIs, draft emails, and summarize documents. But in practice, it carries a few structural problems that get worse as your system grows.
-**Cognitive overload.** The more tools you give a single agent, the harder it becomes for the model to reason about which tool to use and when. Context windows fill up with instructions for dozens of capabilities, and accuracy drops as a result.
-**Impossible to secure.** A generalist agent needs access to everything: your database credentials, your email, your deployment pipeline, your CRM. That's an enormous attack surface. One prompt injection or misconfigured tool, and the blast radius is your entire stack.
-**Hard to improve.** When a generalist agent fails at a task, it's difficult to diagnose why. Was it the prompt? The tool selection? The context? With everything tangled together, debugging becomes guesswork.
-Multi-agent research backs this up. Single agents have clear limitations on complex tasks: they struggle to maintain context across diverse domains and are difficult to parallelize. Specialized agents solve this through focused expertise, parallel processing, and modularity.
+A general-purpose agent looks great in demos. It answers questions, calls APIs, drafts emails and summarizes documents. In practice it has structural problems that get worse as the system grows.
+**Cognitive overload.** The more tools you give one agent, the harder it is for the model to work out which tool to use and when. The context window fills with instructions for dozens of capabilities, and accuracy drops.
+**Impossible to secure.** A generalist needs access to everything: database credentials, email, deployment pipeline, CRM. That's a huge attack surface. One prompt injection or misconfigured tool and the blast radius is your whole stack.
+**Hard to improve.** When a generalist fails, it's hard to say why. The prompt? Tool selection? Context? With everything tangled together, debugging is guesswork.
+Multi-agent research backs this up. Single agents hit clear limits on complex tasks: they struggle to hold context across different domains and are hard to parallelize. Specialized agents fix this with focused expertise, parallel processing and modularity.
 ## Think of agents like employees
-The better mental model is to treat agents like employees. Each one has a role, a set of tools, a scope of access, and clear boundaries around what they can and cannot do.
-A writing agent gets access to your CMS and style guide. A data agent gets read access to your analytics platform. A deployment agent gets permission to push to staging, but not production. Each agent is skilled at its job and has only the credentials it needs to do that job.
-This maps directly to how modern agent frameworks handle tool access. Protocols like MCP (Model Context Protocol) let you define exactly which tools and data sources an agent can reach. You're not just assigning tasks, you're scoping exposure. If one agent is compromised or behaves unexpectedly, the damage is contained.
-Isolation isn't a limitation. It's a feature.
+A better mental model is employees. Each agent has a role, a set of tools, a scope of access, and clear limits on what it can and can't do.
+A writing agent gets your CMS and style guide. A data agent gets read access to analytics. A deployment agent can push to staging but not production. Each one is good at its job and holds only the credentials that job needs.
+This maps straight onto how modern frameworks handle tool access. Protocols like MCP (Model Context Protocol) let you define exactly which tools and data sources an agent can reach. You're scoping exposure as well as assigning tasks. If one agent is compromised or misbehaves, the damage stays contained.
+Isolation is a feature.
 ## The mixture of experts analogy
-This pattern has a well-known parallel inside the models themselves. The Mixture of Experts (MoE) architecture, used in models like Mixtral and DeepSeek, divides a single neural network into multiple specialized sub-networks called "experts." A gating mechanism routes each input to the most relevant experts, activating only a small subset of the total parameters at any given time.
-The result is a model that is both massive in total capacity and efficient in execution, because it doesn't waste compute running the entire network for every token. Each expert becomes genuinely good at its niche through repeated exposure to similar inputs during training.
-The lesson translates directly to agent systems. A collection of specialized agents, each trained or prompted to excel at a narrow domain, will outperform a single generalist agent that tries to cover everything. The key is the routing layer: something needs to decide which specialist handles each request.
+The models themselves already work this way. The Mixture of Experts (MoE) architecture, used in models like Mixtral and DeepSeek, splits one neural network into multiple specialized sub-networks called "experts." A gating mechanism routes each input to the most relevant experts, so only a small subset of the total parameters is active at any time.
+You get a model that is huge in total capacity and efficient to run, because it doesn't spend compute on the whole network for every token. Each expert gets good at its niche through repeated exposure to similar inputs during training.
+The same applies to agent systems. A set of specialized agents, each trained or prompted for a narrow domain, will beat one generalist that tries to cover everything. What makes it work is the routing layer: something has to decide which specialist handles each request.
 ## Use a generalist as the orchestrator
-This is where the generalist still has a role, just not the role you might expect. Instead of doing the work, a general-purpose agent becomes the orchestration layer. It understands the user's intent, breaks it into sub-tasks, and delegates each sub-task to the right specialist.
-This is sometimes called the "agents as tools" pattern. The orchestrator treats each specialized agent as a callable function. It manages context, handles handoffs, and assembles the final output. The specialists do the actual domain-specific reasoning and action.
-Microsoft's agent orchestration patterns formalize several variations of this: sequential pipelines where agents process output in stages, concurrent patterns where specialists work in parallel, and handoff patterns where agents dynamically transfer control based on the task at hand.
-The orchestrator doesn't need deep expertise in any domain. It needs to be good at understanding requests and routing them. That's a much simpler job, and one that generalist models are already good at.
+That's where the generalist earns its place, as the router rather than the worker. A general-purpose agent becomes the orchestration layer. It figures out what the user wants, splits it into sub-tasks, and hands each one to the right specialist.
+This is sometimes called "agents as tools." The orchestrator treats each specialist as a callable function. It manages context, handles handoffs, and assembles the final output. The specialists do the domain reasoning and the actual actions.
+```mermaid
+flowchart TD
+  U[User request] --> O[Generalist orchestrator]
+  O --> W[Writing agent]
+  O --> D[Data agent]
+  O --> P[Deployment agent]
+  W --> CMS["CMS + style guide"]
+  D --> A["Analytics (read only)"]
+  P --> S["Staging only"]
+```
+Microsoft's agent orchestration patterns formalize a few versions of this: sequential pipelines where agents process output in stages, concurrent patterns where specialists work in parallel, and handoff patterns where agents pass control based on the task.
+The orchestrator doesn't need deep expertise in anything. It needs to understand requests and route them. That's a much simpler job, and generalist models are already good at it.
 ## How many agents is too many?
-The honest answer is: probably more than you think. A well-designed system could have anywhere from five to a hundred specialized agents, each handling a different slice of your workflow. That sounds extreme until you realize you probably already have that many human roles in your organization.
-Consider a typical software company. You might have agents for:
+Probably more than you think. A well-designed system could have anywhere from five to a hundred specialized agents, each on a different slice of your workflow. Sounds extreme until you count the human roles you already have.
+Take a typical software company. You might have agents for:
 - Triaging support tickets
 - Drafting documentation
 - Reviewing pull requests
@@ -39,19 +49,19 @@ Consider a typical software company. You might have agents for:
 - Generating weekly reports
 - Updating your CRM after sales calls
 - Scheduling meetings based on team availability
-Each of these is a distinct domain with distinct tools, distinct access patterns, and distinct quality criteria. Trying to stuff all of them into one agent is like hiring one person to do seven jobs. It technically works until it doesn't.
-The beauty of specialized agents is that they're modular. If your documentation agent starts producing poor output, you fix that one agent. You swap its model, refine its prompt, or give it better tools. The rest of your system keeps running. Try doing that with a monolithic generalist.
+Each is its own domain with its own tools, access patterns and quality bar. Stuffing them all into one agent is like hiring one person for seven jobs. It works until it doesn't.
+Specialized agents are modular. If the documentation agent starts producing bad output, you fix that one agent. Swap its model, refine its prompt, give it better tools. Everything else keeps running. Try that with a monolithic generalist.
 ## Getting started
-You don't need to build a hundred agents on day one. Start with one high-value workflow where a generalist agent is underperforming or where security concerns make broad access uncomfortable.
-1. **Identify the domain.** Pick a task with clear boundaries, like drafting blog posts, processing invoices, or triaging bugs.
-2. **Scope the tools.** Give the agent only what it needs. If it's a writing agent, it gets your content management system and a web search tool. Nothing else.
-3. **Define the interface.** Decide what inputs the agent accepts and what outputs it returns. This makes it easy to plug into an orchestrator later.
-4. **Add an orchestrator when you need one.** Once you have two or three specialists, introduce a lightweight general agent that routes requests to the right one.
-Over time, your "team" of agents grows the same way a real team does: one hire at a time, each with a clear role.
-## The bottom line
-General-purpose agents are a great starting point, but they're a poor endpoint. The future of practical AI isn't one agent that does everything. It's a coordinated team of specialists, each excellent at their job, connected by an orchestration layer that knows who to call.
-The Mixture of Experts architecture proved that deploying focused experts inside a model beats scaling a single dense network. The same logic applies at the system level. Build small, focused agents. Isolate their access. Let them collaborate through well-defined interfaces.
-It might feel excessive to have dozens of agents running different parts of your workflow. But when each one is reliable, secure, and easy to maintain, it's not excessive. It just makes sense.
+You don't need a hundred agents on day one. Start with one high-value workflow where a generalist is underperforming, or where broad access makes you nervous.
+1. **Pick the domain.** A task with clear boundaries, like drafting blog posts, processing invoices or triaging bugs.
+2. **Scope the tools.** Give the agent only what it needs. A writing agent gets your content management system and web search. Nothing else.
+3. **Define the interface.** Decide what inputs the agent takes and what it returns. That makes it easy to plug into an orchestrator later.
+4. **Add an orchestrator when you need one.** Once you have two or three specialists, add a lightweight general agent that routes requests to the right one.
+Your agent "team" grows the way a real team does: one hire at a time, each with a clear role.
+## Generalists are a starting point
+General-purpose agents are a fine place to start and a bad place to stop. Practical AI is going to look like a coordinated team of specialists, each good at its job, connected by an orchestration layer that knows who to call.
+Mixture of Experts showed that focused experts inside a model beat scaling one dense network. Same logic at the system level. Build small, focused agents. Isolate their access. Let them work together through well-defined interfaces.
+Dozens of agents running different parts of your workflow might feel like overkill. When each one is reliable, secure and easy to maintain, it isn't.
 ## References
 1. NVIDIA, "What Are Multi-Agent Systems?" [https://www.nvidia.com/en-us/glossary/multi-agent-systems/](https://www.nvidia.com/en-us/glossary/multi-agent-systems/)
 2. Anthropic, "Building Effective Agents." [https://www.anthropic.com/research/building-effective-agents](https://www.anthropic.com/research/building-effective-agents)

@@ -11,11 +11,11 @@ postTags: []
 	Disclaimer: This guide is based on publicly available HDB policies and personal research as of early 2026. Grant amounts, income ceilings, and loan terms may change. Always verify the latest information on the [HDB website](https://www.hdb.gov.sg) before making any decisions.
 </callout>
 
-A practical, no-fluff guide to planning your BTO journey as a fresh graduate in Singapore, from HFE applications to loan decisions and everything in between.
-## Why this guide exists
-Buying your first HDB flat is one of the biggest financial decisions you'll make. As a fresh graduate, the process can feel overwhelming, there are grants, loans, income assessments, and timelines to juggle all at once. This guide breaks it all down into a clear, actionable plan so you can approach your BTO journey with confidence.
+How to plan a BTO as a fresh graduate in Singapore, from the HFE application to the loan decision.
+## Who this is for
+Your first HDB flat is one of the biggest money decisions you'll make. As a fresh grad you're juggling grants, loans, income assessments and timelines all at once. This guide lays it out as one plan.
 ## The big picture timeline
-Here's a realistic timeline for a typical university graduate looking to apply for a BTO:
+A realistic timeline for a typical university graduate applying for a BTO:
 <table fit-page-width="true" header-row="true">
 <tr>
 <td>**Milestone**</td>
@@ -105,7 +105,7 @@ HDB launches BTO exercises **3 times a year**, in **February, June, and October*
 </tr>
 </table>
 ## Staggered downpayment scheme
-If you're eligible, the total downpayment stays the same (25%) but the split shifts, helpful if you're still building up savings at lease signing. There's essentially **no downside** to using it.
+If you're eligible, the total downpayment stays at 25% but more of it moves to key collection. That helps if you're still building savings at lease signing. There's basically **no downside**.
 ### Payment comparison (\$400k flat)
 <table fit-page-width="true" header-row="true">
 <tr>
@@ -140,14 +140,14 @@ All of the following must be met:
 2. **Got HFE letter on or before the younger applicant's 30th birthday**
 3. **Booked a 5-room or smaller uncompleted flat**
 4. **Have not sold or completed sale of an existing flat**
-No need to apply — **HDB will automatically inform you** if eligible when you book.
+No need to apply. **HDB will automatically inform you** if you're eligible when you book.
 ### Why there are no real cons
 - Total downpayment is **exactly the same** (25%), just paid at different times
 - The deferred \$20k keeps earning **2.5% interest in CPF OA** during the 3-5 year construction period
 - By key collection, years of CPF accumulation will cover the larger payment comfortably
 - Keeps more cash on hand at lease signing, giving you more financial flexibility
 <callout icon="💡" color="green_bg">
-	**Bottom line:** If you're a first-timer couple under 30 buying a 5-room or smaller BTO, you're almost certainly eligible. Always opt for staggered — there's no reason not to.
+	**Short version:** If you're a first-timer couple under 30 buying a 5-room or smaller BTO, you're almost certainly eligible. Take staggered. There's no reason not to.
 </callout>
 ## Savings targets (rough guide)
 ### By BTO application
@@ -416,7 +416,7 @@ HDB uses the **average gross monthly income over a 12-month period**, ending 2 m
 - You **must be working** at the point of HFE application to qualify for EHG and HDB loan
 - You need **12 months of continuous employment** before the assessment date
 ### What about self-employment?
-Self-employed individuals **can** qualify for the EHG. Here's how it differs:
+Self-employed individuals **can** qualify for the EHG. The differences:
 - Income is assessed based on **net trade income** from IRAS tax assessments or declared income
 - 12 months of continuous work still applies, self-employment counts as long as you can prove it
 - You must be working (including self-employed) at the point of HFE application
@@ -425,7 +425,7 @@ Self-employed individuals **can** qualify for the EHG. Here's how it differs:
 	**Can you quit your job to lower household income?** Technically, if one person is self-employed with low or no income, only the employed person's income counts. But HDB assesses income over months *worked*, not calendar months, so quitting doesn't automatically make your assessed income \$0. Plus, you risk failing the 12-month continuous employment requirement. HDB can also scrutinize arrangements that appear designed to game the grant system.
 </callout>
 ## Grant vs loan trade-off: the numbers at different flat prices
-A common question is whether to aim for a lower assessed income (bigger grant) or accept a higher income (bigger loan). The answer depends heavily on the flat price.
+A common question: aim for a lower assessed income (bigger grant) or accept a higher one (bigger loan)? It depends on the flat price.
 ### \$400k flat (standard 4-room BTO)
 *75% LTV = max loan of \$300,000*
 <table fit-page-width="true" header-row="true">
@@ -505,7 +505,7 @@ A common question is whether to aim for a lower assessed income (bigger grant) o
 <td>\~\$2,040</td>
 </tr>
 </table>
-**Verdict:** At \$8k income, the out of pocket (\$130k) is actually **less than** the standard 25% downpayment (\$150k) because the \$20k EHG offsets it. Lower income scenarios create massive shortfalls.
+**Verdict:** At \$8k income, the out of pocket (\$130k) is actually **less than** the standard 25% downpayment (\$150k) because the \$20k EHG offsets it. Lower incomes leave huge shortfalls.
 ### \$700k flat
 *75% LTV = max loan of \$525,000*
 <table fit-page-width="true" header-row="true">
@@ -538,7 +538,7 @@ A common question is whether to aim for a lower assessed income (bigger grant) o
 <td>\~\$2,380</td>
 </tr>
 </table>
-**Verdict:** Only \$8k income realistically works. The extra grant at lower incomes doesn't come close to covering the massive loan shortfall.
+**Verdict:** Only \$8k income realistically works. The extra grant at lower incomes doesn't come close to covering the loan shortfall.
 ### Recommended income strategy by flat price
 <table fit-page-width="true" header-row="true">
 <tr>
@@ -563,10 +563,10 @@ A common question is whether to aim for a lower assessed income (bigger grant) o
 </tr>
 </table>
 <callout icon="🎯" color="green_bg">
-	**The bottom line:** The higher the flat price, the less it makes sense to sacrifice income for a bigger grant. For expensive flats, the extra grant doesn't even come close to covering the loan shortfall. For standard 4-room BTOs, timing your application when income is naturally lower (early career) is the optimal play.
+	**In short:** The higher the flat price, the less sense it makes to give up income for a bigger grant. For expensive flats the extra grant doesn't come close to covering the loan shortfall. For standard 4-room BTOs, applying while your income is naturally lower (early career) is the best play.
 </callout>
 ## Deferred Income Assessment (DIA), should you use it?
-If you're a recent graduate, HDB offers a **Deferred Income Assessment** that shifts your income evaluation from HFE application to \~3 months before key collection. Sounds appealing, but think carefully.
+If you're a recent graduate, HDB offers a **Deferred Income Assessment** that shifts your income evaluation from HFE application to \~3 months before key collection. Sounds good, but think it through.
 ### What gets assessed when?
 <table fit-page-width="true" header-row="true">
 <tr>
@@ -595,14 +595,14 @@ If you're a recent graduate, HDB offers a **Deferred Income Assessment** that sh
 <td>Re-assessed at key collection ⚠️</td>
 </tr>
 </table>
-### The key risk
+### The risk
 With DIA, if your combined household income exceeds **\$14,000** when re-assessed at key collection:
 - ❌ **Lose HDB loan eligibility**, must take a bank loan (need 5% cash downpayment)
 - ❌ **Lose EHG entirely**, if income also exceeds \$9k
 Without DIA, these benefits are **locked in** when your income is still relatively low as a fresh graduate.
 <callout icon="🎯" color="green_bg">
-	**Recommendation: Skip DIA and lock in benefits early.** Here's why:
-	1. The EHG grant is essentially free money, you likely won't get as much if assessed at a higher income later
+	**Recommendation: skip DIA and lock in benefits early.** Reasons:
+	1. The EHG grant is basically free money, you likely won't get as much if assessed at a higher income later
 	2. A \$330k loan (at \$5k income) is enough for a standard 4-room BTO (\$400k–\$450k range)
 	3. Zero dependency on future income, career changes, market downturns, or pivots won't affect locked-in benefits
 	4. No cash downpayment needed with HDB loan
@@ -610,7 +610,7 @@ Without DIA, these benefits are **locked in** when your income is still relative
 	The only scenario where DIA wins is if you need to borrow significantly more (i.e., buying a \$500k+ flat). As shown in the grant vs loan analysis above, this really only applies to flats priced \$600k and above.
 </callout>
 ## Recommended strategy for fresh graduates
-Here's the playbook, step by step:
+Step by step:
 1. **Graduate → get employed immediately** and save aggressively
 2. **Build up \~12 months of employment**, this satisfies the EHG continuous employment requirement
 3. **Apply for HFE** around 12 months after starting work, lock in your loan eligibility and grants while income is still modest
@@ -684,7 +684,7 @@ At \~20 months of employment, you'll have enough to comfortably cover the lease 
 </tr>
 </table>
 HDB labels projects as **"Standard"** or **"Shorter Wait Time"** so you'll know upfront what you're balloting for.
-## Key takeaways
+## Checklist
 <callout icon="✅" color="green_bg">
 	1. **Start saving early**, the lease signing downpayment (\$40k–\$45k) is your first big hurdle
 	2. **Time your HFE strategically**, maximize the number of BTO launches within the 9-month validity

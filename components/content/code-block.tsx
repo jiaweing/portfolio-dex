@@ -73,7 +73,11 @@ function MermaidDiagram({ code }: { code: string }) {
     const utf8 = encodeURIComponent(code).replace(/%([0-9A-F]{2})/g, (_, p1) =>
       String.fromCharCode(Number.parseInt(p1, 16))
     );
-    return btoa(utf8);
+    // URL-safe base64: a "/" in plain base64 breaks the mermaid.ink path (404).
+    return btoa(utf8)
+      .replace(/\+/g, "-")
+      .replace(/\//g, "_")
+      .replace(/=+$/, "");
   }, [code]);
 
   if (failed) {

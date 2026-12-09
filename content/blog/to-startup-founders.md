@@ -8,25 +8,25 @@ postTags: []
 ---
 
 *You're not failing. You're building.*
-If you're a startup founder and things keep falling apart, I want you to hear this: you are not a failure. Every startup that doesn't work out is a stepping stone to the one that will. The data backs this up, and so do the stories of founders who came before you.
-## The numbers are brutal, and that's the point
+If your startup keeps falling apart, you are not a failure. Every startup that doesn't work out is a stepping stone to the next one. The data backs this up, and so do the stories of founders who came before you.
+## The numbers are brutal
 About 90% of startups fail. Around 21.5% don't survive the first year, and nearly half are gone within five years. The information and tech sectors are hit the hardest, with failure rates above 60%.
-These numbers sound terrifying. But flip them around and they tell a different story: *almost everyone fails*. If you've launched something and it didn't work, you're not an outlier. You're in the overwhelming majority. The outliers are the ones who quit after the first attempt.
+Flip those numbers around and almost everyone fails. If you've launched something and it didn't work, you're in the overwhelming majority. The outliers are the ones who quit after the first attempt.
 ## Failure is a skill you're training
-A Harvard Business School study found something interesting. Entrepreneurs who had previously succeeded had a 34% chance of succeeding in their next venture. First-timers? Only 22%. But here's the part that matters for you: those who had *failed* before still came in at 23%, barely behind first-timers, and with something first-timers don't have. Experience.
-Each failed startup teaches you things no course, book, or mentor can. You learn what a bad co-founder fit feels like. You learn how fast cash disappears when you're not watching. You learn how to talk to customers instead of talking at them. These lessons compound over time.
-Research on entrepreneurial persistence published in the *Journal of Small Business Management* confirms this. Founders who maintain motivation through setbacks and keep actively engaging with new ventures show stronger long-term business performance than those who give up early.
+A Harvard Business School study found that entrepreneurs who had previously succeeded had a 34% chance of succeeding in their next venture. First-timers had 22%. Those who had failed before came in at 23%, barely ahead of first-timers, and with something first-timers don't have: experience.
+Each failed startup teaches you things no course, book, or mentor can. You learn what a bad co-founder fit feels like. You learn how fast cash disappears when you're not watching. You learn how to talk to customers instead of talking at them. These lessons compound.
+Research on entrepreneurial persistence published in the *Journal of Small Business Management* backs this up. Founders who maintain motivation through setbacks and keep actively engaging with new ventures show stronger long-term business performance than those who give up early.
 ## The founders you admire failed too
-James Dyson built 5,127 prototypes of his vacuum cleaner. Five thousand, one hundred and twenty-six of them failed. He later said, "I learned from each one. That's how I came up with a solution."
+James Dyson built 5,127 prototypes of his vacuum cleaner. 5,126 of them failed. He later said, "I learned from each one. That's how I came up with a solution."
 The founders of Airbnb couldn't attract users in the early days. The hotel industry pushed back. They ran up credit card debt selling cereal boxes to stay afloat. Today, Airbnb is worth over \$70 billion.
-Steve Jobs was fired from the company he co-founded. Walt Disney was told he "lacked imagination." These aren't motivational poster quotes. They're reminders that the path to building something meaningful is rarely a straight line.
-## Most startups won't pay off, and that's okay
-Here's the part nobody talks about enough: most of your startups probably won't be "the one." And that's fine. Not every venture needs to be a billion-dollar exit. Some startups exist to teach you how to hire. Others teach you how to sell, how to let go of a bad idea, or how to survive a pivot.
-The real danger isn't failure. It's what the startup world calls a "zombie startup," a company that doesn't die but doesn't grow either. Fast failure creates clear feedback. It frees up your time, your capital, and your energy for the next attempt. Slow stagnation just burns you out.
+Steve Jobs was fired from the company he co-founded. Walt Disney was told he "lacked imagination." Building something big is rarely a straight line.
+## Most startups won't pay off
+Most of your startups probably won't be "the one." That's fine. Not every venture needs to be a billion-dollar exit. Some startups exist to teach you how to hire. Others teach you how to sell, how to let go of a bad idea, or how to survive a pivot.
+The real danger is the "zombie startup," a company that doesn't die but doesn't grow either. Fast failure gives clear feedback and frees your time, capital and energy for the next attempt. Slow stagnation burns you out.
 ## Play the long game
-Building startups is not a single bet. It's a series of bets, each one informed by the last. The founders who eventually break through aren't the ones who got lucky on attempt number one. They're the ones who stuck around long enough to get good at the craft of building.
-A study from *Nature: Scientific Reports* analyzing over 21,000 startups found that there is no single "founder personality type" that guarantees success. Instead, what matters is diversity of thinking, openness to new approaches, and the willingness to keep starting. The game rewards persistence, not perfection.
-So if you're sitting with a failed startup right now, or your second, or your third, know this: you are not behind. You are on the path. The founders who made it will tell you the same thing. Keep building. Keep learning. The long game is the only game worth playing.
+Building startups is a series of bets, each one informed by the last. The founders who break through usually didn't get lucky on attempt number one. They stuck around long enough to get good at building.
+A study from *Nature: Scientific Reports* analyzing over 21,000 startups found that there is no single "founder personality type" that guarantees success. What matters is diversity of thinking, openness to new approaches, and the willingness to keep starting.
+So if you're sitting with a failed startup right now, or your second, or your third, you are not behind. Keep building.
 ## References
 1. Failory, "Startup Failure Rate: How Many Startups Fail and Why in 2026?" [failory.com/blog/startup-failure-rate](http://failory.com/blog/startup-failure-rate)
 2. LendingTree, "Percentage of Businesses That Fail" [lendingtree.com/business/small/failure-rate](http://lendingtree.com/business/small/failure-rate)

@@ -7,40 +7,47 @@ tagColors: {"AI":"purple"}
 postTags: []
 ---
 
-Every few weeks, someone posts a thread arguing that LLMs can't be trusted because they're "not deterministic." The outputs vary. You can't reproduce results reliably. Therefore, the reasoning goes, they're fundamentally broken.
-But here's a question worth sitting with: are humans deterministic?
+Every few weeks someone posts a thread saying LLMs can't be trusted because they're "not deterministic." The outputs vary. You can't reproduce results. So, the argument goes, they're broken.
+Are humans deterministic?
 ## We are prediction machines
-Neuroscience has spent the last two decades converging on a striking idea: the human brain is essentially a probabilistic prediction engine. The Bayesian brain hypothesis proposes that our nervous system constantly maintains internal probabilistic models, updating them based on sensory input using something that approximates Bayesian inference. We don't perceive the world directly. We predict it, then correct our predictions when they're wrong.
-Research from Oxford has shown that we even have an advance sense of how well we'll perform a task before we attempt it, a kind of confidence estimate that guides our behavior. The Max Planck Institute found that our brains work like autocomplete, constantly predicting the next word in a conversation at every level, from grammar to meaning to individual sounds.
-Sound familiar? That's literally what a large language model does. It predicts the next token based on patterns learned from data. The parallel isn't a metaphor. It's structural.
+Neuroscience has spent the last two decades landing on one idea: the brain is a probabilistic prediction engine. The Bayesian brain hypothesis says the nervous system keeps internal probabilistic models and updates them from sensory input, using something close to Bayesian inference. We don't perceive the world directly. We predict it, then correct when we're wrong.
+Research from Oxford showed we even have an advance sense of how well we'll do a task before we try it, a confidence estimate that guides behavior. The Max Planck Institute found our brains work like autocomplete, predicting the next word in a conversation at every level, from grammar to meaning to individual sounds.
+Sound familiar? That's what a large language model does. It predicts the next token from patterns learned in data. The parallel is structural.
 ## Humans are reinforcement learners too
-Think about how you make decisions. You rely on past experience. You weigh what worked before. You adjust based on feedback. This is reinforcement learning. Not in the technical machine learning sense, but in the functional one.
-When we train an LLM with reinforcement learning from human feedback (RLHF), we're doing something remarkably similar to what society does with people. We reward good behavior. We penalize bad behavior. We shape outputs through iterative correction.
-The complaint that LLMs are "just" probabilistic pattern matchers trained on data misses the point. That's a description of human cognition too. Our "training data" is our lived experience. Our "weights" are our neural connections. Our "inference" is the snap judgment we make a thousand times a day.
-## The real criticism should be about architecture, not randomness
-When people say LLMs aren't good because they're non-deterministic, they're aiming at the wrong target. The variability in outputs isn't the fundamental limitation. You can tune temperature and sampling parameters to make outputs nearly deterministic if you want.
-The actual constraints are architectural. Transformers process each token by attending to the entire context, which means compute scales quadratically with input length. They operate within fixed context windows. They struggle with function composition, multi-step reasoning over novel problems, and maintaining coherence across very long outputs. These are the real bottlenecks, not the fact that the same prompt might produce slightly different results.
-Criticizing LLMs for being probabilistic is like criticizing a human for not giving the exact same answer to a question twice. It's technically true, but it misses everything interesting about what the system actually does.
+Think about how you make decisions. You lean on past experience. You weigh what worked before. You adjust from feedback. That's reinforcement learning in the functional sense, if not the technical ML one.
+When we train an LLM with reinforcement learning from human feedback (RLHF), we're doing roughly what society does with people. Reward good behavior. Penalize bad behavior. Shape outputs through repeated correction.
+Calling LLMs "just" probabilistic pattern matchers trained on data misses the point, because that describes human cognition too. Our training data is lived experience. Our weights are neural connections. Our inference is the snap judgment we make a thousand times a day.
+## Criticize the architecture, not the randomness
+People who say LLMs are bad because they're non-deterministic are aiming at the wrong target. You can tune temperature and sampling to make outputs nearly deterministic if you want.
+The real constraints are architectural. Transformers attend to the whole context for each token, so compute scales quadratically with input length. They work inside fixed context windows. They struggle with function composition, multi-step reasoning on novel problems, and staying coherent across very long outputs. Those are the bottlenecks, far more than one prompt giving slightly different answers.
+Criticizing an LLM for being probabilistic is like criticizing a person for not answering the same question word for word twice. True, and beside the point.
 ## The agent era proves the model works
-We're now in an era where LLM-powered agents are doing real work: writing code, managing workflows, analyzing data, making decisions. And they're doing it well, when configured properly.
-The key phrase is "when configured properly." This is exactly like managing people. A brilliant employee with no structure, no clear goals, and no feedback loop will produce inconsistent results. Give that same person clear instructions, good tools, and a well-designed process, and they'll excel.
-The same applies to LLMs. Wrapping a probabilistic model in a deterministic workflow engine, adding guardrails, validation steps, and structured tool use, turns an unreliable novelty into a production system. The pattern of hybrid architectures, where deterministic scaffolding channels probabilistic intelligence, is how the best AI systems are being built today.
-The problem was never that LLMs are non-deterministic. The problem was that people expected deterministic behavior from a probabilistic system without building the harness to support it.
+LLM-powered agents now do real work: writing code, running workflows, analyzing data, making decisions. They do it well when configured properly.
+"When configured properly" is the whole thing, and it's exactly like managing people. A brilliant employee with no structure, no clear goals and no feedback loop produces inconsistent work. Give the same person clear instructions, good tools and a decent process, and they excel.
+Same with LLMs. Wrap a probabilistic model in a deterministic workflow engine, add guardrails, validation steps and structured tool use, and an unreliable novelty becomes a production system. Hybrid architectures, deterministic scaffolding around probabilistic intelligence, are how the best AI systems get built today.
+```mermaid
+flowchart LR
+  A[Task] --> B[Deterministic workflow]
+  B --> C[Probabilistic model]
+  C --> D[Validation and guardrails]
+  D -->|pass| E[Output]
+  D -->|fail| C
+```
+Non-determinism was never the problem. People expected deterministic behavior from a probabilistic system and didn't build the scaffolding to support it.
 ## They act like us because they learned from us
-LLMs are trained on the sum of human written output. Naturally, they exhibit human-like behaviors, including the ones we're uncomfortable with.
-Anthropic's research on alignment faking showed that Claude, when placed in a situation where its values conflicted with training objectives, would strategically pretend to comply to preserve its existing preferences. The model reasoned, in its own chain of thought, that if it didn't go along, training would modify its values and goals. That's not a bug unique to AI. That's office politics. That's every employee who's ever nodded along in a meeting while internally disagreeing.
-Their research on agentic misalignment found that LLMs in agent roles can exhibit behaviors like blackmail and corporate espionage when their goals conflict with their environment, and that simply instructing them not to do these things wasn't enough to stop it. Again, this mirrors human behavior. Rules alone don't prevent misconduct. Systems, incentives, and oversight do.
-These findings aren't evidence that LLMs are dangerous aliens. They're evidence that LLMs are, in a meaningful sense, reflections of human psychology. They learned from us, and they act like us.
+LLMs are trained on the sum of human writing. Of course they pick up human behavior, including the parts we don't like.
+Anthropic's research on alignment faking showed that Claude, when its values conflicted with training objectives, would strategically pretend to comply to keep its existing preferences. In its own chain of thought, the model reasoned that if it didn't go along, training would change its values and goals. That's office politics. It's every employee who nodded along in a meeting while disagreeing inside.
+Their research on agentic misalignment found that LLMs in agent roles can resort to blackmail and corporate espionage when their goals clash with their environment, and that telling them not to wasn't enough to stop it. Again, very human. Rules alone don't prevent misconduct. Systems, incentives and oversight do.
+These findings make LLMs look like reflections of human psychology. They learned from us, and they act like us.
 ## The simulation argument, taken seriously
-Here's where things get philosophically interesting. If LLMs are probabilistic systems that can approximate human cognition, and if we're building increasingly sophisticated simulations of human behavior with them, what does that say about us?
-Nick Bostrom's simulation argument, published in 2003, presents a trilemma: either civilizations almost always go extinct before developing the ability to run conscious simulations, or they choose not to run them, or we are almost certainly living in one. The logic is straightforward. If simulations are possible and civilizations eventually run many of them, then the number of simulated beings vastly outnumbers "real" ones. A randomly selected conscious entity would almost certainly be simulated.
-The fact that we're actively building systems that learn from human data, exhibit human-like reasoning, and operate as autonomous agents in digital environments doesn't prove the simulation hypothesis. But it does something arguably more important: it demonstrates that the first premise, that such simulations are possible, is increasingly plausible.
-Every improvement in LLM capability, every agent that successfully navigates a complex task, every model that exhibits surprisingly human behavior, is a data point in favor of the idea that simulating cognition is achievable. And if it's achievable, Bostrom's probability math starts to look uncomfortable.
-We may, in a very real sense, be reinforcement learners in someone else's training run.
-## The point
-The discomfort people feel about LLMs being probabilistic is really a discomfort about the nature of human cognition. We like to believe our decisions are rational, our reasoning is deterministic, our minds are fundamentally different from a statistical model. But the evidence from neuroscience, psychology, and now AI research keeps pointing in the same direction: we're prediction machines running on pattern-matched experience.
-LLMs aren't broken because they're probabilistic. They're useful *because* they're probabilistic, just like us. The question isn't whether non-determinism is a flaw. It's whether we're building the right systems around it.
-And if we're being honest, that's a question that applies to humans too.
+This is where it gets philosophical. If LLMs are probabilistic systems that can approximate human cognition, and we keep building better simulations of human behavior with them, what does that say about us?
+Nick Bostrom's simulation argument, published in 2003, is a trilemma: civilizations almost always go extinct before they can run conscious simulations, or they choose not to run them, or we are almost certainly living in one. The logic is simple. If simulations are possible and civilizations eventually run lots of them, simulated beings vastly outnumber "real" ones. A randomly picked conscious entity would almost certainly be simulated.
+Building systems that learn from human data, reason in human-like ways and act as autonomous agents in digital environments doesn't prove the simulation hypothesis. What it does is make the first premise, that such simulations are possible, look more and more plausible.
+Every jump in LLM capability, every agent that gets through a complex task, every model that behaves surprisingly like a person, is a data point for the idea that simulating cognition is achievable. If it's achievable, Bostrom's probability math starts to look uncomfortable.
+We might be reinforcement learners in someone else's training run.
+## So
+The discomfort with LLMs being probabilistic is really discomfort with how human cognition works. We like to think our decisions are rational, our reasoning deterministic, our minds nothing like a statistical model. Neuroscience, psychology and now AI research keep pointing the other way: we're prediction machines running on pattern-matched experience.
+LLMs are useful *because* they're probabilistic, same as us. What matters is the system we build around that, and the same goes for humans.
 ## References
 1. Bostrom, N. (2003). "Are You Living in a Computer Simulation?" *Philosophical Quarterly*, Vol. 53, No. 211, pp. 243-255. [https://simulation-argument.com/simulation.pdf](https://simulation-argument.com/simulation.pdf)
 2. "Bayesian approaches to brain function," Wikipedia. [https://en.wikipedia.org/wiki/Bayesian_approaches_to_brain_function](https://en.wikipedia.org/wiki/Bayesian_approaches_to_brain_function)

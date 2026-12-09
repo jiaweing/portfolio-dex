@@ -15,10 +15,10 @@ Premise: Most “AI agent” implementations are really junior PMs: great at tur
 - Define “junior PM behavior”: overconfident decomposition, underpowered judgment.
 - The difference between *planning* and *deciding*.
 - Why agents look smart in demos: the human already picked the goal.
-- What “good supervision” actually is: checklists, budgets, and stop conditions.
+- What “good supervision” is: checklists, budgets, and stop conditions.
 - A simple rubric: when to let the agent propose vs when to let it execute.
 - Failure mode: agents that optimize for motion (tasks) instead of outcomes.
-- The real unlock: agents that can say “no” (or “I’m not sure”) without being punished.
+- Agents that can say “no” (or “I’m not sure”) without being punished.
 **Avoid / traps**
 - Don’t moralize (“humans lazy now”). Keep it systems-y.
 - Don’t pretend today’s agents are autonomous employees. They are workflow components.

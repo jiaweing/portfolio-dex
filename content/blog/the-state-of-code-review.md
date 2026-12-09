@@ -8,22 +8,22 @@ postTags: []
 ---
 
 In my last post, I wrote about how AI coding tools have moved the bottleneck of software engineering from writing code to reviewing it. Pull request volume is up 98%. Review time is up 91%. Senior engineers are drowning in AI-generated diffs they did not write and do not fully trust.
-The obvious next question is: can AI fix its own mess?
-A wave of AI code review tools now promises to do exactly that. They will catch your bugs, enforce your standards, and clear the review backlog. Some of them are genuinely useful. Some of them are selling you a solution to a problem that only exists because of the last tool you bought. And a few are just asking Claude to read your diff and hoping for the best.
-Here is where things actually stand.
+Can AI fix its own mess?
+A wave of AI code review tools promises to. They will catch your bugs, enforce your standards, and clear the review backlog. Some are useful. Some sell a solution to a problem that exists because of the last tool you bought. A few just ask Claude to read your diff and hope for the best.
+Here is where things stand.
 ## The promise and the paradox
-There is something deeply ironic about the current state of AI code review. AI coding tools generate enormous volumes of code that humans struggle to review. So now we need AI review tools to check the AI-generated code. We are building AI to verify AI, and then we will presumably need AI to verify that verification.
-At some point you have to ask: if the code requires this much oversight, should it have been generated in the first place?
+AI coding tools generate huge volumes of code that humans struggle to review. So now we need AI review tools to check the AI-generated code. We are building AI to verify AI, and then we will presumably need AI to verify that verification.
+If the code needs this much oversight, should it have been generated in the first place?
 CodeRabbit's own research found that AI-written code surfaces 1.7x more issues than human-written code. Sonar's 2025 survey reported that nine out of ten developers said AI contributed unnecessary or duplicative code to their codebase. The tools that generate the mess are now selling you the cleanup crew.
-That does not mean AI code review is useless. It means you should understand what you are buying and why.
-## How AI code review actually works
+That does not make AI code review useless, but you should understand what you are buying and why.
+## How AI code review works
 AI code review tools fall into a few broad categories based on how they analyze your code.
 **Diff-based reviewers** look at what changed in a pull request. They analyze the lines you added or modified, compare against known patterns, and flag potential issues. GitHub Copilot Code Review, CodeRabbit, and DeepSource work this way. The advantage is speed. The limitation is that they cannot see how your changes interact with the rest of the codebase.
 **Codebase-aware reviewers** index your entire repository and build a graph of how everything connects. When they review a PR, they understand the broader context, which functions call which, what modules depend on what, and how a change in one file ripples across the system. Greptile and Graphite Agent take this approach. The advantage is depth. The tradeoff is higher noise, because more context means more opinions.
 **Hybrid and security-focused platforms** combine AI analysis with static analysis engines or even human reviewers. Snyk Code uses a mix of symbolic AI and machine learning focused on security vulnerabilities. DeepSource runs AI alongside its static analysis engine to reduce false positives. These tools prioritize catching things that matter in production, not style nitpicks.
 **General-purpose AI models** like Claude are increasingly being used directly for code review. Anthropic now ships Claude Code with a `/security-review` command and a GitHub Actions integration that analyzes PRs automatically. Many third-party review tools, including Graphite and CodeRabbit, use Claude under the hood.
 ## The tools, compared
-I looked at the AI code review tools that keep coming up in developer conversations: Macroscope, Greptile, CodeRabbit, DeepSource, Snyk Code, and Claude's native review capabilities. I also included Graphite Agent and Cursor's BugBot, which have gained significant traction. Here is how they compare.
+I looked at the AI code review tools that keep coming up in developer conversations: Macroscope, Greptile, CodeRabbit, DeepSource, Snyk Code, and Claude's native review capabilities. I also included Graphite Agent and Cursor's BugBot, which have gained traction. Here is how they compare.
 <table fit-page-width="true" header-row="true" header-column="true">
 <tr>
 <td>**Tool**</td>
@@ -130,10 +130,10 @@ Claude is not a dedicated code review product in the traditional sense, but it h
 First, many third-party review tools use Claude as their underlying model. Graphite's Diamond and CodeRabbit both cite Claude as powering their review capabilities. When you use these tools, you are often getting Claude's analysis with a specialized wrapper.
 Second, Anthropic now offers first-party code review capabilities through Claude Code. The `/security-review` terminal command scans your repository for standard vulnerability classes (SQL injection, XSS, auth flaws, insecure data handling, dependency risks) and proposes fixes with step-by-step explanations. The Claude Code GitHub Action auto-analyzes every new PR, filters likely false positives with configurable rules, and posts inline comments with remediation guidance.
 Anthropic reported that using Claude Opus 4.6, their team found over 500 vulnerabilities in production open-source codebases, bugs that had gone undetected for decades despite years of expert review.
-The Claude Code approach is different from dedicated tools because it is more flexible and less opinionated. You get powerful analysis without a proprietary workflow, but you also get less structure and team-level features.
+Claude Code is more flexible and less opinionated than dedicated tools. You get analysis without a proprietary workflow, but less structure and fewer team-level features.
 **Best for:** Teams already using Claude Code in their workflow who want integrated security review, or teams that want to build custom review automation.
 ### Graphite Agent
-Graphite Agent deserves mention because it takes a fundamentally different approach. Instead of just adding an AI reviewer to your existing workflow, it redesigns the workflow itself around stacked PRs, small, dependent pull requests that merge in sequence.
+Graphite Agent takes a different approach. Instead of just adding an AI reviewer to your existing workflow, it redesigns the workflow itself around stacked PRs, small, dependent pull requests that merge in sequence.
 Shopify reported 33% more PRs merged per developer after adoption. Asana saw engineers save 7 hours weekly and ship 21% more code. Graphite Agent maintains an unhelpful comment rate under 3%, and when it flags an issue, developers change the code 55% of the time (compared to 49% for human reviewers).
 The constraint is that it is GitHub-only and your entire team needs to adopt stacked workflows. For teams that commit to this change, median PR merge time drops from 24 hours to 90 minutes.
 Pricing is \$40 per user per month with unlimited reviews.
@@ -146,29 +146,29 @@ Pricing is \$40 per user per month plus the Cursor subscription.
 **Best for:** Teams already using Cursor as their primary editor.
 ## The benchmark problem
 Every AI code review tool has benchmarks showing it catches bugs. The challenge is that these benchmarks rarely test the same things.
-Macroscope's benchmark focused on self-contained runtime bugs using default configurations. It found that the top tools detected roughly 42-48% of real-world bugs. That is genuinely impressive compared to traditional linters, but it also means more than half of real bugs slip through.
-What the benchmarks do not measure is often more important: architectural coherence, unnecessary complexity, code that works but should not exist, performance implications that only surface at scale. These are the things experienced human reviewers catch, and they are exactly the issues that matter most when reviewing AI-generated code.
-The key takeaway from Macroscope's benchmark is that no tool is flawless. The leading tools are catching roughly half of real-world bugs in automated reviews, a significant step forward, but not a replacement for human judgment.
-## What actually works
-After looking at all of these tools, a few patterns emerge.
+Macroscope's benchmark focused on self-contained runtime bugs using default configurations. It found that the top tools detected roughly 42-48% of real-world bugs. That is good compared to traditional linters, but more than half of real bugs still slip through.
+The benchmarks do not measure architectural coherence, unnecessary complexity, code that works but should not exist, performance implications that only surface at scale. Experienced human reviewers catch these, and they matter most when reviewing AI-generated code.
+No tool is flawless. The leading tools catch roughly half of real-world bugs in automated reviews, a step forward but not a replacement for human judgment.
+## What works
+A few patterns emerge across these tools.
 **Smaller PRs get better results from every tool.** Research shows 30-40% cycle time improvements for PRs under 500 lines, with diminishing returns above that threshold. The same AI reviewer that produces signal on a 150-line diff produces noise on a 1,000-line one. The tool did not change. The workflow gave it a solvable problem.
 **Codebase context matters, but so does noise management.** Greptile's full-codebase indexing finds issues that diff-based tools miss, but it also generates more false positives. The right choice depends on whether your team has the patience to filter signal from noise, or whether you need a quieter tool that catches fewer things but wastes less of your time.
 **Security-focused tools solve a different problem.** Snyk Code and Claude's security review are not trying to be your primary code reviewer. They are catching vulnerability classes that general-purpose reviewers miss. If you are in a regulated industry, these are complementary tools, not alternatives to CodeRabbit or Greptile.
 **The workflow matters more than the tool.** Graphite's results did not come from better AI. They came from making PRs smaller so that any reviewer, human or AI, could do a better job. If you change nothing about how your team writes and submits code, no AI reviewer will save you.
 ## The uncomfortable question
-The AI code review market is booming precisely because AI coding tools created a review crisis. We are spending money on AI tools to check the output of other AI tools, and the companies selling both sides of this equation are doing very well.
-I do not think this is entirely cynical. AI-generated code is not going away, and humans genuinely cannot review it all manually. AI code review tools provide real value, especially for security scanning, catching common bug patterns, and enforcing consistency.
-But it is worth being honest about what is happening. The ideal solution is not more tools in the pipeline. It is generating less unnecessary code in the first place, writing smaller PRs, and maintaining the human judgment to know when AI output is worth keeping and when it should be deleted.
-The best code review tool is still an experienced engineer who can look at a pull request and say, "We don't need half of this." No AI can do that yet. What AI can do is handle the tedious parts, the null checks, the security scans, the style enforcement, so that human reviewers have the bandwidth to focus on what actually matters: whether the code should exist at all.
+The AI code review market is booming because AI coding tools created a review crisis. We are spending money on AI tools to check the output of other AI tools, and the companies selling both sides of this equation are doing very well.
+That is not entirely cynical. AI-generated code is not going away, and humans cannot review it all manually. AI code review tools provide real value, especially for security scanning, catching common bug patterns, and enforcing consistency.
+Still, the ideal solution is not more tools in the pipeline. It is generating less unnecessary code, writing smaller PRs, and keeping the human judgment to know when AI output is worth keeping and when it should be deleted.
+The best code review tool is still an experienced engineer who can look at a pull request and say, "We don't need half of this." No AI can do that yet. AI can handle the tedious parts, the null checks, the security scans, the style enforcement, so human reviewers can focus on whether the code should exist at all.
 ## So which one should you pick?
-There is no single "best" tool, but there are clear winners depending on what you care about most.
+There is no single best tool, but there are clear winners depending on what you care about.
 **If you want the highest bug detection rate,** Macroscope leads the pack at 48%, with CodeRabbit close behind at 46%. Both are strong choices if catching real bugs in production code is your primary concern. Macroscope edges ahead on precision and low false positives, while CodeRabbit wins on platform breadth and ecosystem integration.
-**If price is your main constraint,** CodeRabbit is hard to beat. It is free for open source, starts at \$24 per user per month for teams, and runs on every major platform. For what you get, the coverage, the linter integrations, the IDE extensions, it offers the most value per dollar.
+**If price is your main constraint,** CodeRabbit is the pick. It is free for open source, starts at \$24 per user per month for teams, and runs on every major platform. For what you get, the coverage, the linter integrations, the IDE extensions, it is the best value per dollar.
 **If you care about deep, architectural analysis,** Greptile is the only tool that truly indexes your entire codebase and traces cross-file dependencies. Its bug detection rate on isolated benchmarks is lower, but the issues it catches are the kind that diff-based tools miss entirely. At \$30 per developer per month, it is priced fairly for teams that need that depth.
 **If security is non-negotiable,** Snyk Code is purpose-built for it. Enterprise pricing makes it expensive, but for regulated industries or teams handling sensitive data, the specialized vulnerability detection justifies the cost.
-**If you are willing to change your workflow,** Graphite Agent delivers the best outcomes, not because of superior AI, but because stacked PRs make every reviewer more effective. The 90-minute median merge time speaks for itself.
+**If you are willing to change your workflow,** Graphite Agent delivers the best outcomes, not because of superior AI, but because stacked PRs make every reviewer more effective. The median merge time drops to 90 minutes.
 For most teams starting out with AI code review, **CodeRabbit is the safest first choice.** It has the widest platform support, competitive bug detection, a generous free tier, and the lowest barrier to adoption. Pair it with Claude's security review for vulnerability scanning, and you cover the two biggest gaps in manual code review: volume and security.
-But the real answer, as with most things in software, is that the tool matters less than the practice. Smaller PRs, clear standards, and engaged human reviewers will outperform any AI tool running on a chaotic workflow. Pick the tool that fits how your team already works, or better yet, pick the one that nudges your team toward working better.
+The tool matters less than the practice. Smaller PRs, clear standards, and engaged human reviewers will outperform any AI tool running on a chaotic workflow. Pick the tool that fits how your team works, or the one that nudges your team toward working better.
 ## References
 1. Macroscope, "Code Review Benchmark," 2025. [https://blog.macroscope.com/blog/code-review-benchmark](https://blog.macroscope.com/blog/code-review-benchmark)
 2. CodeRabbit, "State of AI vs Human Code Generation Report," 2025. [https://www.coderabbit.ai/blog/state-of-ai-vs-human-code-generation-report](https://www.coderabbit.ai/blog/state-of-ai-vs-human-code-generation-report)

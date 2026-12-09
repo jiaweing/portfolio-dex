@@ -7,47 +7,47 @@ tagColors: {"Dev":"blue"}
 postTags: []
 ---
 
-Every few years, the developer world rehashes the same debate: what's the best language and framework to build with? The arguments used to center on performance benchmarks, community size, hiring pools, and personal taste. But something has fundamentally shifted. LLMs now write a significant chunk of our code, and that changes the calculus entirely.
-The new answer is deceptively simple: **the best stack is the one that LLMs are best at generating code for.** And right now, that points squarely at **TypeScript, Next.js, and shadcn/ui**.
+Every few years developers rerun the same debate: what's the best language and framework to build with? The arguments used to be about performance benchmarks, community size, hiring pools, and personal taste. That's changed. LLMs now write a big chunk of our code, and that changes the maths.
+The new answer is simple: **the best stack is the one LLMs are best at generating code for.** Right now that's **TypeScript, Next.js, and shadcn/ui**.
 ## The old debate is dead
-For decades, picking a language or framework meant weighing trade-offs that were largely about *you*, the developer. How fast can *you* write code in this language? How comfortable is *your* team with the ecosystem? How mature are the libraries *you* need?
-Those questions still matter, but they've been demoted. The single biggest multiplier on your productivity today isn't your own typing speed or framework familiarity. It's how effectively an LLM can generate, debug, and iterate on code alongside you. When an AI assistant is writing 50-80% of your boilerplate, the framework it understands best becomes the framework you ship fastest with.
+For decades, picking a language or framework meant trade-offs that were mostly about *you*, the developer. How fast can *you* write code in it? How comfortable is *your* team with the tooling around it? How mature are the libraries *you* need?
+Those questions still count, but they've been demoted. The biggest multiplier on your productivity today isn't your typing speed or how well you know a framework. It's how well an LLM can generate, debug, and iterate on code with you. When an AI assistant writes 50-80% of your boilerplate, the framework it understands best is the one you ship fastest with.
 ## Why LLM proficiency is the new north star
-LLMs learn from training data. The languages and frameworks with the richest, most consistent, and most up-to-date representation in that training data produce the best outputs. This creates a virtuous cycle:
-- **More training data** means the model understands idioms, patterns, and edge cases deeply
-- **Better outputs** mean developers adopt the stack more readily
-- **More adoption** generates more open-source code, blog posts, and documentation
-- **More documentation** feeds back into future training data
-This is why chasing a niche framework, no matter how elegant it is on paper, carries a real cost. If the LLM stumbles every third generation, you're spending your time fixing AI mistakes instead of building features.
+LLMs learn from training data. The languages and frameworks with the richest, most consistent, most current representation in that data get the best outputs. That creates a loop:
+- **More training data** means the model knows the idioms, patterns, and edge cases well
+- **Better outputs** mean more developers adopt the stack
+- **More adoption** produces more open-source code, blog posts, and docs
+- **More docs** feed into future training data
+That's why chasing a niche framework costs you, however elegant it looks on paper. If the LLM trips up every third generation, you spend your time fixing AI mistakes instead of building features.
 ## TypeScript: the language LLMs understand best
-TypeScript has become the standout winner in the LLM-assisted development era, and it's not by accident. Several properties make it uniquely well-suited:
+TypeScript has come out on top in LLM-assisted development, and for good reasons:
 ### Types carry meaning the model can use
-TypeScript's static type system doesn't just prevent bugs for humans. It **encodes semantic meaning** that LLMs can leverage. When a function expects a `UserId` branded type instead of a raw `string`, the model is far less likely to pass in a `BuildingId` by mistake. Types act as a form of documentation that both humans and models read fluently.
+TypeScript's static types don't only stop bugs for humans. They **encode meaning** that LLMs can use. When a function expects a `UserId` branded type instead of a raw `string`, the model is far less likely to pass in a `BuildingId` by mistake. Types work as documentation that both humans and models read easily.
 ### JSON is native
-LLM APIs deal heavily in JSON, both for structured outputs and function calling. TypeScript is the most natural language for expressing and validating JSON schemas. When your entire pipeline, from API calls to response parsing to database writes, thinks in JSON natively, there's less friction and fewer translation errors.
+LLM APIs run on JSON, for structured outputs and for function calling. TypeScript is the most natural language for expressing and validating JSON schemas. When the whole pipeline, from API calls to response parsing to database writes, thinks in JSON, there's less friction and fewer translation errors.
 ### Async-first by design
-Streaming responses, parallel API calls, real-time updates: these are table stakes for modern AI-powered applications. JavaScript (and by extension TypeScript) was built around async patterns from the ground up. There's no awkward bolting-on of concurrency.
-### The ecosystem is massive
-TypeScript consistently ranks among the most popular languages in developer surveys. The sheer volume of TypeScript code on GitHub, Stack Overflow, and in documentation means LLMs have seen more TypeScript patterns than almost any other language. The 2025 Stack Overflow Developer Survey confirms this trend, with TypeScript and AI-related tooling dominating the "most wanted" categories.
+Streaming responses, parallel API calls, real-time updates: modern AI apps need all of these. JavaScript (and so TypeScript) was built around async from the start. Concurrency isn't bolted on.
+### The tooling is massive
+TypeScript keeps ranking among the most popular languages in developer surveys. There's so much TypeScript on GitHub, Stack Overflow, and in documentation that LLMs have seen more TypeScript patterns than almost any other language. The 2025 Stack Overflow Developer Survey backs this up, with TypeScript and AI tooling dominating the "most wanted" categories.
 ## Next.js + shadcn/ui: the stack that ships
-If TypeScript is the language, **Next.js** is the framework, and **shadcn/ui** is the component library that ties it all together.
+If TypeScript is the language, **Next.js** is the framework and **shadcn/ui** is the component library that holds it together.
 ### Next.js gives structure LLMs thrive on
-Next.js provides strong conventions: file-based routing, server components, API routes, clear separation of concerns. LLMs perform best when there are well-defined patterns to follow. A framework with opinions reduces the surface area for AI-generated mistakes. Vercel has even published official LLM prompts and AI IDE setup guides for Next.js, explicitly optimizing the framework for AI-assisted development.
+Next.js has strong conventions: file-based routing, server components, API routes, clear separation of concerns. LLMs do best when there are well-defined patterns to follow. An opinionated framework leaves less room for AI mistakes. Vercel has even published official LLM prompts and AI IDE setup guides for Next.js, tuning the framework for AI-assisted development on purpose.
 ### shadcn/ui is copy-paste by design
-Unlike traditional component libraries where you import opaque packages, shadcn/ui gives you the actual source code. You copy components into your project and own them completely. This is perfect for LLM workflows because:
-- The model can read and modify the full component source
+Traditional component libraries give you opaque packages to import. shadcn/ui gives you the source code. You copy components into your project and own them. That suits LLM workflows well:
+- The model can read and change the full component source
 - There are no hidden abstractions or version-specific APIs to trip over
-- Components use Tailwind CSS and Radix UI primitives, both of which are extremely well-represented in training data
+- Components use Tailwind CSS and Radix UI primitives, both very well represented in training data
 - The patterns are consistent and composable
 ### The full-stack story is coherent
-With Next.js handling routing, server-side rendering, and API endpoints, TypeScript providing type safety across the entire stack, Tailwind CSS handling styling, and shadcn/ui providing battle-tested components, you get a fully integrated development experience. Every layer speaks the same language. LLMs can reason about the entire application without context-switching between different paradigms.
-## The practical takeaway
-If you're starting a new project today and your goal is to build and ship fast, here's the framework for choosing your framework:
-1. **Ask what LLMs are best at generating.** Check benchmarks, try generating sample code, see where the model produces clean output with minimal corrections.
-2. **Evaluate the ecosystem, not just the language.** A language is only as good as the tools, libraries, and patterns built around it. The richer the ecosystem, the more the LLM has to work with.
-3. **Follow the momentum.** The stack that's winning today will have even better LLM support tomorrow, because more developers using it means more training data.
-Right now, that stack is **TypeScript + Next.js + shadcn/ui**. Not because it's theoretically the most elegant. Not because TypeScript is the "best" language in some abstract sense. But because it sits at the intersection of strong typing that helps LLMs reason, a massive ecosystem of training data, and a set of tools and conventions purpose-built for the way we actually build software today.
-The best language question was always really about productivity. LLMs just made the answer a lot more concrete.
+Next.js handles routing, server-side rendering, and API endpoints. TypeScript gives you type safety across the whole stack. Tailwind CSS does styling. shadcn/ui supplies battle-tested components. Every layer speaks the same language, so an LLM can reason about the whole app without switching between different paradigms.
+## How to pick
+If you're starting a project today and want to build and ship fast, here's how I'd choose:
+1. **Ask what LLMs are best at generating.** Check benchmarks, generate some sample code, see where the model produces clean output with few corrections.
+2. **Look at the tooling, not only the language.** A language is only as good as the tools, libraries, and patterns around it. The richer they are, the more the LLM has to work with.
+3. **Follow the momentum.** The stack winning today will have even better LLM support tomorrow, because more developers using it means more training data.
+Right now that stack is **TypeScript + Next.js + shadcn/ui**. I'm not claiming it's the most elegant, or that TypeScript is the "best" language in some abstract sense. It's where strong typing that helps LLMs reason meets a huge pool of training data and a set of tools and conventions built for how we make software today.
+The best language question was always about productivity. LLMs made the answer a lot more concrete.
 ## References
 1. [Why I Choose TypeScript for LLM-Based Coding](https://medium.com/@tl_99311/why-i-choose-typescript-for-llm-based-coding-19cbb19f3fa2), Thomas Landgraf
 2. [TypeScript: Popular, Enterprise Ready, and an Ideal Option for AI Application Development](https://p72.vc/perspectives/typescript-popular-enterprise-ready-and-an-ideal-option-for-ai-application-development/), Point72 Ventures

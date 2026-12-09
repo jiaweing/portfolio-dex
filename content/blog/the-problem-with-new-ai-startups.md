@@ -8,37 +8,46 @@ postTags: []
 ---
 
 Every week there's a new AI startup announcement. A slick landing page, a waitlist, a thread on X with thousands of likes. The founders talk about "revolutionizing" something. Investors pile in. The hype machine spins up.
-And then, quietly, nothing happens.
-The problem with new AI startups isn't that AI is useless. It's that most of these companies aren't building anything real, and the noise around them is making everyone exhausted.
+Then, quietly, nothing happens.
+AI isn't useless. Most of these companies just aren't building anything real, and the noise around them is wearing everyone out.
 ## The wrapper epidemic
-Most new AI startups follow the same playbook: take an existing large language model, wrap a UI around it, charge a subscription fee, and call it innovation.
-Srinivas Rao has called this the "wrapper problem." These companies don't own the intelligence layer. They rent it. One writer discovered that a \$60/month podcast post-production tool could be replicated by calling the OpenAI API directly for under \$4. There was no proprietary system, no unique infrastructure. Just a few hardcoded prompts stapled to a clean interface.
-If OpenAI changes its pricing, updates its API, or builds the same feature natively, these startups evaporate overnight. That's not a business model. That's a borrowed brain with a billing page.
+Most new AI startups run the same playbook: take an existing large language model, put a UI on it, charge a subscription and call it innovation.
+Srinivas Rao calls this the "wrapper problem." These companies don't own the intelligence layer. They rent it. One writer found that a \$60/month podcast post-production tool could be replicated by calling the OpenAI API directly for under \$4. No proprietary system, no unique infrastructure. A few hardcoded prompts stapled to a clean interface.
+If OpenAI changes its pricing, updates its API or builds the same feature itself, these startups vanish overnight. That's a borrowed brain with a billing page, not a business model.
 ## The hype-to-reality gap
-The numbers tell a stark story. A 2025 MIT study found that **95% of organizations saw zero return** on their generative AI investments, despite enterprise spending of \$30 to \$40 billion. Most companies are stuck in what researchers call "pilot purgatory," running experiments that never touch the bottom line.
-Meanwhile, a RAND study found that roughly 80% of all AI projects fail outright, often because organizations misunderstand what problem they're actually trying to solve. They start with the technology and work backwards, instead of starting with a real user need.
-Yet funding keeps flowing. AI startups raised approximately \$130 billion in 2025, and startups with AI features raised 83% more than non-AI startups. The gap between investment and actual results is widening, not shrinking.
+The numbers are bad. A 2025 MIT study found **95% of organizations saw zero return** on their generative AI investments, despite enterprise spending of \$30 to \$40 billion. Most companies are stuck in what researchers call "pilot purgatory," running experiments that never touch the bottom line.
+A RAND study found roughly 80% of all AI projects fail outright, often because the organization misunderstood what problem it was trying to solve. They start with the technology and work backwards instead of starting with a real user need.
+And the money keeps flowing. AI startups raised about \$130 billion in 2025, and startups with AI features raised 83% more than non-AI startups. The gap between investment and results is getting wider.
 ## The social media amplification problem
-This is where things get especially toxic. On platforms like X, a cottage industry has emerged around AI hype. Founders, influencers, and self-proclaimed "AI thought leaders" post breathless threads about tools that barely work, capabilities that don't exist yet, and futures that may never arrive.
-The incentive structure is broken. Posting "this AI tool changed my life" gets engagement. Posting "I tested 20 AI tools and most were mediocre" does not. So the feed becomes a highlight reel of exaggerated claims, and anyone who pushes back gets drowned out.
-This creates a vicious cycle. New founders see what gets attention, so they optimize for hype over substance. Investors see the buzz and assume there's traction. Users sign up, get disappointed, and become more skeptical of the next thing. The signal-to-noise ratio collapses.
-As one LinkedIn post on AI hype burnout put it, the noise is creating three camps: enthusiasts who get dismissed as snake oil sellers, builders who can't find reliable information, and skeptics who write off the whole space entirely. Nobody wins.
+On platforms like X, a whole cottage industry lives off AI hype. Founders, influencers and self-appointed "AI thought leaders" post breathless threads about tools that barely work, capabilities that don't exist yet and futures that may never come.
+The incentives are broken. "This AI tool changed my life" gets engagement. "I tested 20 AI tools and most were mediocre" doesn't. So the feed turns into a highlight reel of exaggerated claims, and anyone who pushes back gets drowned out.
+It feeds itself. New founders see what gets attention and chase hype over substance. Investors see the buzz and assume there's traction. Users sign up, get let down, and trust the next thing less. The signal disappears under the noise.
+```mermaid
+flowchart LR
+  A[Hype posts get engagement] --> B[Founders chase hype]
+  B --> C[Investors read buzz as traction]
+  C --> D[Users sign up]
+  D --> E[Users get disappointed]
+  E --> F[More skepticism, louder hype]
+  F --> A
+```
+One LinkedIn post on AI hype burnout described three camps forming: enthusiasts who get dismissed as snake oil sellers, builders who can't find reliable information, and skeptics who write off the whole space. Nobody comes out ahead.
 ## AI fatigue is real
-The backlash is already here. Reddit threads and Hacker News posts with titles like "I am tired of AI hype" and "Anyone else tired of AI hype?" are pulling in hundreds of comments from developers and professionals who are simply worn out.
-AI fatigue, as some have started calling it, is the mental and emotional exhaustion from overwhelming exposure to AI marketing, AI announcements, and the constant pressure to adopt. It shows up as skepticism, disengagement, and burnout. Every other product now claims to have an "AI Assistant" that will "revolutionize" some workflow, and the word has started to mean nothing.
-Google's own CEO, Sundar Pichai, acknowledged in late 2025 that there were "elements of irrationality" in the current AI boom. The World Economic Forum suggested that if 2025 was the year of AI hype, 2026 might be the year of AI reckoning.
-## What would actually be different
-The problem isn't AI as a technology. AI is genuinely useful in specific, well-defined contexts. The problem is an ecosystem that rewards noise over substance, wrappers over infrastructure, and fundraising over profitability.
-What would a healthier AI startup landscape look like?
-- **Start with a real problem.** Not "how can we use AI?" but "what painful problem exists, and can AI help solve it better than alternatives?" As Steve Jobs once said, you have to start with the customer experience and work backwards to the technology.
-- **Own something meaningful.** Proprietary data, unique infrastructure, deep domain expertise. Something that doesn't disappear if your API provider changes terms.
-- **Be honest about limitations.** Users respect companies that tell them what a product can't do. The bar is low right now, and honesty is a competitive advantage.
-- **Measure real outcomes.** Not sign-ups, not waitlist numbers, not social media impressions. Revenue, retention, actual problems solved.
+The backlash is already here. Reddit and Hacker News threads titled "I am tired of AI hype" and "Anyone else tired of AI hype?" pull hundreds of comments from developers and professionals who are worn out.
+People have started calling it AI fatigue: mental and emotional exhaustion from nonstop AI marketing, AI announcements and pressure to adopt. It shows up as skepticism, disengagement and burnout. Every other product now has an "AI Assistant" that will "revolutionize" some workflow, and the word has stopped meaning anything.
+Google CEO Sundar Pichai admitted in late 2025 that there were "elements of irrationality" in the AI boom. The World Economic Forum suggested that if 2025 was the year of AI hype, 2026 might be the year of AI reckoning.
+## What a better AI startup looks like
+The technology is fine and useful in specific, well-defined contexts. What's broken is a system that rewards noise over substance, wrappers over infrastructure and fundraising over profit.
+A healthier crop of AI startups would:
+- **Start with a real problem.** Not "how can we use AI?" but "what painful problem exists, and can AI solve it better than the alternatives?" As Steve Jobs once said, you start with the customer experience and work backwards to the technology.
+- **Own something meaningful.** Proprietary data, unique infrastructure, deep domain expertise. Something that doesn't disappear when your API provider changes its terms.
+- **Be honest about limitations.** Users respect companies that tell them what a product can't do. The bar is low right now, so honesty is a competitive advantage.
+- **Measure real outcomes.** Not sign-ups, waitlist numbers or impressions. Revenue, retention, actual problems solved.
 ## The dot-com parallel
-We've seen this movie before. In the late 1990s, adding ".com" to a company name was enough to attract investors. Startups with no business model bought Super Bowl ads. People became paper millionaires overnight. By 2001, the buildings along Highway 101 that once displayed flashy startup billboards stood empty.
-The AI boom has eerie parallels. Trillion-dollar valuations. Companies spending more on data centers than was spent on the Manhattan Project. A belief that this time, the rules of business don't apply.
-The technology survived the dot-com crash, and real businesses eventually emerged from the wreckage. The same will likely happen with AI. But the current wave of startups, the ones optimizing for hype over value, the ones renting intelligence and selling markup, most of them won't be around to see it.
-The people posting on X know this too. They just hope to cash out before the music stops.
+We've seen this movie. In the late 1990s, adding ".com" to a company name was enough to attract investors. Startups with no business model bought Super Bowl ads. People became paper millionaires overnight. By 2001, the buildings along Highway 101 that once carried flashy startup billboards stood empty.
+The AI boom rhymes. Trillion-dollar valuations. Companies spending more on data centers than was spent on the Manhattan Project. A belief that this time the rules of business don't apply.
+The technology survived the dot-com crash, and real businesses eventually came out of the wreckage. AI will probably go the same way. But most of the current wave, the ones chasing hype over value, renting intelligence and selling the markup, won't be around to see it.
+The people posting on X know this too. They're hoping to cash out before the music stops.
 ## References
 1. Srinivas Rao, "99% of AI Startups Will Be Dead by 2026, Here's Why" (Medium): [https://skooloflife.medium.com/99-of-ai-startups-will-be-dead-by-2026-heres-why-bfc974edd968](https://skooloflife.medium.com/99-of-ai-startups-will-be-dead-by-2026-heres-why-bfc974edd968)
 2. MIT NANDA / Axios, "AI investment led to zero returns for 95% of companies" (August 2025): [https://www.axios.com/2025/08/21/ai-wall-street-big-tech](https://www.axios.com/2025/08/21/ai-wall-street-big-tech)

@@ -8,49 +8,56 @@ postTags: []
 pinned: true
 ---
 
-It's a strange thing to think about. We spent years building walls to keep bots out. CAPTCHAs, rate limiters, IP blockers. Bots were the enemy. They scraped content, spammed forms, and gamed rankings. We trained ourselves to treat automated traffic as hostile by default.
-Now most of us talk to a bot every single day. We ask it to summarize documents, compare products, plan trips, and write code. And the number of people doing this is only going up, along with how often each person reaches for it.
-This shift changes everything about how we build products, structure data, and think about visibility online.
+It's a strange thing to think about. We spent years building walls to keep bots out. CAPTCHAs, rate limiters, IP blockers. Bots scraped content, spammed forms, and gamed rankings, so we learned to treat automated traffic as hostile by default.
+Now most of us talk to a bot every day. We ask it to summarize documents, compare products, plan trips, and write code. More people are doing it, and each of them is doing it more often.
+That changes how we build products, structure data, and think about being visible online.
 ## We used to block bots, now we need to welcome them
-The old playbook was simple: if it's not human, block it. CAPTCHAs were the universal checkpoint. But AI agents are getting better at mimicking human behavior, and traditional CAPTCHAs are losing their effectiveness. Research from organizations like MBZUAI has shown that while current agents still struggle with modern CAPTCHA challenges, the gap is closing fast. Meanwhile, companies like HUMAN Security are already advocating for behavioral analysis over static challenges, monitoring mouse movements, typing speed, and interaction patterns instead of asking users to click on traffic lights.
-The deeper issue is that blocking all bots is no longer a smart default. When a ChatGPT agent visits your site to help a user find a product, that's not an attack. That's a potential customer. The most valuable traffic hitting your website might soon come from machines acting on behalf of humans.
-Companies need to rethink their bot strategies entirely. Not every automated visitor is a threat. Some of them are carrying wallets.
+The old playbook was simple: if it's not human, block it. CAPTCHAs were the universal checkpoint. But AI agents keep getting better at mimicking humans, and traditional CAPTCHAs are losing their bite. Research from MBZUAI shows current agents still struggle with modern CAPTCHA challenges, but the gap is closing fast. Companies like HUMAN Security already push behavioral analysis over static challenges: mouse movements, typing speed, and interaction patterns instead of asking you to click on traffic lights.
+The bigger problem is that blocking all bots is a bad default now. When a ChatGPT agent visits your site to help a user find a product, that's not an attack. That's a potential customer. The most valuable traffic on your website might soon come from machines acting for humans.
+Companies need to rethink bot strategy from scratch. Not every automated visitor is a threat. Some of them carry wallets.
 ## Agentic commerce is already here
-This isn't theoretical. According to McKinsey, around 50 percent of Google searches already include AI summaries, and that number is expected to exceed 75 percent by 2028. By then, an estimated \$750 billion in US revenue will flow through AI-powered search. The IAB found that 38 percent of consumers already use AI when shopping, and 80 percent expect to use it more.
-At NRF 2026, agentic commerce dominated the conversation. Microsoft announced AI shopping experiences, Google introduced its Universal Commerce Protocol, and Stripe highlighted how agents are creating new market opportunities for retailers. The message was clear: AI agents are becoming the intermediary between customers and products.
-What this means practically is that your product page isn't just being read by humans anymore. An agent might be evaluating your offering, comparing it against competitors, and making a recommendation, all without a human ever visiting your site directly. If the agent can't parse your data, you're invisible.
+This is already happening. According to McKinsey, around 50 percent of Google searches already include AI summaries, and that should pass 75 percent by 2028. By then, an estimated \$750 billion in US revenue will flow through AI-powered search. The IAB found that 38 percent of consumers already use AI when shopping, and 80 percent expect to use it more.
+At NRF 2026, agentic commerce dominated. Microsoft announced AI shopping experiences, Google introduced its Universal Commerce Protocol, and Stripe talked up how agents open new markets for retailers. AI agents are becoming the middleman between customers and products.
+In practice, your product page isn't only read by humans anymore. An agent might evaluate your offering, compare it with competitors, and make a recommendation without a human ever visiting your site. If the agent can't parse your data, you're invisible.
 ## The new SEO is convincing agents, not just humans
-Traditional SEO optimized for search engine crawlers, but those crawlers operated on relatively simple rules: keywords, backlinks, metadata. AI agents are different. They understand context, evaluate quality, and synthesize information across sources.
-This is a fundamental shift. We're no longer just convincing a human that our product is good. We need to convince the agent that's doing the research on that human's behalf. And as more people offload discovery and decision-making to AI, the agent's assessment becomes the one that matters.
-There are a few practical things this changes:
+Traditional SEO optimized for search crawlers, and those crawlers ran on fairly simple rules: keywords, backlinks, metadata. AI agents understand context, judge quality, and synthesize information across sources.
+So we're no longer just convincing a human that our product is good. We have to convince the agent doing research on that human's behalf. As more people hand off discovery and decisions to AI, the agent's opinion is the one that counts.
+A few practical changes:
 - **Structured data matters more than ever.** Schema markup, clean metadata, and well-organized content help agents understand what you offer without guessing.
-- **Content needs to be comprehensive and authoritative.** AI agents prefer thorough coverage of a topic in a single page rather than thin content spread across many. Semantic clustering, where related concepts appear close together, helps agents process your content within their context windows.
-- **Your reputation across the web matters.** Agents pull from multiple sources. Consistent, positive mentions across third-party sites, reviews, and documentation all feed into how an agent evaluates you.
-The companies that figure out how to be legible and trustworthy to AI agents will have a significant advantage over those still optimizing only for human eyeballs.
+- **Content needs to be comprehensive and authoritative.** AI agents prefer thorough coverage of a topic on one page over thin content spread across many. Semantic clustering, where related concepts sit close together, helps agents process your content within their context windows.
+- **Your reputation across the web matters.** Agents pull from multiple sources. Consistent, positive mentions on third-party sites, reviews, and documentation all feed into how an agent rates you.
+Companies that make themselves legible and trustworthy to AI agents will have a real edge over those still optimizing only for human eyeballs.
 ## WebMCP and the agent-ready web
-One of the most concrete developments in this space is WebMCP, which Google shipped as an early preview in Chrome 146 in February 2026. WebMCP lets websites expose structured tools directly to AI agents through the browser. Instead of an agent scraping HTML and guessing where the search bar is, the website can declare exactly what actions are available: search products, book a flight, add to cart.
-It works through three mechanisms: discovery (what tools does this page offer?), JSON schemas (what inputs and outputs does each tool expect?), and state management (tools appear and disappear based on context, like a checkout button only showing when items are in the cart).
-Think of it as the difference between handing someone a map versus dropping them in a foreign city with no signs. WebMCP gives agents a map.
-Google's Chrome team describes WebMCP and MCP as complementary. MCP handles server-side integrations, the core business logic, data retrieval, and background tasks. WebMCP handles the browser layer, letting agents interact with what the user actually sees. Together, they create a full stack for agent-to-website communication.
-This is still early. WebMCP requires Chrome 146 and is behind a feature flag. But the direction is clear, and building for it now means being ready when it goes mainstream.
+The most concrete development here is WebMCP, which Google shipped as an early preview in Chrome 146 in February 2026. WebMCP lets websites expose structured tools directly to AI agents through the browser. Instead of an agent scraping HTML and guessing where the search bar is, the site declares exactly what actions exist: search products, book a flight, add to cart.
+It works through three mechanisms: discovery (what tools does this page offer?), JSON schemas (what inputs and outputs does each tool expect?), and state management (tools appear and disappear with context, like a checkout button that only shows when the cart has items).
+It's the difference between handing someone a map and dropping them in a foreign city with no signs. WebMCP gives agents the map.
+Google's Chrome team describes WebMCP and MCP as complementary. MCP handles server-side integrations: core business logic, data retrieval, background tasks. WebMCP handles the browser layer, letting agents work with what the user actually sees. Together they cover the full stack for agent-to-website communication.
+```mermaid
+flowchart LR
+    A["AI agent"] --> B["WebMCP (browser layer)"]
+    A --> C["MCP (server side)"]
+    B --> D["Page tools: search, book, add to cart"]
+    C --> E["Business logic, data, background tasks"]
+```
+It's still early. WebMCP needs Chrome 146 and sits behind a feature flag. But the direction is obvious, and building for it now means you're ready when it goes mainstream.
 ## Optimize internally too
-The external-facing side gets most of the attention, but there's an equally important internal question: how do you optimize your own systems for agents?
-This doesn't mean giving agents direct database access. That's a security and governance nightmare. It means thinking carefully about how your data is structured so that agents can read, query, and act on it effectively.
-A few areas to consider:
-- **APIs over raw access.** If you have a REST API or GraphQL endpoint, that's already a starting point for agent integration. Agents work well with structured, well-documented endpoints.
-- **MCP servers for internal tools.** The Model Context Protocol isn't just for external-facing products. Teams are building MCP servers for internal databases, documentation, and workflows, letting AI agents assist with operations without exposing raw infrastructure.
-- **Clean, consistent data formats.** Agents struggle with the same things humans do: inconsistent naming, missing fields, ambiguous relationships. The cleaner your data, the more useful agents can be.
-- **CLI tools and automation hooks.** Command-line interfaces and webhook-based automation give agents concrete entry points for interacting with your systems.
-The organizations that invest in making their internal data agent-friendly will find that AI tools become dramatically more useful across the board, not just for customer-facing applications.
+The external side gets most of the attention, but there's an internal question that matters just as much: how do you set up your own systems for agents?
+That doesn't mean giving agents direct database access. That's a security and governance nightmare. It means thinking about how your data is structured so agents can read, query, and act on it well.
+A few areas to look at:
+- **APIs over raw access.** If you have a REST API or GraphQL endpoint, you already have a starting point. Agents work well with structured, well-documented endpoints.
+- **MCP servers for internal tools.** The Model Context Protocol isn't only for external products. Teams are building MCP servers for internal databases, documentation, and workflows, so agents can help with operations without touching raw infrastructure.
+- **Clean, consistent data formats.** Agents struggle with the same things humans do: inconsistent naming, missing fields, ambiguous relationships. The cleaner your data, the more useful agents get.
+- **CLI tools and automation hooks.** Command-line interfaces and webhook-based automation give agents concrete entry points into your systems.
+Organizations that make their internal data agent-friendly will find AI tools far more useful everywhere, not just in customer-facing apps.
 ## Start today
-The temptation is to wait for standards to mature and best practices to solidify. But the shift is happening now, and the companies that move early will compound their advantage.
-Here's what you can do today:
-1. **Audit your bot policy.** Are you blocking traffic that could be valuable? Review your CAPTCHA and bot-mitigation strategy with AI agents in mind.
+It's tempting to wait for standards and best practices to settle. But the shift is happening now, and early movers compound their lead.
+What you can do today:
+1. **Audit your bot policy.** Are you blocking traffic that could be valuable? Review your CAPTCHA and bot-mitigation setup with AI agents in mind.
 2. **Add structured data.** Implement schema markup, clean up your metadata, and make sure your content is machine-readable.
-3. **Expose an API.** If you don't have one, start with something simple. Even a basic REST endpoint makes your product more accessible to agents.
-4. **Look into MCP.** Whether it's building an MCP server for your product or experimenting with WebMCP for your website, the protocol is becoming the standard for agent integration.
-5. **Think about your data hygiene.** Internally, clean and consistent data is the foundation for everything else. Start there.
-The internet is being rebuilt around agents. The websites, products, and companies that make themselves easy to discover, understand, and interact with by AI won't just survive this transition. They'll thrive in it.
+3. **Expose an API.** If you don't have one, start simple. Even a basic REST endpoint makes your product easier for agents to use.
+4. **Look into MCP.** Whether that's an MCP server for your product or experimenting with WebMCP on your website, the protocol is becoming the standard for agent integration.
+5. **Fix your data hygiene.** Internally, clean and consistent data is the foundation for everything else. Start there.
+The internet is being rebuilt around agents. The sites and products that are easy for AI to find, understand, and use will come out ahead.
 ## References
 1. McKinsey, "New front door to the internet: Winning in the age of AI search" (2025), [mckinsey.com](http://mckinsey.com)
 2. McKinsey, "The agentic commerce opportunity: How AI agents are ushering in a new era for consumers and merchants," [mckinsey.com](http://mckinsey.com)

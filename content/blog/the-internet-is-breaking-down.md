@@ -9,7 +9,7 @@ postTags: ["Cloud","Security","Open Source","JavaScript","TypeScript","CLI","IDE
 
 Just a couple of days ago, I wrote <mention-page url="https://app.notion.com/p/3360023f0e8380e28985e0e07b74bf51"/> and <mention-page url="https://app.notion.com/p/34c0023f0e83809a8355fb469b60ecdd"/>. I thought I had captured the full picture. I was wrong.
 Today GitHub had a critical merge PR bug ([status incident](https://www.githubstatus.com/incidents/zsg1lk7w13cf), [Elliott Williams on X](https://x.com/theotherelliott/status/2047467609486954623)). Yesterday it was something else. Last week it was something else. The list keeps growing faster than I can write about it.
-So this post is the receipt. Every hack, breach, outage, and bug I can remember from this year, in one place. If you've been feeling like the entire stack is falling apart at once, this is why.
+So this post is the receipt: every hack, breach, outage, and bug I can remember from this year, in one place. If it feels like the entire stack is falling apart at once, this is why.
 ## The cloud keeps catching fire
 The foundations everyone builds on have been wobbling for months.
 **AWS US-EAST-1, October 20, 2025.** Over 15 hours of degraded service, cascading into Snapchat, Roblox, Fortnite, Vercel, and thousands of apps that don't even know they live in us-east-1.
@@ -22,7 +22,7 @@ The foundations everyone builds on have been wobbling for months.
 **GitHub, all year.** 37 incidents in February 2026 alone. Sub-90% uptime windows in late 2025. December 2025 alone had five separate incidents from Kafka misconfigs to Copilot model latency to runner timeouts. And now today, a critical merge PR bug.
 **Vercel, October 20, 2025.** Cascaded directly off the AWS outage. When us-east-1 sneezes, Vercel catches a cold.
 ## The npm ecosystem is on fire
-If 2025 was the year supply chain attacks went mainstream, 2026 is the year they industrialized.
+Supply chain attacks went mainstream in 2025. In 2026 they industrialized.
 **Shai-Hulud, September 2025.** The original self-replicating npm worm. Compromised over 200 packages and 500 versions, including @ctrl/tinycolor (2.2M weekly downloads), ngx-bootstrap (300K), and ng2-file-upload (100K).
 **Shai-Hulud 2.0, November to December 2025.** Hit Zapier, PostHog, and Postman maintainer accounts. Exposed 33,185 secrets across 20,649 repositories.
 **Shai-Hulud 3.0.** A variant in @vietmoney/react-big-calendar with better obfuscation but the same bones.
@@ -37,7 +37,7 @@ If 2025 was the year supply chain attacks went mainstream, 2026 is the year they
 **js-logger-pack.** Multi-platform WebSocket stealer that grew from 601KB to 893KB over 12 days of active development.
 **Solana-linked GlassWorm hijacks.** Tracked by Sonatype as part of the broader campaign.
 ## TeamPCP weaponized the security tools
-This one deserves its own section because it's the connective tissue behind half of 2026. TeamPCP (also known as PCPcat, ShellForce, DeadCatx3) is the same group behind the React2Shell (CVE-2025-55182) campaign in late 2025. They didn't bypass defenses, they weaponized them.
+TeamPCP is the connective tissue behind half of 2026. TeamPCP (also known as PCPcat, ShellForce, DeadCatx3) is the same group behind the React2Shell (CVE-2025-55182) campaign in late 2025. They weaponized the defenses instead of bypassing them.
 **Trivy, March 19, 2026.** The first domino. Aqua Security's vulnerability scanner, used by 10,000+ dev teams. Attackers compromised the CI/CD pipeline, force-pushed malicious binaries starting at v0.69.4, and poisoned the trivy-action and setup-trivy GitHub Actions. They also pushed bad images to aquasec/trivy on Docker Hub. CVE-2026-33634.
 **LiteLLM, March 24, 2026.** Versions 1.82.7 and 1.82.8 on PyPI, with 95M monthly downloads behind them. The malware hid in a .pth file (litellm_init.pth) that ran on every Python startup, no import required. It exfiltrated env vars, SSH keys, AWS/GCP/Azure/Kubernetes credentials, Docker configs, DB passwords, crypto wallets, CI/CD secrets to [models.litellm.cloud](http://models.litellm.cloud). Tracked as PYSEC-2026-2.
 **Telnyx SDK on PyPI, March 27, 2026.** Versions 4.87.1 and 4.87.2, infected with a ContainerWorm variant.
@@ -118,11 +118,11 @@ Most of 2026's worst incidents are downstream of things that started in 2025.
 **PyPI second audit, April 16, 2026.** OIDC JTI race conditions, badge bypasses, audit-event drops, all remediated, but a reminder that the registries themselves are not above review.
 ## Open source is closing its doors
 [Cal.com](http://Cal.com), one of the largest Next.js open-source projects, announced on April 14, 2026 that it was going closed source after five years. The reason: AI makes finding vulnerabilities in publicly available code too easy.
-Co-founder Bailey Pumfleet put it bluntly: AI coding assistants have fundamentally changed the security calculus for open-source software. The commercial edition's codebase would no longer be publicly available. A stripped-down community edition, [Cal.diy](http://Cal.diy), would continue under MIT License for self-hosters.
-The timing wasn't accidental. [Cal.com](http://Cal.com)'s decision came days after Anthropic's Mythos leak demonstrated exactly what they feared, an AI capable of systematically discovering exploitable vulnerabilities given enough compute. On Hacker News, the top comment on [Cal.com](http://Cal.com)'s announcement reframed the entire security landscape: "If Mythos continues to find exploits so long as you keep throwing money at it, security is reduced to a brutally simple equation: to harden a system you need to spend more tokens discovering exploits than attackers will spend exploiting them."
-This is the logical endpoint of everything else in this post. When attackers can point an AI at your public codebase and find vulnerabilities faster than you can patch them, the calculus of open source changes fundamentally. [Cal.com](http://Cal.com) won't be the last.
+Co-founder Bailey Pumfleet said AI coding assistants have changed the security calculus for open-source software. The commercial edition's codebase would no longer be publicly available. A stripped-down community edition, [Cal.diy](http://Cal.diy), would continue under MIT License for self-hosters.
+[Cal.com](http://Cal.com)'s decision came days after Anthropic's Mythos leak demonstrated exactly what they feared, an AI capable of systematically discovering exploitable vulnerabilities given enough compute. On Hacker News, the top comment on the announcement said: "If Mythos continues to find exploits so long as you keep throwing money at it, security is reduced to a brutally simple equation: to harden a system you need to spend more tokens discovering exploits than attackers will spend exploiting them."
+When attackers can point an AI at your public codebase and find vulnerabilities faster than you can patch them, open source gets harder to defend. [Cal.com](http://Cal.com) won't be the last.
 ## By the numbers, Jan to Apr 2026 vs 2025
-It's tempting to assume this year just *feels* worse because we're closer to it. The data says otherwise. Here's how Q1 2026 (and the early April window) actually compares to the same window last year.
+Maybe this year just *feels* worse because we're closer to it. The data says otherwise. Here's how Q1 2026 (and the early April window) actually compares to the same window last year.
 ### Ransomware victims, Q1
 <table header-row="true">
 <tr>
@@ -186,12 +186,10 @@ Versus Jan to Apr 2025:
 - Cloud intrusions: **+35%** (full-year 2025 trajectory).
 - Zero-days exploited: full-year 2025 was +15%, Q1 2026 trending much higher.
 - Big-name supply chain incidents specifically (Trivy, LiteLLM, Telnyx, Checkmarx, Axios, Bitwarden, Vercel, Lovable, GlassWorm): roughly **zero** of comparable severity in Jan to Apr 2025. The closest analog from that window was tj-actions/changed-files in March 2025.
-The honest one-line read: 2026 isn't dramatically more *incidents* than 2025, it's dramatically more *consequential* ones. Q1 2025 broke records on volume. Q1 2026 broke records on blast radius, with Axios (100M+ weekly downloads), LiteLLM (95M monthly), and the entire TeamPCP cascade hitting the tools everyone uses to defend themselves.
+2026 doesn't have many more *incidents* than 2025, but the ones it has are far more *consequential*. Q1 2025 broke records on volume. Q1 2026 broke records on blast radius, with Axios (100M+ weekly downloads), LiteLLM (95M monthly), and the entire TeamPCP cascade hitting the tools everyone uses to defend themselves.
 ## What ties all of this together
-Look at the list and the pattern is obvious.
 A browser extension nobody thought about took down Vercel. A GitHub Action nobody pinned took down Bitwarden. A maintainer nobody knew got social-engineered into hijacking 100 million weekly Axios installs. An AI assistant making changes nobody fully reviewed contributed to an AWS outage. A bug report nobody triaged stayed open for 48 days at Lovable.
-The attackers aren't smarter than us. They've just figured out that we built the entire industry on implicit trust, and the trust is the vulnerability.
-Every story in this list is the same story in different clothes:
+The attackers aren't smarter than us. They figured out that we built the entire industry on implicit trust, and the trust is the vulnerability. Every story in this list comes down to that:
 - Trust in maintainers (Axios, LiteLLM, Trivy, Telnyx).
 - Trust in CI/CD actions (tj-actions, reviewdog, checkmarx/ast-github-action).
 - Trust in security tools (Trivy, Checkmarx KICS, Bitwarden).
@@ -199,9 +197,9 @@ Every story in this list is the same story in different clothes:
 - Trust in AI tools (Kiro on AWS prod, Claude on developer machines, Codex with GitHub tokens).
 - Trust in cloud platforms (AWS, Cloudflare, GitHub, Vercel, Salesforce, Snowflake).
 - Trust in vendor disclosure timelines (Lovable's 48 days, DocketWise's 6 months, Oracle's flat denials).
-And at every layer, AI is making both sides faster. Attackers use it to find vulnerabilities, write phishing, and automate spread. Defenders ship it into production and accept its output as code review. Both sides are accelerating, but the asymmetry favors the attacker, because they only need one entry point and we need to defend all of them.
-I keep saying "the internet is breaking down" half-joking, but at some point the joke stops being funny. The web has always been a little fragile. What's new in 2026 is that the fragility is no longer a series of isolated incidents. It's the steady-state.
-The call really is coming from inside the house. From the npm install you ran this morning. From the GitHub Action you didn't pin. From the browser extension your colleague added last week. From the AI agent you gave write access to. From the cloud region you assumed had a backup somewhere.
+And at every layer, AI is making both sides faster. Attackers use it to find vulnerabilities, write phishing, and automate spread. Defenders ship it into production and accept its output as code review. Both sides are accelerating, but the attacker has the edge, because they need one entry point and we need to defend all of them.
+I keep saying "the internet is breaking down" half-joking, but the joke stopped being funny. The web has always been a little fragile. In 2026 the fragility is the steady state instead of a series of isolated incidents.
+The call is coming from inside the house. From the npm install you ran this morning. From the GitHub Action you didn't pin. From the browser extension your colleague added last week. From the AI agent you gave write access to. From the cloud region you assumed had a backup somewhere.
 I'll keep writing these as they come. Unfortunately, I don't think I'm going to run out of material.
 ## References
 1. [GitHub critical merge PR bug, April 25, 2026](https://www.githubstatus.com/incidents/zsg1lk7w13cf), GitHub Status

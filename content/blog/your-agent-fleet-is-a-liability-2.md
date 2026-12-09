@@ -7,28 +7,34 @@ tagColors: {"Tech":"orange"}
 postTags: []
 ---
 
-You've built eight agents. They run on schedules, respond to triggers, and touch your databases, email, and calendar. Congratulations, you've also built an attack surface that scales with every new agent you add.
-I run a growing fleet of Notion agents, Claude Code scheduled tasks, and various automations that handle everything from blog drafting to task management. The convenience is real. So is the exposure. Every one of those agents holds credentials, has standing permissions, and runs without me watching. A compromised agent isn't a bad chat response. It's automated data exfiltration at machine speed.
-If you're building with AI agents for personal projects or a small team, this post is for you. You don't need to be an enterprise to have agent sprawl. You just need a few months of enthusiasm and a "set it and forget it" mindset.
+You've built eight agents. They run on schedules, respond to triggers, and touch your databases, email, and calendar. You've also built an attack surface that scales with every new agent you add.
+I run a growing fleet of Notion agents, Claude Code scheduled tasks, and various automations that handle everything from blog drafting to task management. The convenience is real. So is the exposure. Every one of those agents holds credentials, has standing permissions, and runs without me watching. A compromised agent means automated data exfiltration at machine speed, not a bad chat response.
+You don't need to be an enterprise to have agent sprawl. A few months of enthusiasm and a "set it and forget it" mindset will do it.
 ## The problem with "set it and forget it"
-Enterprise security teams have started talking about agent sprawl as the new shadow IT. Dataiku's research frames it well: unchecked agent proliferation leads to overlapping workflows, wasted compute, and compliance gaps. But you don't need a Fortune 500 org chart to experience the same pattern. A solo developer with a handful of autonomous agents faces the same fundamental risk: things running in your name that you've stopped paying attention to.
-Each agent you deploy is a non-human identity with real access. It authenticates with API keys or OAuth tokens. It reads and writes to your systems. And unlike a human, it doesn't question weird instructions, it just executes. OWASP's 2026 top 10 for agentic AI security highlights the risks clearly: excessive permissions, static credentials, lack of traceability, and compromised agents abusing trusted access. These aren't abstract enterprise problems. They're exactly what happens when you give a personal automation broad access to your workspace and walk away.
-## What a compromised agent actually looks like
-Forget the Hollywood version. A compromised agent doesn't announce itself. It looks like normal operation, except the data is going somewhere it shouldn't.
+Enterprise security teams have started talking about agent sprawl as the new shadow IT. Dataiku's research frames it well: unchecked agent proliferation leads to overlapping workflows, wasted compute, and compliance gaps. But you don't need a Fortune 500 org chart to experience the same pattern. A solo developer with a handful of autonomous agents faces the same risk: things running in your name that you've stopped paying attention to.
+Each agent you deploy is a non-human identity with real access. It authenticates with API keys or OAuth tokens. It reads and writes to your systems. And unlike a human, it doesn't question weird instructions, it just executes. OWASP's 2026 top 10 for agentic AI security highlights the risks clearly: excessive permissions, static credentials, lack of traceability, and compromised agents abusing trusted access. These are exactly what happens when you give a personal automation broad access to your workspace and walk away.
+## What a compromised agent looks like
+A compromised agent doesn't announce itself. It looks like normal operation, except the data is going somewhere it shouldn't.
 Trend Micro's research on agent vulnerabilities demonstrated that multi-modal agents can be manipulated through hidden instructions embedded in images or documents. The attack requires zero user interaction. A document containing concealed prompts can cause an agent to exfiltrate sensitive data without the user ever knowing it happened.
-Meta's security team has formalized this threat model with their "Agents Rule of Two" framework. The core insight is that an agent becomes dangerous when it can simultaneously process untrusted inputs, access sensitive data, and take external actions. Any two of those three properties is manageable. All three together, and you have a recipe for automated compromise.
-Think about your own agents. How many of them read external data, have access to your private information, and can take actions on your behalf? If the answer is "most of them," you have the exact configuration that Meta's framework warns against.
+Meta's security team has formalized this threat model with their "Agents Rule of Two" framework. An agent becomes dangerous when it can simultaneously process untrusted inputs, access sensitive data, and take external actions. Any two of those three properties is manageable. All three together is a recipe for automated compromise.
+How many of your agents read external data, have access to your private information, and can take actions on your behalf? If it's most of them, you have the configuration Meta's framework warns against.
+```mermaid
+flowchart LR
+    A["Untrusted input"] --> D["Agent"]
+    B["Sensitive data"] --> D
+    D --> C["External action"]
+```
 ## Agent sprawl is a personal problem too
-The enterprise version of agent sprawl involves dozens of teams building overlapping automations. The personal version is quieter but just as real. You set up an agent for email summaries. Then one for task management. Then one for code reviews. Each one gets the credentials it needs, and you move on to the next project.
+The enterprise version involves dozens of teams building overlapping automations. The personal version is quieter. You set up an agent for email summaries. Then one for task management. Then one for code reviews. Each one gets the credentials it needs, and you move on to the next project.
 Six months later, you have a collection of autonomous systems that you couldn't fully inventory if someone asked. Some of those agents might be running on deprecated APIs. Some might have broader permissions than they need because you gave them admin access during testing and never scoped it down. Some might be interacting with services you've stopped using entirely.
-This is the irony of automation: the more you automate, the more you need to monitor. Automation doesn't eliminate work, it shifts it from execution to oversight. And oversight is the part that's easy to skip when everything appears to be running smoothly.
+The more you automate, the more you need to monitor. Automation shifts work from execution to oversight, and oversight is easy to skip when everything appears to be running smoothly.
 ## One agent, one job
-The single best thing you can do for agent security is also the single best thing you can do for agent reliability: give each agent one narrow job.
+The best thing you can do for agent security, and for reliability, is give each agent one narrow job.
 A narrowly scoped agent has a narrow blast radius. If your blog-drafting agent gets compromised, the attacker gets access to your blog drafts. Annoying, but survivable. If your everything-agent gets compromised, the attacker gets access to your email, calendar, databases, and whatever else you wired up for convenience.
-This is the same principle behind the security concept of least privilege, applied to autonomous systems. Meta's Rule of Two framework is essentially a formalization of this idea. The fewer capabilities you bundle into a single agent, the harder it is for any single point of failure to cascade.
+This is the same principle behind the security concept of least privilege, applied to autonomous systems. Meta's Rule of Two formalizes this idea. The fewer capabilities you bundle into a single agent, the harder it is for any single point of failure to cascade.
 Resist the urge to build a Swiss Army knife agent. Build a fleet of specialized tools instead. Yes, it's more agents to manage. But each one is simpler to reason about, easier to audit, and safer to run.
 ## A practical checklist for solo devs and small teams
-You don't need an enterprise governance framework. You need a quarterly habit. Here's what that looks like:
+You don't need an enterprise governance framework, just a quarterly habit:
 ### Inventory your agents
 Write down every agent, automation, and scheduled task you're running. Include what it does, what credentials it uses, and what systems it can access. If you can't produce this list from memory, that's already a finding.
 ### Audit permissions quarterly
@@ -41,10 +47,10 @@ If an agent can take actions on your behalf, you need a record of what it did. L
 When setting up a new agent, start with the minimum permissions it needs to do its job. You can always add more later. It's much harder to remember to remove permissions you granted months ago during a quick prototype.
 ### Rotate credentials
 Static API keys are a liability. A 2025 GitGuardian report found 24 million leaked credentials on GitHub, and 70% of secrets leaked in 2022 were still valid years later. If your agents authenticate with long-lived keys, set a reminder to rotate them regularly.
-## The uncomfortable truth
-If you can't list every agent you're running and what each one has access to, you have a problem. Not a theoretical one. A practical one that gets worse with every new agent you add.
-The good news is that the fix isn't complicated. It's just not automatic. Inventory, audit, scope, log, repeat. The same discipline that makes agents reliable is the discipline that makes them secure: small, focused, observable, and easy to turn off.
-You built these agents because you value automation. Now treat your fleet the way you'd treat any production system. Because that's exactly what it is.
+## Treat it like production
+If you can't list every agent you're running and what each one has access to, you have a problem that gets worse with every new agent you add.
+The fix isn't complicated, just not automatic: inventory, audit, scope, log, repeat. The discipline that makes agents reliable also makes them secure: small, focused, observable, and easy to turn off.
+Treat your fleet the way you'd treat any production system, because that's what it is.
 ## References
 1. OWASP, "Top 10 Risks and Mitigations for Agentic AI Security" (2025). [https://genai.owasp.org/2025/12/09/owasp-genai-security-project-releases-top-10-risks-and-mitigations-for-agentic-ai-security/](https://genai.owasp.org/2025/12/09/owasp-genai-security-project-releases-top-10-risks-and-mitigations-for-agentic-ai-security/)
 2. Meta, "Agents Rule of Two: A Practical Approach to AI Agent Security" (2025). [https://ai.meta.com/blog/practical-ai-agent-security/](https://ai.meta.com/blog/practical-ai-agent-security/)

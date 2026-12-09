@@ -7,15 +7,15 @@ tagColors: {"Guide":"yellow"}
 postTags: []
 ---
 
-If you live in Singapore and use credit cards, you already know the landscape shifts every year. Cards get nerfed, new ones launch, bonus caps shrink, and the "optimal" strategy from last year might leave money on the table today.
-This post breaks down how to think about your credit card strategy in 2026, whether you're chasing miles, cashback, or a mix of both.
+If you live in Singapore and use credit cards, you already know the rules change every year. Cards get nerfed, new ones launch, bonus caps shrink, and the "optimal" strategy from last year might leave money on the table today.
+This post covers how to set up your credit cards in 2026, whether you're chasing miles, cashback, or both.
 ## Miles or cashback: pick your path first
 Before comparing individual cards, decide what kind of rewards you actually want.
 **Miles** are best if you travel frequently and want to redeem for business or first class flights. The value per mile can be exceptional when redeemed well, but it requires planning, flexibility on travel dates, and comfort with transfer partners and award availability.
 **Cashback** is simpler. You spend, you get a percentage back, no conversion rates or expiry dates to worry about. If you travel infrequently or prefer straightforward savings, cashback cards will serve you better.
 Many experienced cardholders in Singapore run a hybrid approach, using miles cards for everyday spending categories where they can hit 4 miles per dollar (mpd), and cashback cards for categories where miles cards underperform, like utilities, insurance, and petrol.
 ## The 4 mpd baseline
-In Singapore's credit card ecosystem, **4 mpd is the benchmark** for a good miles earn rate. Several cards achieve this through 10x reward points on specific spending categories. The key cards in this tier for 2026 include:
+In Singapore, **4 mpd is the benchmark** for a good miles earn rate. Several cards get there through 10x reward points on specific spending categories. The main cards in this tier for 2026:
 - **Citi Rewards Card**, 4 mpd on online transactions (excluding travel), capped at S\$1,000 per statement month
 - **DBS Woman's World Card**, 4 mpd on online transactions, capped at S\$1,000 per calendar month
 - **UOB Preferred Platinum Visa**, 4 mpd on mobile contactless payments, capped at S\$600 per calendar month
@@ -24,23 +24,23 @@ In Singapore's credit card ecosystem, **4 mpd is the benchmark** for a good mile
 - **Maybank XL Rewards**, 4 mpd on dining, shopping, travel, and foreign currency spend, minimum S\$500, capped at S\$1,000 per calendar month
 If you're new to the miles game, a simple four-card combo of the Citi Rewards, DBS Woman's World Card, UOB Preferred Platinum Visa, and UOB Visa Signature can cover most spending categories at 4 mpd.
 ## What changed heading into 2026
-Several notable nerfs hit popular cards in the second half of 2025:
+Several popular cards got nerfed in the second half of 2025:
 - **UOB Preferred Platinum Visa** split its bonus cap into two sub-caps of S\$600 each, one for mobile contactless and one for selected online categories
 - **UOB Visa Signature** split its bonus cap into two sub-caps of S\$1,200 each
 - **DBS Woman's World Card** cut its monthly bonus cap to S\$1,000
 - **UOB Lady's Solitaire** split its bonus cap into two S\$750 sub-caps
 - **Chocolate Visa Card** was nerfed to 1 mpd with a 100-mile monthly cap on bill payments
 - **Maybank** removed utilities from earning rewards entirely
-On the positive side, the **HSBC Revolution** restored travel and contactless bonuses with a 50% boost to its monthly cap, and the **Maybank XL Rewards** launched with solid 4 mpd coverage across dining, shopping, travel, and foreign currency spend.
+On the positive side, the **HSBC Revolution** restored travel and contactless bonuses with a 50% boost to its monthly cap, and the **Maybank XL Rewards** launched with 4 mpd coverage across dining, shopping, travel, and foreign currency spend.
 ## Building your strategy by spending category
-The real power of a credit card strategy comes from matching the right card to each spending category.
+Match the right card to each spending category.
 ### Contactless payments (in-store)
 The **UOB Preferred Platinum Visa** remains the go-to for mobile contactless, earning 4 mpd when you tap your phone or watch. Note that tapping the physical card does not earn the bonus. The **UOB Visa Signature** earns 4 mpd on both mobile and physical card taps, but requires S\$1,000 minimum monthly spend.
 ### Online spending
 The **Citi Rewards Card** and **DBS Woman's World Card** both earn 4 mpd on online transactions. They use a "blacklist" approach, meaning most online transactions qualify unless the merchant falls into an exclusion list. The Citi Rewards excludes travel-related merchants, while the DBS Woman's World Card does not.
 For spending specifically on Shopee, Lazada, Taobao, or TikTok Shop, the **OCBC Rewards Card** offers a promotional 6 mpd rate until 31 March 2026, capped at S\$1,000 per calendar month.
 ### Dining
-The **HSBC Revolution** covers dining at 4 mpd (but excludes MCC 5814, which is fast food), while the **Maybank XL Rewards** and **UOB Lady's Solitaire** also earn 4 mpd on dining. For food delivery specifically through Foodpanda, the **DBS yuu Card** earns an impressive 10 mpd.
+The **HSBC Revolution** covers dining at 4 mpd (but excludes MCC 5814, which is fast food), while the **Maybank XL Rewards** and **UOB Lady's Solitaire** also earn 4 mpd on dining. For food delivery specifically through Foodpanda, the **DBS yuu Card** earns 10 mpd.
 ### Groceries
 The **DBS yuu Card** earns 10 mpd at Giant and Cold Storage, making it the clear winner if you shop at these chains. The card now requires a minimum spend of S\$800 per calendar month across at least four participating merchants. For other supermarkets like NTUC, fall back to contactless cards like the UOB Preferred Platinum Visa.
 ### Foreign currency spend
@@ -80,9 +80,9 @@ If all of this feels overwhelming, start simple:
 2. **Pick one contactless card** for in-store spending (UOB Preferred Platinum Visa)
 3. **Pick one cashback card** as a catch-all for everything else (AMEX True Cashback or UOB Absolute Cashback)
 This three-card setup covers most spending at decent earn rates without requiring you to micromanage categories or track multiple caps. As you get more comfortable, you can add specialised cards for dining, groceries, or foreign currency spend.
-## Closing thoughts
-The "best" credit card strategy doesn't exist in a vacuum. It depends on how much you spend, what you spend on, and whether you value miles or cashback more. The important thing is to be intentional about which card you tap for each transaction, rather than defaulting to whatever's at the top of your wallet.
-Singapore's credit card landscape will continue to shift throughout 2026. Cards will be nerfed, new promotions will launch, and the optimal strategy will evolve. Stay flexible, review your setup every quarter, and don't let perfect be the enemy of good.
+## Keep it flexible
+The "best" strategy depends on how much you spend, what you spend on, and whether you value miles or cashback more. Pick the card for each transaction on purpose instead of defaulting to whatever's at the top of your wallet.
+Cards will keep getting nerfed and new promotions will keep launching through 2026, so review your setup every quarter.
 ## References
 1. Aaron Wong, "The MileLion's 2026 Credit Card Strategy," The MileLion, 10 January 2026. [https://milelion.com/2026/01/10/the-milelions-2026-credit-card-strategy/](https://milelion.com/2026/01/10/the-milelions-2026-credit-card-strategy/)
 2. Fai, "My Miles & Credit Card Strategy (2026 Update)," Suitesmile, 3 January 2026. [https://suitesmile.com/blog/2026/01/03/miles-credit-card-strategy-singapore/](https://suitesmile.com/blog/2026/01/03/miles-credit-card-strategy-singapore/)

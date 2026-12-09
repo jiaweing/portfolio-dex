@@ -7,41 +7,41 @@ tagColors: {"Thoughts":"gray"}
 postTags: ["Marketing","Sales","Attention","Productivity","Mindset"]
 ---
 
-Every year, products get bigger. More tabs, more settings, more onboarding flows. Teams ship feature after feature hoping something sticks. But the products people actually love tend to do the opposite. They do one thing, they do it well, and they make it obvious what that thing is.
-Simplicity isn't a limitation. It's a feature, and one of the hardest to build.
+Every year products get bigger. More tabs, more settings, more onboarding flows. Teams ship feature after feature hoping something sticks. The products people love tend to go the other way. They do one thing, do it well, and make it obvious what that thing is.
+Simplicity is a feature, and one of the hardest to build.
 ## The rise of one-feature products
-There's a growing trend of products that launch with a single core feature and nothing else. Dropbox started as a folder that syncs. Calendly lets you book a meeting. Craigslist is a list.
-These products didn't succeed despite being simple. They succeeded *because* they were simple. Users understood what they did in seconds, told friends about them in one sentence, and started getting value almost immediately.
-This isn't a coincidence. Research into user behavior consistently shows that people don't want more features. They want less effort. They want predictable results, clear outcomes, and shorter onboarding. In a world already full of noise, a product that removes complexity feels like relief.
+More and more products launch with one core feature and nothing else. Dropbox started as a folder that syncs. Calendly lets you book a meeting. Craigslist is a list.
+They didn't succeed despite being simple. They succeeded *because* they were simple. People understood them in seconds, described them to friends in one sentence, and got value almost straight away.
+Research on user behaviour keeps finding that people don't want more features. They want less effort: predictable results, clear outcomes, shorter onboarding. With so much noise already, a product that removes complexity feels like relief.
 ## If you can't pitch it in a sentence, it's too complicated
-Here's a useful test: try describing your product in one sentence without using a comma. If you can't, something is off.
-Dropbox wasn't "a distributed cloud-based file storage system." It was "a folder that syncs automatically." That clarity isn't just good marketing. It's a sign that the product itself is focused.
-When a product is easy to describe, users can describe it for you. Word of mouth becomes effortless. Sales conversations focus on outcomes instead of explanations. Marketing messages stay sharp and consistent across every channel.
-When a product is hard to explain, none of that works. You end up with long demos, confused prospects, and a sales team that overpromises just to close the deal.
+Try describing your product in one sentence without a comma. If you can't, something is off.
+Dropbox wasn't "a distributed cloud-based file storage system." It was "a folder that syncs automatically." That's good marketing, and it's also a sign the product itself is focused.
+When a product is easy to describe, users describe it for you. Word of mouth takes no effort. Sales conversations are about outcomes, not explanations. Marketing stays sharp and consistent on every channel.
+When it's hard to explain, none of that works. You get long demos, confused prospects, and a sales team that overpromises to close.
 ## It's harder to subtract than to add
-Adding features feels productive. Every new button, toggle, or dashboard gives the illusion of progress. But each addition comes with hidden costs: more support tickets, more edge cases, more testing, more documentation, more cognitive load for the user.
-The real discipline is in subtraction. Deciding what *not* to build is harder than deciding what to build. It requires a clear understanding of the core problem and the confidence to say no to everything else.
-As research from Boon has shown, up to 80% of product features do not impact retention at all. That means most of what gets built is noise. The features that matter are the ones that strengthen the core experience, not the ones that pad a feature comparison chart.
-Apple understood this. The original iPod didn't try to be a phone, a camera, or a web browser. It played music, and it did so with an interface so simple that it became iconic. The sophistication was hidden beneath the surface, doing the hard work so users didn't have to.
+Adding features feels productive. Every new button, toggle or dashboard looks like progress. Each one also brings hidden costs, including more support tickets, edge cases, testing, documentation and mental load for the user.
+The discipline is in subtraction. Deciding what *not* to build is harder than deciding what to build. You need a clear grip on the core problem and the confidence to say no to everything else.
+Research from Boon found that up to 80% of product features don't affect retention at all. Most of what gets built is noise. The features that matter strengthen the core experience. The rest pad a comparison chart.
+Apple got this. The original iPod didn't try to be a phone, a camera or a web browser. It played music, with an interface so simple it became iconic. The sophistication sat under the surface, doing the hard work so users didn't have to.
 ## The MVP trap
-The concept of a minimum viable product is widely understood, but often poorly executed. Many teams interpret "minimum viable" as "build a little of everything." They ship a product with six half-finished features instead of one fully realized one.
-The better approach is what some call the one-feature MVP. Pick the single action that, if a user could only do one thing in your app, would make them say "this is amazing." Build that and nothing else. Ship it, get feedback, and iterate.
-This approach works because it forces clarity. When there's only one feature, there's no ambiguity about what users should do or what success looks like. Feedback is specific and actionable. And because the product is lean, the team can move fast, learning more in weeks than a bloated product learns in months.
+Everyone knows the idea of a minimum viable product. Few execute it well. Many teams read "minimum viable" as "a little of everything" and ship six half-finished features instead of one finished one.
+A better approach is what some call the one-feature MVP. Pick the single action that, if users could only do one thing in your app, would make them say "this is amazing". Build that and nothing else. Ship it, get feedback, iterate.
+It works because it forces clarity. With one feature, there's no question about what users should do or what success looks like. Feedback is specific and actionable. And a lean product lets the team move fast, learning more in weeks than a bloated product learns in months.
 ## Simplicity builds trust
-In complex environments, trust is fragile. Users want to feel confident that a tool will behave predictably. Simple products deliver this naturally, because there's less to go wrong and less to misunderstand.
-When something breaks in a complex system, users don't know where the fault lies. Is it the product? The configuration? The integration? Their own mistake? That uncertainty erodes confidence over time.
-A simple product, by contrast, is transparent. Users can predict how it will behave. When issues arise, they can diagnose them without feeling lost. Predictability might not sound exciting, but in professional environments where mistakes have real consequences, it's one of the most valuable qualities a product can have.
+In complex environments trust is fragile. Users want to know a tool will behave predictably. Simple products give them that, because there's less to go wrong and less to misunderstand.
+When something breaks in a complex system, users can't tell where the fault is. The product? The configuration? The integration? Their own mistake? That uncertainty wears down confidence over time.
+A simple product is transparent. Users can predict how it behaves, and when something goes wrong they can work out why without feeling lost. Predictability isn't exciting, but where mistakes have real consequences it's one of the most valuable things a product can offer.
 ## Simplicity scales
-There's a practical argument for simplicity too. Simple products are easier to maintain, easier to document, easier to localize, and easier to support. They generate fewer edge cases and require less onboarding.
-A product that's manageable with a hundred users can become unmanageable at ten thousand if it's overly complex. Every feature adds operational weight. Simplicity acts as a buffer against that kind of exponential burden.
-For teams, simplicity also creates alignment. When everyone in the company understands what the product is and who it's for, decisions get faster. Sales knows what to sell. Marketing knows what story to tell. Engineering knows what to prioritize. That internal clarity compounds over time.
-## Practical takeaways
+There's a practical case too. Simple products are easier to maintain, document, localise and support. They throw up fewer edge cases and need less onboarding.
+A product that's manageable at a hundred users can become unmanageable at ten thousand if it's too complex. Every feature adds operational weight, and simplicity keeps that weight from compounding.
+It aligns teams as well. When everyone knows what the product is and who it's for, decisions get faster. Sales knows what to sell. Marketing knows what story to tell. Engineering knows what to prioritise. That clarity compounds.
+## What to do
 **Start with one job.** Identify the single most valuable action your product enables. Build that first. Everything else can wait.
 **Use the one-sentence test.** If you can't describe your product in a single, clear sentence, simplify until you can.
-**Resist the urge to add.** Every feature request should be evaluated against a simple question: does this strengthen the core experience, or distract from it?
-**Ship early, learn fast.** A focused product that ships quickly will teach you more than a polished product that ships late. Feedback is oxygen.
-**Treat attention as a scarce resource.** Your users are already overwhelmed. Every unnecessary decision you put in front of them is a tax on their energy. Design accordingly.
-**Iterate around the core, not away from it.** Once your core feature works, make it faster, smoother, and more reliable. Only add new capabilities once the foundation feels effortless.
+**Resist the urge to add.** Test every feature request against one question: does this strengthen the core experience, or distract from it?
+**Ship early, learn fast.** A focused product that ships quickly will teach you more than a polished product that ships late.
+**Treat attention as scarce.** Your users are already overwhelmed. Every unnecessary decision you put in front of them costs them energy.
+**Iterate around the core, not away from it.** Once your core feature works, make it faster, smoother and more reliable. Only add new capabilities once the foundation feels effortless.
 ## References
 1. Alpha Design Global, "The 'One-Feature MVP' Framework That Converts Way Better Than Fancy Apps," Substack, October 2025. [Link](https://alphadesignpro.substack.com/p/the-one-feature-mvp-framework-that)
 2. Boon, "The Product Simplicity Paradox: Less Features, More Adoption." [Link](https://www.goboon.co/post/the-product-simplicity-paradox-less-features-more-adoption)

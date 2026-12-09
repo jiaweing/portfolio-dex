@@ -7,48 +7,48 @@ tagColors: {"Guide":"yellow"}
 postTags: []
 ---
 
-Every time I have a new app idea, I don't open a code editor. I open Notion.
-You've probably seen the meme by now. Someone opens an AI coding tool and types "build me a \$1M MRR app, make no mistakes." It's funny because it captures something real about where we are right now. With vibe coding and AI-assisted development, the barrier to *building* has never been lower. But that's exactly why **planning matters more than ever**.
-If you can spin up a full-stack app in a day, the bottleneck isn't code anymore. It's clarity. And that's where Notion comes in for me, not as a place where I manually write out plans, but as a structured layer where Notion AI does the thinking and my coding agent stays on track.
+When I get a new app idea, I don't open a code editor. I open Notion.
+You've probably seen the meme. Someone opens an AI coding tool and types "build me a \$1M MRR app, make no mistakes." It's funny because it's true to where we are. With vibe coding and AI-assisted development, the barrier to *building* has never been lower. That's exactly why **planning matters more than ever**.
+If you can spin up a full-stack app in a day, code isn't the bottleneck anymore. Clarity is. That's what Notion is for me. I don't write plans in it by hand. It's a structured layer where Notion AI does the thinking and my coding agent stays on track.
 ## Why I start in Notion, not in code
-When an idea hits, the temptation is to dive straight into building. But I've learned the hard way that jumping in without a plan leads to wasted hours, half-built features, and apps that don't solve the problem I originally had in mind.
-Instead, I open a Notion page and start a conversation with Notion AI. I describe the idea, and the AI helps me think through it, asking clarifying questions, proposing approaches, and breaking things down. I'm not manually writing out long planning docs. The AI does the heavy lifting while I steer the direction.
-Before I've written a single line of code, I already have a clear picture of the whole project, structured as tasks and to-dos that my coding agent can actually work from.
-This isn't about being slow or overly cautious. It's about being intentional.
+When an idea hits, I want to dive straight into building. I've learned the hard way that jumping in without a plan means wasted hours, half-built features, and apps that don't solve the problem I started with.
+So I open a Notion page and talk to Notion AI. I describe the idea, and the AI helps me think it through: it asks clarifying questions, proposes approaches, and breaks things down. I'm not writing long planning docs. The AI does the heavy lifting and I steer.
+Before I write a single line of code, I have a clear picture of the whole project, set up as tasks and to-dos my coding agent can actually work from.
+I'm not being slow or overly careful. I'm being intentional.
 ## How I actually use Notion to plan an app
-My process usually follows a few steps:
+My process usually goes like this:
 **1. Brain dump the idea with Notion AI**
-I start with a page and describe the app concept to Notion AI. What's the problem? What's the solution? Who would use this? The AI helps me explore the idea, asks questions I hadn't considered, and starts organizing my thoughts. I'm not writing walls of text myself. I'm having a conversation and letting the AI structure the output.
+I start a page and describe the app to Notion AI. What's the problem? What's the solution? Who would use it? The AI helps me explore the idea, asks questions I hadn't thought of, and starts organising my thoughts. I'm not writing walls of text. I'm having a conversation and letting the AI structure what comes out.
 **2. Define the scope**
-Notion AI helps me break the idea into features and prioritize them. What's the MVP? What can wait for v2? The AI proposes a breakdown, I refine it, and we iterate until the scope feels right. Notion's flexibility shines here because the AI can rearrange blocks, nest pages, and build out a hierarchy without any friction.
+Notion AI helps me break the idea into features and prioritise them. What's the MVP? What can wait for v2? The AI proposes a breakdown, I refine it, and we go back and forth until the scope feels right. Notion is flexible here. The AI can rearrange blocks, nest pages, and build a hierarchy without friction.
 **3. Assess the difficulty**
-This step is crucial. For each feature, the AI and I think through how hard it will be to build. Is it a simple CRUD operation or does it need complex integrations? Does it require authentication, payments, or third-party APIs? This helps me estimate effort and spot potential blockers before they become real problems.
+I never skip this step. For each feature, the AI and I work out how hard it'll be to build. Is it simple CRUD or does it need complex integrations? Does it need authentication, payments, or third-party APIs? This lets me estimate effort and spot blockers before they bite.
 **4. Create a structured task list**
-Once we know what needs to be built, Notion AI turns the feature list into a structured set of to-dos and tasks right in my workspace. Each task gets a status, priority, and relevant context. This becomes my roadmap, and more importantly, it becomes the source of truth that my coding agent reads from.
+Once we know what to build, Notion AI turns the feature list into structured to-dos and tasks right in my workspace. Each task gets a status, priority, and context. That's my roadmap. It's also the source of truth my coding agent reads from.
 **5. Connect to Claude Code over MCP**
-Here's where it all comes together. My Notion workspace is connected to Claude Code through the Model Context Protocol (MCP). This means Claude Code can read my Notion tasks, understand the current state of the project, and know exactly what to work on next. I don't need to copy-paste plans or re-explain context. Claude Code pulls it directly from Notion, and as it completes tasks, the state stays in sync. Notion is the structured layer that keeps everything on track.
+This is where it comes together. My Notion workspace is connected to Claude Code through the Model Context Protocol (MCP). Claude Code can read my Notion tasks, see the current state of the project, and know exactly what to work on next. I don't copy-paste plans or re-explain context. Claude Code pulls it straight from Notion, and as it finishes tasks, the state stays in sync. Notion is the structured layer that keeps everything on track.
 ![](/content/blog/i-start-any-idea-from-notion/image-1.webp)
-## The real value of this workflow
-There's a reason experienced developers always say "think before you code," and it's not because they're slow. It's because they've seen what happens when you don't.
-Using Notion AI for planning and MCP for execution gives me three things:
-- **Clarity on scope.** Notion AI helps me nail down exactly what I'm building before I start. No feature creep, no wandering. The structured plan keeps me honest.
-- **A realistic difficulty assessment.** Some ideas sound simple but are actually complex under the hood. Talking it through with the AI forces me to confront that early, not after I've already sunk hours into building.
-- **A live connection between planning and execution.** Because Claude Code reads directly from my Notion tasks over MCP, there's no handoff gap. The coding agent always knows the current state, what's done, what's next, and what the context is. I'm not starting from "build me an app." The agent is starting from a structured, up-to-date task list with full context.
-## Why this matters in the age of vibe coding
-Vibe coding, a term coined by AI researcher Andrej Karpathy in early 2025, describes a workflow where you guide an AI assistant to generate and refine code through conversation rather than writing it yourself. Tools like Claude Code, Cursor, Replit, and others have made it possible for anyone to build functional software in hours rather than months.
-But here's the thing: the easier it is to build, the more important it is to know *what* to build. When the cost of building is near zero, the only real differentiator is the quality of your thinking.
-That's why I start in Notion. Not because I'm afraid of code, but because Notion AI gives me unlimited access to frontier models for the planning phase, and the MCP connection means that planning seamlessly flows into execution. Notion becomes the structured layer where the project state lives, and Claude Code becomes the hands that build it.
+## What I get out of it
+Experienced developers always say "think before you code," and not because they're slow. They've seen what happens when you don't.
+Notion AI for planning plus MCP for execution gives me three things:
+- **Clarity on scope.** Notion AI helps me pin down exactly what I'm building before I start. No feature creep, no wandering. The structured plan keeps me honest.
+- **A realistic difficulty assessment.** Some ideas sound simple but are complex under the hood. Talking it through with the AI makes me face that early, not after I've sunk hours into building.
+- **A live connection between planning and execution.** Because Claude Code reads directly from my Notion tasks over MCP, there's no handoff gap. The coding agent always knows the current state, what's done, what's next, and the context. It doesn't start from "build me an app." It starts from a structured, up-to-date task list with full context.
+## Planning when vibe coding is the default
+Vibe coding, a term AI researcher Andrej Karpathy coined in early 2025, means guiding an AI assistant to generate and refine code through conversation instead of writing it yourself. Claude Code, Cursor, Replit, and others let anyone build working software in hours instead of months.
+The easier it is to build, the more it matters to know *what* to build. When building costs almost nothing, the quality of your thinking is the only real differentiator.
+So I start in Notion, because Notion AI gives me unlimited access to frontier models for planning, and the MCP connection means the plan flows straight into execution. Notion holds the project state. Claude Code is the hands that build it.
 ## A practical example
-Say I want to build a habit tracker app. Instead of immediately prompting a coding agent to build one, I'd open Notion and start a chat with Notion AI:
+Say I want to build a habit tracker. Instead of prompting a coding agent to build one right away, I'd open Notion and start a chat with Notion AI:
 - What habits should it track?
 - Do I need streaks, reminders, or analytics?
 - Should it be a web app, a mobile app, or both?
 - What's the simplest version that's actually useful?
-The AI helps me think through these questions, pushes back on unnecessary complexity, and structures the answers into a clear plan. After 30 minutes, I might realize that what I really need isn't a full app at all, just a simple daily checklist with a weekly summary. That saves me from building something overengineered that I'll abandon in a week.
-Or I might realize the idea is bigger than I thought and needs to be broken into phases. Either way, I'm making that discovery in a conversation with Notion AI, not in a half-built codebase. And when I'm ready to build, Claude Code already has the task list waiting over MCP.
-## The takeaway
-If you're building apps with AI, whether you're a developer or a non-technical founder, try starting in Notion first. Let Notion AI help you think through the idea, break it into pieces, and assess the difficulty. Let it create a structured task list. Then connect it to your coding agent over MCP and let execution flow from there.
-The meme says "build me a \$1M MRR app, make no mistakes." But the real no-mistake move is having a structured planning layer that your coding agent can read from, so it always knows exactly what to build next.
+The AI helps me work through these, pushes back on unnecessary complexity, and turns the answers into a clear plan. After 30 minutes I might realise I don't need a full app at all, just a simple daily checklist with a weekly summary. That saves me from building something overengineered that I'd abandon in a week.
+Or I might realise the idea is bigger than I thought and needs phases. Either way, I find out in a conversation with Notion AI, not in a half-built codebase. And when I'm ready to build, Claude Code already has the task list waiting over MCP.
+## Try it
+If you're building apps with AI, developer or non-technical founder, try starting in Notion. Let Notion AI help you think through the idea, break it into pieces, and judge the difficulty. Let it build a structured task list. Then connect it to your coding agent over MCP and let execution run from there.
+The meme says "build me a \$1M MRR app, make no mistakes." The actual no-mistake move is a structured planning layer your coding agent can read, so it always knows what to build next.
 ## References
 1. Andrej Karpathy on vibe coding (2025), as documented by Google Cloud: [https://cloud.google.com/discover/what-is-vibe-coding](https://cloud.google.com/discover/what-is-vibe-coding)
 2. Anthropic, "Introducing the Model Context Protocol," November 2024: [https://www.anthropic.com/news/model-context-protocol](https://www.anthropic.com/news/model-context-protocol)

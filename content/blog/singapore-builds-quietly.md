@@ -7,35 +7,43 @@ tagColors: {"Thoughts":"gray"}
 postTags: []
 ---
 
-Silicon Valley has a playbook. Raise loud, ship fast, dominate the narrative. Every funding round gets a press cycle. Every product launch gets a keynote. The assumption is that if you're not making noise, you're not making progress.
-Singapore doesn't operate that way. And increasingly, that looks like an advantage.
+Silicon Valley has a playbook. Raise loud, ship fast, own the narrative. Every funding round gets a press cycle. Every launch gets a keynote. If you're not making noise, the thinking goes, you're not making progress.
+Singapore doesn't work that way, and more and more that looks like an advantage.
 ## The quiet capital move
-When AMI Labs, the world-models startup co-founded by Turing Award winner Yann LeCun, announced its \$1.03 billion seed round in March 2026, the headlines focused on LeCun, on Nvidia, on the record-breaking round size. What got less attention was who else was at the table: Temasek and Sea, two of Singapore's most consequential players in global tech and capital markets.
-Singapore was also named as one of AMI Labs' four key offices alongside Paris, New York, and Montreal. CEO Alexandre LeBrun told the Straits Times that "Singapore is a very important location for us. We have quite a lot of links in Singapore, and partners here and in Asia generally. The talent pool is great, too."
-This is what Singapore's capital strategy looks like. No press conferences. No grandstanding. Just a seat at the table when it matters. Temasek doesn't need to build the lab. It backs the people who do, and ensures Singapore is on the map when the technology matures.
+When AMI Labs, the world-models startup co-founded by Turing Award winner Yann LeCun, announced its \$1.03 billion seed round in March 2026, the headlines were about LeCun, Nvidia and the record round size. Fewer people noticed who else was at the table: Temasek and Sea, two of Singapore's biggest players in global tech and capital markets.
+Singapore was also named one of AMI Labs' four main offices, alongside Paris, New York and Montreal. CEO Alexandre LeBrun told the Straits Times that "Singapore is a very important location for us. We have quite a lot of links in Singapore, and partners here and in Asia generally. The talent pool is great, too."
+That's Singapore's capital strategy: a seat at the table when it counts, with no press conferences. Temasek doesn't need to build the lab. It backs the people who do, and makes sure Singapore is on the map when the technology matures.
 ## Infrastructure that just works
-While other governments are still debating digital identity frameworks, Singapore shipped SingPass over two decades ago and kept iterating. Today it connects residents to more than 1,400 services across government and the private sector. PayNow made peer-to-peer and government-to-citizen transfers trivially easy. TraceTogether, whatever your opinion on its privacy tradeoffs, demonstrated that Singapore could build and deploy a national-scale digital tool in weeks, not years.
-None of these came with a TED talk. There was no waitlist. GovTech, the agency behind much of this infrastructure, just built things, tested them, and shipped them. Singapore now ranks 3rd globally in the United Nations e-Government Survey, behind only Denmark and Estonia, and ahead of every country with ten times its population.
-The pattern extends beyond government services. Singapore runs over 200 AI implementations across healthcare, transport, and urban planning. These aren't experiments. They're production systems. And they serve a dual purpose: improving public services while creating real-world testbeds that attract international investment and talent.
-## A developer ecosystem that punches above its weight
-Singapore ranked 4th globally in the 2025 Global Startup Ecosystem Index, climbing 12 places since 2020. Startups based in Singapore raised over \$18 billion in funding in recent years, and the ecosystem is projected to add nearly 6,000 new startups by the end of 2026.
-But the numbers only tell part of the story. What makes Singapore's tech scene distinctive isn't its size. It's the signal-to-noise ratio. The developer community here is small enough that people actually know each other, but connected enough to global markets that the work travels. Builders here tend to ship products, not chase followers. The culture rewards execution over visibility.
-More than 50 companies have established AI Centres of Excellence in Singapore. Google, Meta, and Salesforce run AI research centres here. So do Alibaba and Huawei. Singapore's neutrality in the US-China tech rivalry has turned it into one of the few places where both ecosystems operate side by side, creating a unique concentration of knowledge transfer that most cities can't replicate.
-## The National AI Strategy is policy done right
-Singapore committed over \$1 billion to its National AI Strategy 2.0, announced in late 2023, with the goal of tripling the country's AI practitioners to 15,000 within five years. A \$150 million Enterprise Compute Initiative supports companies with access to AI tools, cloud compute, and engineering support. At the 2026 Budget, a National Artificial Intelligence Council chaired by the Prime Minister was announced to help harness AI as a strategic advantage.
-This isn't the kind of AI policy that generates viral clips. It's the kind that generates results. Singapore's government-supported R&D spending on AI as a percentage of GDP now exceeds the United States eighteen-fold, according to Georgetown's Center for Security and Emerging Technology. The approach is systematic, rooted in decades of digital planning stretching back to the 1980 National Computerisation Plan, through IT2000, Intelligent Nation 2015, and now Smart Nation 2.0.
-The strategy is also honest about its constraints. Singapore can't compete on raw compute or data scale with the US or China. Instead, it focuses on the application and governance layers, becoming the place where AI technologies transition from research to real-world deployment. It's a pragmatic bet, and it's working.
+While other governments are still debating digital identity frameworks, Singapore shipped SingPass more than two decades ago and kept improving it. Today it connects residents to more than 1,400 services across government and the private sector. PayNow made person-to-person and government-to-citizen transfers trivially easy. TraceTogether, whatever you think of its privacy tradeoffs, showed Singapore could build and roll out a national-scale digital tool in weeks, not years.
+None of it came with a TED talk or a waitlist. GovTech, the agency behind a lot of this, built things, tested them and shipped them. Singapore now ranks 3rd in the United Nations e-Government Survey, behind only Denmark and Estonia, and ahead of every country with ten times its population.
+It goes beyond government services. Singapore runs over 200 AI implementations across healthcare, transport and urban planning. They're production systems, not experiments. They improve public services and double as real-world testbeds that pull in international investment and talent.
+## A developer scene that punches above its weight
+Singapore ranked 4th in the 2025 Global Startup Ecosystem Index, up 12 places since 2020. Singapore startups raised over \$18 billion in recent years, and the ecosystem is projected to add nearly 6,000 new startups by the end of 2026.
+The numbers only tell part of it. Singapore's tech scene stands out for its signal-to-noise ratio, not its size. The developer community is small enough that people know each other and connected enough to global markets that the work travels. People here ship products instead of chasing followers. The culture rewards execution over visibility.
+More than 50 companies have set up AI Centres of Excellence in Singapore. Google, Meta and Salesforce run AI research centres here. So do Alibaba and Huawei. Singapore's neutrality in the US-China tech rivalry makes it one of the few places where both sides operate next to each other, and that concentration of knowledge is hard for other cities to copy.
+## The National AI Strategy
+Singapore committed over \$1 billion to its National AI Strategy 2.0, announced in late 2023, aiming to triple the country's AI practitioners to 15,000 within five years. A \$150 million Enterprise Compute Initiative gives companies access to AI tools, cloud compute and engineering support. Budget 2026 announced a National Artificial Intelligence Council chaired by the Prime Minister to use AI as a strategic advantage.
+This kind of AI policy doesn't go viral, but it gets results. Georgetown's Center for Security and Emerging Technology says Singapore's government-supported AI R&D spending as a share of GDP is eighteen times that of the United States. The approach is systematic and goes back decades of digital planning, from the 1980 National Computerisation Plan through IT2000 and Intelligent Nation 2015 to Smart Nation 2.0.
+
+```mermaid
+flowchart LR
+  A["1980 National Computerisation Plan"] --> B["IT2000"]
+  B --> C["Intelligent Nation 2015"]
+  C --> D["Smart Nation 2.0"]
+  D --> E["National AI Strategy 2.0"]
+```
+
+The strategy is honest about its limits too. Singapore can't match the US or China on raw compute or data scale. So it focuses on the application and governance layers and aims to be where AI moves from research into real deployment. It's a pragmatic bet, and it's working.
 ## Building from here
-I build from Singapore. My audience is global. I've never felt the need for Bay Area proximity to do meaningful work.
-That's not a contrarian take anymore. It's increasingly just the default for a growing number of builders across Asia. The tools are global. The markets are global. What matters is the quality of what you ship, not the zip code you ship it from.
-Singapore gives you a stable regulatory environment, strong infrastructure, access to both Western and Asian markets, and a government that actually understands technology. What it doesn't give you is hype. And for a lot of builders, that's the point.
-## The real gap, and why it's fine
-This isn't uncritical boosterism. Singapore has real gaps. The local talent pool, while high-quality, is small. The VC ecosystem doesn't have the depth of Silicon Valley or even London. Frontier model development will happen elsewhere, because the compute and data requirements are simply beyond what a city-state of 5.4 million can sustain independently.
-But here's the thing: not every country needs to train the next GPT. Singapore's bet is that the most durable advantage isn't in building the foundation models. It's in knowing how to deploy them, govern them, and integrate them into systems that actually work for people. That's a different kind of moat, and it's one that plays to Singapore's strengths.
+I build from Singapore. My audience is global. I've never felt I needed to be near the Bay Area to do meaningful work.
+That isn't a contrarian take anymore. For a growing number of builders across Asia it's the default. The tools are global. The markets are global. What counts is the quality of what you ship, not the zip code you ship it from.
+Singapore gives you a stable regulatory environment, strong infrastructure, access to Western and Asian markets, and a government that understands technology. It doesn't give you hype. For a lot of builders, that's the point.
+## The real gaps
+Singapore has real gaps. The local talent pool is high quality but small. The VC scene doesn't have the depth of Silicon Valley or even London. Frontier model development will happen elsewhere, because the compute and data needs are beyond what a city-state of 5.4 million can sustain alone.
+Not every country needs to train the next GPT, though. Singapore is betting that the durable advantage lies in deploying models, governing them, and fitting them into systems that work for people, not in building the foundation models. That's a different kind of moat, and it suits Singapore.
 ## Quiet is a strategy
-The loudest builders aren't always the best ones. Silicon Valley optimizes for narrative. Singapore optimizes for outcomes. One approach generates headlines. The other generates infrastructure that lasts.
-In a world saturated with hype cycles, AI arms races, and breathless keynotes, there's something refreshing about a place that just builds. No manifesto. No main character energy. Just steady, compounding progress.
-That's the Singapore model. And it's working.
+The loudest builders aren't always the best. Silicon Valley optimises for narrative. Singapore optimises for outcomes. One gets headlines. The other gets infrastructure that lasts.
+With hype cycles, AI arms races and keynotes everywhere, Singapore stands out by building without a manifesto.
 ## References
 1. Anna Heim, "Yann LeCun's AMI Labs raises \$1.03B to build world models," TechCrunch, March 9, 2026. [Link](https://techcrunch.com/2026/03/09/yann-lecuns-ami-labs-raises-1-03-billion-to-build-world-models/)
 2. Annabelle Liang, "AI 'godfather' raises \$1.3 billion for start-up with Singapore as key base," The Straits Times, March 10, 2026. [Link](https://www.straitstimes.com/business/ai-godfather-raises-1-3-billion-for-start-up-with-singapore-as-key-base)

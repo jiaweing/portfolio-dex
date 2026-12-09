@@ -7,24 +7,24 @@ tagColors: {"Dev":"blue"}
 postTags: []
 ---
 
-If you've ever spent hours debugging a problem only to discover the error message that sent you down a rabbit hole had nothing to do with the actual bug, you've encountered a red herring. The term comes from a story about using strong-smelling smoked fish to throw hounds off a trail, and it fits perfectly in software.
+If you've ever spent hours debugging a problem only to discover the error message that sent you down a rabbit hole had nothing to do with the actual bug, you've encountered a red herring. The term comes from a story about using strong-smelling smoked fish to throw hounds off a trail, and it fits software well.
 A red herring is anything that misleads you, that pulls your attention away from the real issue and toward something irrelevant. In everyday language it's a logical fallacy or a literary device. In software, it's Tuesday.
 ## Red herrings in debugging
 The most common place you'll run into red herrings is during debugging. A misleading error message points to the wrong file. A stack trace implicates a function that's perfectly fine. A log entry correlates with the failure but has no causal relationship to it.
 Here's a familiar pattern: your application crashes, and the last log line mentions a database timeout. You spend two hours investigating the database connection pool, tweaking configurations, restarting services. Then you discover the real problem was an unrelated null reference that corrupted state upstream, and the database timeout was just a downstream symptom.
 The error was real. It just wasn't *the* error.
-Red herrings in debugging are dangerous because they feel productive. You're investigating. You're forming hypotheses. You're reading stack traces. But you're solving the wrong problem, and every minute spent chasing a red herring is a minute not spent finding the actual bug.
+Red herrings feel productive. You're investigating, forming hypotheses, reading stack traces. But you're solving the wrong problem, and every minute spent on it is a minute not spent finding the bug.
 ## Why software is full of red herrings
 Software systems are layered, interconnected, and full of indirect causation. A failure in one component ripples through others, producing symptoms far from the source. This makes red herrings almost inevitable.
-A few reasons they show up so often:
+A few reasons they show up:
 - **Misleading error messages.** Error messages are written by developers who anticipated certain failure modes. When something unexpected happens, the error message might technically fire but describe the wrong situation entirely.
 - **Correlation without causation.** Two things changed at the same time. One of them caused the bug. The other is a red herring. Without careful isolation, you'll pick the wrong one half the time.
 - **Stale assumptions.** You "know" how a system works because you built it two years ago. But someone refactored that module six months back, and your mental model is outdated. Your assumptions themselves become the red herring.
 - **Noisy logs.** In complex systems, logs are full of warnings and minor errors that are normally harmless. During an incident, every one of them looks suspicious.
-## Other interesting terms like this
-Software engineering is full of colorful terms borrowed from other fields. If you enjoyed learning about red herrings, here are some other favorites.
+## Other terms like this
+Software engineering is full of colorful terms borrowed from other fields. Here are some other favorites.
 ### Rubber duck debugging
-This one comes from *The Pragmatic Programmer* by Andrew Hunt and David Thomas. The idea is simple: when you're stuck on a bug, explain your code line by line to a rubber duck (or any inanimate object). The act of articulating the problem out loud forces you to slow down and examine your assumptions, and you'll often find the mistake before you finish explaining.
+This one comes from *The Pragmatic Programmer* by Andrew Hunt and David Thomas. When you're stuck on a bug, explain your code line by line to a rubber duck (or any inanimate object). The act of articulating the problem out loud forces you to slow down and examine your assumptions, and you'll often find the mistake before you finish explaining.
 Many developers keep actual rubber ducks on their desks for exactly this purpose. It works because the bug is frequently hiding behind something you *think* you understand but haven't actually examined carefully.
 ### Yak shaving
 Coined by Carlin Vieri at MIT in the 1990s (inspired by an episode of *The Ren & Stimpy Show*), yak shaving describes the seemingly endless chain of small prerequisite tasks you need to complete before you can do the thing you actually set out to do.
@@ -42,9 +42,9 @@ There's a whole family of physics-inspired bug names:
 Borrowed from the coal mining practice of bringing canary birds into mines to detect toxic gases (the bird would die before gas levels became lethal to humans), canary testing in software means rolling out a change to a small subset of users or servers first. If the canary deployment shows problems, you roll back before the issue affects everyone. The canary takes the hit so the rest of the system doesn't have to.
 ### Dogfooding
 Short for "eating your own dog food," this term describes the practice of using your own product internally before shipping it to customers. If you build a project management tool, your team should manage its own projects with it. The idea is that you'll find bugs, friction, and missing features faster when you experience them firsthand.
-## The value of naming things
-There's something powerful about having a name for a pattern. Once you know what a red herring is, you can catch yourself chasing one. Once you recognize yak shaving, you can step back and ask whether the chain of tasks is truly necessary or if there's a shortcut. Naming a pattern makes it visible, and visibility is the first step toward managing it.
-Software is abstract work, and these borrowed metaphors give us a shared vocabulary for the very human experience of building systems that are, frankly, too complex for any one person to fully understand. The next time you find yourself three hours deep in a debugging session following a trail that leads nowhere, at least you'll know what to call it.
+## Why names help
+Once you know what a red herring is, you can catch yourself chasing one. Once you recognize yak shaving, you can step back and ask whether the chain of tasks is necessary or if there's a shortcut. A name makes the pattern visible.
+The next time you're three hours into a debugging session following a trail that leads nowhere, at least you'll know what to call it.
 ## References
 1. "Red herring," Wikipedia, [https://en.wikipedia.org/wiki/Red_herring](https://en.wikipedia.org/wiki/Red_herring)
 2. "Rubber duck debugging," Wikipedia, [https://en.wikipedia.org/wiki/Rubber_duck_debugging](https://en.wikipedia.org/wiki/Rubber_duck_debugging)

@@ -7,12 +7,12 @@ tagColors: {"AI":"purple"}
 postTags: []
 ---
 
-After years of using ChatGPT, I've never felt the need to upgrade to a paid plan. That might sound surprising given how much I rely on AI day to day, but the reality is simpler than you'd think: **most tasks just don't require the most powerful model.**
+After years of using ChatGPT, I've never felt the need to upgrade to a paid plan. That might sound surprising given how much I rely on AI day to day, but **most tasks don't require the most powerful model.**
 The only time I consistently reach for a top-tier model is when I'm writing code. For that, I rotate between Claude, Gemini, and GLM depending on the task. But for everything else, the free tier has been more than enough.
 ## The "bigger is better" trap
 There's a natural assumption in tech that the latest, most capable tool is always the right one. AI model marketing reinforces this constantly. Every few months a new frontier model drops, benchmarks get shattered, and the implication is clear: *you need this.*
-But benchmarks measure ceilings, not everyday utility. The gap between a frontier model and a free-tier model matters a lot less when you're summarizing an article, brainstorming names, drafting an email, or explaining a concept. These are the tasks most people actually use AI for, and a "good enough" model handles them just fine.
-## When intelligence actually matters
+Benchmarks measure ceilings, not everyday use. The gap between a frontier model and a free-tier model matters a lot less when you're summarizing an article, brainstorming names, drafting an email, or explaining a concept. These are the tasks most people actually use AI for, and a "good enough" model handles them just fine.
+## When intelligence matters
 There are real cases where model capability makes a noticeable difference:
 - **Complex code generation**, especially when you need the model to hold large context, reason about architecture, or debug subtle issues
 - **Multi-step reasoning tasks** where the model needs to chain logic across several dependencies
@@ -24,7 +24,7 @@ AI subscriptions add up quickly. ChatGPT Plus, Claude Pro, Gemini Advanced, each
 The smarter approach is to be intentional about when you need that extra capability. Free tiers have gotten remarkably good. OpenAI's free tier now includes access to GPT-5 (with rate limits), file uploads, web browsing, and access to the GPT Store. That covers a huge range of everyday use cases.
 For the occasional coding session where I need more power, I can use API access or a short-term subscription rather than paying year-round for something I use intermittently.
 ## The industry is catching up to this idea
-This isn't just a personal observation. The AI industry itself is moving toward smarter model routing. OpenAI has introduced automated model routing that sends simpler queries to lighter models and reserves frontier models for harder tasks. The entire concept validates what many users have felt intuitively: **not every prompt needs the full weight of the biggest model.**
+The AI industry itself is moving toward model routing. OpenAI has introduced automated routing that sends simpler queries to lighter models and reserves frontier models for harder tasks. That matches what many users have felt: **not every prompt needs the biggest model.**
 Research supports this too. A study comparing small and large language models on requirements classification tasks found that while large models scored about 2% higher on average, the difference was not statistically significant. For many structured, well-defined tasks, smaller models perform just as well.
 The trend toward distilled and efficient models is accelerating. Companies like Siemens have noted that sustainability in AI should be measured per successful outcome, not per query. A single good response from a well-matched model beats multiple retries from an overpowered or underpowered one.
 ## Practical takeaways
@@ -34,7 +34,7 @@ The trend toward distilled and efficient models is accelerating. Companies like 
 - **Revisit free tiers periodically.** They improve faster than you'd expect. What required a paid plan six months ago might be free today.
 - **Think in terms of outcomes, not benchmarks.** The best model for your task is the one that gives you a good enough answer, fast enough, at the right cost.
 ## The bottom line
-The AI industry wants you to believe you always need the sharpest tool in the shed. But intelligence is only one variable. Speed, cost, availability, and fit-for-purpose matter just as much. For most of what we do with AI every day, "good enough" isn't settling. It's just being smart about it.
+The AI industry wants you to believe you always need the sharpest tool in the shed. Intelligence is only one variable. Speed, cost, availability, and fit matter as much. For most of what we do with AI every day, "good enough" is the smart choice.
 ## References
 1. Microsoft Cloud Blog, "Explore AI models: Key differences between small language models and large language models" (Nov 2024), [microsoft.com](http://microsoft.com)
 2. OpenAI Help Center, "ChatGPT Free Tier FAQ", [help.openai.com](http://help.openai.com)

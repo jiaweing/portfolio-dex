@@ -7,40 +7,51 @@ tagColors: {"Business":"red"}
 postTags: ["Sales","Distribution","SaaS","Marketing","Moats"]
 ---
 
-AI spending is approaching \$650 billion a year, growing at over 75% annually. Companies are pouring money into the most hyped technology in a generation. And yet, the most transformative technology ever still needs a small army of salespeople, solution engineers, and customer success managers to convince anyone to actually use it.
-If AI were as obviously useful as its champions claim, it would sell itself. It doesn't. That gap between what AI *can* do and what people *believe* it will do is the defining challenge of this era.
+AI spending is approaching \$650 billion a year and growing at over 75% annually. Companies are throwing money at the most hyped technology in a generation. And it still needs a small army of salespeople, solution engineers and customer success managers to get anyone to use it.
+If AI were as obviously useful as its fans say, it would sell itself. It doesn't. The gap between what AI *can* do and what people *believe* it will do is the biggest problem the industry has right now.
 ## The trust gap is the real product problem
-The biggest friction in selling AI isn't technical. It's psychological. People don't buy AI. They buy confidence that AI won't break their workflow.
-An Alteryx survey found that while nearly half of enterprise respondents trust AI for repetitive tasks like drafting content or monitoring systems, only 28% trust it to support decision-making, and just 27% trust it for forecasting or planning. The pattern is consistent: the higher the stakes, the lower the trust.
-Workday's global research tells a similar story. Employees worry their organization will prioritize company interests over theirs when implementing AI. Leaders want human involvement in AI processes but aren't sure how to structure it. There's skepticism about governance, regulation, and whether anyone is actually accountable when things go wrong.
-IBM's data puts it plainly: 45% of enterprise leaders cite concerns about data accuracy or bias as their top barrier to adoption. Not cost. Not capability. Trust.
-This is a fundamentally different selling problem than traditional software faced. When you sold a CRM or an ERP system, the buyer understood the category. They knew what a database did. They could predict its behavior. AI introduces a layer of uncertainty that makes every purchase feel like a bet.
+The friction in selling AI is mostly psychological. People don't buy AI. They buy confidence that AI won't break their workflow.
+An Alteryx survey found nearly half of enterprise respondents trust AI for repetitive tasks like drafting content or monitoring systems. Only 28% trust it to support decisions, and just 27% trust it for forecasting or planning. The higher the stakes, the lower the trust.
+Workday's global research says the same. Employees worry their company will put its own interests ahead of theirs when rolling out AI. Leaders want humans involved in AI processes but don't know how to set that up. People are skeptical about governance, regulation, and whether anyone is accountable when things go wrong.
+IBM's numbers are plain: 45% of enterprise leaders name data accuracy or bias as their top barrier to adoption. Cost and capability come behind trust.
+Traditional software never had this problem. When you sold a CRM or an ERP system, the buyer understood the category. They knew what a database did and could predict how it would behave. AI adds a layer of uncertainty that makes every purchase feel like a bet.
 ## Enterprise AI sales are slower, not faster
-You might expect that a technology capable of demoing itself in real time would have a shorter sales cycle. The opposite is true.
-Traditional SaaS sales cycles run about one to two months for SMB deals, three to four months for mid-market, and six to nine months for enterprise. AI tools, despite being easier to validate technically, face longer and more complex procurement processes.
-The reason is stakeholder multiplication. An AI purchase doesn't just involve IT and the end user. It pulls in legal teams worried about liability, compliance teams evaluating data governance, security teams auditing model access, and executives assessing reputational risk. Every new stakeholder adds weeks.
-As one analysis put it, traditional SaaS sales was about demonstrating efficiency. AI SaaS sales is about establishing confidence. The AI seller today is part risk translator, part governance partner, part commercial architect. That's a fundamentally different muscle than the quota-carrying account executive of the SaaS era.
-McKinsey's 2025 State of AI survey reinforces the point: nearly two-thirds of organizations have not yet begun scaling AI across the enterprise. They're experimenting. They're piloting. But they're not buying at scale, because the organizational confidence isn't there yet.
+You'd think a technology that can demo itself live would close faster. It closes slower.
+Traditional SaaS sales cycles run about one to two months for SMB deals, three to four months for mid-market, and six to nine months for enterprise. AI tools are easier to validate technically, yet they hit longer and messier procurement.
+The cause is stakeholder multiplication. An AI purchase drags in more than IT and the end user. Legal worries about liability. Compliance checks data governance. Security audits model access. Executives weigh reputational risk. Every extra stakeholder adds weeks.
+
+```mermaid
+flowchart LR
+    A["AI purchase"] --> B["IT"]
+    A --> C["End user"]
+    A --> D["Legal: liability"]
+    A --> E["Compliance: data governance"]
+    A --> F["Security: model access"]
+    A --> G["Execs: reputational risk"]
+```
+
+One analysis summed it up: traditional SaaS sales were about proving efficiency, and AI SaaS sales are about building confidence. Today's AI seller is part risk translator, part governance partner, part commercial architect. That's a very different job from the quota-carrying account executive of the SaaS era.
+McKinsey's 2025 State of AI survey backs this up. Nearly two-thirds of organizations haven't started scaling AI across the enterprise. They're experimenting and piloting, but they aren't buying at scale, because the organisation doesn't trust it yet.
 ## Distribution beats product, and this is the purest proof
-There's a well-worn idea in tech: distribution beats product. AI is the purest version of that argument.
-The product is, in many cases, genuinely magical. You can show someone an AI tool that summarizes a 50-page legal document in seconds, generates working code from a plain-English description, or drafts a marketing campaign in minutes. The demo lands every time.
-But demos don't close deals. Distribution does.
-The companies winning in AI right now aren't necessarily the ones with the best models. They're the ones embedded in existing workflows. Microsoft's Copilot leverages the fact that 400 million people already use Office. GitHub Copilot works because developers already live in VS Code. The distribution advantage isn't about reach, it's about context. Users don't have to change their behavior. The AI just shows up where they already are.
-For startups without that built-in distribution, the challenge is existential. You can build a brilliant AI product, but if getting someone to try it requires them to leave their current tools, learn a new interface, and convince their IT team to approve yet another vendor, you've already lost.
+Tech has an old saying: distribution beats product. AI is the cleanest proof of it.
+The product is often magical. Show someone an AI tool that summarizes a 50-page legal document in seconds, writes working code from plain English, or drafts a marketing campaign in minutes. The demo lands every time.
+Demos don't close deals, though. Distribution does.
+The companies winning in AI right now aren't always the ones with the best models. They're the ones already sitting inside existing workflows. Microsoft's Copilot rides on the 400 million people who already use Office. GitHub Copilot works because developers already live in VS Code. The advantage is context more than reach. Users don't change their behaviour. The AI shows up where they already are.
+For startups without that built-in distribution, this can kill the company. You can build a brilliant AI product, but if trying it means leaving current tools, learning a new interface and getting IT to approve yet another vendor, you've already lost.
 ## The cloud parallel
-This isn't the first time a transformative technology struggled with its own adoption curve. Cloud computing followed a remarkably similar path.
-AWS launched in 2006. The technology was clearly better: more flexible, more scalable, cheaper at scale. And yet, mainstream enterprise adoption didn't really take hold until 2012 to 2015, a full decade after the technology was available. By 2023, cloud-based computing was adopted by 69% of UK firms, but the journey there was slow, uneven, and filled with the same trust-based objections AI faces today.
-The reasons were familiar. Security concerns. Compliance uncertainty. Loss of control. Cultural resistance from IT teams who had built their careers managing on-premises infrastructure. The cloud was obviously better, and it still took a decade of patient trust-building to go mainstream.
-AI is on a similar path. Microsoft's data shows that roughly one in six people worldwide have used generative AI tools as of late 2025. Consumer adoption is real, with nearly two-thirds of Americans reporting AI use in their daily routines. But enterprise adoption at scale? Still early. Still cautious. Still bottlenecked by trust, not technology.
+Cloud computing went through the same thing.
+AWS launched in 2006. The technology was clearly better: more flexible, more scalable, cheaper at scale. Mainstream enterprise adoption didn't really happen until 2012 to 2015, a full decade later. By 2023, 69% of UK firms used cloud-based computing, but getting there was slow, uneven and full of the same trust objections AI faces today.
+The objections were familiar. Security. Compliance. Loss of control. IT teams who had built careers on on-premises infrastructure pushing back. The cloud was obviously better and it still took a decade of patient trust-building to go mainstream.
+AI is on a similar track. Microsoft's data shows roughly one in six people worldwide had used generative AI tools by late 2025. Consumer adoption is real, with nearly two-thirds of Americans saying they use AI in their daily routines. Enterprise adoption at scale is still early and cautious, held back by trust more than technology.
 ## Consumer adoption isn't the same as enterprise adoption
-It's worth acknowledging the counterpoint. ChatGPT reached 100 million users faster than any consumer product in history. Copilot is bundled into millions of Microsoft licenses. AI chatbots have achieved a level of consumer awareness that most enterprise software never will.
-But consumer adoption and enterprise deployment are different games entirely. A person using ChatGPT to brainstorm dinner recipes is not the same as a financial services firm deploying AI agents to process insurance claims. The individual stakes are low in the first case. In the second, you're talking about regulatory exposure, customer trust, and operational risk.
-Verasight's 2026 research captures the paradox perfectly: nearly two-thirds of Americans have adopted AI into their daily routines, yet a majority remain anxious about the technology's implications for employment, relationships, and society. People use it and distrust it at the same time. That tension is even more acute in the enterprise, where the consequences of failure are institutional, not personal.
+The counterpoint deserves a fair hearing. ChatGPT hit 100 million users faster than any consumer product in history. Copilot ships inside millions of Microsoft licenses. AI chatbots have a level of consumer awareness most enterprise software will never get.
+Consumer use and enterprise deployment are different games. Someone asking ChatGPT for dinner recipes risks very little. A financial services firm deploying AI agents to process insurance claims is dealing with regulators, customer trust and operational risk.
+Verasight's 2026 research shows the contradiction. Nearly two-thirds of Americans have made AI part of their daily routine, yet most are anxious about what it means for jobs, relationships and society. People use it and distrust it at the same time. In the enterprise that tension is sharper, because failure hits the institution, not one person.
 ## The winners will make AI invisible
-The companies that will win the AI era won't be the ones that make AI the headline. They'll be the ones that make it invisible.
-When cloud computing finally achieved mass adoption, it wasn't because CIOs suddenly decided they loved the cloud. It was because software vendors stopped selling "cloud" and started selling outcomes that happened to run on the cloud. Salesforce didn't sell cloud infrastructure. It sold a better way to manage customer relationships. The cloud was just the delivery mechanism.
-AI is heading in the same direction. The most successful AI products will be the ones where users don't even realize they're using AI. The technology disappears into the workflow. It autocompletes the email, catches the anomaly in the data, routes the support ticket to the right team. No fanfare. No "powered by AI" badge. Just things working better than they did before.
-This is the irony at the heart of the AI era. The technology that promises to automate everything still can't automate the most human parts of adoption: trust, storytelling, and the slow, patient work of changing how people think about their tools. The product is magic. The distribution is still door-to-door.
+The companies that win won't make AI the headline. They'll make it invisible.
+When cloud finally went mainstream, CIOs hadn't suddenly fallen in love with the cloud. Software vendors stopped selling "cloud" and started selling outcomes that happened to run on it. Salesforce sold a better way to manage customer relationships. The cloud was just how it got delivered.
+AI is going the same way. The best AI products will be the ones where users don't notice they're using AI. It autocompletes the email, catches the anomaly in the data, routes the support ticket to the right team. No "powered by AI" badge. Things just work better than before.
+The technology that promises to automate everything still can't automate the most human parts of adoption: trust, storytelling, and the slow work of changing how people think about their tools. That part is still done door-to-door.
 ## References
 1. Forbes, "The Best And Worst Of Times: AI Vs. SaaS For \$1 Trillion Market" ([https://www.forbes.com/sites/libertbarry/2025/09/09/the-best-and-worst-of-times-----ai-vs-saas-sales-vs-traditional-its-longer-same-game-matthew-hills-ltque](https://www.forbes.com/sites/libertbarry/2025/09/09/the-best-and-worst-of-times-----ai-vs-saas-sales-vs-traditional-its-longer-same-game-matthew-hills-ltque))
 2. CX Today, "The Trust Gap Slowing Enterprise AI Adoption, Alteryx Finds" ([https://www.cxtoday.com/ai-automation-in-cx/the-trust-gap-is-slowing-enterprise-ai-adoption-alteryx-finds/](https://www.cxtoday.com/ai-automation-in-cx/the-trust-gap-is-slowing-enterprise-ai-adoption-alteryx-finds/))
