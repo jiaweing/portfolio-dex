@@ -25,6 +25,7 @@ import {
   useState,
 } from "react";
 import { cn } from "@/lib/utils";
+import { useBookKeys } from "./use-book-keys";
 
 const OPEN_S = 1.2;
 const OPEN_EASE = [0.25, 0, 0, 1] as const;
@@ -129,38 +130,6 @@ function useKeepPage(
   }, [twoUp, setAt]);
 }
 
-/** The arrow keys turn the pages of an open book, and Escape shuts it */
-function useBookKeys(
-  open: boolean,
-  next: () => void,
-  prev: () => void,
-  go: (at: number) => void
-) {
-  useEffect(() => {
-    if (!open) {
-      return;
-    }
-    const keys: Record<string, () => void> = {
-      ArrowRight: next,
-      ArrowLeft: prev,
-      Escape: () => go(0),
-    };
-    const onKey = (e: KeyboardEvent) => {
-      const target = e.target as HTMLElement | null;
-      // Keys typed into a field, or into a dialog over the book, are not for it
-      if (
-        target?.closest("input,textarea,select,[contenteditable=true]") ||
-        document.querySelector("[role=dialog]")
-      ) {
-        return;
-      }
-      keys[e.key]?.();
-    };
-    window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
-  }, [open, next, prev, go]);
-}
-
 /* With two pages in view the first page is on the inside of the cover and
    the rest go two to a leaf, front and back. One at a time, every page
    gets a leaf of its own. */
@@ -202,6 +171,7 @@ export function InteractiveBook({
   ref,
 }: InteractiveBookProps) {
   const box = useRef<HTMLDivElement>(null);
+  const shelf = useRef<HTMLElement>(null);
   const room = useWidth(box);
   // 0 is closed, 1 has the cover open, and every step after turns a leaf
   const [at, setAt] = useState(0);
@@ -241,7 +211,7 @@ export function InteractiveBook({
     [go, next, prev, pages.length, twoUp]
   );
 
-  useBookKeys(open, next, prev, go);
+  useBookKeys(shelf, open, next, prev, go);
 
   /* A press on a page turns it, unless it was on something of its own.
      Each face says which way it turns; keyboards use the arrows and the
@@ -288,6 +258,7 @@ export function InteractiveBook({
         aria-label={label}
         aria-roledescription="book"
         className={cn("flex w-full flex-col items-center gap-5", className)}
+        ref={shelf}
       >
         <div
           className="relative flex w-full justify-center [perspective:2000px]"
