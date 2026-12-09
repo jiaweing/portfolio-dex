@@ -120,6 +120,10 @@ export function PostSponsor({ className }: { className?: string }) {
     return null;
   }
   const sponsor = pickForPost(data.sponsors, draw);
+  // The invitation leads to the sponsor page, hidden while checkout is off
+  if (!(sponsor || data.accepting)) {
+    return null;
+  }
   if (!sponsor) {
     return (
       <aside
@@ -245,6 +249,31 @@ function TierGroup({
   );
 }
 
+/** Beside the heading: the link to the sponsor page where the section
+    invites (only while checkout is on, since the page is hidden otherwise),
+    or how many spots are taken on the sponsor page itself */
+function sectionAside(invite: boolean, accepting: boolean, takenLine: string) {
+  if (!invite) {
+    return (
+      <p className="text-muted-foreground text-xs tabular-nums">{takenLine}</p>
+    );
+  }
+  if (!accepting) {
+    return null;
+  }
+  return (
+    <Link
+      className="text-muted-foreground text-sm hover:text-foreground"
+      href="/sponsor"
+    >
+      sponsor this site{" "}
+      <span aria-hidden="true" className="t-learn-arrow">
+        →
+      </span>
+    </Link>
+  );
+}
+
 /** Every sponsor under a "sponsors" heading, grouped by tier with the
     highest first: Platinum and Gold sponsors as large cards, Silver and
     Bronze sponsors by name, and an open slot while there is one. `invite` adds the
@@ -281,20 +310,10 @@ export function SponsorsSection({
         <h3 className="font-semibold" id="sponsors-title">
           sponsors
         </h3>
-        {invite ? (
-          <Link
-            className="text-muted-foreground text-sm hover:text-foreground"
-            href="/sponsor"
-          >
-            sponsor this site{" "}
-            <span aria-hidden="true" className="t-learn-arrow">
-              →
-            </span>
-          </Link>
-        ) : (
-          <p className="text-muted-foreground text-xs tabular-nums">
-            {taken} of {total} spots taken
-          </p>
+        {sectionAside(
+          invite,
+          data.accepting,
+          `${taken} of ${total} spots taken`
         )}
       </div>
       {groups.map((group) => (
