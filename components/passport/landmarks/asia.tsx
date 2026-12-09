@@ -1,8 +1,8 @@
 import { arches, ticks, waves } from "./parts";
 
 /* Manila, Batam, Johor Bahru, Tanjung Pinang, Bangkok, Khao Yai, Hat Yai,
-   Taipei, Taichung, Zhangjiajie and Changsha, drawn in a box 100 wide and
-   64 tall */
+   Penang, Kuala Lumpur, Genting Highlands, Taipei, Taichung, Zhangjiajie
+   and Changsha, drawn in a box 100 wide and 64 tall */
 
 /** A jeepney, Manila's painted road king */
 export const manila = (
@@ -201,5 +201,100 @@ export const changsha = (
     <path d="M12 62V48M4 48Q0 40 6 36Q6 28 13 30Q19 27 20 34Q22 41 17 46Q11 50 4 48Z" />
     <path d="M88 62V48M96 48Q100 40 94 36Q94 28 87 30Q81 27 80 34Q78 41 83 46Q89 50 96 48Z" />
     <path className="t" d="M8 40l3 3M13 34l3 3M84 34l3 3M89 40l3 3" />
+  </>
+);
+
+/** One storey of the Kek Lok Si pagoda: its wall, then the eave over it
+    with the tips turned up */
+const storey = (bottom: number, top: number, half: number) => {
+  const l = 50 - half;
+  const rr = 50 + half;
+  return `M${l} ${bottom}V${top}M${rr} ${bottom}V${top}M${l - 3} ${top - 1}Q${
+    l - 1
+  } ${top + 1} ${l + 1} ${top}H${rr - 1}Q${rr + 1} ${top + 1} ${rr + 3} ${
+    top - 1
+  }`;
+};
+
+// Each storey's foot, head and half width, from the ground up
+const STOREYS: [number, number, number][] = [
+  [57, 50, 12],
+  [49, 43, 10.5],
+  [42, 36.5, 9],
+  [35.5, 30.5, 7.5],
+  [29.5, 25, 6],
+  [24, 20.5, 4.5],
+];
+
+/** The Pagoda of Ten Thousand Buddhas at Kek Lok Si, Penang: Chinese
+    storeys at the foot, a Burmese stupa for a crown, on the hill at Air
+    Itam */
+export const penang = (
+  <>
+    <path d="M2 62H98" />
+    <path
+      className="t"
+      d="M2 62Q12 46 24 52Q30 48 34 54M66 54Q72 44 84 50Q92 46 98 52"
+    />
+    <path d="M34 62V57H66V62" />
+    <path d={STOREYS.map(([b, t, h]) => storey(b, t, h)).join("")} />
+    <path
+      className="t"
+      d={STOREYS.slice(0, 4)
+        .map(([b, t, h]) =>
+          arches(50 - h + 2, 50 + h - 2, Math.round(h / 3), b, t + 2)
+        )
+        .join("")}
+    />
+    <path d="M45.5 20Q45.5 14.5 50 11.5Q54.5 14.5 54.5 20" />
+    <path d="M50 11.5V3" />
+    <path className="t" d="M48.6 9H51.4M49 6.4H51" />
+    <circle className="pp-fill" cx={50} cy={2.4} r={1.3} />
+  </>
+);
+
+/** One of the Petronas Twin Towers, stepping in as it rises, around x */
+const tower = (x: number) =>
+  `M${x - 8} 62V30L${x - 6.5} 28V22L${x - 5} 20.5V15L${x - 3.5} 13.5V10L${
+    x - 2
+  } 8.5V7H${x + 2}V8.5L${x + 3.5} 10V13.5L${x + 5} 15V20.5L${x + 6.5} 22V28L${
+    x + 8
+  } 30V62M${x} 7V0`;
+
+/** The Petronas Twin Towers, Kuala Lumpur, with the skybridge between
+    them */
+export const kualaLumpur = (
+  <>
+    <path d="M2 62H98" />
+    <path d={tower(35) + tower(65)} />
+    <path
+      className="t"
+      d={`${ticks(30, 40, 4, 32, 60)}${ticks(60, 70, 4, 32, 60)}M27 44H43M57 44H73M27 52H43M57 52H73M33.6 3.4H36.4M63.6 3.4H66.4`}
+    />
+    <path d="M43 36H57M43 38.6H57M46 38.6L43 46M54 38.6L57 46" />
+    <path
+      className="t"
+      d="M4 62V52H12V62M14 62V47H22V62M78 62V49H86V62M88 62V54H96V62M16 50H20M16 54H20M80 52H84M80 56H84"
+    />
+  </>
+);
+
+/** Genting Highlands: the resort's towers on the summit, the Awana
+    Skyway climbing to them, and a sea of cloud below. Its stamp is a
+    triangle, so the art narrows to a peak to sit inside the inner rule. */
+export const genting = (
+  <>
+    <path d="M16 45Q25 37 32 30Q41 24 50 24Q59 24 68 30Q75 36 84 43" />
+    <path d="M37 26.4V15H44V24.6M45 24V8H55V24M56 24.6V14H63V27" />
+    <path d="M48 8V6H52V8" />
+    <path
+      className="t"
+      d="M38.6 18H42.4M38.6 21H42.4M46.6 11H53.4M46.6 14H53.4M46.6 17H53.4M46.6 20H53.4M57.6 17H61.4M57.6 20H61.4M57.6 23H61.4"
+    />
+    <path className="t" d="M82 38L63 28.4" />
+    <path d="M74.5 33.4V35.2M72.2 35.2H76.8V38.6H72.2Z" />
+    <path d="M9 52Q12 47 17 49Q21 44 27 47Q31 45 34 49H66Q70 45 75 47Q80 43 85 48Q89 47 91 52" />
+    <path className="t" d={waves(56, 10, 90, 7)} />
+    <path className="t" d={waves(61, 16, 84, 5)} />
   </>
 );
