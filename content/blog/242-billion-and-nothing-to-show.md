@@ -7,40 +7,49 @@ tagColors: {"Business":"red"}
 postTags: []
 ---
 
-In the first quarter of 2026, investors poured \$242 billion into AI companies. That is 81% of all global venture capital for the quarter. One quarter of AI funding now rivals what the entire venture capital industry deployed across all sectors for the whole of 2023.
-The number should make you pause. Not because AI isn't real, it clearly is, but because the gap between how much money is flowing in and how much value is flowing out has never been wider.
-## The numbers are hard to comprehend
-Global venture funding hit \$297 billion in Q1 2026, shattering every previous record. Of that, \$242 billion went to AI. For context, total global VC funding in 2023 was roughly \$248 billion across all sectors, according to CB Insights. AI alone, in a single quarter, has now eclipsed an entire year of startup investment from just three years ago.
-The concentration is even more striking. Four deals accounted for \$186 billion, or 64% of the quarter's total: OpenAI at \$122 billion, Anthropic at \$30 billion, xAI at \$20 billion, and Waymo at \$16 billion. The remaining thousands of startups split what was left.
-This isn't broad-based optimism. It's a capital supernova focused on a handful of companies building foundation models and infrastructure. The money isn't flowing to the companies solving actual problems. It's flowing to the companies building the raw material that other companies are supposed to use to solve problems.
+In the first quarter of 2026, investors poured \$242 billion into AI companies. That is 81% of all global venture capital for the quarter. One quarter of AI funding rivals what the entire venture capital industry deployed across all sectors for the whole of 2023.
+AI is clearly real, but the gap between the money flowing in and the value flowing out has never been wider.
+## The numbers
+Global venture funding hit \$297 billion in Q1 2026, a record. Of that, \$242 billion went to AI. For context, total global VC funding in 2023 was roughly \$248 billion across all sectors, according to CB Insights. AI alone, in a single quarter, has now eclipsed an entire year of startup investment from just three years ago.
+Four deals accounted for \$186 billion, or 64% of the quarter's total: OpenAI at \$122 billion, Anthropic at \$30 billion, xAI at \$20 billion, and Waymo at \$16 billion. The remaining thousands of startups split what was left.
+
+```mermaid
+xychart-beta
+    title "Q1 2026 biggest deals ($B)"
+    x-axis ["OpenAI", "Anthropic", "xAI", "Waymo"]
+    y-axis "Billions of dollars" 0 --> 130
+    bar [122, 30, 20, 16]
+```
+
+The money is concentrated in a handful of companies building foundation models and infrastructure. It's going to the companies building the raw material that other companies are supposed to use to solve problems, not to the companies solving the problems.
 ## The ROI gap
-Here's the uncomfortable question: where are the returns?
+So where are the returns?
 PwC's 2026 CEO Survey found that 56% of CEOs report neither increased revenue nor decreased costs from AI in the last 12 months. Only 12% report achieving both. An MIT study of 300 AI deployments found that just 5% achieved rapid revenue acceleration. The other 95% delivered little to no measurable impact.
-McKinsey's 2025 State of AI report adds nuance. While 64% of respondents said AI was enabling innovation, only 39% reported any enterprise-level EBIT impact. Most gains remained isolated to individual use cases, not broad transformation.
-This is the "eyeballs" metric of our era. During the dot-com boom, companies were valued on page views and registered users, metrics that sounded impressive but rarely converted to sustainable businesses. Today's version is "AI-powered," a label applied to everything from enterprise platforms to podcast editing tools, whether or not there is meaningful value underneath.
+McKinsey's 2025 State of AI report is more mixed. While 64% of respondents said AI was enabling innovation, only 39% reported any enterprise-level EBIT impact. Most gains remained isolated to individual use cases, not broad transformation.
+It's the "eyeballs" metric of our era. During the dot-com boom, companies were valued on page views and registered users, metrics that sounded impressive but rarely converted to sustainable businesses. Today's version is "AI-powered," a label applied to everything from enterprise platforms to podcast editing tools, whether or not there is real value underneath.
 ## The production problem
-The money is supposed to be building a future of autonomous AI agents running enterprise workflows. But the data says we're not close.
-Gartner predicted that 40% of enterprise applications would embed task-specific AI agents by the end of 2026, up from less than 5% in 2025. That's an ambitious leap, and most organizations are still in the experimentation phase. A ZDNET report found that 50% of deployed AI agents operate in silos rather than as part of coordinated systems. The average organization runs just 12 agents.
-Most enterprise AI is still in pilot mode. Deloitte's 2026 report noted that while worker access to AI rose 50% in 2025, the number of companies with 40% or more of projects in production is only now expected to double, from a small base. There's a lot of access. There's not a lot of output.
+The money is supposed to build a future of autonomous AI agents running enterprise workflows. The data says we're not close.
+Gartner predicted that 40% of enterprise applications would embed task-specific AI agents by the end of 2026, up from less than 5% in 2025. That's an ambitious leap, and most organizations are still experimenting. A ZDNET report found that 50% of deployed AI agents operate in silos rather than as part of coordinated systems. The average organization runs just 12 agents.
+Most enterprise AI is still in pilot mode. Deloitte's 2026 report noted that while worker access to AI rose 50% in 2025, the number of companies with 40% or more of projects in production is only now expected to double, from a small base. Plenty of access, not much output.
 So if the agents aren't in production and the pilots aren't converting, where is the \$242 billion actually going? Mostly into infrastructure: GPUs, data centers, and the training runs that power foundation models. The application layer, where real problems get solved, sees a fraction of it.
-## Jevons paradox at the investment level
+## Jevons paradox for capital
 After DeepSeek released a competitive model reportedly trained for a fraction of the usual cost, the AI world became obsessed with Jevons paradox: the idea that when a resource becomes cheaper to use, total consumption goes up, not down.
 Microsoft CEO Satya Nadella cited it directly. "As AI gets more efficient and accessible, we will see its use skyrocket," he wrote. The theory was that cheaper inference would expand the market.
-But something stranger happened at the investment level. AI got cheaper to build. And instead of capital pulling back, it accelerated. Q1 2026 saw 2.5 times the funding of the previous quarter. The logic flipped: if the models are getting cheaper, deploy more capital to capture the expanding market. If inference costs are falling, build bigger infrastructure to serve the coming demand.
-The paradox is operating on the supply side of capital, not just the consumption side of technology. Every efficiency gain has been matched by an even larger increase in spending.
-## Survivorship bias and the coming shakeout
+But at the investment level, AI got cheaper to build and capital accelerated instead of pulling back. Q1 2026 saw 2.5 times the funding of the previous quarter. The logic flipped: if the models are getting cheaper, deploy more capital to capture the expanding market. If inference costs are falling, build bigger infrastructure to serve the coming demand.
+The paradox now shows up on the supply side of capital too. Every efficiency gain has been matched by a bigger increase in spending.
+## Survivorship bias and the shakeout
 There are over 67,000 AI startups globally as of early 2026. CB Insights estimates that roughly 90% will fail. Research tracking AI startups found a median lifespan of about 18 months, with 42% failing specifically because they built products without sufficient market demand.
 We only see the ones that raised. The winners dominate the headlines, the conference stages, and the analyst reports. The thousands that quietly ran out of runway don't get Crunchbase profiles or TechCrunch features.
-The capital concentration makes this worse. When four companies absorb 64% of a quarter's funding, the long tail of startups competes for scraps. The 2022 cohort of AI startups burned through \$100 million in three years, double the cash-burn rate of earlier generations. When the music stops, capital concentration means a few winners and mass extinction for the rest.
+Concentration makes this worse. When four companies absorb 64% of a quarter's funding, the long tail of startups competes for scraps. The 2022 cohort of AI startups burned through \$100 million in three years, double the cash-burn rate of earlier generations. When the music stops, that means a few winners and mass extinction for the rest.
 ## The dot-com echo
-The parallels to the late 1990s are hard to ignore. During the dot-com era, the narrative was correct, the internet really did change everything, but the market bet that it would happen far faster than it actually did. Most of the capital was destroyed before the real value emerged.
+The parallels to the late 1990s are hard to ignore. In the dot-com era the narrative was correct, since the internet did change everything, but the market bet that it would happen far faster than it actually did. Most of the capital was destroyed before the real value emerged.
 Investment pioneer Rob Arnott has made this point directly: the AI narrative may well be correct, but the speed of gains is outpacing sustainable fundamentals. Analysts now identify 2026 to 2028 as the highest risk window for a significant AI stock correction.
-There's one crucial difference, though. The dot-com bubble was inflated by companies with no revenue and fraudulent accounting. Today's AI giants, OpenAI, Anthropic, Google, are real companies with real products and massive user bases. The froth isn't built on fiction. It's built on extrapolation, the assumption that today's impressive demos will inevitably become tomorrow's indispensable infrastructure.
-That's a better foundation than [pets.com](http://pets.com) had. But "better than the dot-com bubble" is a low bar.
+There's one difference. The dot-com bubble was inflated by companies with no revenue and fraudulent accounting. Today's AI giants, OpenAI, Anthropic, Google, are real companies with real products and massive user bases. The froth is built on extrapolation, the assumption that today's impressive demos will become tomorrow's indispensable infrastructure.
+That's a better foundation than [pets.com](http://pets.com) had, but "better than the dot-com bubble" is a low bar.
 ## You don't need \$242 billion
-I think about this from the other direction. I don't have billions to burn on training runs or GPU clusters. I have a clear problem and a shipping habit. And I keep watching the most useful AI tools come not from the companies raising the most money, but from small teams that understood a specific workflow deeply enough to make it better.
-The lesson from every bubble is the same. The technology is real. The transformation is coming. But most of the money being deployed right now will not generate a return. The companies that survive will be the ones that skipped the arms race and focused on building something people actually need.
-\$242 billion in a single quarter is a staggering number. But capital is not the same as value. And right now, the gap between those two things is the biggest story in technology.
+I come at this from the other direction. I don't have billions to burn on training runs or GPU clusters. I have a clear problem and a shipping habit. The most useful AI tools I see come from small teams that understood a specific workflow deeply enough to make it better, not from the companies raising the most money.
+The technology is real, but most of the money being deployed right now will not generate a return. The companies that survive will be the ones that skipped the arms race and built something people need.
+\$242 billion in a single quarter is a lot of capital, and capital is not value.
 ## References
 1. [Crunchbase: Q1 2026 Shatters Venture Funding Records](https://news.crunchbase.com/venture/record-breaking-funding-ai-global-q1-2026/)
 2. [TechCrunch: Startup funding shatters all records in Q1](https://techcrunch.com/2026/04/01/startup-funding-shatters-all-records-in-q1/)

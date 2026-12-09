@@ -3,9 +3,50 @@
 import React from "react";
 import { buildSpeechTextMapping } from "@/lib/speech-text";
 import { cn } from "@/lib/utils";
+import { externalLinkHost, LinkFavicon } from "./link-favicon";
 
 export interface HighlightTracker {
   currentOffset: number;
+}
+
+interface Annotations {
+  bold?: boolean;
+  italic?: boolean;
+  strikethrough?: boolean;
+  underline?: boolean;
+  code?: boolean;
+}
+
+const NON_SPACE = /\S/;
+const LEADING_WORD = /^\s*\S+/;
+const FIRST_WORD = /^(\S+)/;
+
+function applyAnnotations(
+  node: React.ReactNode,
+  { bold, italic, strikethrough, underline, code }: Annotations,
+  isLink: boolean
+): React.ReactNode {
+  let out = node;
+  if (code) {
+    out = (
+      <code className="rounded bg-muted px-1 py-0.5 font-mono text-foreground text-sm">
+        {out}
+      </code>
+    );
+  }
+  if (bold) {
+    out = <strong>{out}</strong>;
+  }
+  if (italic) {
+    out = <em>{out}</em>;
+  }
+  if (strikethrough) {
+    out = <s>{out}</s>;
+  }
+  if (underline && !isLink) {
+    out = <u>{out}</u>;
+  }
+  return out;
 }
 
 export function renderRichText(
@@ -16,13 +57,16 @@ export function renderRichText(
   onWordClick?: (absCharIndex: number) => void
 ): React.ReactNode {
   return richText.map((t, i) => {
-    const { bold, italic, strikethrough, underline, code } =
-      t.annotations || {};
+    const annotations: Annotations = t.annotations || {};
     const plainText = t.plain_text;
     const { spokenText, spokenToOriginal } = buildSpeechTextMapping(plainText);
     const segmentStart = tracker.currentOffset;
     const segmentEnd = segmentStart + spokenText.length;
     tracker.currentOffset = segmentEnd;
+
+    // Text styles are applied per piece, as link text may split in two
+    const annotate = (node: React.ReactNode) =>
+      applyAnnotations(node, annotations, Boolean(t.href));
 
     let content: React.ReactNode;
 
@@ -110,55 +154,38 @@ export function renderRichText(
         );
       }
 
-      content = <>{tokens}</>;
+      content = annotate(tokens);
     } else {
       // Fallback: highlight the current word without click support (e.g. links)
-      if (
+      const range =
         highlightIndex >= segmentStart &&
         highlightIndex < segmentEnd &&
         highlightIndex >= 0
-      ) {
-        const spokenLocalIndex = highlightIndex - segmentStart;
-        const mappedOriginalIndex = spokenToOriginal[spokenLocalIndex];
-        if (mappedOriginalIndex === undefined) {
-          content = plainText;
-        } else {
-          const remaining = plainText.slice(mappedOriginalIndex);
-          const wordStartInRemaining = remaining.search(/\S/);
-          if (wordStartInRemaining === -1) {
-            content = plainText;
-          } else {
-            const wordStart = mappedOriginalIndex + wordStartInRemaining;
-            const wordEndMatch = plainText.slice(wordStart).match(/^(\S+)/);
-            const wordEnd =
-              wordStart + (wordEndMatch ? wordEndMatch[1].length : 0);
+          ? highlightedWord(
+              plainText,
+              spokenToOriginal[highlightIndex - segmentStart]
+            )
+          : null;
+      const slice = (from: number, to: number) =>
+        annotate(renderTextSlice(plainText, from, to, range));
 
-            content = (
-              <>
-                {plainText.slice(0, wordStart)}
-                <mark className="animate-pulse rounded bg-primary/20 px-0.5 text-foreground">
-                  {plainText.slice(wordStart, wordEnd)}
-                </mark>
-                {plainText.slice(wordEnd)}
-              </>
-            );
-          }
-        }
+      const host = t.href ? externalLinkHost(t.href) : null;
+      if (host && NON_SPACE.test(plainText)) {
+        // Keep the icon on the same line as the start of the link text
+        const split = faviconSplitIndex(plainText, Boolean(annotations.code));
+        content = (
+          <>
+            <span className="whitespace-nowrap">
+              <LinkFavicon host={host} />
+              {split > 0 && slice(0, split)}
+            </span>
+            {split < plainText.length && slice(split, plainText.length)}
+          </>
+        );
       } else {
-        content = plainText;
+        content = slice(0, plainText.length);
       }
     }
-
-    if (code)
-      content = (
-        <code className="rounded bg-muted px-1 py-0.5 font-mono text-foreground text-sm">
-          {content}
-        </code>
-      );
-    if (bold) content = <strong>{content}</strong>;
-    if (italic) content = <em>{content}</em>;
-    if (strikethrough) content = <s>{content}</s>;
-    if (underline && !t.href) content = <u>{content}</u>;
 
     if (t.href) {
       content = (
@@ -175,4 +202,69 @@ export function renderRichText(
 
     return <React.Fragment key={i}>{content}</React.Fragment>;
   });
+}
+
+/** Start and end, in the original text, of the word holding a spoken index */
+function highlightedWord(
+  plainText: string,
+  mappedOriginalIndex: number | undefined
+): [number, number] | null {
+  if (mappedOriginalIndex === undefined) {
+    return null;
+  }
+  const wordStartInRemaining = plainText
+    .slice(mappedOriginalIndex)
+    .search(NON_SPACE);
+  if (wordStartInRemaining === -1) {
+    return null;
+  }
+  const wordStart = mappedOriginalIndex + wordStartInRemaining;
+  const wordEndMatch = plainText.slice(wordStart).match(FIRST_WORD);
+  return [wordStart, wordStart + (wordEndMatch ? wordEndMatch[1].length : 0)];
+}
+
+/** Part of the text from `from` to `to`, marking where it meets `range` */
+function renderTextSlice(
+  plainText: string,
+  from: number,
+  to: number,
+  range: [number, number] | null
+): React.ReactNode {
+  const start = range ? Math.max(range[0], from) : to;
+  const end = range ? Math.min(range[1], to) : to;
+  if (start >= end) {
+    return plainText.slice(from, to);
+  }
+  return (
+    <>
+      {plainText.slice(from, start)}
+      <mark className="animate-pulse rounded bg-primary/20 px-0.5 text-foreground">
+        {plainText.slice(start, end)}
+      </mark>
+      {plainText.slice(end, to)}
+    </>
+  );
+}
+
+// A first word longer than this (a bare URL, say) may need to break, so
+// only its first character stays on the icon's line
+const MAX_NOWRAP_WORD = 24;
+
+/** Where link text splits into the part kept on the icon's line and the
+    part free to wrap: after the first word, or the first character when
+    that word is very long. Inline code stays whole when short. */
+function faviconSplitIndex(plainText: string, code: boolean): number {
+  if (code) {
+    return plainText.length <= MAX_NOWRAP_WORD ? plainText.length : 0;
+  }
+  const first = plainText.match(LEADING_WORD);
+  if (!first) {
+    return 0;
+  }
+  if (first[0].trim().length <= MAX_NOWRAP_WORD) {
+    return first[0].length;
+  }
+  const lead = first[0].length - first[0].trimStart().length;
+  const firstChar = Array.from(first[0].trimStart())[0] ?? "";
+  return lead + firstChar.length;
 }

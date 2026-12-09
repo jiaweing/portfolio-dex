@@ -19,6 +19,6 @@ The people you see on the news are always on the extremes. They got super lucky 
 # The missing piece
 What we always see is the finished product, the outcome. We never see the road it took, the losses they incurred for someone to reach there.
 Someone’s success looks easy when you’re not the one doing it because the challenges faced by them are invisible to the crowd.
-Most things are harder in practice than they are in theory. Not because we are overconfident. But were not good at identifying the price of success, which prevents us from being able to pay it.
+Most things are harder in practice than they are in theory. We're bad at identifying the price of success, which stops us from paying it.
 Everyone has an incomplete view of the world. But we form a complete narrative to fill in the gaps.
 The ability to explain the past gives us the illusion that the world is understandable and the world makes sense. But the world is chaos. The world doesn’t make sense.

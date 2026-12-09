@@ -7,74 +7,79 @@ tagColors: {"Dev":"blue"}
 postTags: []
 ---
 
-Nobody talks about the moments between the moments. Your app loads. A page breaks. A file uploads. These transitions, the loading screens and error pages, are the connective tissue of every digital experience. Most teams treat them as afterthoughts. But they shape how people *feel* about your product more than you might expect.
-The best products get these details right. The worst ones don't even try.
+Nobody talks about the moments between the moments. Your app loads. A page breaks. A file uploads. Loading screens and error pages hold every digital experience together, and most teams treat them as afterthoughts. They shape how people *feel* about your product more than you'd expect.
+The best products get these details right. The worst don't even try.
 ## Why these moments matter
-Users are impatient. Research consistently shows that perceived wait times feel significantly longer than actual wait times. Unoccupied time drags. A 3-second wait can feel like 10 if nothing is happening on screen. But if users are engaged or informed during that same window, they perceive the wait as up to 30% shorter.
-The same principle applies to errors. A broken link or missing page doesn't have to feel like a dead end. It can feel like a gentle redirect, or even a moment of delight, if handled with care.
-These in-between states are where trust is built or broken. A well-designed loading screen says "we're working on it." A thoughtful error page says "we've got you, here's what to do next." A blank screen or generic error code says nothing at all, and that silence is loud.
+Users are impatient. Research keeps showing that perceived wait time feels much longer than actual wait time. Unoccupied time drags. A 3-second wait can feel like 10 if nothing is happening on screen. If users are engaged or informed during that same window, they perceive the wait as up to 30% shorter.
+Errors work the same way. A broken link or missing page doesn't have to feel like a dead end. Handled with care, it can feel like a gentle redirect, or even a small moment of delight.
+These in-between states are where trust gets built or lost. A good loading screen says "we're working on it." A thoughtful error page says "we've got you, here's what to do next." A blank screen or a bare error code says nothing, and people notice the silence.
 ## The psychology of waiting
-The way people experience time while waiting is deeply subjective. A few principles from psychology and UX research help explain why:
-- **Occupied time feels shorter than unoccupied time.** Give people something to look at, read, or interact with, and the wait shrinks in their mind.
-- **Known durations feel shorter than unknown ones.** A progress bar that moves forward is more tolerable than a spinner that loops endlessly. Users can mentally plan around a known wait.
-- **Explained waits are more tolerable.** When people understand *why* they're waiting, such as "processing your upload" or "connecting to server," they're more patient than when left guessing.
-- **Anxiety makes time stretch.** If a user doesn't know whether the system is working or frozen, every second feels longer. Silence breeds doubt.
-These aren't just abstract ideas. They directly inform the design choices behind every loading pattern you encounter online.
+How people experience time while waiting is very subjective. A few principles from psychology and UX research explain it:
+- **Occupied time feels shorter than unoccupied time.** Give people something to look at, read or interact with, and the wait shrinks in their head.
+- **Known durations feel shorter than unknown ones.** A progress bar that moves forward is easier to sit through than a spinner that loops forever. Users can plan around a known wait.
+- **Explained waits are easier to tolerate.** When people know *why* they're waiting, like "processing your upload" or "connecting to server," they're more patient than when they're left guessing.
+- **Anxiety makes time stretch.** If a user can't tell whether the system is working or frozen, every second feels longer. Silence breeds doubt.
+These ideas drive the design choices behind every loading pattern you see online.
 ## Loading screen patterns that work
-Not all loading indicators are created equal. The right pattern depends on context: how long the wait is, what's being loaded, and how much you can predict about the duration.
+Loading indicators aren't interchangeable. The right one depends on how long the wait is, what's loading, and how well you can predict the duration.
 ### Skeleton screens
-Skeleton screens have become the modern default for full-page loads. Instead of showing a blank page or a spinner, you render a wireframe-like placeholder that mimics the layout of the incoming content. Gray boxes stand in for images, thin lines represent text, and the overall page structure is visible before any real data arrives.
-LinkedIn, Facebook, and YouTube all use this approach. The effect is subtle but powerful: users start building a mental model of the page before it fully loads. This reduces cognitive load when the real content appears, because the brain has already started processing the layout.
-Some skeleton screens add a shimmer animation, a pulsing gradient that moves across the placeholder shapes. This keeps users visually engaged and communicates that the system is actively working, not stalled.
-One important caveat: skeleton screens work best for waits under 10 seconds. Beyond that, users need more explicit feedback about progress.
+Skeleton screens are now the default for full-page loads. Instead of a blank page or a spinner, you render a wireframe-like placeholder that mimics the layout of the incoming content. Gray boxes stand in for images, thin lines for text, and the page structure is visible before any real data arrives.
+LinkedIn, Facebook and YouTube all do this. It's subtle but it works: users start building a mental model of the page before it loads. When the real content shows up, there's less to process, because the brain already has the layout.
+Some skeleton screens add a shimmer, a pulsing gradient that moves across the placeholder shapes. It keeps users visually engaged and shows the system hasn't stalled.
+One caveat: skeleton screens work best for waits under 10 seconds. Past that, users need clearer feedback on progress.
 ### Progress bars
-For longer, deterministic tasks, progress bars are still the gold standard. They give users a sense of scale, a visible finish line, and the ability to estimate how much longer they'll wait.
-A good progress bar always moves forward. Research on perceived performance shows that users strongly dislike a bar that stalls, especially near the end. A common trick is to use an ease-in animation so the bar appears to accelerate, leaving users with a positive impression of speed.
-Progress bars work well for uploads, downloads, file conversions, and any process where you can reasonably estimate completion.
+For longer, deterministic tasks, progress bars are still the gold standard. They give users a sense of scale, a visible finish line, and a way to estimate how much longer it'll take.
+A good progress bar always moves forward. Research on perceived performance shows users hate a bar that stalls, especially near the end. A common trick is an ease-in animation so the bar seems to speed up, which leaves people with an impression of speed.
+Progress bars suit uploads, downloads, file conversions, and any process where you can reasonably estimate completion.
 ### Spinners and when to use them
-Spinners, the classic rotating circle, are indeterminate. They say "something is happening" but give no indication of how long it will take. This makes them a poor choice for full-page loads or anything longer than a few seconds.
-Where spinners do work: small, contained interactions. A button that briefly shows a spinner after being clicked. A single card loading inside a dashboard. A table row refreshing after an edit. In these micro-contexts, a spinner provides just enough feedback without overpromising.
+Spinners, the classic rotating circle, are indeterminate. They say "something is happening" and nothing about how long. That makes them a bad choice for full-page loads or anything longer than a few seconds.
+Where spinners do work is small, contained interactions. A button that briefly spins after a click. A single card loading inside a dashboard. A table row refreshing after an edit. In these micro-contexts a spinner gives just enough feedback without overpromising.
 ### Step indicators
-For multi-stage processes, step indicators break a long wait into digestible chunks. Instead of one long progress bar, you show the current phase: "Connecting to server," "Processing data," "Generating report." Even if users can't estimate total duration, they can see that the system is making progress through distinct stages.
-This pattern works especially well for AI-powered features, where processing times are unpredictable and variable.
+For multi-stage processes, step indicators break a long wait into chunks. Instead of one long progress bar, you show the current phase: "Connecting to server," "Processing data," "Generating report." Users may not know the total duration, but they can see the system moving through distinct stages.
+This works especially well for AI features, where processing times are unpredictable.
 ### The labor illusion
-Sometimes you *want* the system to feel like it's working hard, even when the operation is nearly instantaneous. This is called the labor illusion, or benevolent deception. A brief, deliberate delay paired with a progress animation gives users the impression that something meaningful just happened.
-Think of email send confirmations that give you a 5-second window to undo, or financial tools that pause briefly after running a "security check." The wait isn't technically necessary, but it builds confidence in the result.
+Sometimes you *want* the system to look like it's working hard, even when the operation is nearly instant. This is the labor illusion, or benevolent deception. A short, deliberate delay with a progress animation tells users something meaningful just happened.
+Think of email apps that give you a 5-second window to undo a send, or financial tools that pause briefly after running a "security check." The wait isn't technically needed, but it builds confidence in the result.
 ## Error pages that don't feel like dead ends
-Now for the other side of the coin: what happens when something goes wrong.
-The default 404 error, "Page Not Found," violates every guideline for good error messages. It's technical, vague, and offers no path forward. According to Nielsen Norman Group's classic analysis, a good error message should be written in plain language, describe the specific problem, and suggest constructive next steps.
+Now for what happens when something breaks.
+The default 404, "Page Not Found," breaks every rule for good error messages. It's technical, vague, and gives no way forward. Nielsen Norman Group's classic analysis says a good error message uses plain language, describes the specific problem, and suggests constructive next steps.
 ### What a good error page does
-A well-designed error page should accomplish three things:
-1. **Acknowledge the problem clearly.** "We couldn't find that page" is better than "404 Not Found." Skip the jargon.
-2. **Explain what might have gone wrong.** Maybe the link is outdated, the URL was mistyped, or the content was moved. Naming likely causes helps users self-diagnose.
-3. **Offer a way forward.** This could be a search bar, links to popular pages, a button back to the homepage, or a combination. The goal is to keep people on your site instead of bouncing.
+A good error page does three things:
+1. **Acknowledges the problem clearly.** "We couldn't find that page" beats "404 Not Found." Skip the jargon.
+2. **Explains what might have gone wrong.** Maybe the link is old, the URL was mistyped, or the content moved. Naming likely causes lets users diagnose it themselves.
+3. **Offers a way forward.** A search bar, links to popular pages, a button home, or some mix. The point is to keep people on your site instead of bouncing.
 ### Creative error pages as brand moments
-Some companies treat error pages as opportunities for brand expression. A playful illustration, a clever line of copy, or a mini-game can turn a frustrating moment into a memorable one.
-Slack's error page features quirky illustrations. GitHub's shows a parallax Star Wars-inspired scene. Figma leans into its design identity with interactive visuals. These aren't just fun, they communicate that the company cares about details even in places most users rarely visit.
-But creativity should never override clarity. The primary job of an error page is still to help the user recover. An elaborate animation means nothing if the user can't figure out how to get back to useful content.
+Some companies use error pages for brand expression. A playful illustration, a clever line of copy, or a mini-game can turn a frustrating moment into a memorable one.
+Slack's error page has quirky illustrations. GitHub's shows a parallax Star Wars-inspired scene. Figma leans into its design identity with interactive visuals. Beyond being fun, they show the company cares about details even in places most users rarely see.
+Creativity should never beat clarity, though. The error page's main job is still helping the user recover. An elaborate animation is worthless if the user can't find their way back to useful content.
 ### Error states beyond 404s
-Error pages aren't limited to missing URLs. Good error handling covers a range of scenarios:
+Error pages aren't only for missing URLs. Good error handling covers a range of cases:
 - **Network failures.** "You seem to be offline. We'll retry when your connection is back."
 - **Server errors.** "Something went wrong on our end. We're looking into it."
 - **Permission issues.** "You don't have access to this page. Here's who to contact."
-- **Empty states.** Not technically errors, but a blank dashboard or empty search result can feel like one. A helpful message and a clear call to action make all the difference.
-Each of these deserves the same attention as a 404 page: plain language, honesty about what happened, and a constructive next step.
-## Practical takeaways
-If you're building or improving a product, here's a quick checklist for these in-between moments:
+- **Empty states.** Not technically errors, but a blank dashboard or empty search result can feel like one. A helpful message and a clear call to action fix most of it.
+Each one deserves the same care as a 404 page: plain language, honesty about what happened, and a clear next step.
+## Checklist
+If you're building or improving a product, here's a quick checklist for these in-between moments.
 **For loading screens:**
 - Match the indicator to the wait time. Under 1 second, do nothing. 1 to 10 seconds, use skeleton screens or spinners. Over 10 seconds, use progress bars or step indicators.
-- Always communicate that the system is working. Silence is the enemy.
-- Consider the perceived value of the task. High-stakes operations can benefit from a slight deliberate delay.
-- Test on slow connections. Your loading experience might be invisible on fast wifi but critical on mobile data.
+```mermaid
+flowchart LR
+  A{Expected wait} -->|"Under 1s"| B[Show nothing]
+  A -->|"1 to 10s"| C[Skeleton screen or spinner]
+  A -->|"Over 10s"| D[Progress bar or step indicator]
+```
+- Always show that the system is working. Silence is the enemy.
+- Think about the perceived value of the task. High-stakes operations can benefit from a slight deliberate delay.
+- Test on slow connections. Your loading experience might be invisible on fast wifi and very visible on mobile data.
 **For error pages:**
 - Replace default error pages with custom ones. Even a simple improvement helps.
 - Write in plain language. No error codes without context.
-- Always provide a way forward: search, navigation, or a link to the homepage.
-- Treat error pages as a design surface, not an afterthought.
+- Always give a way forward: search, navigation, or a link home.
+- Design error pages with the same care as the rest of the product.
 ## The details are the product
-Loading screens and error pages aren't glamorous. They don't make it into pitch decks or launch announcements. But they're the moments where your product's character shows through.
-When someone hits a broken link and finds a helpful, well-designed page that guides them back, that's trust. When someone watches a skeleton screen smoothly transition into real content, that's polish. These small moments compound into the overall feeling of quality that separates good software from great software.
-The in-between moments deserve your attention. They're part of the product too.
+Loading screens and error pages aren't glamorous. They don't make it into pitch decks or launch posts. They are where your product's character shows.
+When someone hits a broken link and lands on a helpful page that guides them back, that's trust. When a skeleton screen slides smoothly into real content, that's polish. These small moments add up to the feeling of quality that separates good software from great software.
 ## References
 1. Nielsen Norman Group, "Skeleton Screens 101" [https://www.nngroup.com/articles/skeleton-screens/](https://www.nngroup.com/articles/skeleton-screens/)
 2. Nielsen Norman Group, "Improving the Dreaded 404 Error Message" [https://www.nngroup.com/articles/improving-dreaded-404-error-message/](https://www.nngroup.com/articles/improving-dreaded-404-error-message/)

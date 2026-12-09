@@ -42,14 +42,13 @@ Compass and straightedge constructions can only produce lengths that are solutio
 This is degree 3, not a power of 2. No amount of square root operations can solve it. The algebra literally forbids the geometry.
 This insight, that algebraic properties of numbers determine what's geometrically possible, was revolutionary. It transformed geometry from a discipline of ruler and compass into one deeply intertwined with field theory and abstract algebra.
 ## Cheating (with better tools)
-Of course, mathematicians love a good workaround.
-If you allow a **neusis construction**, where you can slide a marked ruler to fit between two curves, then the heptagon becomes constructible. Archimedes used neusis to trisect arbitrary angles, and François Viète gave the first neusis construction of a regular heptagon in 1593. The constraint isn't about the shape being impossible in some absolute sense. It's about the specific toolkit you're allowed to use.
+Mathematicians love a good workaround. If you allow a **neusis construction**, where you can slide a marked ruler to fit between two curves, then the heptagon becomes constructible. Archimedes used neusis to trisect arbitrary angles, and François Viète gave the first neusis construction of a regular heptagon in 1593. The shape isn't impossible in some absolute sense. The limit comes from the toolkit you're allowed to use.
 There are also practical tricks. You can fold a strip of paper into a knot that approximates a regular heptagon remarkably well. Or you could use a protractor, which is essentially cheating in the eyes of classical geometry but works perfectly fine for pizza.
 More recently, mathematicians Joel Haddley and Stephen Worsley at the University of Liverpool showed that by using curved cuts instead of straight lines, you can divide a pizza into any number of equal pieces. Their method produces exotic, shield-shaped slices that all have identical area. It's mathematically elegant, if impractical for actual eating.
 ## Why it matters beyond pizza
 The unconstructibility of the heptagon is a small example of a much larger pattern. Many problems that seem like they should have solutions turn out to be provably impossible within a given framework. You can't trisect an arbitrary angle with compass and straightedge. You can't square the circle. You can't double the cube.
-These impossibility results aren't failures. They're some of the most powerful theorems in mathematics. They tell us something deep about the structure of the tools we use and the numbers we work with. They reveal that mathematical systems have inherent boundaries, and understanding those boundaries is just as important as working within them.
-The number 7 sits right at the edge of that boundary. It's the smallest crack in the armor of Euclidean construction, the first number where our oldest and most intuitive geometric tools simply aren't enough.
+These impossibility results are some of the most powerful theorems in mathematics. They tell us about the structure of the tools we use and the numbers we work with, and that mathematical systems have boundaries worth understanding.
+The number 7 is the first place our oldest geometric tools run out.
 So the next time someone asks you to split a pizza seven ways, you have two options: reach for a protractor, or just order two pizzas.
 ## References
 1. Gauss-Wantzel theorem and constructible polygons, [Wikipedia: Constructible polygon](https://en.wikipedia.org/wiki/Constructible_polygon)

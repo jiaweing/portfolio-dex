@@ -7,33 +7,31 @@ tagColors: {"Thoughts":"gray"}
 postTags: ["Startups","Motivation","Productivity","Mindset","Career"]
 ---
 
-I was scrolling through reels the other day and stumbled on something Roy Lee, the Cluely CEO, said that stopped me mid-scroll. It was simple, almost too simple: you can't lose in a race where you're the only one racing.
-At first it sounds like a throwaway motivational line. But the more I sat with it, the more I realized it captures something most people fundamentally misunderstand about building anything meaningful.
+I was scrolling through reels the other day and stumbled on something Roy Lee, the Cluely CEO, said that stopped me mid-scroll. It was simple: you can't lose in a race where you're the only one racing.
+It sounds like a throwaway motivational line, but the more I sat with it, the more it seemed to capture something most people misunderstand about building anything meaningful.
 ## The competition you imagine doesn't exist
 We walk around with this mental model of a crowded arena. Everyone is grinding. Everyone is ahead of us. Everyone has better ideas, more resources, a stronger network. The playing field feels impossibly stacked.
-But here's the thing Roy Lee kept hammering home: your competition is literally nothing. Not in some abstract, feel-good way. In a very practical sense, most people simply do not follow through. They have the idea, maybe even start it, and then they stop. They get distracted. They get bored. They move on to the next shiny thing.
+Roy Lee kept hammering home that your competition is close to nothing, in a practical sense: most people do not follow through. They have the idea, maybe even start it, and then they stop. They get distracted. They get bored. They move on to the next shiny thing.
 The data backs this up. According to the U.S. Bureau of Labor Statistics, about 20% of new businesses fail in their first year. By five years, nearly half are gone. By the ten-year mark, roughly two out of three have closed their doors. And those are just the ones that made it far enough to register as businesses. Countless more ideas die as half-written plans, abandoned side projects, and "I'll start next month" promises that never arrive.
 ## Why most people quit
-The reason most people drop out isn't that they lack talent or resources. It's that results take longer than expected, and the gap between effort and visible progress feels unbearable.
+Most people drop out because results take longer than expected and the gap between effort and visible progress feels unbearable, not because they lack talent or resources.
 You post content for three months and nothing happens. You build a product and nobody signs up. You write every week and the view count stays flat. The silence is deafening, and your brain starts whispering that you're wasting your time.
-This is the moment that separates the people who build something from the people who almost did. Not some dramatic crossroads or pivotal business decision, just the quiet Tuesday when you have to choose between showing up again or letting it slide.
+This is the moment that separates the people who build something from the people who almost did. It's no dramatic crossroads, just a quiet Tuesday when you choose between showing up again or letting it slide.
 Roy Lee put it bluntly: people are lazy to build things. They give up before they see any results. That's your competition. Someone who quit last month. Someone who will quit next week. Someone who never started at all.
 ## Consistency is the unfair advantage
-There's a reason the "consistency beats talent" idea keeps showing up everywhere from business advice to fitness coaching. It's because it's observably true. Talent gets you noticed, but consistency is what compounds.
+The "consistency beats talent" idea shows up everywhere from business advice to fitness coaching because it's observably true. Talent gets you noticed, but consistency is what compounds.
 Think of it like interest in a savings account. The daily additions feel meaningless. But over months and years, the curve bends upward in ways that are hard to believe when you're early in the process. The people who win aren't necessarily the most gifted. They're the ones who kept depositing when nobody was watching.
 Alex Hormozi, who's built a portfolio of companies worth hundreds of millions, says you can beat 99% of your competition by doing the basics consistently: show up early, follow up quickly, deliver value at every interaction, and don't make the same mistake twice. None of that requires genius. It requires discipline.
 ## The survivorship bias trap
-Now, I want to be honest about something. There's a real risk of survivorship bias here. We see the people who stayed consistent and succeeded, and we assume consistency was the only ingredient. We don't see the people who stayed consistent and still failed because the market didn't want what they were building, or the timing was wrong, or they ran out of money.
-Consistency is necessary, but it's not sufficient on its own. You still need to be building something people want. You still need to adapt when things aren't working. You still need to be honest with yourself about whether you're running in the right direction, not just running.
-But here's what I think is the key insight: most people never even get to the point where those other factors matter, because they've already quit. The filtering happens so early and so thoroughly that simply surviving the first year puts you ahead of a massive chunk of the field.
+There's a real risk of survivorship bias here. We see the people who stayed consistent and succeeded, and we assume consistency was the only ingredient. We don't see the people who stayed consistent and still failed because the market didn't want what they were building, or the timing was wrong, or they ran out of money.
+Consistency is necessary but not sufficient. You still need to be building something people want. You still need to adapt when things aren't working. You still need to be honest with yourself about whether you're running in the right direction, not just running.
+Still, most people never get to the point where those other factors matter, because they've already quit. The filtering happens so early and so thoroughly that simply surviving the first year puts you ahead of a massive chunk of the field.
 ## Running your own race
-The phrase "you can't lose a race you're the only one running" isn't really about competition at all. It's about reframing what you're doing.
-When you stop comparing your timeline to everyone else's, something shifts. You stop optimizing for appearances and start optimizing for progress. You stop chasing trends and start building foundations. You stop asking "am I ahead?" and start asking "am I moving?"
-One year of consistent effort, even imperfect effort, puts you in a completely different position than where you started. Two years compounds that further. Five years and you've built something that most people can barely imagine, not because you're exceptional, but because you simply didn't stop.
+The phrase is less about competition than about reframing what you're doing. When you stop comparing your timeline to everyone else's, something shifts. You stop optimizing for appearances and start optimizing for progress. You stop chasing trends and start building foundations. You stop asking "am I ahead?" and start asking "am I moving?"
+One year of consistent effort, even imperfect effort, puts you in a completely different position than where you started. Two years compounds that further. Five years and you've built something that most people can barely imagine, because you didn't stop, not because you're exceptional.
 I think about this a lot with my own projects. There are days when the progress feels invisible. Days when I wonder if anyone is paying attention or if any of this matters. But then I remind myself: the people I was "competing" with six months ago? Most of them aren't here anymore. They moved on. And the ones who are still here, they're not competition, they're fellow travelers on the same long road.
 ## Just keep going
-If there's one takeaway from all of this, it's deceptively simple: don't quit.
-Not in a naive, ignore-all-signals way. But in a "the bar for outlasting your competition is shockingly low" way. Stay disciplined. Keep posting. Keep building. Keep showing up on the days when you don't feel like it, especially those days.
+Don't quit. I don't mean ignore all signals. I mean the bar for outlasting your competition is low. Stay disciplined. Keep posting. Keep building. Keep showing up on the days when you don't feel like it, especially those days.
 Your competition isn't some army of brilliant, tireless founders working 18-hour days. Your competition is someone who started the same week as you and will be gone by next month. That's who you're racing against.
 And if they're already gone, you've already won.
 ## References

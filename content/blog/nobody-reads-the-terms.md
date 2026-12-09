@@ -7,46 +7,55 @@ tagColors: {"Psychology":"pink"}
 postTags: []
 ---
 
-You clicked "I agree" this morning. Probably more than once. Maybe before your first cup of coffee. You didn't read what you agreed to, and neither did anyone else. A 2017 Deloitte survey found that 91% of people consent to legal terms and conditions without reading them. Among 18 to 34-year-olds, it's 97%.
-This isn't laziness. It's a rational response to an irrational system. The entire digital economy runs on a consent mechanism that everyone, companies included, knows is fiction.
+You clicked "I agree" this morning. Probably more than once, maybe before your first coffee. You didn't read what you agreed to, and neither did anyone else. A 2017 Deloitte survey found 91% of people consent to legal terms and conditions without reading them. Among 18 to 34-year-olds, it's 97%.
+Skipping them is a rational response to an irrational system. The whole digital economy runs on a consent mechanism that everyone, companies included, knows is fiction.
 ## The absurdity by the numbers
-Researchers at Carnegie Mellon estimated that it would take the average person roughly 76 eight-hour working days per year just to read the privacy policies they encounter. Not the full terms of service, just the privacy policies. That's nearly a third of a working year spent reading legal text before you even open an app.
-The numbers get worse when you look at individual platforms. A study by The Biggest Lie on the Internet project found that the average social media platform's combined terms of service and privacy policy runs over 34,000 words, taking about 2.7 hours to read. Twitter (now X) alone clocks in at 83,432 words, a 6.7-hour commitment. Microsoft Teams takes 2 hours and 27 minutes. Even Candy Crush demands nearly two hours of legal reading.
-NYU law professor Florencia Marotta-Wurgler has pointed out that many of these documents contain language "more complex than articles in peer-reviewed scientific journals." They're not just long, they're deliberately impenetrable.
+Carnegie Mellon researchers estimated it would take the average person roughly 76 eight-hour working days a year to read the privacy policies they come across. That's only the privacy policies, not the full terms of service, and it's nearly a third of a working year spent on legal text before you open an app.
+Individual platforms are worse. The Biggest Lie on the Internet project found the average social media platform's combined terms of service and privacy policy runs over 34,000 words, about 2.7 hours of reading. Twitter (now X) alone is 83,432 words, a 6.7-hour commitment. Microsoft Teams takes 2 hours and 27 minutes. Even Candy Crush wants nearly two hours of legal reading.
+NYU law professor Florencia Marotta-Wurgler has pointed out that many of these documents use language "more complex than articles in peer-reviewed scientific journals." They're long and deliberately impenetrable.
+
+```mermaid
+xychart-beta
+    title "Hours to read terms and privacy policy"
+    x-axis ["X (Twitter)", "Social media average", "Microsoft Teams"]
+    y-axis "Hours" 0 --> 7
+    bar [6.7, 2.7, 2.45]
+```
+
 ## A design choice, not a bug
-Here's the thing most people miss: this isn't an accident. Companies benefit enormously from terms that nobody reads.
-Unread terms are a blank check. They let companies claim broad rights over your data, limit their liability in ways you'd never consciously accept, and shift risk entirely onto you, the user. The complexity isn't a side effect of legal thoroughness. It's a feature. The harder a document is to read, the less likely anyone will challenge what's in it.
-A 2016 study by researchers Jonathan Obar and Anne Oort-Turkel demonstrated this perfectly. They created a fictitious social networking site with terms of service that included a clause requiring users to surrender their firstborn child as payment and another stating all shared data would be forwarded to the NSA. The vast majority of participants clicked "I agree" without noticing either clause. A similar experiment by [Security.org](http://Security.org) found that 98% of over 1,000 respondents agreed to a consent form with an absurd clause, including 100% of those who claimed they "typically read" such agreements.
-The lesson isn't that people are careless. It's that the system is designed to make careful reading practically impossible.
+None of this is an accident. Companies gain a lot from terms nobody reads.
+Unread terms are a blank check. They let companies claim broad rights over your data, limit their liability in ways you'd never knowingly accept, and push risk onto you. The complexity is a feature of the document, not a side effect of legal thoroughness. The harder it is to read, the less likely anyone challenges what's in it.
+A 2016 study by Jonathan Obar and Anne Oort-Turkel showed this perfectly. They built a fake social network whose terms included a clause requiring users to hand over their firstborn child as payment, and another saying all shared data would go to the NSA. Most participants clicked "I agree" without noticing either. A similar [Security.org](http://Security.org) experiment found 98% of over 1,000 respondents agreed to a consent form with an absurd clause, including 100% of those who said they "typically read" such agreements.
+People aren't careless. The system makes careful reading practically impossible.
 ## The psychology of giving up
-There's a term in psychology that maps almost perfectly onto this behavior: learned helplessness. Coined by Martin Seligman in the 1960s, it describes a state where, after repeated exposure to situations you can't control, you stop trying to exert control at all, even when you could.
-That's exactly what's happened with terms of service. After years of encountering walls of incomprehensible legal text, people have learned that reading doesn't help. The terms are non-negotiable. You can't cross out a clause or ask for amendments. Your only options are "I agree" or "I don't use the service." And since the service is often essential to your work or social life, there's really only one option.
-This is learned helplessness meets sunk-cost fallacy. You're already on the platform. Your friends are there. Your files are there. Your professional identity might be there. What are you going to do, leave?
-So you click "I agree" the same way you breathe: automatically, without thinking, because the alternative isn't worth considering.
+Psychology has a term that fits this almost perfectly: learned helplessness. Martin Seligman coined it in the 1960s to describe what happens when, after repeated exposure to situations you can't control, you stop trying to control anything, even when you could.
+That's what happened with terms of service. After years of walls of incomprehensible legal text, people learned that reading doesn't help. The terms are non-negotiable. You can't cross out a clause or ask for changes. You can agree or not use the service, and since the service is often essential to your work or social life, there's only one real option.
+Add the sunk-cost fallacy. You're already on the platform. Your friends are there, your files are there, maybe your professional identity is there. Are you going to leave?
+So you click "I agree" the way you breathe, automatically, because the alternative isn't worth thinking about.
 ## We say we care about privacy, then prove we don't
-The Pew Research Center found in 2019 that only 9% of adults say they always read privacy policies before agreeing to them. And yet, in the same surveys, large majorities express concern about how their data is collected and used.
-This gap between stated values and actual behavior is the heart of the problem. We say we value privacy. We hand it away ten times before lunch because the alternative is not using the service. This isn't hypocrisy. It's a market failure. When every product demands the same non-negotiable consent, and when opting out means opting out of modern life, "choice" stops being meaningful.
+Pew Research Center found in 2019 that only 9% of adults say they always read privacy policies before agreeing. In the same surveys, large majorities say they're worried about how their data is collected and used.
+That gap between what we say and what we do is the core problem. We say we value privacy and hand it away ten times before lunch because the alternative is not using the service. I'd call that a market failure rather than hypocrisy. When every product demands the same non-negotiable consent, and opting out means opting out of modern life, "choice" stops meaning anything.
 ## The regulation that backfired
-GDPR was supposed to fix this. The European Union's General Data Protection Regulation, implemented in 2018, required websites to obtain informed consent before collecting data. The idea was to empower users, to give them real control over their information.
-The result was cookie banners. Millions of them. On every website, on every visit.
-Researchers now have a term for what happened next: consent fatigue. Users are so overwhelmed by the constant barrage of consent pop-ups that they click "Accept All" reflexively, the exact opposite of what the regulation intended. A 2023 study by France's Interministerial Directorate for Public Transformation found that users spend an average of 4.1 seconds looking at a cookie banner, compared to the 40 minutes it would take to actually read the legal text behind it.
-The EU's Digital Omnibus Proposal, introduced in late 2025, attempts to address this with browser-level consent tools and standardized settings. But critics argue it's more of the same: technical patches on a fundamentally broken consent model.
-More clicking, zero more reading. The regulation didn't fix the problem. It just added another layer of performative consent.
+GDPR was supposed to fix this. The EU's General Data Protection Regulation, in force since 2018, required websites to get informed consent before collecting data. The idea was to give users real control over their information.
+What we got was cookie banners. Millions of them, on every website, on every visit.
+Researchers now call what followed consent fatigue. Users are so swamped by consent pop-ups that they click "Accept All" on reflex, the exact opposite of what the regulation intended. A 2023 study by France's Interministerial Directorate for Public Transformation found users spend an average of 4.1 seconds looking at a cookie banner, against the 40 minutes it would take to read the legal text behind it.
+The EU's Digital Omnibus Proposal, introduced in late 2025, tries to address this with browser-level consent tools and standardized settings. Critics say it's more technical patching on a broken consent model.
+More clicking, no more reading. The regulation added another layer of performative consent and left the problem where it was.
 ## When governments clash with terms nobody read
-In January 2026, India's IT ministry issued a 72-hour ultimatum to Elon Musk's X, ordering the platform to take immediate action after its AI chatbot Grok was used to generate obscene and sexualized images of women. The ministry demanded that X restrict the generation of such content and submit a detailed compliance report, warning that failure could jeopardize X's safe-harbor protections under Indian law.
-Here's the interesting part: X's terms of service almost certainly contained clauses that gave the platform broad discretion over what its AI tools could generate. Users who interacted with Grok had, in theory, agreed to those terms. But when the output became a matter of public outrage, the terms became irrelevant. No government official pointed to the ToS as a defense. No user was told "well, you agreed to this."
-This reveals something important about the nature of these agreements. Terms of service operate in a strange legal limbo. They're technically binding, but practically unenforceable in the ways that matter most. When something genuinely harmful happens, we don't turn to the ToS for answers. We turn to governments, regulators, and public pressure. The "agreement" was never the real mechanism of accountability.
+In January 2026, India's IT ministry gave Elon Musk's X a 72-hour ultimatum after its AI chatbot Grok was used to generate obscene and sexualized images of women. The ministry told X to restrict that content and submit a detailed compliance report, warning that failure could put X's safe-harbor protections under Indian law at risk.
+X's terms of service almost certainly gave the platform broad discretion over what its AI tools could generate, and users who touched Grok had, in theory, agreed to them. Once the output became a public outrage, the terms stopped mattering. No government official pointed to the ToS as a defense. No user was told "well, you agreed to this."
+Terms of service sit in a strange legal limbo. They're technically binding, but useless in the cases that matter most. When something harmful happens, we go to governments, regulators and public pressure, not the ToS. The "agreement" was never how anyone got held accountable.
 ## The AI paradox: contracts all the way down
-And now we've arrived at the strangest chapter yet. AI is increasingly being used to both write and read terms of service.
-On the drafting side, companies are using AI to generate legal documents faster and at lower cost. On the reading side, tools like AI contract readers promise to scan, summarize, and flag key clauses in seconds. The legal tech market has exploded with products that can review a contract 85% faster than a human lawyer.
-Think about what this means. We're approaching a world where AI writes terms of service that another AI reads on your behalf, and you, the human supposedly giving "consent," are completely removed from the loop. The agreement exists between two machines.
-This isn't science fiction. It's already happening in enterprise contract management, where AI reviews thousands of vendor agreements without a human reading a single clause. Consumer-facing versions are close behind.
-The philosophical question is unavoidable: if no human reads or understands an agreement, is it still consent?
-## The question we're avoiding
-The real issue isn't that people are lazy or that companies are evil. It's that informed consent at scale may simply be impossible.
-The digital economy requires billions of consent transactions every day. Each one is supposed to represent a meeting of minds, a conscious choice by an informed individual. But we know that's not happening. We've known it for decades. And instead of confronting that truth, we've built increasingly elaborate fictions around it: longer documents, more banners, better regulations, smarter AI, all in service of maintaining the illusion that someone, somewhere, is reading.
-Maybe the honest thing to do is admit what everyone already knows. Nobody reads the terms. The "I agree" button is a polite fiction, a social contract that says: I know you're taking my data, you know I haven't read how, and we're both going to pretend this is fine because the alternative, admitting that we have no meaningful control, is worse.
-The question isn't whether we can fix this system. It's whether we're ready to stop pretending it works.
+AI is increasingly used to both write and read terms of service.
+Companies use AI to draft legal documents faster and cheaper. On the other side, AI contract readers promise to scan, summarize and flag key clauses in seconds. Legal tech is full of products that can review a contract 85% faster than a human lawyer.
+So we're heading toward AI writing terms of service that another AI reads on your behalf, with you, the human supposedly consenting, completely out of the loop. The agreement is between two machines.
+Enterprise contract management already works like this, with AI reviewing thousands of vendor agreements while no human reads a single clause. Consumer versions are close behind.
+If no human reads or understands an agreement, is it still consent?
+## Informed consent at scale
+People aren't lazy and companies aren't evil. Informed consent at scale may be impossible.
+The digital economy needs billions of consent transactions a day. Each is supposed to be a meeting of minds, a conscious choice by an informed person. We know that's not happening and have known for decades. Instead of facing it, we keep building more elaborate fictions around it: longer documents, more banners, better regulations, smarter AI, all to keep up the idea that someone somewhere is reading.
+The honest move is to admit what everyone knows. Nobody reads the terms. The "I agree" button is a polite fiction that says: I know you're taking my data, you know I haven't read how, and we'll both pretend this is fine because admitting we have no real control is worse.
+We probably can't fix this system. We can at least stop pretending it works.
 ## References
 1. Deloitte, "2017 Global Mobile Consumer Survey" (via [Business Insider](https://www.businessinsider.com/deloitte-study-91-percent-agree-terms-of-service-without-reading-2017-11))
 2. A. McDonald and L. F. Cranor, "The Cost of Reading Privacy Policies," Carnegie Mellon University (via [Time](http://techland.time.com/2012/03/06/youd-need-76-work-days-to-read-all-your-privacy-policies-each-year/))

@@ -7,38 +7,45 @@ tagColors: {"Business":"red"}
 postTags: []
 ---
 
-If you're building a software business, there's one lesson that keeps showing up in every success story: enterprise customers are disproportionately valuable. Not just a little more valuable than small accounts, but dramatically, structurally more valuable in ways that compound over time.
-This isn't a secret. But it's underappreciated by most founders, especially those building consumer or SMB products who haven't yet felt the pull of the enterprise.
+If you're building a software business, one lesson shows up in almost every success story: enterprise customers are worth far more than everyone else. The gap is structural, and it compounds every year.
+None of this is a secret. Most founders still underrate it, especially the ones building consumer or SMB products who haven't felt the pull of the enterprise yet.
 ## The math is simple
-Enterprise customers pay more. A lot more. Enterprise SaaS contracts routinely land in the six or seven-figure range annually. According to an analysis of 77 recent SaaS IPOs, the median contract value was \$49,000 per year, and the average was \$227,000, heavily skewed by companies like Palantir and C3 with multi-million dollar deals. Of those companies, 68% were enterprise-focused.
-But it's not just the size of the initial deal. Enterprise accounts expand. McKinsey's research on SaaS growth found that top-performing companies achieve net retention rates of 120% or more, meaning they grow revenue by 20% annually from existing customers alone, without adding a single new account. Companies with this kind of retention trade at median enterprise value to revenue multiples of 21x, compared to just 9x for those below the threshold.
-When your existing customers pay you more every year, your growth compounds in a way that SMB-focused businesses can only dream of.
+Enterprise customers pay a lot more. Enterprise SaaS contracts routinely land in the six or seven figures a year. An analysis of 77 recent SaaS IPOs found a median contract value of \$49,000 per year and an average of \$227,000, pulled up by companies like Palantir and C3 with multi-million dollar deals. 68% of those companies were enterprise-focused.
+The first deal is only the start, because enterprise accounts expand. McKinsey's research on SaaS growth found that top performers hit net retention of 120% or more. That means 20% revenue growth a year from existing customers alone, without signing a single new account. Companies at that level trade at a median 21x enterprise value to revenue. Below the threshold, it's 9x.
+When existing customers pay you more every year, growth compounds in a way SMB businesses can only dream of.
 ## Enterprise revenue subsidizes everyone else
-Here's something most people don't think about: the reason many products can afford generous free tiers is because enterprise customers foot the bill.
-Take Notion as an example. The company crossed \$600 million in annual recurring revenue and reached an \$11 billion valuation. Its pricing starts at free for individuals, \$12 per user per month for Plus, and scales up to custom enterprise pricing that typically starts around \$25 to \$30 per user per month for teams of 100 or more. At 500+ seats, that can drop into the high teens per user.
-The math works because a single enterprise deal with 500 seats at \$20 per month generates \$120,000 per year. That one contract is worth more than thousands of free users or dozens of individual Plus subscribers. The enterprise revenue creates the financial room to keep the consumer product accessible and even free.
-This pattern repeats across the industry. Slack, Zoom, Dropbox, and countless others use the same playbook: a freemium model that acquires users cheaply at the bottom, then monetizes aggressively at the top through enterprise contracts. The free tier is the acquisition engine. The enterprise tier is the business.
+Most people never think about why so many products can afford generous free tiers. Enterprise customers pay for them.
+Look at Notion. It crossed \$600 million in annual recurring revenue and an \$11 billion valuation. Pricing starts free for individuals, \$12 per user per month for Plus, and goes up to custom enterprise pricing that usually starts around \$25 to \$30 per user per month for teams of 100 or more. Past 500 seats it can drop into the high teens.
+One enterprise deal with 500 seats at \$20 per month brings in \$120,000 a year. That single contract beats thousands of free users or dozens of Plus subscribers. It's what pays for keeping the consumer product cheap or free.
+Slack, Zoom, Dropbox and plenty of others run the same playbook. Freemium pulls users in cheaply at the bottom, and enterprise contracts make the money at the top. The free tier is the acquisition engine. The enterprise tier is the business.
+
+```mermaid
+flowchart LR
+  A["Free tier"] -->|"cheap acquisition"| B["Teams adopt"]
+  B --> C["Plus: $12/user/mo"]
+  B --> D["Enterprise: custom contracts"]
+  D -->|"500 seats = $120K/yr"| E["Revenue"]
+  E -->|"funds"| A
+```
+
 ## Per-seat pricing is a growth machine
-One of the reasons enterprise customers are so valuable is how per-seat pricing works at scale. When a company adopts your product, every new hire is potential expansion revenue. The customer doesn't need to make a new purchasing decision. Their bill just grows as their team does.
-This is why per-seat pricing remains the most common model in SaaS. Enterprise buyers appreciate it because budgeting is straightforward: headcount times per-seat cost. Sales teams love it because every new employee at a customer account represents automatic revenue expansion.
-The flywheel is powerful. A company starts with 50 seats, grows to 200, then to 1,000. Each step multiplies your revenue from that single customer without multiplying your sales effort proportionally.
+Per-seat pricing is a big part of why enterprise customers are worth so much. Once a company adopts your product, every new hire is expansion revenue. Nobody has to make a new purchasing decision. The bill grows with the team.
+That's why per-seat is still the most common model in SaaS. Enterprise buyers like it because budgeting is easy: headcount times per-seat cost. Sales teams like it because every new employee at a customer is automatic expansion.
+A company starts at 50 seats, then 200, then 1,000. Each step multiplies your revenue from one customer without multiplying the sales effort.
 ## They churn less
-Enterprise customers don't just pay more, they stay longer. Enterprise-focused SaaS companies typically see monthly churn rates of 1 to 2%, while SMB-focused businesses often experience rates of 3 to 7%. That difference is enormous when compounded over time.
-There are structural reasons for this. Enterprise deployments involve deeper integrations, more stakeholders, and longer implementation cycles. Once a product is embedded in an organization's workflows, switching costs become prohibitive. The sales cycle may be longer on the front end, but the payoff is a customer relationship that lasts years, not months.
-Acquiring three new customers to replace one lost customer is the standard McKinsey estimate. When your enterprise customers barely leave, you can focus your energy on expansion rather than replacement.
+Enterprise customers also stay longer. Enterprise-focused SaaS companies usually see monthly churn of 1 to 2%. SMB-focused ones often sit at 3 to 7%. Compounded over a few years, that gap is enormous.
+The reasons are structural. Enterprise deployments come with deeper integrations, more stakeholders and longer implementations. Once a product is wired into an organization's workflows, switching costs get prohibitive. The sales cycle is longer up front, but you get a relationship that lasts years, not months.
+McKinsey's standard estimate is that you need three new customers to replace one lost one. When your enterprise customers barely leave, you spend your energy on expansion instead of replacement.
 ## They're easier to manage than you think
-There's a persistent meme in the SaaS world: expensive customers complain less and are easier to manage. Like most good memes, it contains a real truth.
-Consumer and SMB customers generate a disproportionate volume of support tickets relative to their revenue contribution. They're more price-sensitive, more likely to churn over small issues, and more likely to need hand-holding through basic features.
-Enterprise customers, by contrast, typically have dedicated account managers, structured onboarding processes, and internal champions who handle adoption. They expect annual price increases of 5 to 10% as standard. They sign multi-year contracts. They have allocated budgets that need to be spent, and once your product is in the budget, there's organizational inertia keeping it there.
-This doesn't mean enterprise customers require zero effort. The sales cycle is longer, the procurement process is more complex, and the expectations for security and compliance are higher. But the revenue-to-support ratio is dramatically better. One enterprise customer paying \$200,000 per year is far easier to serve profitably than 2,000 consumers paying \$100 each.
-## The strategic implications
-If you're building a product company, the enterprise question isn't optional. Even if you start with consumers or small teams, the gravitational pull toward enterprise is almost inevitable for any business that wants to scale sustainably.
-This means thinking about enterprise readiness earlier than feels comfortable. SOC 2 compliance, SSO, SCIM provisioning, audit logs, custom contracts, these aren't nice-to-haves. They're the table stakes that unlock the most valuable segment of the market.
-It also means rethinking your pricing architecture. The most successful SaaS companies design their pricing so that the value metric, whether that's seats, usage, or something else, naturally scales with the customer's success. When your customer grows, you grow. That alignment is the foundation of durable revenue.
-The companies that figure this out build machines that compound. The ones that don't are left trying to fill a leaky bucket with increasingly expensive customer acquisition.
-## The bottom line
-Enterprise customers are the most valuable customers a software business can have. They pay more, stay longer, expand naturally, and subsidize the economics that make everything else work. The consumer-friendly pricing, the generous free tier, the accessible entry point, all of it is made possible by enterprise revenue on the other side of the ledger.
-Every great SaaS company eventually learns this lesson. The best ones design for it from the start.
+There's an old meme in SaaS that expensive customers complain less and are easier to manage. Like most good memes, it's mostly true.
+Consumer and SMB customers generate far more support tickets than their revenue justifies. They're more price-sensitive, quicker to churn over small issues, and more likely to need hand-holding on basic features.
+Enterprise customers usually come with dedicated account managers, structured onboarding and internal champions who drive adoption. They treat annual price increases of 5 to 10% as normal. They sign multi-year contracts. They have budgets that need spending, and once you're in the budget, organizational inertia keeps you there.
+They still take work. The sales cycle is longer, procurement is messier, and the bar for security and compliance is higher. But the revenue-to-support ratio is far better. One customer paying \$200,000 a year is much easier to serve profitably than 2,000 consumers paying \$100 each.
+## What to do about it
+If you're building a product company, you will face the enterprise question. Even if you start with consumers or small teams, almost every business that wants to scale sustainably ends up pulled toward enterprise.
+So think about enterprise readiness earlier than feels comfortable. SOC 2, SSO, SCIM provisioning, audit logs, custom contracts. These are table stakes for the most valuable segment of the market, not nice-to-haves.
+Rethink your pricing too. The best SaaS companies pick a value metric (seats, usage, something else) that grows with the customer's success, so revenue rises when the customer grows.
+Companies that get this right build revenue that compounds. The ones that don't keep spending more and more on acquisition to replace customers who leave. The free tier, the friendly pricing and the cheap entry point are all paid for by enterprise contracts, so design for those contracts from day one.
 ## References
 1. Sammy Abdullah, "Enterprise vs SMB Customer Bases in SaaS," Blossom Street Ventures. [Link](https://blossomstreetventures.medium.com/enterprise-vs-smb-customer-bases-in-saas-578cac041a92)
 2. McKinsey & Company, "SaaS and the Rule of 40: Keys to the Critical Value Creation Metric." [Link](https://www.mckinsey.com/industries/technology-media-and-telecommunications/our-insights/saas-and-the-rule-of-40-keys-to-the-critical-value-creation-metric)

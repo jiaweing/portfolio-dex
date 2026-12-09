@@ -8,14 +8,14 @@ postTags: ["Prompt Engineering","Agents","Anthropic","LLMs"]
 ---
 
 Everyone seems to agree: prompt engineering is dead. The new hotness is context engineering, the art of curating everything the model sees, from retrieved documents to tool outputs to conversation history. Andrej Karpathy endorsed the shift. Tobi Lutke coined the reframe. Blog posts and Reddit threads declared prompting a relic of 2023.
-I get the appeal of the rebrand. But I think the pendulum has swung too far. With all the hype on context engineering and agentic harnesses, the prompt is still the most important thing. Context engineering matters, absolutely, but it doesn't replace the need to write clear, structured, intentional instructions. It extends it.
+I get the appeal of the rebrand. But I think the pendulum has swung too far. With all the hype on context engineering and agentic harnesses, the prompt is still the most important thing. Context engineering matters, but it doesn't replace writing clear, structured instructions. It extends it.
 ## The context engineering wave
 In mid-2025, context engineering emerged as the preferred framing for how serious AI practitioners work with large language models. Karpathy called it "the delicate art and science of filling the context window with just the right information for the next step." Anthropic described it as the natural progression of prompt engineering, encompassing all the strategies for curating tokens during inference, not just the instruction text itself.
-The distinction is real and useful. In production systems, the prompt is only a fraction of what the model actually sees. There's retrieved context from vector databases, conversation memory, tool call results, system-level instructions, and more. Designing that entire information environment is genuinely a different skill from writing a single clever instruction.
-But here's the thing: the prompt is still at the center of that environment.
+The distinction is real. In production systems, the prompt is only a fraction of what the model actually sees. There's retrieved context from vector databases, conversation memory, tool call results, system-level instructions, and more. Designing that entire information environment is a different skill from writing a single clever instruction.
+But the prompt is still at the center of that environment.
 ## Why the prompt still runs the show
 Context engineering is about what information the model has access to. Prompt engineering is about how you tell the model to use it. You can assemble a perfect context window, rich with relevant documents, structured data, and tool outputs, and still get mediocre results if the instructions are vague or poorly structured.
-This isn't theoretical. Teams building production LLM systems consistently find that small changes to prompt wording produce outsized effects on output quality. Caylent, an AWS consulting partner that has deployed dozens of agentic systems on Amazon Bedrock, reported a counterintuitive finding: the teams that succeed focus more on prompt engineering than orchestration complexity. Their experience across 30,000+ facilities showed that well-crafted prompts often deliver better ROI than sophisticated multi-agent architectures.
+Teams building production LLM systems consistently find that small changes to prompt wording produce outsized effects on output quality. Caylent, an AWS consulting partner that has deployed dozens of agentic systems on Amazon Bedrock, reported a counterintuitive finding: the teams that succeed focus more on prompt engineering than orchestration complexity. Their experience across 30,000+ facilities showed that well-crafted prompts often deliver better ROI than sophisticated multi-agent architectures.
 The Wharton School's 2025 Prompting Science Report found that matching technique to task matters more than memorizing every method. But it also confirmed that techniques like chain-of-thought prompting, few-shot examples, and structured output formatting continue to produce meaningful accuracy gains, sometimes 10 to 40 percent on reasoning benchmarks.
 ## The techniques that held up
 Several prompt engineering techniques have proven durable across model generations, even as models have gotten dramatically more capable.
@@ -26,22 +26,22 @@ Several prompt engineering techniques have proven durable across model generatio
 ## Prompts are the instructions layer in agentic systems
 The rise of agentic AI makes prompt engineering more important, not less. An AI agent isn't just answering a question. It's planning, using tools, evaluating results, and deciding next steps. Every one of those capabilities depends on well-written prompts.
 As one analysis put it, effective prompt engineering for agentic systems is about building structured reasoning patterns. The natural language is the medium, and the reasoning patterns are the structures. A single cleverly worded prompt is often less effective than serviceable words organized in a highly effective reasoning architecture.
-This means the skill hasn't gone away. It has gotten more demanding. You're no longer writing one prompt. You're writing system prompts, tool-use instructions, evaluation criteria, and fallback behaviors. Each one needs to be clear, consistent, and robust.
+The skill hasn't gone away. It has gotten more demanding. You're no longer writing one prompt. You're writing system prompts, tool-use instructions, evaluation criteria, and fallback behaviors. Each one needs to be clear, consistent, and robust.
 ## Context engineering needs prompt engineering
-Anthropics's own documentation frames context engineering as a superset, not a replacement. The prompt is still a core component of the context. And research on position bias, the finding that models attend more strongly to content at the start and end of the context window, means that where and how you write your instructions within the context still matters enormously.
+Anthropics's own documentation frames context engineering as a superset, not a replacement. The prompt is still part of the context. And research on position bias, the finding that models attend more strongly to content at the start and end of the context window, means that where and how you write your instructions within the context still matters a lot.
 Prompt caching strategies, like those offered by Anthropic, can cut costs by 90 percent and latency by 85 percent on cached prefixes. But they work best when the system prompt is stable and well-designed, which is itself a prompt engineering problem.
-The framing that prompt engineering is dead and context engineering has replaced it creates a false dichotomy. Context engineering is the house. Prompt engineering is the foundation. You can't build one without the other.
-## The real shift is in scope, not relevance
-What's actually changed is not that prompts matter less, but that the surface area of prompting has expanded. In 2023, prompt engineering meant crafting a single input to a chatbot. In 2026, it means designing instruction sets across multi-step workflows, agent architectures, and dynamic retrieval pipelines.
-The skill is evolving from artisanal one-shot prompting to systematic instruction design. That's a maturation, not an extinction. The developers who dismiss prompt engineering as a solved problem, or worse, an irrelevant one, are the same ones whose agents behave unpredictably in production.
-## Practical takeaways
-If you're building with LLMs today, here's what I'd recommend:
-1. **Don't skip the prompt.** Before investing in complex retrieval pipelines or multi-agent orchestration, make sure your base prompts are clear, structured, and tested. You'd be surprised how much improvement comes from getting the instructions right.
+The framing that prompt engineering is dead and context engineering has replaced it creates a false dichotomy. You can't do one without the other.
+## The scope grew
+Prompts don't matter less. The surface area of prompting has expanded. In 2023, prompt engineering meant crafting a single input to a chatbot. In 2026, it means designing instruction sets across multi-step workflows, agent architectures, and dynamic retrieval pipelines.
+The skill is evolving from artisanal one-shot prompting to systematic instruction design. The developers who dismiss prompt engineering as a solved problem, or worse, an irrelevant one, are the same ones whose agents behave unpredictably in production.
+## What I'd do
+If you're building with LLMs today:
+1. **Don't skip the prompt.** Before investing in complex retrieval pipelines or multi-agent orchestration, make sure your base prompts are clear, structured, and tested. Getting the instructions right often gives the biggest improvement.
 2. **Match technique to task.** Chain-of-thought helps with reasoning. Few-shot helps with formatting. Structured output helps with reliability. Use the right tool for the job.
 3. **Treat prompts as code.** Version them. Review them. Test them against edge cases. The "vibe-coding" approach to prompting doesn't scale.
-4. **Think in layers.** Context engineering and prompt engineering aren't competing approaches. Use context engineering to ensure the model has the right information. Use prompt engineering to ensure it knows what to do with that information.
+4. **Think in layers.** They aren't competing approaches. Use context engineering to ensure the model has the right information. Use prompt engineering to ensure it knows what to do with that information.
 5. **Iterate.** Three rounds of prompt refinement typically produce dramatically better results than one perfect attempt. Build iteration into your workflow.
-The hype cycle will move on. Context engineering will get its own successor term. But the fundamental challenge of telling a language model what to do clearly and effectively isn't going anywhere. The prompt still matters. It might matter more than ever.
+The hype cycle will move on, and context engineering will get its own successor term. Telling a language model clearly what to do isn't going anywhere.
 ## References
 1. Wei, J., Wang, X., Schuurmans, D., et al. "Chain-of-Thought Prompting Elicits Reasoning in Large Language Models." NeurIPS 2022. [https://arxiv.org/abs/2201.11903](https://arxiv.org/abs/2201.11903)
 2. Anthropic. "Effective context engineering for AI agents." [https://www.anthropic.com/engineering/effective-context-engineering-for-ai-agents](https://www.anthropic.com/engineering/effective-context-engineering-for-ai-agents)

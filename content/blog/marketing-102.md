@@ -7,63 +7,71 @@ tagColors: {"Guide":"yellow"}
 postTags: ["Marketing","Sales","Distribution","Pricing","Startups"]
 ---
 
-You built the thing. You told your friends about it. Maybe you even posted on Product Hunt. But now the initial buzz has faded, and you're staring at a flatline graph wondering what comes next.
-Marketing 101 is about awareness: get the word out, make some noise. Marketing 102 is about what happens after that. It's the grittier, more tactical layer, the one that involves showing up in the right places, getting told "no" repeatedly, and learning how to turn that rejection into something useful.
-This post is a collection of practical marketing tactics I've gathered and tested. It's not a framework or a funnel diagram. It's a playbook for people who are building something and need to get it in front of real humans.
+You built the thing. You told your friends. Maybe you posted on Product Hunt. Now the buzz has faded and you're staring at a flat graph wondering what's next.
+Marketing 101 is awareness, getting the word out and making some noise. Marketing 102 is what comes after: the grittier, tactical layer of showing up in the right places, hearing "no" a lot, and turning that rejection into something useful.
+This is a collection of marketing tactics I've gathered and tested. No framework, no funnel diagram. It's a playbook for people building something who need to get it in front of real humans.
 ## Outreach channels that actually work
-The biggest mistake most founders make is trying to be everywhere at once. Instead, pick two or three channels where your audience already hangs out, and go deep.
-Here's a breakdown of channels worth considering:
-**Reddit and niche communities.** Subreddits like r/SideProject, r/SaaS, and industry-specific forums are goldmines for early traction. The key is to be genuinely helpful before you ever mention your product. Answer questions, share insights, and let people discover what you're building through your post history. Reddit users have an almost supernatural ability to detect self-promotion, so authenticity matters.
-**Facebook Groups.** These are underrated for B2C and local products. Find groups where your target customers are already asking questions. Engage consistently for a few weeks before you introduce what you're working on. Group admins will often let you share something if you've already been adding value.
-**Twitter/X.** Build in public. Share your progress, your wins, your failures. The "build in public" movement has proven that transparency is one of the most effective marketing strategies for indie makers. People root for founders they can follow along with.
-**Instagram and short-form video.** If your product has any visual component, short-form video on Instagram Reels, TikTok, or YouTube Shorts is one of the highest-reach organic channels available right now. Keep it raw and authentic. Over-polished content gets scrolled past.
-**LinkedIn.** Particularly effective for B2B products. Write posts that share genuine insights from your industry. LinkedIn's algorithm in 2026 still heavily favors text posts with personal stories and practical advice.
-**Marketplaces.** If your product or service can be listed on platforms like Carousell, Facebook Marketplace, Gumroad, or niche marketplaces for your industry, these provide built-in audiences with purchase intent.
-**Direct outreach.** Never underestimate the power of simply telling people you know. Friends, former colleagues, people you've met at events. Word of mouth remains one of the highest-converting channels for early-stage products. Ask existing users: "Who is one person you know who would really benefit from this?" That single question can unlock your next ten customers.
-**Affiliate and referral programs.** Once you have a product people love, give them a reason to spread the word. Even a simple commission structure (20-30% for one-time sales, 20-40% for recurring subscriptions) can turn your happiest users into your most effective salespeople. Tools like Rewardful or Referral Rock make it straightforward to set up even on a small budget.
+The biggest mistake founders make is trying to be everywhere at once. Pick two or three channels where your audience already hangs out and go deep.
+Channels worth considering:
+**Reddit and niche communities.** Subreddits like r/SideProject, r/SaaS and industry forums are great for early traction. Be helpful before you ever mention your product. Answer questions, share what you know, and let people find what you're building through your post history. Reddit users can smell self-promotion from a mile away, so be genuine.
+**Facebook Groups.** Underrated for B2C and local products. Find groups where your target customers already ask questions. Engage for a few weeks before you bring up what you're working on. Admins will often let you share once you've been adding value.
+**Twitter/X.** Build in public. Share progress, wins, failures. The "build in public" movement has shown that transparency is one of the best marketing strategies for indie makers. People root for founders they can follow along with.
+**Instagram and short-form video.** If your product has anything visual, short-form video on Instagram Reels, TikTok or YouTube Shorts is one of the highest-reach organic channels right now. Keep it raw. Over-polished content gets scrolled past.
+**LinkedIn.** Works well for B2B. Write posts with real insight from your industry. LinkedIn's algorithm in 2026 still heavily favors text posts with personal stories and practical advice.
+**Marketplaces.** If your product or service can be listed on Carousell, Facebook Marketplace, Gumroad or a niche marketplace for your industry, you get a built-in audience that already wants to buy.
+**Direct outreach.** Don't underestimate just telling people you know. Friends, former colleagues, people from events. Word of mouth is still one of the highest-converting channels for early products. Ask existing users: "Who is one person you know who would really benefit from this?" That one question can get you your next ten customers.
+**Affiliate and referral programs.** Once people love your product, give them a reason to talk about it. Even a simple commission (20-30% for one-time sales, 20-40% for recurring subscriptions) can turn your happiest users into your best salespeople. Rewardful or Referral Rock make this easy to set up on a small budget.
 ## Turning rejection into your best feedback loop
-Every rejection is data. The problem is that most people treat it as a verdict.
-When someone says "no," your instinct might be to move on quickly. But the most valuable thing you can do in that moment is slow down and get curious. Here are four questions that consistently unlock useful information:
-1. **"Can I ask why not?"** This is the simplest and most powerful question. Most people will tell you exactly what's wrong, whether it's timing, pricing, or a missing feature. Don't argue with their answer. Just listen.
-2. **"Who is one person you know who would really like this?"** Even if someone isn't your customer, they might know someone who is. This question reframes the rejection as a referral opportunity.
-3. **"What would make this a no-brainer for you?"** This tells you what your product is missing or what your positioning isn't communicating. Sometimes the gap is smaller than you think.
-4. **"What would you pay for that?"** If they describe a version of your product they would buy, you've just gotten free product research.
-Once you have that information, you have options:
-- If it's a timing issue, offer to follow up in a specific timeframe.
-- If it's a pricing issue, consider whether a limited-time discount, a cheaper starter plan, or a money-back guarantee could lower the barrier.
-- If it's a feature gap, ask if they'd commit to purchasing if you built and shipped that feature by a specific date.
-The key mindset shift is this: rejection isn't the end of a conversation. It's the beginning of a better one.
-## The art of comparison and anchoring
-People don't evaluate prices in a vacuum. They compare. Use this to your advantage.
-**Competitor comparison.** If your product is cheaper or offers more value than a well-known competitor, make that comparison explicit. A simple "Competitor X charges \$50/month for the same features we offer at \$20/month" can be more persuasive than any feature list.
-**Plan anchoring.** If you have multiple pricing tiers, your highest tier isn't just for premium customers. It's there to make your mid-tier look like a great deal. This is a well-documented cognitive bias called anchoring, and it works because humans evaluate options relative to other options, not in absolute terms.
-**Value framing.** Instead of saying "our product costs \$20/month," try "for \$20 a month, you instantly get access to the full suite of tools to help you save 10 hours a week." Tie the price to the outcome, not the features.
+Every rejection is data. Most people treat it as a verdict.
+When someone says "no," the instinct is to move on fast. The better move is to slow down and get curious. Four questions that reliably get useful answers:
+1. **"Can I ask why not?"** The simplest and strongest question. Most people will tell you exactly what's wrong: timing, pricing, a missing feature. Don't argue. Listen.
+2. **"Who is one person you know who would really like this?"** They may not be your customer, but they might know someone who is. The rejection becomes a referral.
+3. **"What would make this a no-brainer for you?"** This shows what your product is missing or what your positioning isn't saying. The gap is sometimes smaller than you think.
+4. **"What would you pay for that?"** If they describe a version they'd buy, you just got free product research.
+With that information, you have options:
+- Timing issue: offer to follow up at a specific time.
+- Pricing issue: consider a limited-time discount, a cheaper starter plan, or a money-back guarantee to lower the barrier.
+- Feature gap: ask if they'd commit to buying if you shipped that feature by a specific date.
+```mermaid
+flowchart LR
+  A["They say no"] --> B["Ask: why not?"]
+  B -->|Timing| C[Follow up at a set date]
+  B -->|Pricing| D["Discount, starter plan or guarantee"]
+  B -->|Missing feature| E[Ask them to commit if you ship it]
+  B -->|"Not for them"| F["Ask who would like it"]
+```
+Treat a rejection as the start of a better conversation.
+## Comparison and anchoring
+People don't judge prices in a vacuum. They compare. Use that.
+**Competitor comparison.** If you're cheaper or offer more than a well-known competitor, say so plainly. "Competitor X charges \$50/month for the same features we offer at \$20/month" can beat any feature list.
+**Plan anchoring.** With multiple tiers, your top tier isn't only for premium customers. It makes the middle tier look like a great deal. This is anchoring, a well-documented cognitive bias: people judge options relative to other options, not in absolute terms.
+**Value framing.** Instead of "our product costs \$20/month," try "for \$20 a month, you instantly get access to the full suite of tools to help you save 10 hours a week." Tie the price to the outcome, not the features.
 ## Selling without feeling like you're selling
-Most founders hate selling because they think of it as convincing someone to buy something they don't need. Reframe it. You're not selling. You're helping someone solve a problem. If your product genuinely helps, then not telling people about it is doing them a disservice.
-A few principles that make selling feel more natural:
-- **Lead with the problem, not the product.** Start conversations by asking about their challenges. If your product is relevant, it will come up naturally.
-- **Make the offer more attractive, not more aggressive.** Instead of pushing harder, add more value. Bundle in extra features, offer priority support, or extend a trial period.
-- **Use social proof.** Testimonials, case studies, and even just mentioning the number of active users can reduce the perceived risk of trying something new.
-- **Phrase it as helping.** "I think this could save you a lot of time" lands differently than "You should buy this." The substance is the same, but the framing matters.
+Most founders hate selling because they picture convincing someone to buy something they don't need. Flip it. You're helping someone solve a problem. If your product helps, not telling people about it does them a disservice.
+A few things that make selling feel more natural:
+- **Lead with the problem, not the product.** Ask about their challenges. If your product is relevant, it'll come up.
+- **Make the offer more attractive, not more aggressive.** Instead of pushing harder, add value. Bundle extra features, offer priority support, or extend the trial.
+- **Use social proof.** Testimonials, case studies, even the number of active users lower the perceived risk of trying something new.
+- **Phrase it as helping.** "I think this could save you a lot of time" lands differently from "You should buy this." Same substance, different framing.
 ## Follow-ups are where deals actually happen
-Most founders give up after the first "no" or the first ignored email. The data consistently shows that the majority of sales happen after the fifth touchpoint. Following up isn't pestering. It's persistence, and it signals that you actually care.
-When you follow up, make it useful:
-- Share a relevant article, case study, or update about your product.
+Most founders quit after the first "no" or the first ignored email. The data keeps showing that most sales happen after the fifth touchpoint. Following up is persistence, and it shows you care.
+Make follow-ups useful:
+- Share a relevant article, case study or product update.
 - Ask for feedback on their experience or objections.
-- Let them know about a new feature that addresses something they mentioned.
-Feedback from follow-ups is gold. Every piece of honest feedback is a free consulting session on how to improve your product, your positioning, or your pitch.
+- Tell them about a new feature that covers something they mentioned.
+Feedback from follow-ups is gold. Every honest answer is a free consulting session on your product, your positioning or your pitch.
 ## Idea creation and validation
-Marketing doesn't start when you launch. It starts when you choose what to build. The best products market themselves because they solve problems people are actively searching for solutions to.
-Here are some practical ways to find and validate ideas:
-**Look for problems hiding in plain sight.** Ask yourself: What irritated me this morning? What's been sitting on my to-do list for over a week? What's something I regularly fail to do well? What did I want to buy recently, only to find out no one makes it?
-**Cross-pollinate from other industries.** Some of the best products come from taking a solution that works in one category and applying it to another. Uber took the dispatch model from logistics and applied it to taxis. Notion took the flexibility of spreadsheets and applied it to documents.
-**Look for adjacent opportunities.** Once you're in a market, pay attention to what your customers are asking for that's slightly outside your current offering. These adjacent problems are often easier to validate because you already have the audience.
-**Validate before you build.** Use tools like AnswerThePublic to see what questions people are actually asking about your topic. Check Google Trends to see if interest is growing or declining. Use Google Keyword Planner to estimate search volume and competition for your target keywords. If you can find 10 people you personally know who would pay for your solution, you likely have something worth building.
-**Test with a landing page.** Before writing a single line of code, create a simple landing page that describes your solution and includes a call to action (like a waitlist signup or a "buy now" button). Run a small amount of traffic to it through Google Ads or social posts. If people are clicking, you have validated demand. If they're not, you've saved yourself months of building the wrong thing.
+Marketing doesn't start at launch. It starts when you pick what to build. The best products market themselves because they solve problems people are already searching for answers to.
+Some ways to find and validate ideas:
+**Look for problems in plain sight.** What irritated you this morning? What's been on your to-do list for over a week? What do you regularly fail to do well? What did you want to buy recently and find nobody makes?
+**Borrow from other industries.** Some of the best products take a solution from one category and apply it to another. Uber took the dispatch model from logistics and applied it to taxis. Notion took the flexibility of spreadsheets and applied it to documents.
+**Look at adjacent problems.** Once you're in a market, notice what customers ask for just outside your current offering. These are often easier to validate because you already have the audience.
+**Validate before you build.** Use AnswerThePublic to see what people ask about your topic. Check Google Trends to see if interest is rising or falling. Use Google Keyword Planner to estimate search volume and competition for your keywords. If you can find 10 people you personally know who'd pay for it, you probably have something.
+**Test with a landing page.** Before any code, put up a simple landing page that describes the solution and has a call to action (a waitlist signup or a "buy now" button). Send a bit of traffic through Google Ads or social posts. If people click, there's demand. If they don't, you just saved months of building the wrong thing.
 ## The long game
-Marketing 102 isn't about going viral or finding a silver bullet. It's about showing up consistently, learning from every interaction, and building systems that compound over time.
-The founders who win at marketing aren't the ones with the biggest budgets. They're the ones who treat every "no" as information, every channel as an experiment, and every customer conversation as an opportunity to get better.
-Start with one or two channels. Get good at them. Listen more than you pitch. And remember that the best marketing doesn't feel like marketing at all, it feels like someone genuinely trying to help.
+Marketing 102 is about showing up consistently, learning from every interaction, and building systems that compound. There's no viral moment or silver bullet.
+The founders who win at marketing don't have the biggest budgets. They treat every "no" as information, every channel as an experiment, and every customer conversation as a chance to get better.
+Start with one or two channels. Get good at them. Listen more than you pitch.
 ## References
 1. [Marketing Tactics for Startups](https://stripe.com/resources/more/marketing-tactics-for-startups), Stripe
 2. [10 Innovative Strategies for Bootstrapped Startup Marketing on a Budget](https://www.forbes.com/councils/forbesbusinesscouncil/2023/05/11/10-innovative-strategies-for-bootstrapped-startup-marketing-on-a-budget/), Forbes

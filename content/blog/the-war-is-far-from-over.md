@@ -8,18 +8,18 @@ postTags: []
 ---
 
 <callout icon="⚠️" color="yellow_bg">
-	**Disclaimer:** This post is based on publicly available reporting from major news outlets as of 12 March 2026. The situation is rapidly evolving, and details may change. I have done my best to present facts as reported by credible sources, but in an active conflict, misinformation and fog of war are real concerns. I encourage readers to verify information independently and consult multiple sources. This post does not endorse or take sides with any party involved.
+	**Disclaimer:** This post is based on publicly available reporting from major news outlets as of 12 March 2026. The situation is moving fast and details may change. I've tried to present facts as reported by credible sources, but in an active conflict, misinformation and the fog of war are real problems. Verify things yourself and check multiple sources. This post does not endorse or take sides with any party involved.
 </callout>
 ## How it started
-On 28 February 2026, the United States and Israel launched a coordinated surprise military strike against Iran. The operation, codenamed **Operation Epic Fury** by the US and **Operation Roaring Lion** by Israel, targeted military installations, missile infrastructure, government buildings, and leadership compounds across Iran. Israeli officials stated that the strikes used approximately 200 fighter jets and over 1,200 bombs in the first 24 hours, making it the largest combat sortie in Israeli Air Force history.
-The strikes killed Iran's Supreme Leader Ali Khamenei, along with dozens of senior military and government officials, including Defence Minister Aziz Nasirzadeh, IRGC commander Mohammad Pakpour, and the chief of staff of the armed forces, Abdolrahim Mousavi. The stated objectives from US and Israeli leadership included destroying Iran's nuclear program, degrading its missile capabilities, and ultimately achieving regime change.
-The attack came despite diplomatic efforts that appeared to be making progress. Just one day before the strikes, Oman's foreign minister announced that a "breakthrough" had been reached in nuclear negotiations, with Iran agreeing to downgrade its enriched uranium and accept full verification by the International Atomic Energy Agency.
+On 28 February 2026, the United States and Israel launched a coordinated surprise strike on Iran. The US called it **Operation Epic Fury** and Israel called it **Operation Roaring Lion**. It hit military installations, missile infrastructure, government buildings and leadership compounds across Iran. Israeli officials said the strikes used about 200 fighter jets and over 1,200 bombs in the first 24 hours, the largest combat sortie in Israeli Air Force history.
+The strikes killed Iran's Supreme Leader Ali Khamenei, along with dozens of senior military and government officials, including Defence Minister Aziz Nasirzadeh, IRGC commander Mohammad Pakpour, and armed forces chief of staff Abdolrahim Mousavi. US and Israeli leaders said the goals were to destroy Iran's nuclear program, degrade its missile capabilities, and ultimately bring about regime change.
+The attack came while diplomacy seemed to be working. One day before the strikes, Oman's foreign minister announced a "breakthrough" in nuclear talks, with Iran agreeing to downgrade its enriched uranium and accept full verification by the International Atomic Energy Agency.
 ## The regional fallout
-What makes this conflict particularly alarming is how quickly it has spread beyond Iran's borders. Within hours of the initial strikes, Iran retaliated with hundreds of ballistic missiles and drones, targeting not just Israel but also US military bases and allied nations across the entire Persian Gulf region.
+The alarming part is how fast it spread beyond Iran. Within hours of the first strikes, Iran fired back with hundreds of ballistic missiles and drones, targeting Israel, US military bases, and allied countries across the whole Persian Gulf.
 ### Countries directly affected
-The scale of the regional impact is staggering. Iran launched strikes against:
+Iran launched strikes against:
 - **Israel**, hitting targets in Tel Aviv, Haifa, and Jerusalem
-- **United Arab Emirates**, absorbing some 800+ projectiles, with strikes hitting Dubai, Abu Dhabi, and critical commercial hubs like Jebel Ali Port
+- **United Arab Emirates**, absorbing some 800+ projectiles, with strikes hitting Dubai, Abu Dhabi, and commercial hubs like Jebel Ali Port
 - **Qatar**, where energy facilities were struck, forcing a suspension of most natural gas production
 - **Kuwait**, where attacks on the first day led to the first American combat deaths
 - **Bahrain**, where the US Navy's 5th Fleet headquarters and residential buildings were hit
@@ -28,37 +28,37 @@ The scale of the regional impact is staggering. Iran launched strikes against:
 - **Jordan**, where US military bases were targeted
 - **Oman**, despite its role as a neutral mediator in nuclear talks
 - **Azerbaijan**, where drones struck the Nakhchivan exclave, damaging an airport and injuring civilians
-- **Lebanon**, where Hezbollah re-entered the conflict by launching missiles at Israel, breaking the ceasefire that had been in place since November 2024
+- **Lebanon**, where Hezbollah re-entered the conflict by firing missiles at Israel, breaking the ceasefire in place since November 2024
 - **Cyprus**, where British RAF bases at Akrotiri were struck by drones
-Turkey has also been pulled into the crisis after a ballistic missile from Iranian territory entered Turkish airspace and landed in Hatay Province, prompting NATO to reaffirm its commitment to defending Turkey.
+Turkey got pulled in too after a ballistic missile from Iranian territory entered Turkish airspace and landed in Hatay Province. NATO reaffirmed its commitment to defend Turkey.
 ### The European response
-The conflict has drawn European powers into varying degrees of involvement. The United Kingdom authorized the US to use British bases for defensive strikes and dispatched naval assets to the region. France, Germany, Italy, the Netherlands, and Spain have sent warships or military assets, primarily to defend Cyprus. Greece deployed F-16s after drones targeted the island.
+European powers are involved to different degrees. The United Kingdom let the US use British bases for defensive strikes and sent naval assets to the region. France, Germany, Italy, the Netherlands and Spain sent warships or other military assets, mostly to defend Cyprus. Greece deployed F-16s after drones targeted the island.
 ## The human cost
-As of 12 March, UNICEF reported that more than 1,100 children have been injured or killed across the conflict. The total casualty figures, while difficult to verify in an active war zone, paint a grim picture:
+As of 12 March, UNICEF reported that more than 1,100 children have been injured or killed across the conflict. Total casualty figures are hard to verify in an active war zone, but they're grim:
 - **Iran**: Estimated 1,255 to 4,205+ killed and 12,000+ injured, including significant civilian casualties
 - **Lebanon**: 570 killed and 1,444 injured
 - **Israel**: 18 killed and 2,557 injured
 - **United States**: 9 military personnel killed and approximately 150 wounded
 - **Gulf states combined**: Dozens killed and hundreds injured across the UAE, Kuwait, Bahrain, Saudi Arabia, Qatar, Oman, Jordan, and Azerbaijan
-One of the most devastating incidents involved a US missile strike on a girls' school in Minab, Iran, which killed at least 165 civilians, most of them children. A Pentagon investigation attributed the strike to outdated targeting intelligence. The Iranian Red Crescent reported that as of 7 March, 65 schools and 14 medical centres had been targeted.
+One of the worst incidents was a US missile strike on a girls' school in Minab, Iran, which killed at least 165 civilians, most of them children. A Pentagon investigation blamed outdated targeting intelligence. The Iranian Red Crescent reported that as of 7 March, 65 schools and 14 medical centres had been hit.
 ## The global economic shock
-The war's impact extends far beyond the battlefield. The Strait of Hormuz, through which roughly one-fifth of global petroleum consumption passes, has been effectively shut down. Iran has been mining the strait and attacking commercial shipping, and traffic has ground to a near standstill.
-The consequences have been immediate and severe:
-- **Oil prices** surged past \$114 per barrel, the highest since the COVID-19 pandemic
+The damage goes well past the battlefield. The Strait of Hormuz, which carries roughly one-fifth of global petroleum consumption, is effectively shut. Iran has been mining the strait and attacking commercial ships, and traffic has almost stopped.
+The effects were immediate:
+- **Oil prices** went past \$114 per barrel, the highest since the COVID-19 pandemic
 - **Global stock markets** fell sharply, with the Dow Jones dropping over 400 points in a single day
 - **Natural gas prices** spiked after Qatar's energy facilities were struck
-- **Aviation** has been severely disrupted, with multiple countries closing their airspace
+- **Aviation** has been badly disrupted, with multiple countries closing their airspace
 - **Internet infrastructure** was damaged when Iranian drone strikes hit three Amazon Web Services data centres in the UAE, causing outages across the Middle East
-Qatar's energy minister warned that if the war continues, Gulf energy producers may be forced to halt exports entirely, which "will bring down economies of the world." The UN World Food Programme has warned of significant long-term increases in global food prices, as nearly 50% of global urea and sulfur exports transit through the Strait of Hormuz.
+Qatar's energy minister warned that if the war goes on, Gulf energy producers may have to halt exports entirely, which "will bring down economies of the world." The UN World Food Programme warned of large long-term rises in global food prices, since nearly 50% of global urea and sulfur exports pass through the Strait of Hormuz.
 ## Where things stand now
-Twelve days into the conflict, neither side shows clear signs of backing down. Iran's ballistic missile launch rate has reportedly dropped by 90% since the first day, which analysts attribute to depletion of stockpiles and rationing for a longer war. However, Iran has shifted to using larger, higher-impact missiles and continues drone operations.
-On the US-Israeli side, the strikes have intensified over time, expanding to include oil production facilities, financial institutions, and infrastructure targets. The US has deployed a third aircraft carrier to the region and positioned B-1 and B-52 bombers at bases in Europe.
-Iran appointed Mojtaba Khamenei, the former supreme leader's son, as the new supreme leader on 8 March. Meanwhile, President Trump's stated objectives have shifted from "eliminating imminent threats" to demanding "unconditional surrender."
-The conflict has also reignited fighting in Lebanon, drawn NATO into discussions about Article 4, and raised concerns about Houthi involvement in Yemen. The UN Security Council passed a resolution condemning Iran's strikes on Gulf states, but the broader conflict remains without a clear diplomatic path forward.
-## Why this matters
-I think what unsettles me most about this situation is how quickly it escalated from diplomatic negotiations to a multi-country war. One day there was talk of a "breakthrough" in nuclear talks, the next day bombs were falling across the Middle East.
-This is, by any reasonable measure, the closest the world has come to a truly global conflict in decades. You have the US, Israel, Iran, multiple Gulf states, Hezbollah, European nations, and NATO all involved in some capacity. Russia is reportedly sharing intelligence with Iran. China may be preparing financial assistance and missile components for Tehran. The economic shock waves are hitting every continent.
-I don't know what can be done about it. I don't have a neat conclusion or a hopeful takeaway. What I do know is that the facts are deeply troubling, and staying informed matters. The fog of war is thick, and there are powerful incentives on all sides to distort the picture. The best any of us can do is pay attention, seek out reliable reporting, and not look away.
+Twelve days in, neither side looks ready to back down. Iran's ballistic missile launch rate has reportedly dropped 90% since day one, which analysts put down to depleted stockpiles and rationing for a longer war. But Iran has moved to larger, higher-impact missiles and keeps up drone operations.
+On the US-Israeli side, strikes have intensified, expanding to oil production facilities, financial institutions and infrastructure. The US has sent a third aircraft carrier to the region and positioned B-1 and B-52 bombers at bases in Europe.
+Iran named Mojtaba Khamenei, the former supreme leader's son, as the new supreme leader on 8 March. Meanwhile President Trump's stated goals have moved from "eliminating imminent threats" to demanding "unconditional surrender."
+The conflict has also restarted fighting in Lebanon, put NATO Article 4 on the table, and raised fears of Houthi involvement in Yemen. The UN Security Council passed a resolution condemning Iran's strikes on Gulf states, but there's still no clear diplomatic way out.
+## What unsettles me
+What gets to me most is how fast this went from negotiations to a multi-country war. One day there was talk of a "breakthrough" in nuclear talks. The next day bombs were falling across the Middle East.
+By any reasonable measure this is the closest the world has come to a truly global conflict in decades. The US, Israel, Iran, several Gulf states, Hezbollah, European countries and NATO are all involved in some way. Russia is reportedly sharing intelligence with Iran. China may be preparing financial help and missile components for Tehran. The economic shock is hitting every continent.
+I don't know what can be done about it. I don't have a neat conclusion or a hopeful takeaway. The facts are troubling. The fog of war is thick, and every side has reasons to distort the picture, so find reliable reporting and keep reading it.
 The war is far from over. And the world is watching.
 ## References
 1. "2026 Iran war," Wikipedia, [https://en.wikipedia.org/wiki/2026_Iran_war](https://en.wikipedia.org/wiki/2026_Iran_war)

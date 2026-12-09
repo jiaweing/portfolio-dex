@@ -7,46 +7,56 @@ tagColors: {"Psychology":"pink"}
 postTags: []
 ---
 
-We live in an era where humans solve human-made problems. Think about that for a moment. The majority of the challenges that consume our attention, our budgets, and our collective ingenuity are not forces of nature. They are consequences of our own choices, scaled up by time and technology.
-This is not a complaint. It is an observation worth sitting with.
+We live in an era where humans solve human-made problems. Most of the challenges eating our attention, our budgets, and our ingenuity are the results of our own choices, scaled up by time and technology, not forces of nature.
+I'm not complaining. I just think it's worth noticing.
 ## The loop we are living in
-Climate change is perhaps the clearest example. We burn fossil fuels to power industry, transport, and daily life. The resulting greenhouse gas emissions warm the planet. Then we pour resources into carbon capture, renewable energy, and adaptation strategies, all to undo or survive what we set in motion. NASA and the Royal Society confirm that human activity is the principal driver of the warming we now race to reverse.
-But the pattern extends far beyond climate. Social media was built to connect people. It did. It also fueled anxiety, misinformation, and digital addiction. NHS data shows a 47% rise in teen mental health admissions linked to screen time and online pressure. So now we design screen time limits, content moderation systems, and digital wellness apps, solving the problem the previous solution created.
-The cycle repeats everywhere you look:
+Climate change is the clearest example. We burn fossil fuels to power industry, transport, and daily life. The emissions warm the planet. Then we pour money into carbon capture, renewable energy, and adaptation, all to undo or survive what we started. NASA and the Royal Society both confirm that human activity is the main driver of the warming we're now racing to reverse.
+The pattern goes way past climate. Social media was built to connect people. It did. It also fuelled anxiety, misinformation, and digital addiction. NHS data shows a 47% rise in teen mental health admissions linked to screen time and online pressure. So now we build screen time limits, content moderation systems, and digital wellness apps to fix the problem the last fix created.
+You see the same cycle everywhere:
 - **Plastics** were a marvel of convenience. Now microplastics contaminate oceans, soil, and bloodstreams.
 - **Industrial agriculture** feeds billions but degrades the soil and water systems it depends on.
 - **Urban sprawl** gave people space, then created car dependency, pollution, and isolation.
 - **Antibiotics** saved countless lives, then overuse bred resistant superbugs.
 - **Software and technical debt** accumulates when teams ship fast and patch later, building layers of shortcuts that slow everything down and demand their own fixes.
-A 2020 study highlighted by *TIME* found that human-made materials now outweigh all living biomass on Earth. The sheer physical mass of our creations has tipped the balance against the natural world that sustains us.
+A 2020 study covered by *TIME* found that human-made materials now outweigh all living biomass on Earth. The physical mass of the stuff we've made has tipped the balance against the natural world that keeps us alive.
 ## Technical debt: the loop in code
-Nowhere is the human-made problem loop more visible than in software engineering. Technical debt is the term developers use for the cost of choosing a quick fix now over a better approach that would take longer. It is a rational decision in the moment, often made under real pressure, and it creates real consequences down the line.
-A startup ships a feature with hardcoded values to hit a deadline. A team copies and pastes logic instead of building a shared module. A database schema is stretched beyond its original purpose because migrating feels too expensive. Each shortcut works today. Each one adds friction tomorrow.
-The result is a codebase where fixing one thing risks breaking three others, where onboarding new engineers takes months instead of weeks, and where the team spends more time maintaining old decisions than building new capabilities. Google's engineering research estimates that technical debt can consume up to 20-40% of a team's capacity if left unchecked.
-This mirrors the broader pattern exactly. The technology was built to solve a problem. The way it was built became a new problem. And now a significant portion of engineering effort goes toward solving the problems that building the technology created.
-What makes technical debt especially instructive is how openly the industry acknowledges the loop. Developers coined the term. They track it, measure it, and negotiate with product managers about when to pay it down. In most other domains, we are not nearly as honest about the debt our solutions accumulate.
+Software engineering shows this loop more clearly than anything. Technical debt is what developers call the cost of picking a quick fix now over a better approach that takes longer. In the moment it's a rational call, usually made under real pressure, and it has real consequences later.
+A startup ships a feature with hardcoded values to hit a deadline. A team copies and pastes logic instead of building a shared module. A database schema gets stretched past its original purpose because migrating feels too expensive. Each shortcut works today. Each one adds friction tomorrow.
+You end up with a codebase where fixing one thing risks breaking three others, where onboarding new engineers takes months instead of weeks, and where the team spends more time maintaining old decisions than building anything new. Google's engineering research estimates that technical debt can eat up 20 to 40% of a team's capacity if nobody deals with it.
+Same pattern as everything else. The technology was built to solve a problem. The way it was built became a new problem. Now a big chunk of engineering effort goes into fixing what building the technology created.
+What I like about technical debt is how openly the industry admits the loop. Developers coined the term. They track it, measure it, and negotiate with product managers over when to pay it down. Most other fields are nowhere near that honest about the debt their solutions pile up.
+
+```mermaid
+flowchart LR
+  P[Problem] --> F["Quick fix"]
+  F --> W[Works today]
+  W --> D["Side effects pile up"]
+  D --> P2[New problem]
+  P2 --> F
+```
+
 ## Why this keeps happening
-There is a structural reason for the loop. When we solve a problem, we tend to optimize for the immediate need without fully accounting for downstream effects. Researchers on ResearchGate describe this as the "paradox of solving problems," where addressing one issue can give rise to new challenges or make existing ones worse.
-This is not stupidity. It is the natural result of acting within complex systems where cause and effect are separated by time, scale, and geography. The engineer who designed leaded gasoline was solving a real engine-knocking problem. The consequences took decades to surface.
-The World Economic Forum recently framed a version of this as a "humanity deficit," a widening gap between the pace of technological innovation and our willingness to ask who that innovation truly serves. We build first. We reflect later, if at all.
+There's a structural reason. When we solve a problem, we optimise for the immediate need and don't fully account for what happens downstream. People on ResearchGate call this the "paradox of solving problems": fixing one issue can create new ones or make existing ones worse.
+That's not stupidity. It's what happens when you act inside complex systems where cause and effect are separated by time, scale, and geography. The engineer who designed leaded gasoline was solving a real engine-knocking problem. The consequences took decades to show up.
+The World Economic Forum recently called a version of this a "humanity deficit": a growing gap between how fast we innovate and how willing we are to ask who the innovation actually serves. We build first. We reflect later, if at all.
 ## What makes this era different
-Humans have always created problems for themselves. Agriculture led to famine-scale crop failures. Empires built roads that also carried plagues. What is different now is the **scale** and **speed**.
-A single decision in a boardroom can alter atmospheric chemistry for centuries. A product launched in Silicon Valley can reshape the social behavior of billions within months. The feedback loops are tighter, the stakes are higher, and the margin for unintended consequences is enormous.
-We also have something previous generations lacked: **awareness in real time**. We can measure the CO₂ in the atmosphere, track plastic in the ocean, and quantify the mental health effects of our devices while they are still happening. We know what we are doing, often while we are still doing it.
-This creates a strange kind of responsibility. Ignorance is no longer a credible excuse for most of the problems we face.
+Humans have always made problems for themselves. Agriculture led to famine-scale crop failures. Empires built roads that also carried plagues. What's different now is **scale** and **speed**.
+One boardroom decision can change atmospheric chemistry for centuries. One product launched in Silicon Valley can reshape how billions of people behave within months. The feedback loops are tighter, the stakes are higher, and there's a lot of room for unintended consequences.
+We also have something earlier generations didn't: **awareness in real time**. We can measure the CO₂ in the atmosphere, track plastic in the ocean, and quantify what our devices do to mental health while it's happening. We know what we're doing, often while we're still doing it.
+That's an odd kind of responsibility. For most of our problems, ignorance isn't a credible excuse anymore.
 ## The uncomfortable question
-If most of our problems are self-made, does that make them easier or harder to solve?
-On one hand, there is reason for optimism. If we built it, we can un-build it, or at least redesign it. We are not fighting earthquakes or asteroid impacts. We are fighting the consequences of our own decisions, which means we have agency.
-On the other hand, self-made problems are tangled up in incentives, habits, and systems that people depend on. You cannot simply turn off fossil fuels without an alternative. You cannot delete social media without reckoning with the communication infrastructure billions rely on. The problem and the benefit are often the same thing, viewed from different angles.
-Some thinkers argue that these situations are not "problems" at all in the traditional sense, but **paradoxes**. As Rich Watkins writes, a paradox does not get solved. It gets dissolved, by seeing it clearly and engaging with its contradictions rather than searching for a tidy fix.
+If most of our problems are self-made, are they easier or harder to solve?
+There's some reason for optimism. If we built it, we can un-build it, or at least redesign it. We're not fighting earthquakes or asteroids. We're fighting the results of our own decisions, so we have agency.
+But self-made problems are tangled up in incentives, habits, and systems people depend on. You can't just switch off fossil fuels without an alternative. You can't delete social media without dealing with the communication infrastructure billions of people rely on. The problem and the benefit are often the same thing seen from different angles.
+Some thinkers argue these aren't "problems" in the usual sense at all, but **paradoxes**. As Rich Watkins writes, you don't solve a paradox. You dissolve it, by seeing it clearly and working with its contradictions instead of looking for a tidy fix.
 ## Living honestly with the loop
-None of this means we should stop building or innovating. The loop of creation and consequence is, in many ways, the engine of progress. But we could be more honest about it.
-A few things worth holding onto:
-- **Acknowledge the pattern.** Every solution has a cost. Asking "what problem might this create?" is not pessimism. It is due diligence.
-- **Slow down where the stakes are high.** Speed is not always a virtue. Some decisions deserve more time than a product cycle allows.
+None of this means we should stop building. The loop of creation and consequence is a big part of how progress happens. We could just be more honest about it.
+A few things I try to keep in mind:
+- **Acknowledge the pattern.** Every solution has a cost. Asking "what problem might this create?" is due diligence, not pessimism.
+- **Slow down where the stakes are high.** Speed isn't always a virtue. Some decisions deserve more time than a product cycle allows.
 - **Design for reversibility.** Where possible, prefer solutions that can be unwound if they go wrong, over those that lock us in.
 - **Value maintenance over novelty.** Fixing what we have broken is less glamorous than inventing something new, but often more important.
-We live in an era where humans solve human-made problems. That is not a failure. It is simply the reality of being a species powerful enough to reshape its own world. The question is whether we can learn to reshape it a little more carefully.
+We're a species powerful enough to reshape its own world, so of course we spend our time fixing our own messes. The question is whether we can learn to reshape it a bit more carefully.
 ## References
 1. NASA, "Evidence: Climate Change", [https://science.nasa.gov/climate-change/evidence/](https://science.nasa.gov/climate-change/evidence/)
 2. Royal Society, "Climate change: evidence and causes", [https://royalsociety.org/news-resources/projects/climate-change-evidence-causes/basics-of-climate-change/](https://royalsociety.org/news-resources/projects/climate-change-evidence-causes/basics-of-climate-change/)

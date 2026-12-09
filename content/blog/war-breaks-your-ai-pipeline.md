@@ -9,13 +9,24 @@ postTags: []
 
 The first satisfying click of a GPU cluster spinning up in a new data center feels like progress. Thousands of chips humming in unison, a model training at scale, an API endpoint responding in milliseconds. It all feels solid, inevitable, unstoppable.
 Then a war breaks out 10,000 kilometers away, and you realize your inference pipeline depends on a strait most engineers couldn't find on a map.
-The Iran conflict that escalated in late February 2026 is doing something no benchmark or red-team exercise ever could: stress-testing the physical layer of the global AI supply chain. And the results are not flattering.
+The Iran conflict that escalated in late February 2026 is stress-testing the physical layer of the global AI supply chain, which no benchmark or red-team exercise ever could. The results are not flattering.
 ## The strait that feeds the machine
 The Strait of Hormuz is a narrow waterway between Iran and the Arabian Peninsula. In normal times, roughly 20 million barrels of crude oil and about 20% of the world's liquefied natural gas pass through it every day. When the U.S. and Israel launched strikes on Iran on February 28, maritime traffic through the strait slowed to what the International Energy Agency described as "a trickle." Oil prices surged past \$100 a barrel. At least 15 tankers were targeted in the region within weeks.
-This matters for AI because the supply chain doesn't start at the data center. It starts at the energy source, the shipping lane, the raw material mine. And all of those are now under pressure simultaneously.
+The AI supply chain doesn't start at the data center. It starts at the energy source, the shipping lane and the raw material mine, and all of those are under pressure at once.
 ## The dependency chain you didn't audit
 Think of the path from a geopolitical event to a failed API call:
 War disrupts the Strait of Hormuz. Oil and LNG shipments stall. Energy prices spike across Asia and Europe. Electricity costs rise for chip fabrication plants and data centers. Key chipmaking materials, helium and bromine, stop flowing from the Middle East. Fabs slow production. Cloud providers face higher operating costs. Your AI workload gets more expensive, or worse, gets deprioritized.
+```mermaid
+flowchart LR
+A["War disrupts Strait of Hormuz"] --> B["Oil and LNG stall"]
+B --> C["Energy prices spike"]
+A --> D["Helium and bromine stop flowing"]
+C --> E["Fab and data center costs rise"]
+D --> F["Fabs slow production"]
+E --> G["Cloud providers pay more"]
+F --> G
+G --> H["Your AI workload costs more or is deprioritized"]
+```
 Each link in that chain is already showing strain.
 ## Helium, bromine, and the invisible inputs
 Most people think of chips in terms of silicon, lithium, maybe rare earths. But semiconductor manufacturing depends on a range of less glamorous inputs. Helium is used as a cooling and purging agent in chip fabrication. Bromine is essential for flame retardants in circuit boards and certain etching processes. Aluminum goes into packaging and heat sinks.
@@ -28,29 +39,28 @@ AI companies talk about multi-region redundancy. But when one company makes 90% 
 ## South Korea's compounding crisis
 South Korea gets over 70% of its oil and gas from the Middle East, virtually all of it transiting the Strait of Hormuz. The Carnegie Endowment published an analysis titled "The Iran War Is Also Now a Semiconductor Problem," detailing how the conflict is exposing deep energy vulnerabilities in Korea's chip industry.
 The Korean government has already responded with emergency measures: capping fuel exports at 2025 levels, raising production caps on nuclear and coal plants, and preparing a supplementary budget. SK Hynix's chairman warned that a global memory chip shortage could persist for four to five years.
-This isn't a hypothetical scenario. It's a rolling disruption that compounds with every week the strait remains contested.
+It's a rolling disruption that compounds with every week the strait remains contested.
 ## Europe's grid was already breaking
 Even before the Iran conflict, Europe was struggling to accommodate AI's energy appetite. National Grid reported that proposed data centers representing over 30 gigawatts of demand are awaiting connection in England and Wales alone, equivalent to two-thirds of Great Britain's peak electricity demand.
 Morgan Stanley projected that U.S. data center demand could reach 74 GW by 2028, with a shortfall of roughly 49 GW in available power access. BloombergNEF's forecast put U.S. data center power demand at 106 GW by 2035, a 36% jump from its previous outlook just seven months earlier.
-Now add a supply shock. Oil above \$100. LNG contracts in turmoil. European gas prices spiking. The AI energy crunch isn't a 2030 problem anymore, it's a 2026 problem accelerated by geopolitics.
+Now add a supply shock. Oil above \$100. LNG contracts in turmoil. European gas prices spiking. The AI energy crunch is a 2026 problem now, accelerated by geopolitics.
 ## Software resilience versus hardware fragility
-Here's the uncomfortable asymmetry at the heart of AI infrastructure. Software is infinitely replicable. You can copy a model, deploy it to ten regions, failover in seconds. Code is weightless.
+Software is infinitely replicable. You can copy a model, deploy it to ten regions, failover in seconds. Code is weightless.
 Hardware is not. A chip fab takes three to five years and billions of dollars to build. A shipping route through the Strait of Hormuz can't be rerouted. A helium extraction plant linked to damaged LNG infrastructure takes years to repair. An advanced GPU has a supply chain that spans dozens of countries and multiple contested waterways.
 The AI industry has inherited the internet's mental model of resilience, where everything is distributed, redundant, and abstractable, and applied it to a physical supply chain that is concentrated, fragile, and deeply material. The cloud is not a cloud. It's a warehouse full of chips that were fabbed in Taiwan, cooled with helium from Qatar, powered by gas that transited a strait currently under naval blockade.
 ## The orbital hedge
 One response to terrestrial fragility is to leave the ground entirely. On March 19, Blue Origin filed with the FCC to deploy up to 51,600 satellites under "Project Sunrise," a constellation designed to perform computation in orbit. The filing explicitly states the goal is to "ease mounting pressure on U.S. communities and natural resources by shifting energy and water-intensive compute away from terrestrial data centers."
 Blue Origin isn't alone. SpaceX and a startup called Starcloud have filed similar applications. The proposals face enormous technical and cost hurdles, not least because they depend on launch systems and inter-satellite optical links that don't yet exist at the required scale.
-But the fact that serious companies are filing serious regulatory applications for orbital compute should tell you something about the state of terrestrial infrastructure. When putting data centers in space starts to look like a rational hedge, the ground-level situation is worse than the industry's marketing suggests.
+Serious companies are filing serious regulatory applications for orbital compute. When putting data centers in space looks like a rational hedge, the ground-level situation is worse than the industry's marketing suggests.
 ## The Singapore question
 Singapore is a useful lens for this problem. It's a small nation with zero chip fabrication capacity, complete dependence on imported energy, and no natural resources to speak of. Yet it's one of the most important data center hubs in Asia Pacific, with a vacancy rate of just 1.4%, the lowest in the region.
 The government is actively expanding capacity, launching its second Data Center Capacity Allocation call with at least 200 MW of new capacity. Southeast Asia as a whole attracted over \$55 billion in AI infrastructure commitments in 2025.
-But Singapore's resilience isn't built on physical self-sufficiency. It's built on institutional adaptability, diversified supply relationships, and regulatory foresight. The country is investing in floating hydrogen power generation, exploring nuclear energy for data centers, and enforcing stringent green energy requirements for new capacity.
-That's a model. Not one that eliminates supply chain risk, but one that acknowledges it honestly and builds systems to manage it rather than pretending it doesn't exist.
+Singapore's resilience rests on institutional adaptability, diversified supply relationships and regulatory foresight, not physical self-sufficiency. The country is investing in floating hydrogen power generation, exploring nuclear energy for data centers, and enforcing stringent green energy requirements for new capacity.
+It doesn't eliminate supply chain risk, but it acknowledges it and builds systems to manage it.
 ## The real AI risk is logistics
-The AI safety conversation is dominated by alignment, hallucination, misuse, and job displacement. These are real concerns. But there's a more immediate risk that barely gets discussed in the policy debates or the earnings calls: the physical supply chain that makes AI possible is concentrated, fragile, and exposed to geopolitical disruption in ways the industry has not adequately addressed.
-The Iran conflict didn't create these vulnerabilities. It revealed them. One regional war, and suddenly chip materials are scarce, energy prices are spiking, fab capacity is constrained, and the entire infrastructure buildout that was supposed to define the next decade of technology is looking less certain.
-Redundancy in software is cheap. Redundancy in hardware is expensive, slow, and sometimes physically impossible. Until the AI industry takes the material layer as seriously as it takes the model layer, every GPU cluster, every training run, every inference endpoint sits on a foundation that a single geopolitical event can shake.
-The real AI risk isn't that the models turn against us. It's that the ships stop sailing.
+The AI safety conversation is dominated by alignment, hallucination, misuse and job displacement. These are real concerns. But the physical supply chain that makes AI possible is concentrated, fragile and exposed to geopolitical disruption, and that barely gets discussed in policy debates or earnings calls.
+The Iran conflict revealed these vulnerabilities. One regional war, and chip materials are scarce, energy prices are spiking, fab capacity is constrained, and the entire infrastructure buildout that was supposed to define the next decade of technology is looking less certain.
+Redundancy in software is cheap. Redundancy in hardware is expensive, slow, and sometimes physically impossible. Until the AI industry takes the material layer as seriously as the model layer, every GPU cluster, training run and inference endpoint sits on a foundation that a single geopolitical event can shake.
 ## References
 1. [Iran War Threatens AI Chip Supply as Critical Minerals at Risk](https://www.morningstar.com/stocks/iran-war-threatens-ai-chip-supply-critical-minerals-risk), Morningstar
 2. [The Tech Download: Chip supply chains and data center risks](https://www.cnbc.com/2026/03/13/tech-download-iran-problem-supply-chains-ai.html), CNBC

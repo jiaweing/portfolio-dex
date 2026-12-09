@@ -7,16 +7,16 @@ tagColors: {"Tech":"orange"}
 postTags: []
 ---
 
-I'll be honest, the Claude Pro plan's usage runs out fast. If you're deep in a coding session or exploring a massive codebase with Opus, you can burn through your daily allocation in a couple of hours. But here's the thing: if you use it strategically, the \$20/month Pro plan might still be the best deal in AI right now.
+The Claude Pro plan's usage runs out fast. If you're deep in a coding session or exploring a big codebase with Opus, you can burn through your daily allocation in a couple of hours. Use it strategically, though, and the \$20/month Pro plan might still be the best deal in AI right now.
 ## The price that hasn't moved
-Claude Pro has been \$20/month since it launched. In that time, Anthropic has shipped model after model, from Sonnet to Opus 4.5 with its million-token context window, and the price hasn't budged. You can also get it for \$17/month if you pay annually at \$200 upfront.
-Compare that to what you're actually getting today versus a year ago. It's not even close. The plan now includes Claude Code for terminal-based coding, Cowork for handing off multi-step tasks, Research for deep dives, memory across conversations, more model choices, and integrations with Excel and Chrome. Every few weeks, there's something new.
+Claude Pro has been \$20/month since launch. Since then Anthropic has shipped model after model, from Sonnet to Opus 4.5 with its million-token context window, and the price hasn't moved. You can get it for \$17/month if you pay \$200 a year upfront.
+Compare what you get today with a year ago. It's not close. The plan now includes Claude Code for terminal-based coding, Cowork for handing off multi-step tasks, Research for deep dives, memory across conversations, more model choices, and integrations with Excel and Chrome. Something new lands every few weeks.
 ## What \$20 actually gets you
-The Pro plan gives you roughly 5x the usage of the free tier. That sounds generous until you start using it for real work. Extended thinking on complex problems, Opus-level reasoning, exploring large codebases, these all eat tokens quickly. If you're a power user who lives in Claude all day, you'll hit limits.
-But here's how I think about it: pair Claude Pro with other tools. Use Sonnet for quick tasks and execution. Save Opus for the moments where you need serious planning and reasoning. Treat the Pro plan as your high-quality thinking partner, not your all-day workhorse, and the usage math works out.
-For people who need more headroom, the Max plan starts at \$100/month for 5x Pro usage, or \$200/month for 20x. Both tiers include priority access and early features. But for most people who aren't coding eight hours a day, Pro is plenty.
+Pro gives you roughly 5x the usage of the free tier. That sounds generous until you use it for real work. Extended thinking on hard problems, Opus-level reasoning, exploring large codebases: all of it eats tokens fast. If you live in Claude all day, you'll hit limits.
+My approach is to pair Claude Pro with other tools. Use Sonnet for quick tasks and execution. Save Opus for when you need serious planning and reasoning. Treat Pro as your high-quality thinking partner, not your all-day workhorse, and the usage math works.
+If you need more headroom, the Max plan starts at \$100/month for 5x Pro usage, or \$200/month for 20x. Both include priority access and early features. Most people who aren't coding eight hours a day don't need it. Pro is plenty.
 ## The feature velocity is wild
-In just the first few months of 2026, Anthropic has shipped:
+In the first few months of 2026 alone, Anthropic shipped:
 - **Dispatch**, which lets you kick off and monitor Cowork tasks from your phone
 - **Cowork**, a local agent mode where Claude handles complex multi-step work on your desktop
 - **Opus 4.5** with a 1 million token context window and multi-agent collaboration
@@ -24,19 +24,18 @@ In just the first few months of 2026, Anthropic has shipped:
 - **Claude Code** access bundled into Pro
 - **Research** for deep investigation tasks
 - Integrations with Excel, Chrome, and more
-Each of these features is genuinely useful on its own. Together, they make the platform feel like it's evolving monthly.
+The platform changes almost every month.
 ## The token tradeoff
-There's a cynical way to read all this. Every new feature Anthropic ships consumes tokens. Dispatch uses tokens. Cowork uses tokens. Extended thinking uses tokens. The more powerful Claude becomes, the faster you burn through your allocation, and the more tempted you are to upgrade to Max.
-That's not wrong. Anthropic is a business, and more capable features that drive more usage is clearly part of the model. But I don't think that makes it a bad deal. The capabilities you're getting at \$20 today would have cost significantly more through API usage a year ago. The ceiling keeps going up even if the floor stays the same.
+There's a cynical reading. Every new feature eats tokens. Dispatch does. Cowork does. Extended thinking does. The more powerful Claude gets, the faster you burn your allocation, and the more tempted you are to upgrade to Max.
+That's fair. Anthropic is a business, and features that drive more usage are clearly part of the plan. I still don't think it makes Pro a bad deal. What you get for \$20 today would have cost a lot more through the API a year ago. The ceiling keeps rising while the floor stays put.
 ## The migration wave
-There's another reason Claude is having a moment right now. In early 2026, the OpenAI-Pentagon situation pushed a lot of users to reconsider where they spend their money.
-The short version: Anthropic refused to let the Department of Defense use its models for mass domestic surveillance or autonomous weapons. The government responded by designating Anthropic a supply-chain risk and banning federal agencies from using its products. Meanwhile, OpenAI moved in the opposite direction, deploying models in classified government networks.
-The consumer response was massive. Forbes reported 1.5 million users leaving ChatGPT. Claude topped the App Store charts in the US and UK. The #CancelChatGPT movement gained real traction, driven not just by the Pentagon deal but also by earlier revelations about OpenAI executive donations to political campaigns and ICE's use of ChatGPT-powered tools.
-For many people, the switch wasn't just about features. It was about values.
-## The honest take
-Claude Pro at \$20 is not unlimited. It's not going to replace every tool in your stack. If you use Opus for deep codebase exploration, you'll feel the limits.
-But if you use it intentionally, pairing it with lighter models for routine work and saving the heavy reasoning for when it matters, it's remarkably capable for the price. The feature set keeps expanding, the models keep improving, and the price hasn't changed.
-For a product that now includes a coding agent, a desktop work assistant, phone-based task dispatch, persistent memory, and access to some of the best language models available, \$20 is hard to argue with.
+There's another reason Claude is having a moment. In early 2026, the OpenAI-Pentagon situation made a lot of people rethink where their money goes.
+Short version: Anthropic refused to let the Department of Defense use its models for mass domestic surveillance or autonomous weapons. The government labelled Anthropic a supply-chain risk and banned federal agencies from using its products. OpenAI went the other way and deployed models in classified government networks.
+Consumers reacted hard. Forbes reported 1.5 million users leaving ChatGPT. Claude topped the App Store charts in the US and UK. #CancelChatGPT picked up real traction, fuelled by the Pentagon deal and by earlier revelations about OpenAI executive donations to political campaigns and ICE's use of ChatGPT-powered tools.
+For a lot of people, switching was about values as much as features.
+## My take
+Claude Pro at \$20 isn't unlimited. It won't replace every tool in your stack. Use Opus for deep codebase exploration and you'll feel the limits.
+Use it deliberately, with lighter models for routine work and the heavy reasoning saved for when it counts, and it does a lot for the price. A coding agent, a desktop work assistant, task dispatch from your phone, persistent memory and some of the best language models available, all for \$20. Hard to argue with that.
 ## References
 1. Anthropic, "Choosing a Claude plan," Claude Help Center, [https://support.claude.com/en/articles/11049762-choosing-a-claude-plan](https://support.claude.com/en/articles/11049762-choosing-a-claude-plan)
 2. Anthropic, "What is the Pro plan?," Claude Help Center, [https://support.claude.com/en/articles/8325606-what-is-the-pro-plan](https://support.claude.com/en/articles/8325606-what-is-the-pro-plan)
