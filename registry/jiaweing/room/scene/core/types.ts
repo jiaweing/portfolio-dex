@@ -2,7 +2,7 @@
 // Edit that file, then run bun run registry:room.
 
 import type { SkyPhase } from "../../season";
-import type { BookNow } from "../../standalone/book-pages";
+import type { BookNow, PageSpot } from "../../standalone/book-pages";
 import type { InkColor, InkStroke } from "../../standalone/ink";
 import type {
   LiveBeat,
@@ -110,12 +110,17 @@ export interface RoomHandle {
   book: {
     /** Turns on by a page, or a spread where two show; -1 turns back */
     flip: (by: 1 | -1) => void;
-    /** Hands the visitor the pen, or takes it back and wipes the line */
+    /** Hands the visitor the pen to pick a spot on any page with, or takes
+        it back and wipes what was signed */
     sign: (on: boolean) => void;
+    /** Picks a clear spot to sign on, for anyone who would rather not */
+    pickForMe: () => void;
+    /** The spot being signed on, once one is picked */
+    spot: () => PageSpot | null;
     ink: (color: InkColor) => void;
     /** Takes back the last stroke */
     undo: () => void;
-    /** The name under the line, as it is typed */
+    /** The name under the signature, as it is typed */
     name: (text: string) => void;
     strokes: () => InkStroke[];
     /** Pixels the interface takes at the bottom of the room */

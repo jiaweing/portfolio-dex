@@ -7,16 +7,12 @@ import {
   getDb,
   listEntries,
   listRecent,
-  listSlice,
   signatureInput,
 } from "@/lib/guestbook";
 
 export const dynamic = "force-dynamic";
 
 const SIGNER_COOKIE = "guestbook_signer";
-/** How many signatures the book in the room asks for at a time, and at most */
-const PAGE_RUN = 6;
-const PAGE_RUN_MAX = 24;
 
 const notConfigured = () =>
   NextResponse.json(
@@ -29,32 +25,12 @@ export async function GET(request: NextRequest) {
   if (!db) {
     return notConfigured();
   }
-  // ?recent=8: only the newest few, newest first, for the book in the room
+  // ?recent=8: only the newest few, newest first
   const recent = Number(request.nextUrl.searchParams.get("recent"));
   if (Number.isInteger(recent) && recent > 0) {
     return NextResponse.json({
       entries: await listRecent(db, Math.min(recent, 12)),
     });
-  }
-  // ?from=12&count=6: one run of pages for the book in the room, in the
-  // order they were signed. ?from=-6 is the last six.
-  const params = request.nextUrl.searchParams;
-  if (params.has("from")) {
-    const from = Number(params.get("from"));
-    const count = Number(params.get("count") ?? PAGE_RUN);
-    if (
-      !(
-        Number.isInteger(from) &&
-        Math.abs(from) <= 1_000_000 &&
-        Number.isInteger(count) &&
-        count > 0
-      )
-    ) {
-      return NextResponse.json({ error: "Bad page" }, { status: 400 });
-    }
-    return NextResponse.json(
-      await listSlice(db, from, Math.min(count, PAGE_RUN_MAX))
-    );
   }
   return NextResponse.json({ entries: await listEntries(db) });
 }

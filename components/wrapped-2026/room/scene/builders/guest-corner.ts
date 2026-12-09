@@ -7,9 +7,9 @@ import { group, picture } from "./util";
 
 /* The corner for visitors, by the door, between the ALEX units and the
    door frame: the guestbook lying open on a lectern, and over it a small
-   screen with the room's global numbers. The book is the guestbook wall's
-   own signatures, a few to a page, and it comes up off the lectern to be
-   read and signed; the screen shows everyone's numbers. */
+   screen with the room's global numbers. The book is the guestbook page's
+   own signatures, each where its owner put it, and it comes up off the
+   lectern to be read and signed; the screen shows everyone's numbers. */
 
 /** Where the lectern stands, and the way its book faces: into the room */
 const LECTERN = { x: 0.38, z: 3.0, face: Math.atan2(0.6, -0.8) };
