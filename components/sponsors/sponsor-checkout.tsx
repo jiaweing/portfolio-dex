@@ -4,6 +4,7 @@ import { useQueryClient } from "@tanstack/react-query";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { Suspense, useEffect, useState } from "react";
+import { BouncyAccordion } from "@/components/motion/bouncy-accordion";
 import { TierName } from "@/components/sponsors/metal";
 import {
   createAd,
@@ -135,26 +136,38 @@ function EditAd({ mine, state }: { mine: Mine; state: MyState }) {
   }
 
   return (
-    <details className="group rounded-2xl bg-muted/30 p-4">
-      <summary className="cursor-pointer select-none font-medium text-sm">
-        Change the ad
-      </summary>
-      <div className="mt-4 space-y-3">
-        <AdForm
-          busyLabel="Saving"
-          initial={state.sponsor}
-          key={`${state.sponsor.name}|${state.sponsor.url}|${state.sponsor.tagline}`}
-          onSubmit={save}
-          preview={adPreview(state.sponsor.tier)}
-          submitLabel="Save changes"
-        />
-        {saved ? (
-          <output className="block text-muted-foreground text-sm">
-            Saved. The site shows the new ad now.
-          </output>
-        ) : null}
-      </div>
-    </details>
+    <BouncyAccordion
+      classNames={{
+        item: "bg-muted/30",
+        trigger: "min-h-[52px] cursor-pointer select-none rounded-2xl",
+        title: "font-medium text-sm",
+        description: "space-y-3 text-foreground",
+      }}
+      items={[
+        {
+          id: "change-ad",
+          title: "Change the ad",
+          description: (
+            <>
+              <AdForm
+                busyLabel="Saving"
+                initial={state.sponsor}
+                key={`${state.sponsor.name}|${state.sponsor.url}|${state.sponsor.tagline}`}
+                onSubmit={save}
+                preview={adPreview(state.sponsor.tier)}
+                submitLabel="Save changes"
+              />
+              {saved ? (
+                <output className="block text-muted-foreground text-sm">
+                  Saved. The site shows the new ad now.
+                </output>
+              ) : null}
+            </>
+          ),
+        },
+      ]}
+      radius={18}
+    />
   );
 }
 

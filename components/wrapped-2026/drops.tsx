@@ -2,6 +2,7 @@
 
 import Image from "next/image";
 import type { ReactNode } from "react";
+import { BouncyAccordion } from "@/components/motion/bouncy-accordion";
 import {
   BACKSTAGE,
   CODE_STATS,
@@ -220,31 +221,48 @@ const STUDIO_ART = (
 
 function Inventory() {
   return (
-    <details className="u26-inv">
-      <summary className="u26-inv-head">
-        <span className="u26-display u26-inv-title">
-          Inventory: the apps inside Ryu
-        </span>
-        <span className="u26-tag u26-tag--paper">
-          {RYU_APPS.length} of {RYU_APPS.length} slots filled
-        </span>
-        <span className="u26-inv-open">
-          <span className="u26-inv-show">Show all</span>
-          <span className="u26-inv-hide">Fold away</span>
-        </span>
-      </summary>
-      <ul className="u26-inv-grid">
-        {RYU_APPS.map((app, i) => {
-          const vars: Vars = { "--slot": cycleInk(i) };
-          return (
-            <li key={app} style={vars}>
-              <i aria-hidden="true" />
-              {app.replace(/-/g, " ")}
-            </li>
-          );
-        })}
-      </ul>
-    </details>
+    <BouncyAccordion
+      className="u26-inv"
+      classNames={{
+        item: "u26-inv-card",
+        trigger: "u26-inv-trigger",
+        title: "u26-inv-head",
+        chevron: "u26-inv-chevron",
+      }}
+      items={[
+        {
+          id: "inventory",
+          title: (
+            <>
+              <span className="u26-display u26-inv-title">
+                Inventory: the apps inside Ryu
+              </span>
+              <span className="u26-tag u26-tag--paper">
+                {RYU_APPS.length} of {RYU_APPS.length} slots filled
+              </span>
+              <span className="u26-inv-open">
+                <span className="u26-inv-show">Show all</span>
+                <span className="u26-inv-hide">Fold away</span>
+              </span>
+            </>
+          ),
+          description: (
+            <ul className="u26-inv-grid">
+              {RYU_APPS.map((app, i) => {
+                const vars: Vars = { "--slot": cycleInk(i) };
+                return (
+                  <li key={app} style={vars}>
+                    <i aria-hidden="true" />
+                    {app.replace(/-/g, " ")}
+                  </li>
+                );
+              })}
+            </ul>
+          ),
+        },
+      ]}
+      radius={22}
+    />
   );
 }
 
