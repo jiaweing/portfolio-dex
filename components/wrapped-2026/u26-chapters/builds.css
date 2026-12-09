@@ -154,37 +154,33 @@
   text-underline-offset: 4px;
 }
 
-/* The full app list, folded away */
-.u26-inv summary {
-  cursor: pointer;
-  list-style: none;
+/* The full app list, folded away in beui's bouncy accordion */
+.u26-inv .u26-inv-trigger {
+  min-height: 0;
+  padding: 18px 22px;
+  border-radius: 20px;
 }
 
-.u26-inv summary::-webkit-details-marker {
+/* The head wraps on small screens, so it must not clip or cut off */
+.u26-inv .u26-inv-head {
+  overflow: visible;
+  white-space: normal;
+}
+
+/* The Show all / Fold away chip is the affordance, not a chevron */
+.u26-inv .u26-inv-chevron {
   display: none;
 }
 
-.u26-inv-open {
-  margin-left: auto;
-  padding: 0.4em 0.9em;
-  color: var(--ink);
-  font-size: 0.86rem;
-  font-weight: 800;
-  background: var(--accent);
-  border: 2.5px solid var(--ink);
-  border-radius: 999px;
-  box-shadow: 3px 3px 0 var(--ink);
+.u26-inv .u26-inv-card > section > div {
+  padding: 0 22px 22px;
 }
 
 .u26-inv-hide,
-.u26-inv[open] .u26-inv-show {
+.u26-inv [data-state="open"] .u26-inv-show {
   display: none;
 }
 
-.u26-inv[open] .u26-inv-hide {
+.u26-inv [data-state="open"] .u26-inv-hide {
   display: inline;
-}
-
-.u26-inv:not([open]) .u26-inv-head {
-  margin-bottom: 0;
 }
