@@ -172,6 +172,18 @@
   display: none;
 }
 
+.u26-inv-open {
+  margin-left: auto;
+  padding: 0.4em 0.9em;
+  color: var(--ink);
+  font-size: 0.86rem;
+  font-weight: 800;
+  background: var(--accent);
+  border: 2.5px solid var(--ink);
+  border-radius: 999px;
+  box-shadow: 3px 3px 0 var(--ink);
+}
+
 .u26-inv .u26-inv-card > section > div {
   padding: 0 22px 22px;
 }
