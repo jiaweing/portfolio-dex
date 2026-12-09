@@ -81,7 +81,10 @@ export default async function Home() {
               shows the same book on its own. Put in when the reader gets
               near, like the passport above it. */}
           <div className="mt-16 lg:mt-24">
-            <LazyMount className="h-[560px] lg:h-[700px]" id="guestbook">
+            <LazyMount
+              className="h-[560px] scroll-mt-24 lg:h-[700px]"
+              id="guestbook"
+            >
               <GuestbookBook id="guestbook" section />
             </LazyMount>
           </div>

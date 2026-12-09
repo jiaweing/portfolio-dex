@@ -239,7 +239,10 @@ export function GuestbookBook({
   ];
 
   return (
-    <div className={cn("space-y-10", ...FONT_CLASSES)} id={id}>
+    <div
+      className={cn("space-y-10", section && "scroll-mt-24", ...FONT_CLASSES)}
+      id={id}
+    >
       <div className="space-y-3 text-center">
         <Heading className="flex items-center justify-center gap-1.5 font-semibold">
           guestbook
