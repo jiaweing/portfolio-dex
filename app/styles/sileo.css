@@ -33,3 +33,18 @@ body:not(.u26-chrome) [data-sileo-body] {
     --sileo-mobile-bottom-offset: calc(6rem + env(safe-area-inset-bottom, 0px));
   }
 }
+
+/* Sileo draws every toast 350px wide in its own code. Below 362px that is
+   wider than the room the right-hand viewport leaves, so an open toast ran
+   off the left edge. On those screens the toast is scaled down to fit */
+@media (max-width: 361px) {
+  [data-sileo-viewport] [data-sileo-toast] {
+    zoom: 0.94;
+  }
+}
+
+@media (max-width: 348px) {
+  [data-sileo-viewport] [data-sileo-toast] {
+    zoom: 0.85;
+  }
+}
