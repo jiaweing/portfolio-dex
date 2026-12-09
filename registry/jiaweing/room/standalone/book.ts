@@ -1,5 +1,6 @@
 import type { Core } from "../scene/core/context";
 import type { Ease } from "../scene/core/loop";
+import type { PageSpot } from "./book-pages";
 import type { InkColor, InkStroke } from "./ink";
 
 /* Stands in for the guestbook in hand. This room has no lectern and no
@@ -13,8 +14,11 @@ export interface Book {
   move: (e: PointerEvent) => boolean;
   up: (e: PointerEvent) => boolean;
   hover: (x: number, y: number) => boolean;
+  leave: () => void;
   flip: (by: 1 | -1) => void;
   sign: (on: boolean) => void;
+  pickForMe: () => void;
+  spot: () => PageSpot | null;
   ink: (color: InkColor) => void;
   undo: () => void;
   name: (text: string) => void;
@@ -33,8 +37,11 @@ export function createBook(_c: Core): Pick<Core, "book"> {
       move: nothing,
       up: nothing,
       hover: nothing,
+      leave: skip,
       flip: skip,
       sign: skip,
+      pickForMe: skip,
+      spot: () => null,
       ink: skip,
       undo: skip,
       name: skip,
