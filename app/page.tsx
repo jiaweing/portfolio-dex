@@ -103,7 +103,7 @@ export default async function Home() {
                       <div className="grid gap-1 space-y-1">
                         {group.posts.map((post) => (
                           <article
-                            className="group relative flex"
+                            className="group relative flex min-w-0"
                             key={post.id}
                           >
                             <div className="flex min-w-0 items-center gap-2">

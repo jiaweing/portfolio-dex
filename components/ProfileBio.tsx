@@ -103,7 +103,7 @@ export function ProfileBio() {
             Jia Wei Ng
           </TextShimmer>
         </HoldEgg>{" "}
-        <span className="whitespace-nowrap text-lg text-muted-foreground">
+        <span className="whitespace-nowrap text-lg text-muted-foreground max-[359px]:whitespace-normal">
           (Jay, <SpringNumber reserve={AGE} stiffness={20} value={age} />, from{" "}
           {weatherAdjective}
           <AnimatedEmoji
