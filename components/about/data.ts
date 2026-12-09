@@ -45,7 +45,7 @@ export interface Stat {
     ventures on the site, counted the same way as on the home page */
 export const stats = (posts: number, ventures: number): Stat[] => [
   {
-    value: 460,
+    value: 470,
     suffix: "k+",
     label: "players on titan.tf",
     note: "A Team Fortress 2 community I launched at 15, on 50+ servers around the world.",
@@ -126,7 +126,7 @@ export const CHAPTERS: Chapter[] = [
     mark: "15",
     unit: "years old",
     title: "titan.tf",
-    text: "A community gaming platform for Team Fortress 2. It grew to 460k+ unique players, 50+ servers around the world and a Steam group of 20k+. I ran it through polytechnic and national service, and I still maintain it today.",
+    text: "A community gaming platform for Team Fortress 2. It grew to 470k+ unique players, 50+ servers around the world and a Steam group of 20k+. I ran it through polytechnic and national service, and I still maintain it today.",
     link: { label: "titan.tf", href: "http://titan.tf" },
   },
   {
@@ -168,7 +168,7 @@ export const FEATURED_BUILD: Build & { cover: string } = {
   kind: "Community gaming platform",
   text: "That first taste of shipping something real, something thousands of people used every day, changed everything. I was 15 and I learned more about product, servers, community and debugging until 4am than any course could teach.",
   facts: [
-    "460k+ unique players",
+    "470k+ unique players",
     "50+ servers worldwide",
     "20k+ in the Steam group",
   ],

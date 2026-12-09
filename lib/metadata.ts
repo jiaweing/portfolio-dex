@@ -17,7 +17,8 @@ export const siteConfig: SiteConfig = {
   description:
     "Jia Wei Ng — founder, designer & engineer in Singapore. CEO at amajor.ai (AI agents), co-founder of ryu. Google APAC Top 1 Singapore 2025.",
   url: process.env.NEXT_PUBLIC_SITE_URL || "https://jiaweing.com",
-  ogImage: "https://jiaweing.com/og/index.png",
+  // Drawn by app/api/og, so it never goes stale like a saved screenshot
+  ogImage: "https://jiaweing.com/api/og",
   links: {
     twitter: "https://twitter.com/jiaweihq",
     github: "https://github.com/jiaweing",
@@ -88,12 +89,12 @@ export function generateMetadata(options: MetadataOptions = {}): Metadata {
         ? new URL(url, siteConfig.url)
         : siteConfig.url;
 
-  // The static OG image scripts/generate-og.ts saved in public/og
-  const staticOgPath = url ? ogImageName(url) : "index";
-  const staticOgUrl = new URL(
-    `/og/${staticOgPath}.png`,
-    siteConfig.url
-  ).toString();
+  // The static OG image scripts/generate-og.ts saved in public/og. The home
+  // page (and any page without a url) uses the drawn site card instead
+  const staticOgPath = url && url !== "/" ? ogImageName(url) : null;
+  const staticOgUrl = staticOgPath
+    ? new URL(`/og/${staticOgPath}.png`, siteConfig.url).toString()
+    : siteConfig.ogImage;
 
   // An explicit image wins over the static pre-generated one
   const ogImageUrl = image || staticOgUrl;
