@@ -8,10 +8,10 @@ import {
   Vector3,
 } from "three";
 import { lerp } from "@/lib/math";
-import { type BookLayout, LINES, pageOf } from "../../book-pages";
+import type { PageSpot } from "../../book-pages";
 import { BOOK } from "../builders/guest-book";
 import { oklch } from "../kit";
-import { lineBox } from "../screens/guest";
+import { sigArea } from "../screens/guest-sig";
 import type { Core } from "./context";
 
 /* Where the guestbook is between its lectern and the visitor's hands. Up
@@ -43,22 +43,21 @@ export interface Focus {
 export const pageLeft = (page: number) =>
   page % 2 === 0 ? -BOOK.gap - BOOK.pageW : BOOK.gap;
 
-/** What to bring up: the free line while signing, one page on a narrow
-    screen, else the whole spread */
+/** What to bring up: the spot being signed, one page on a narrow screen,
+    else the whole spread */
 export function aimAt(
   want: Focus,
-  how: { signing: boolean; narrow: boolean; side: 0 | 1; layout: BookLayout }
+  how: { signing: PageSpot | null; narrow: boolean; side: 0 | 1 }
 ) {
-  const { signing, narrow, side, layout } = how;
-  if (signing && layout.free >= 0) {
-    // The free line, with the name under it
-    const page = pageOf(layout.free);
-    const box = lineBox(page, layout.free % LINES);
-    want.x = pageLeft(page) + (box.x + box.w / 2) * BOOK.pageW;
-    want.z = -BOOK.pageH / 2 + (box.y + box.full / 2) * BOOK.pageH;
-    want.w = box.w * BOOK.pageW * 1.12;
-    want.h = box.full * BOOK.pageH * 1.1;
-    want.cap = 860;
+  const { signing, narrow, side } = how;
+  if (signing) {
+    // The spot being signed, with the name under it
+    const area = sigArea(signing, true);
+    want.x = pageLeft(signing.page) + (area.x + area.w / 2) * BOOK.pageW;
+    want.z = -BOOK.pageH / 2 + (area.y + area.h / 2) * BOOK.pageH;
+    want.w = area.w * BOOK.pageW * 1.2;
+    want.h = area.h * BOOK.pageH * 1.16;
+    want.cap = 760;
     want.tilt = 0.04;
   } else if (narrow) {
     want.x = (side === 0 ? -1 : 1) * (BOOK.gap + BOOK.pageW / 2);

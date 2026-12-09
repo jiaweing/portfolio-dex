@@ -1,11 +1,6 @@
-import { INK } from "@/components/arc/signature-pad/ink";
-import {
-  strokeOutlinePath,
-  strokePath,
-} from "@/components/arc/signature-pad/stroke-outline";
-import { MONTH_SHORT, nf } from "@/lib/format";
-import type { GuestbookEntry } from "@/lib/guestbook";
-import { LINES, type Pen } from "../../book-pages";
+import { nf } from "@/lib/format";
+import type { Placed, Spot } from "@/lib/guestbook-layout";
+import type { PageSpot, Pen } from "../../book-pages";
 import { guestFeed } from "../../guest-feed";
 import {
   type Ctx,
@@ -17,6 +12,20 @@ import {
   type Type,
   texture,
 } from "./canvas";
+import {
+  blockH,
+  clipText,
+  day,
+  GAP,
+  INK_H,
+  NAME_H,
+  NO_H,
+  PAGE,
+  penInk,
+  SIG,
+  sigArea,
+  signature,
+} from "./guest-sig";
 
 /* The guestbook's pages and the little screen with the room's global
    numbers. Both are painted from the guest feed (guest-feed.ts), so they
@@ -24,94 +33,19 @@ import {
 
    A page of the book is one canvas. Four of them are enough for the whole
    book: the page lying on the left, the one on the right, and the two faces
-   of the leaf being turned, which are only made the first time a page is. */
+   of the leaf being turned, which are only made the first time a page is.
 
-/** One page, in canvas pixels */
-export const PAGE = { w: 1024, h: 1280 };
-/** The signing pad's own space: a line in the book is one pad */
-const PAD = { w: 600, h: 260 };
-/** Where the ink of each line goes: `outer` and `inner` are the margins at
-    the page's edge and at the fold */
-const LINE = { outer: 104, inner: 160, top: 124, w: 760, h: 330, step: 372 };
-/** Canvas pixels to one pad unit */
-const PAD_PX = LINE.w / PAD.w;
-/** How far down a line's ink the rule it is signed on runs */
-const RULE = 262;
+   Nothing on a page is ruled. Each signature is drawn the way the guestbook
+   page draws it: as wide as SIG_WIDTH of the page, its middle on the spot it
+   was put, turned by its own tilt, with its name and number under it. */
 
-const RULE_INK = "rgba(60,40,20,0.26)";
 const FAINT_INK = "rgba(60,40,20,0.45)";
+const DOT_INK = "rgba(60,40,20,0.45)";
 
 /** A left page has the fold on its right. Page 0, the title, is a left. */
 const isLeft = (page: number) => page % 2 === 0;
-const inkX = (page: number) => (isLeft(page) ? LINE.outer : LINE.inner);
-
-/** Where the ink of a line sits on its page, as fractions of the page: the
-    book uses it to bring the free line up to the visitor, and to tell where
-    on the pad the pointer is */
-export function lineBox(page: number, line: number) {
-  return {
-    x: inkX(page) / PAGE.w,
-    y: (LINE.top + line * LINE.step) / PAGE.h,
-    w: LINE.w / PAGE.w,
-    h: LINE.h / PAGE.h,
-    /** With the name under it */
-    full: LINE.step / PAGE.h,
-  };
-}
-
-/** A point on a page, as fractions of it, in the pad's own space */
-export function toPad(page: number, line: number, u: number, v: number) {
-  const box = lineBox(page, line);
-  return {
-    x: ((u - box.x) / box.w) * PAD.w,
-    y: ((v - box.y) / box.h) * PAD.h,
-  };
-}
-
-/** One signature at the size it was signed, in the middle of its line: a
-    big one is brought down to fit, and a small one stays small */
-function signature(ctx: Ctx, entry: GuestbookEntry, x: number, y: number) {
-  const [vx, vy, vw, vh] = entry.viewBox;
-  const s = Math.min(LINE.w / vw, LINE.h / vh, PAD_PX * 1.25);
-  ctx.save();
-  ctx.translate(
-    x + (LINE.w - vw * s) / 2 - vx * s,
-    y + (LINE.h - vh * s) / 2 - vy * s
-  );
-  ctx.scale(s, s);
-  for (const p of entry.paths) {
-    ctx.fillStyle = INK[p.color]?.export ?? P.ink;
-    try {
-      ctx.fill(new Path2D(p.d));
-    } catch {
-      // A path the canvas cannot read is left off the page
-    }
-  }
-  ctx.restore();
-}
-
-/** What the pen has put down so far, on the free line */
-function penInk(ctx: Ctx, pen: Pen, x: number, y: number) {
-  ctx.save();
-  ctx.translate(x, y);
-  ctx.scale(PAD_PX, PAD_PX);
-  for (const stroke of pen.strokes) {
-    ctx.fillStyle = INK[stroke.color].export;
-    ctx.fill(new Path2D(strokePath(stroke)));
-  }
-  if (pen.live) {
-    ctx.fillStyle = INK[pen.live.color].export;
-    ctx.fill(new Path2D(strokeOutlinePath(pen.live, pen.live.points, false)));
-  }
-  ctx.restore();
-}
-
-const day = (iso: string) => {
-  const d = new Date(iso);
-  return Number.isNaN(d.getTime())
-    ? ""
-    : `${d.getDate()} ${MONTH_SHORT[d.getMonth()]} ${d.getFullYear()}`;
-};
+/** The margin the page number keeps from the page's outer edge */
+const EDGE = 104;
 
 /** The shade a page falls into as it runs down into the fold */
 function fold(ctx: Ctx, page: number) {
@@ -137,24 +71,30 @@ export interface Sheet {
   show: (page: number) => void;
 }
 
+/** A signature being carried to another spot, and where it is now */
+export interface Carry extends PageSpot {
+  id: string;
+}
+
 export function createGuestScreens(type: Type) {
   const { display, body, hand } = type;
 
   /** The pen, while the visitor has it: the book's controller writes here */
   const pen: Pen = {
-    on: false,
+    mode: "off",
+    spot: null,
+    hover: null,
     color: "black",
     strokes: [],
     live: null,
     name: "",
   };
-
-  /** True once this browser's own signature is somewhere in the book */
-  const signedHere = () => guestFeed.mine.size > 0;
+  /** Your own signature, while it is picked up: the pointer moves it */
+  const held: { carry: Carry | null } = { carry: null };
 
   /* The title page, on the left of the first spread */
   const title = (ctx: Ctx) => {
-    const total = guestFeed.total ?? guestFeed.stats?.signatures ?? 0;
+    const total = guestFeed.entries?.length ?? guestFeed.stats?.signatures ?? 0;
     const mid = PAGE.w / 2 - 20;
     ctx.textAlign = "center";
     ctx.textBaseline = "middle";
@@ -191,122 +131,171 @@ export function createGuestScreens(type: Type) {
 
     ctx.fillStyle = P.ink3;
     ctx.font = body(30, 600);
-    ctx.fillText("Sign on the next free line.", mid, 1010);
-    ctx.fillText("Turn back to see who came by.", mid, 1056);
+    ctx.fillText("Sign on any page, anywhere you like.", mid, 1010);
+    ctx.fillText("Turn the pages to see who came by.", mid, 1056);
   };
 
-  /** The rule a line is signed on, and the cross that says where */
-  const rule = (ctx: Ctx, x: number, y: number, cross: boolean) => {
-    ctx.strokeStyle = RULE_INK;
-    ctx.lineWidth = 4;
-    ctx.lineCap = "round";
-    ctx.setLineDash([1, 13]);
-    ctx.beginPath();
-    ctx.moveTo(x + (cross ? 64 : 4), y + RULE);
-    ctx.lineTo(x + LINE.w - 4, y + RULE);
-    ctx.stroke();
-    ctx.setLineDash([]);
-    if (cross) {
-      ctx.strokeStyle = P.pink;
-      ctx.lineWidth = 8;
-      ctx.beginPath();
-      ctx.moveTo(x + 8, y + RULE - 40);
-      ctx.lineTo(x + 44, y + RULE - 4);
-      ctx.moveTo(x + 44, y + RULE - 40);
-      ctx.lineTo(x + 8, y + RULE - 4);
-      ctx.stroke();
+  /** The pink YOU beside your own name */
+  const youPill = (ctx: Ctx, x: number, at: number, w: number) => {
+    ctx.fillStyle = P.pink;
+    round(ctx, x, at - 18, w, 36, 18);
+    ctx.fill();
+    ctx.fillStyle = P.ink;
+    ctx.font = display(20);
+    ctx.fillText("YOU", x + 14, at + 1);
+  };
+
+  /** The name under the ink, centred, with YOU beside it when it is yours */
+  const nameLine = (
+    ctx: Ctx,
+    name: string,
+    opts: { dim?: boolean; you?: boolean }
+  ) => {
+    const at = INK_H + NAME_H / 2;
+    ctx.font = display(20);
+    const pill = opts.you ? ctx.measureText("YOU").width + 28 : 0;
+    const space = name && opts.you ? 14 : 0;
+    ctx.font = hand(44);
+    // An empty name measures nothing and comes back empty
+    const shown = clipText(ctx, name, SIG - pill - space);
+    const run = ctx.measureText(shown).width;
+    let x = SIG / 2 - (run + space + pill) / 2;
+    if (shown) {
+      ctx.fillStyle = opts.dim ? FAINT_INK : P.ink;
+      ctx.fillText(shown, x, at - 2);
+      x += run + space;
+    }
+    if (opts.you) {
+      youPill(ctx, x, at, pill);
     }
   };
 
-  /** Under a line: which one it is, who signed, and when */
+  /** Under a signature's ink, centred: the name, and under that its number
+      and the day it was signed */
   const caption = (
     ctx: Ctx,
-    x: number,
-    y: number,
     place: number,
     name: string,
     opts: { dim?: boolean; when?: string; you?: boolean } = {}
   ) => {
-    const at = y + LINE.h + 20;
+    const named = Boolean(name) || Boolean(opts.you);
+    const mid = SIG / 2;
     ctx.textBaseline = "middle";
     ctx.textAlign = "left";
-    ctx.fillStyle = P.pink;
-    ctx.font = display(24);
+    if (named) {
+      nameLine(ctx, name, opts);
+    }
+    const at = INK_H + (named ? NAME_H + GAP : 0) + NO_H / 2;
     const no = `No. ${nf.format(place + 1)}`;
-    ctx.fillText(no, x + 4, at);
-    let run = x + 4 + ctx.measureText(no).width + 18;
-    if (name) {
-      ctx.fillStyle = opts.dim ? FAINT_INK : P.ink;
-      ctx.font = hand(42);
-      ctx.fillText(name, run, at - 2);
-      run += ctx.measureText(name).width + 16;
-    }
-    if (opts.you) {
-      ctx.font = display(20);
-      const w = ctx.measureText("YOU").width + 28;
-      ctx.fillStyle = P.pink;
-      round(ctx, run, at - 19, w, 38, 19);
-      ctx.fill();
-      ctx.fillStyle = P.ink;
-      ctx.fillText("YOU", run + 14, at + 1);
-    }
-    if (opts.when) {
-      ctx.textAlign = "right";
+    ctx.font = display(22);
+    const noW = ctx.measureText(no).width;
+    ctx.font = body(22, 600);
+    const when = opts.when ? `, ${opts.when}` : "";
+    const whenW = when ? ctx.measureText(when).width : 0;
+    const x = mid - (noW + whenW) / 2;
+    ctx.fillStyle = P.pink;
+    ctx.font = display(22);
+    ctx.fillText(no, x, at);
+    if (when) {
       ctx.fillStyle = P.ink3;
-      ctx.font = body(24, 600);
-      ctx.fillText(opts.when, x + LINE.w - 4, at);
+      ctx.font = body(22, 600);
+      ctx.fillText(when, x + noW, at);
     }
   };
 
-  /** The line waiting for the next visitor */
-  const freeLine = (ctx: Ctx, x: number, y: number, place: number) => {
-    rule(ctx, x, y, true);
-    const inked = pen.strokes.length > 0 || pen.live !== null;
-    if (pen.on) {
-      penInk(ctx, pen, x, y);
+  /** A signature at its spot, as the guestbook page has it */
+  const placedSig = (ctx: Ctx, p: Placed) => {
+    const { entry } = p;
+    const carried = held.carry?.id === entry.id ? held.carry : null;
+    const at = carried ?? p;
+    const you = guestFeed.mine.has(entry.id);
+    const name = entry.name.slice(0, 40);
+    const h = blockH(Boolean(name) || you);
+    ctx.save();
+    ctx.translate(at.x * PAGE.w, at.y * PAGE.h);
+    ctx.rotate((entry.rotation * Math.PI) / 180);
+    if (carried) {
+      ctx.scale(1.06, 1.06);
     }
-    if (!inked) {
+    ctx.translate(-SIG / 2, -h / 2);
+    signature(ctx, entry);
+    caption(ctx, p.place, name, { when: day(entry.createdAt), you });
+    ctx.restore();
+  };
+
+  /** Where the pen will come down: a cross and a short dotted rule along
+      the bottom of the ink, the mark a form leaves where it wants a
+      signature, with "Sign here" over it until there is ink */
+  const mark = (ctx: Ctx, words: boolean) => {
+    const base = INK_H - 22;
+    ctx.strokeStyle = P.pink;
+    ctx.lineWidth = 8;
+    ctx.lineCap = "round";
+    ctx.beginPath();
+    ctx.moveTo(6, base - 16);
+    ctx.lineTo(38, base + 16);
+    ctx.moveTo(38, base - 16);
+    ctx.lineTo(6, base + 16);
+    ctx.stroke();
+    ctx.strokeStyle = DOT_INK;
+    ctx.lineWidth = 6;
+    ctx.setLineDash([1, 17]);
+    ctx.beginPath();
+    ctx.moveTo(58, base);
+    ctx.lineTo(SIG - 4, base);
+    ctx.stroke();
+    ctx.setLineDash([]);
+    if (words) {
+      ctx.save();
+      ctx.translate(SIG / 2, base - 76);
+      ctx.rotate(-0.05);
       ctx.textAlign = "center";
       ctx.textBaseline = "middle";
-      ctx.fillStyle = pen.on ? "rgba(60,40,20,0.3)" : P.pink;
-      ctx.font = hand(pen.on ? 76 : 92);
-      ctx.fillText(
-        pen.on ? "sign here" : "Sign here",
-        x + LINE.w / 2 + 20,
-        y + RULE - 78
-      );
+      ctx.fillStyle = P.pink;
+      ctx.font = hand(66);
+      ctx.fillText("Sign here", 0, 0);
+      ctx.restore();
     }
-    const name = pen.name.trim().slice(0, 24);
-    caption(ctx, x, y, place, pen.on ? name || "your name" : "", {
-      dim: !name,
-    });
   };
 
-  const line = (ctx: Ctx, page: number, at: number) => {
-    const place = (page - 1) * LINES + at;
-    const x = inkX(page);
-    const y = LINE.top + at * LINE.step;
-    const total = guestFeed.total ?? 0;
-    if (place > total || (place === total && signedHere())) {
-      rule(ctx, x, y, false);
-      return;
-    }
-    if (place === total) {
-      freeLine(ctx, x, y, place);
-      return;
-    }
-    rule(ctx, x, y, false);
-    const entry = guestFeed.entries.get(place);
-    if (!entry) {
-      // Not fetched yet: the book has asked for it
-      caption(ctx, x, y, place, "...", { dim: true });
-      return;
-    }
-    signature(ctx, entry, x, y);
-    caption(ctx, x, y, place, entry.name.slice(0, 24), {
-      when: day(entry.createdAt),
-      you: guestFeed.mine.has(entry.id),
+  /** The spot being signed: the mark, the ink so far, and the name typed */
+  const signingAt = (ctx: Ctx, spot: Spot) => {
+    const area = sigArea(spot, true);
+    const inked = pen.strokes.length > 0 || pen.live !== null;
+    const name = pen.name.trim().slice(0, 40);
+    ctx.save();
+    ctx.translate(area.x * PAGE.w, area.y * PAGE.h);
+    mark(ctx, !inked);
+    penInk(ctx, pen);
+    caption(ctx, guestFeed.entries?.length ?? 0, name || "your name", {
+      dim: !name,
+      you: true,
     });
+    ctx.restore();
+  };
+
+  /** Where the spot would go, under a mouse that is choosing one */
+  const hovering = (ctx: Ctx, spot: Spot) => {
+    const area = sigArea(spot, true);
+    ctx.save();
+    ctx.globalAlpha = 0.7;
+    ctx.translate(area.x * PAGE.w, area.y * PAGE.h);
+    mark(ctx, true);
+    ctx.restore();
+  };
+
+  /** While a spot is being chosen: big on a clean page, and tucked up by
+      the page number on one that already has signatures to keep clear of */
+  const tapAnywhere = (ctx: Ctx, clean: boolean) => {
+    ctx.save();
+    ctx.translate(PAGE.w / 2, clean ? PAGE.h * 0.47 : 70);
+    ctx.rotate(-0.035);
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    ctx.fillStyle = P.pink;
+    ctx.font = hand(clean ? 96 : 52);
+    ctx.fillText("Tap anywhere", 0, 0);
+    ctx.restore();
   };
 
   const paint = (ctx: Ctx, page: number) => {
@@ -317,15 +306,38 @@ export function createGuestScreens(type: Type) {
       title(ctx);
       return;
     }
-    const x = inkX(page);
     ctx.textBaseline = "middle";
     ctx.textAlign = isLeft(page) ? "left" : "right";
     ctx.fillStyle = FAINT_INK;
     ctx.font = display(26);
     // Counted the way the strip under the book counts: the title is 1
-    ctx.fillText(String(page + 1), isLeft(page) ? x + 4 : x + LINE.w - 4, 70);
-    for (let at = 0; at < LINES; at++) {
-      line(ctx, page, at);
+    ctx.fillText(
+      String(page + 1),
+      isLeft(page) ? EDGE + 4 : PAGE.w - EDGE - 4,
+      70
+    );
+    const here = guestFeed.placed.filter((p) => p.page === page);
+    // The one being carried goes on top of the rest
+    const carried = held.carry?.id;
+    const order = [
+      ...here.filter((p) => p.entry.id !== carried),
+      ...here.filter((p) => p.entry.id === carried),
+    ];
+    for (const p of order) {
+      placedSig(ctx, p);
+    }
+    penOn(ctx, page, here.length === 0);
+  };
+
+  /** The pen over a page: the spot being signed, or the one a mouse would
+      pick, or a word to tap anywhere */
+  const penOn = (ctx: Ctx, page: number, clean: boolean) => {
+    if (pen.mode === "sign" && pen.spot?.page === page) {
+      signingAt(ctx, pen.spot);
+    } else if (pen.mode === "place" && pen.hover?.page === page) {
+      hovering(ctx, pen.hover);
+    } else if (pen.mode === "place") {
+      tapAnywhere(ctx, clean);
     }
   };
 
@@ -351,6 +363,7 @@ export function createGuestScreens(type: Type) {
   };
   const guestBook = {
     pen,
+    held,
     left: sheets.left,
     right: sheets.right,
     /** The two faces of the leaf being turned: made when first wanted */

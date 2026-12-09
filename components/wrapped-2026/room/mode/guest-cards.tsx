@@ -8,10 +8,9 @@ import { strokePath } from "@/components/arc/signature-pad/stroke-outline";
 import { readOwned, writeOwned } from "@/components/guestbook/owned";
 import { nf } from "@/lib/format";
 import type { GuestbookEntry } from "@/lib/guestbook";
-import { clamp } from "@/lib/math";
 import type { Vars } from "../../parts";
 import type { BookNow } from "../book-pages";
-import { feedMine, feedSigned, guestFeed } from "../guest-feed";
+import { feedSigned, feedSignedElsewhere, guestFeed } from "../guest-feed";
 import type { RoomHandle } from "../scene/core/types";
 import { SECRETS, type SecretId } from "../secrets";
 import type { RoomStats } from "../stat-ids";
@@ -20,7 +19,8 @@ import { GLYPH_STROKE } from "./glyphs";
 /* What goes with the corner by the door. The guestbook is read and signed
    in the room itself, on the book in the visitor's hands, so all it needs
    here is a strip of controls under it: turn the pages, pick up the pen,
-   put the book down. The live screen has a card, with everyone's numbers. */
+   put the book down. The visitor picks the spot by tapping the page, as on
+   /guestbook. The live screen has a card, with everyone's numbers. */
 
 function CardTop({
   tag,
@@ -112,12 +112,15 @@ const where = (now: BookNow) =>
     ? `Pages ${now.page} and ${now.page + 1} of ${now.pages}`
     : `Page ${now.page} of ${now.pages}`;
 
-/** Sends the signature on the free line, the way the guestbook page does */
+/** Sends the signature at the spot picked, the way the guestbook page does */
 async function send(room: RoomHandle, name: string) {
   const strokes = room.book.strokes();
+  const spot = room.book.spot();
+  if (!spot) {
+    return { status: 400, error: "Pick a spot on a page first" };
+  }
   // Stored signatures are cropped to the ink, as on the guestbook page
   const box = inkBounds(strokes, 12);
-  const jitter = () => (Math.random() - 0.5) * 0.3;
   const res = await fetch("/api/guestbook", {
     method: "POST",
     headers: { "Content-Type": "application/json" },
@@ -127,9 +130,8 @@ async function send(room: RoomHandle, name: string) {
         .map((s) => ({ d: strokePath(s), color: s.color }))
         .filter((p) => p.d.length > 0),
       viewBox: [box.x, box.y, box.width, box.height],
-      // Somewhere on the guestbook page's wall, clear of its edges
-      x: clamp(0.5 + jitter(), 0.05, 0.95),
-      y: clamp(0.15 + Math.random() * 0.7, 0.05, 0.95),
+      // The spot they picked, and the page it is on
+      ...spot,
     }),
   });
   const data = (await res.json().catch(() => ({}))) as {
@@ -158,6 +160,13 @@ export function GuestbookBar({
   const [note, setNote] = useState<string | null>(null);
   const strip = useRef<HTMLDivElement>(null);
   const signing = Boolean(now?.signing);
+  const placing = Boolean(now?.placing);
+
+  // Picked up: the signatures fresh from the guestbook, so one moved on
+  // /guestbook is where it was put
+  useEffect(() => {
+    guestFeed.want?.();
+  }, []);
 
   // The book is held up clear of this strip, however tall it is
   useEffect(() => {
@@ -220,11 +229,11 @@ export function GuestbookBar({
         room.book.sign(false);
         room.redraw();
         setName("");
-        setNote("Signed. You are in the book now.");
+        setNote("Signed. Drag yours to move it.");
         onSigned();
       } else if (sent.status === 409 && sent.error?.includes("already")) {
-        // Theirs is on a page that has not been turned to yet
-        feedMine([...guestFeed.mine, "somewhere"]);
+        // Signed before, from a browser that kept the key to it
+        feedSignedElsewhere();
         room.redraw();
         setNote("You have already signed this book.");
       } else {
@@ -238,7 +247,20 @@ export function GuestbookBar({
   };
 
   const vars: Vars = { "--accent": "var(--pink)" };
-  const hint = signing && !now?.strokes;
+  /** What to do next, in a line over the strip */
+  const hint = () => {
+    if (placing) {
+      return "Tap any spot on any page to sign there.";
+    }
+    if (signing && !now?.strokes) {
+      return "Sign here, with your mouse or your finger";
+    }
+    if (!signing && now?.movable) {
+      return "You've signed. Drag yours to move it.";
+    }
+    return null;
+  };
+  const line = note ?? hint();
   return (
     <div
       aria-label="The guestbook"
@@ -247,9 +269,9 @@ export function GuestbookBar({
       role="group"
       style={vars}
     >
-      {note || hint ? (
+      {line ? (
         <p className="u26-tag u26-tag--paper u26-room-book-note" role="status">
-          {note ?? "Sign on the line, with your mouse or your finger"}
+          {line}
         </p>
       ) : null}
       {signing ? (
@@ -322,7 +344,25 @@ export function GuestbookBar({
             onClick={() => handle.current?.book.flip(1)}
           />
           {now?.mine ? <span className="u26-tag">You signed</span> : null}
-          {now?.free && !now.mine ? (
+          {placing ? (
+            <>
+              <button
+                className="u26-btn u26-btn--accent"
+                onClick={() => handle.current?.book.pickForMe()}
+                type="button"
+              >
+                Pick a spot for me
+              </button>
+              <button
+                className="u26-btn"
+                onClick={() => pickUp(false)}
+                type="button"
+              >
+                Cancel
+              </button>
+            </>
+          ) : null}
+          {now?.ready && !now.mine && !placing ? (
             <button
               className="u26-btn u26-btn--accent"
               onClick={() => pickUp(true)}

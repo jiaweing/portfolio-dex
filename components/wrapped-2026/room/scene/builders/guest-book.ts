@@ -90,7 +90,7 @@ export function buildBook(parent: Object3D, pages: GuestBook): BookRig {
     );
   }
   // A ribbon to keep the place: it lies down the fold and hangs out past
-  // the bottom of the pages, clear of the lines anyone signs on
+  // the bottom of the pages, clear of anything signed on them
   box(node, INK.pink, [0.012, 0.002, 0.12], [0, 0.0296, 0.187]);
 
   // The two pages lying open

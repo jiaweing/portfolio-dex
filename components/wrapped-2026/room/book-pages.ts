@@ -1,41 +1,40 @@
 import type { InkColor, InkStroke } from "@/components/arc/signature-pad/ink";
+import {
+  contentPages,
+  lastSigned,
+  type Placed,
+  type Spot,
+} from "@/lib/guestbook-layout";
 
 /* How the guestbook in the room is laid out, shared by the scene that
    draws its pages and the interface that turns them. Page 0 is the title
-   page, on the left of the first spread. Every page after it has three
-   lines, signed in order, so the newest signature and the next free line
-   are always at the back: the book lies open there, and turning back
-   through it goes back in time. */
+   page, on the left of the first spread. The pages after it are the pages
+   of the guestbook on /guestbook, counted the same way from 1: nothing is
+   ruled, and every signature sits at the spot its owner put it, worked out
+   by the same code the guestbook page uses (lib/guestbook-layout.ts), so
+   the two books always agree. */
 
-/** Signatures to a page */
-export const LINES = 3;
+/** A spot on a page, as fractions of the page, and the page it is on */
+export type PageSpot = Spot & { page: number };
 
 export interface BookLayout {
-  /** Signatures in the book */
-  total: number;
-  /** The place of the line waiting to be signed, or -1 when there is none */
-  free: number;
+  /** Every signature, where it sits */
+  placed: Placed[];
   /** Every page, the title page too: always even, so each spread is whole */
   pages: number;
   spreads: number;
-  /** The page the book lies open at */
+  /** The page the book lies open at: the last one signed on */
   home: number;
 }
 
-/** The page a signature's line is on */
-export const pageOf = (place: number) => 1 + Math.floor(place / LINES);
-
-export function layOut(total: number, signed: boolean): BookLayout {
-  const free = signed ? -1 : total;
-  const lines = total + (signed ? 0 : 1);
-  const written = 1 + Math.max(1, Math.ceil(lines / LINES));
-  const pages = written + (written % 2);
+export function layOut(placed: Placed[]): BookLayout {
+  // One clean page past the last one signed on, as on the guestbook page
+  const pages = 1 + contentPages(placed);
   return {
-    total,
-    free,
+    placed,
     pages,
     spreads: pages / 2,
-    home: pageOf(Math.max(0, lines - 1)),
+    home: Math.max(1, lastSigned(placed)),
   };
 }
 
@@ -47,19 +46,28 @@ export interface BookNow {
   pages: number;
   canPrev: boolean;
   canNext: boolean;
-  /** The visitor has the pen */
+  /** The visitor has the pen and is choosing where to sign */
+  placing: boolean;
+  /** The visitor picked a spot and is signing there */
   signing: boolean;
   /** Strokes put down so far */
   strokes: number;
-  /** There is a line left to sign on */
-  free: boolean;
+  /** The signatures are in, so there is somewhere to sign */
+  ready: boolean;
   /** This browser's signature is in the book */
   mine: boolean;
+  /** And it is one this browser holds the key to, so it can be moved */
+  movable: boolean;
 }
 
-/** What the pen is doing on the free line, read by the page as it is drawn */
+/** What the pen is doing, read by the page as it is drawn */
 export interface Pen {
-  on: boolean;
+  /** "place" while a spot is being chosen, "sign" once one is */
+  mode: "off" | "place" | "sign";
+  /** The spot picked to sign on */
+  spot: PageSpot | null;
+  /** Where the spot would go, under a mouse that is choosing one */
+  hover: PageSpot | null;
   color: InkColor;
   strokes: InkStroke[];
   /** The stroke still under the pointer */

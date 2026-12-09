@@ -97,8 +97,8 @@ export const signatureInput = z.object({
     z.number().positive().max(2000),
     z.number().positive().max(2000),
   ]),
-  // The page of the book it goes on. The room's book leaves it out, and
-  // the signature is then given a clear spot of its own.
+  // The page of the book it goes on. Left out, the signature is given a
+  // clear spot of its own.
   page: z.number().int().min(1).max(MAX_PAGE).optional(),
   ...WALL_POSITION,
 });
@@ -163,7 +163,7 @@ export async function listEntries(db: Pool): Promise<GuestbookEntry[]> {
    kept after the last one signed, so nobody can pad the book out. */
 
 /** Where a new signature goes: the spot its signer picked, or a clear one
-    found for it when it comes without a page, as from the book in the room */
+    found for it when it comes without a page */
 async function spotFor(db: Pool, input: SignatureInput) {
   const placed = placeAll(await listEntries(db));
   return input.page === undefined
@@ -183,7 +183,7 @@ async function pageWithin(db: Pool, page: number | undefined) {
   return Math.min(page, contentPages(placeAll(await listEntries(db))));
 }
 
-/** The newest few signatures, newest first: the guestbook in the room */
+/** The newest few signatures, newest first */
 export async function listRecent(
   db: Pool,
   limit: number
@@ -194,23 +194,6 @@ export async function listRecent(
     [limit]
   );
   return rows.map(toPublic);
-}
-
-/** A run of signatures in the order they were signed, and how many there
-    are in all: the pages of the guestbook in the room. A negative `from`
-    counts back from the newest, so -6 is the last six. */
-export async function listSlice(db: Pool, from: number, count: number) {
-  const { rows: all } = await db.query<{ count: number }>(
-    "SELECT count(*)::int AS count FROM guestbook_entries"
-  );
-  const total = all[0]?.count ?? 0;
-  const start = Math.max(0, from < 0 ? total + from : from);
-  const { rows } = await db.query<EntryRow>(
-    `SELECT ${PUBLIC_COLUMNS} FROM guestbook_entries
-     ORDER BY created_at, id OFFSET $1 LIMIT $2`,
-    [start, count]
-  );
-  return { entries: rows.map(toPublic), from: start, total };
 }
 
 /** True when this IP is still within its signing allowance */

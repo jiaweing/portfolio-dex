@@ -291,7 +291,10 @@ export function createPointer(
     }
   };
 
-  const onLeave = () => setHover(null);
+  const onLeave = () => {
+    setHover(null);
+    c.book.leave();
+  };
 
   const onWheel = (e: WheelEvent) => {
     e.preventDefault();
