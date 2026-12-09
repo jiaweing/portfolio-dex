@@ -2,7 +2,7 @@
 
 > Jia Wei Ng (Jay) is a Singapore-based software engineer, founder, and designer.
 > CEO at amajor.ai (AI agents). Co-founder of Ryu (local-first AI assistant, launching May 2026).
-> Creator of titan.tf — 460k+ unique players, 10k MAU. Google APAC Solution Challenge 2025 Top 1 Singapore.
+> Creator of titan.tf — 470k+ unique players, 10k MAU. Google APAC Solution Challenge 2025 Top 1 Singapore.
 > 2x Dell Cloud Native Awards winner (1st place). Building in public.
 
 ## Identity
@@ -25,7 +25,7 @@
 - Update Night — weekly tech podcast (2+ years): https://updatenight.com
 
 ## Selected Projects
-- titan.tf: 460k+ unique players, 10k MAU, 20k+ Steam community members
+- titan.tf: 470k+ unique players, 10k MAU, 20k+ Steam community members
 - DropDrawer: 180+ GitHub stars
 - Unsplash: 460k+ views, 4.3k downloads, top 25% contributor
 

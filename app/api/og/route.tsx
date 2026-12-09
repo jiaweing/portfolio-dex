@@ -121,7 +121,11 @@ export async function GET(request: NextRequest) {
         <div
           style={{
             position: "absolute",
-            inset: 96,
+            // Satori ignores the inset shorthand, so each edge is set
+            top: 96,
+            right: 96,
+            bottom: 96,
+            left: 96,
             display: "flex",
             flexDirection: "column",
             justifyContent: "space-between",

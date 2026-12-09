@@ -223,7 +223,7 @@ export function bios(posts: number) {
     {
       id: "long",
       name: "Long",
-      text: `Jia Wei Ng (Jay) is a founder, designer and engineer from Singapore. He is the CEO of A Major, the company behind Ryu, a local-first AI runtime that brings AI agents to everyone, and he runs Update Night, a newsletter, podcast and directory of AI tools. At 15 he launched titan.tf, a Team Fortress 2 community that grew to more than 460,000 players, and he has been shipping ever since. He placed first in Singapore and in the top 10 in Asia Pacific at the Google APAC Solution Challenge 2025. He has published more than ${posts} posts on AI, startups and building software at jiaweing.com, and runs the streetwear label supply.tf.`,
+      text: `Jia Wei Ng (Jay) is a founder, designer and engineer from Singapore. He is the CEO of A Major, the company behind Ryu, a local-first AI runtime that brings AI agents to everyone, and he runs Update Night, a newsletter, podcast and directory of AI tools. At 15 he launched titan.tf, a Team Fortress 2 community that grew to more than 470,000 players, and he has been shipping ever since. He placed first in Singapore and in the top 10 in Asia Pacific at the Google APAC Solution Challenge 2025. He has published more than ${posts} posts on AI, startups and building software at jiaweing.com, and runs the streetwear label supply.tf.`,
     },
   ];
 }
