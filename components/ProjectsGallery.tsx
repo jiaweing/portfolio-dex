@@ -13,6 +13,7 @@ import {
 import { SeasonalCardAccent } from "@/components/SeasonalCardAccent";
 import { snowLook } from "@/components/SeasonalSnow";
 import { FadeIn } from "@/components/ui/fade-in";
+import { cn } from "@/lib/utils";
 
 // Sections in display order; projects with any other status go under "Other"
 const STATUS_ORDER = ["Active", "Paused", "Past", "Cancelled", "Open Source"];
@@ -154,12 +155,25 @@ function ProjectCard({
                   <div className="relative h-10 w-10 overflow-hidden rounded-lg backdrop-blur-sm">
                     <Image
                       alt={`${project.title} logo`}
-                      className="h-full w-full object-cover"
+                      className={cn(
+                        "h-full w-full object-cover",
+                        project.logoDark && "dark:hidden"
+                      )}
                       fill
                       sizes="40px"
                       src={project.logo}
                       unoptimized
                     />
+                    {project.logoDark && (
+                      <Image
+                        alt={`${project.title} logo`}
+                        className="hidden h-full w-full object-cover dark:block"
+                        fill
+                        sizes="40px"
+                        src={project.logoDark}
+                        unoptimized
+                      />
+                    )}
                   </div>
                 ) : (
                   <ProjectFallbackIcon project={project} size="md" />

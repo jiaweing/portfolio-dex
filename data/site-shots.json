@@ -8,7 +8,7 @@
     "backstage": {
       "src": "/content/projects/backstage/site.webp",
       "url": "https://backstage.amajor.ai/",
-      "capturedAt": "2026-12-05"
+      "capturedAt": "2026-12-10"
     },
     "base-7": {
       "src": "/content/projects/base-7/site.webp",
@@ -27,10 +27,10 @@
       "capturedAt": "2026-12-01",
       "archived": "20171116055217"
     },
-    "mocodb": {
-      "src": "/content/projects/mocodb/site.webp",
-      "url": "https://mocodb.titan.tf/",
-      "capturedAt": "2026-12-07"
+    "megacharged": {
+      "src": "/content/projects/megacharged/site.webp",
+      "url": "https://mc.jiaweing.com/",
+      "capturedAt": "2026-12-10"
     },
     "orchard": {
       "src": "/content/projects/orchard/site.webp",
@@ -50,7 +50,7 @@
     "ryu": {
       "src": "/content/projects/ryu/site.webp",
       "url": "https://ryuhq.com/",
-      "capturedAt": "2026-12-04"
+      "capturedAt": "2026-12-10"
     },
     "supply": {
       "src": "/content/projects/supply/site.webp",
@@ -64,8 +64,8 @@
     },
     "update-night": {
       "src": "/content/projects/update-night/site.webp",
-      "url": "https://updatenight.com/",
-      "capturedAt": "2026-12-01"
+      "url": "https://app.updatenight.com/",
+      "capturedAt": "2026-12-10"
     }
   },
   "skipped": {

@@ -10,6 +10,7 @@ import {
   socialGrowthData,
 } from "@/data/social-growth";
 import type { Project } from "@/lib/content";
+import { cn } from "@/lib/utils";
 
 interface Props {
   projects: Project[];
@@ -97,13 +98,27 @@ export function GrowthDashboard({ projects }: Props) {
               const inner = (
                 <div className="flex items-center gap-3 rounded-xl bg-muted/40 px-3 py-2.5 transition-colors hover:bg-muted/60">
                   {p.logo ? (
-                    <Image
-                      alt={p.title}
-                      className="rounded-lg"
-                      height={36}
-                      src={p.logo}
-                      width={36}
-                    />
+                    <>
+                      <Image
+                        alt={p.title}
+                        className={cn(
+                          "rounded-lg",
+                          p.logoDark && "dark:hidden"
+                        )}
+                        height={36}
+                        src={p.logo}
+                        width={36}
+                      />
+                      {p.logoDark && (
+                        <Image
+                          alt={p.title}
+                          className="hidden rounded-lg dark:block"
+                          height={36}
+                          src={p.logoDark}
+                          width={36}
+                        />
+                      )}
+                    </>
                   ) : (
                     <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-muted font-bold text-muted-foreground text-sm">
                       {p.title[0]}

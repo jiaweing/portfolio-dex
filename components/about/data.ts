@@ -172,7 +172,7 @@ export const FEATURED_BUILD: Build & { cover: string } = {
     "50+ servers worldwide",
     "20k+ in the Steam group",
   ],
-  href: "http://titan.tf",
+  href: "https://titan.tf",
   site: "titan.tf",
   logo: "/logos/titan.png",
   logoOn: "ink",
@@ -213,8 +213,8 @@ export const BUILDS: Build[] = [
     kind: "Software studio",
     text: "Co-founded in January 2025 to build local-first, privacy-trusting products. Technology should give people superpowers, and feel seamless, human and invisible.",
     facts: ["Local-first", "No lock-in"],
-    href: "https://base07.com",
-    site: "base07.com",
+    href: "/projects/base-7",
+    site: "The story",
     logo: "/logos/base7.svg",
     logoOn: "paper",
     logoInset: true,
@@ -222,17 +222,20 @@ export const BUILDS: Build[] = [
 ];
 
 export const RYU = {
-  lede: "A local-first AI runtime that brings AI agents to everyone.",
+  lede: "Message AI agents from the chat apps you already use.",
   text: [
-    "It's a single Rust binary that runs agents, manages models, connects tools and remembers context across sessions, all on your own machine. No cloud required.",
-    "Developers have incredible agent capabilities: tool calling, orchestration, memory, sub-agents. Normal people have no way to use any of it. Ryu is the bridge. It wraps developer-grade agent infrastructure in a desktop app with visual workflows that anyone can use.",
+    "Ryu lets you talk to AI agents from Telegram, Slack, Discord, WhatsApp or iMessage. Run Claude Code, Codex, Gemini CLI or your own agent with any model, on your computer, your own server or Ryu Cloud.",
+    "Developers have incredible agent capabilities: tool calling, orchestration, memory, sub-agents. Normal people have no way to use any of it. Ryu is the bridge.",
   ],
   facts: [
-    { name: "One Rust binary", note: "Desktop app, CLI and messaging bots" },
-    { name: "Runs on your machine", note: "No cloud required" },
     {
-      name: "One agent, one job",
-      note: "Small, focused systems beat one bloated assistant",
+      name: "Any chat app",
+      note: "Telegram, Slack, Discord, WhatsApp or iMessage",
+    },
+    { name: "Any model", note: "Local models, your own keys or a Ryu plan" },
+    {
+      name: "You approve",
+      note: "Sending, posting and merging wait for you",
     },
   ],
   href: "https://ryuhq.com",

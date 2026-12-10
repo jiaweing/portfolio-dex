@@ -63,6 +63,12 @@ const nextConfig: NextConfig = {
         destination: "/projects/backstage",
         permanent: true,
       },
+      {
+        // mocodb was renamed Megacharged
+        source: "/projects/mocodb",
+        destination: "/projects/megacharged",
+        permanent: true,
+      },
     ];
   },
   async headers() {

@@ -5,9 +5,10 @@ import { useState } from "react";
 import { GenerativeGradient } from "@/components/GenerativeGradient";
 import type { Project } from "@/lib/content";
 import { unavatarIcon } from "@/lib/favicon-urls";
+import { cn } from "@/lib/utils";
 
 interface ProjectIconProps {
-  project: Pick<Project, "title" | "logo" | "url">;
+  project: Pick<Project, "title" | "logo" | "logoDark" | "url">;
   /** Width the icon shows at, for the browser to pick an image size */
   sizes: string;
   isEager?: boolean;
@@ -34,18 +35,35 @@ export function ProjectIcon({ project, sizes, isEager }: ProjectIconProps) {
 
   if (project.logo) {
     return (
-      <Image
-        alt={project.title}
-        className="pointer-events-none h-full w-full object-cover"
-        draggable={false}
-        fill
-        priority={isEager}
-        sizes={sizes}
-        src={project.logo}
-        // Local logos go through the image optimizer, sized for the tile;
-        // SVGs and logos hosted elsewhere load as they are
-        unoptimized={!isOptimizable(project.logo)}
-      />
+      <>
+        <Image
+          alt={project.title}
+          className={cn(
+            "pointer-events-none h-full w-full object-cover",
+            project.logoDark && "dark:hidden"
+          )}
+          draggable={false}
+          fill
+          priority={isEager}
+          sizes={sizes}
+          src={project.logo}
+          // Local logos go through the image optimizer, sized for the tile;
+          // SVGs and logos hosted elsewhere load as they are
+          unoptimized={!isOptimizable(project.logo)}
+        />
+        {project.logoDark && (
+          <Image
+            alt={project.title}
+            className="pointer-events-none hidden h-full w-full object-cover dark:block"
+            draggable={false}
+            fill
+            priority={isEager}
+            sizes={sizes}
+            src={project.logoDark}
+            unoptimized={!isOptimizable(project.logoDark)}
+          />
+        )}
+      </>
     );
   }
 

@@ -12,6 +12,7 @@ import {
   sortByYearDesc,
 } from "@/components/projects/project-list";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
+import { cn } from "@/lib/utils";
 import "swiper/css";
 import "swiper/css/effect-cards";
 import { EffectCards, Keyboard, Mousewheel } from "swiper/modules";
@@ -202,9 +203,19 @@ function ActiveProjectInfo({
             <Avatar className="size-8 rounded-lg border border-white/10 bg-zinc-900/50">
               <AvatarImage
                 alt={project.title}
-                className="object-cover"
+                className={cn(
+                  "object-cover",
+                  project.logoDark && "dark:hidden"
+                )}
                 src={project.logo}
               />
+              {project.logoDark && (
+                <AvatarImage
+                  alt={project.title}
+                  className="hidden object-cover dark:block"
+                  src={project.logoDark}
+                />
+              )}
               <AvatarFallback>{project.title[0]}</AvatarFallback>
             </Avatar>
           ) : (
