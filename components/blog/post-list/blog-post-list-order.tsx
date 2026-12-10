@@ -21,7 +21,7 @@ import {
 const ANY_TIME = "all";
 
 const TRIGGER =
-  "h-8 gap-1.5 rounded-full border-0 bg-muted px-3 text-xs shadow-none";
+  "h-8 gap-1.5 rounded-[10px] border-0 bg-muted px-3 text-xs shadow-none";
 
 function Count({ value }: { value: number }) {
   return (
