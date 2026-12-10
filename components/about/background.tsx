@@ -41,30 +41,29 @@ export function Background() {
           </p>
         </div>
 
-        <div className="grid grid-cols-1 gap-3">
-          <div className="ab-tile bg-muted p-6 sm:p-8">
-            <p className="ab-hand text-2xl text-muted-foreground">I speak</p>
-            <div className="mt-3 flex flex-wrap gap-2">
-              {LANGUAGES.map((language) => (
-                <Chip className="px-4 py-1.5 text-base" key={language}>
-                  {language}
-                </Chip>
-              ))}
-            </div>
-          </div>
-          <div className="ab-tile p-6 sm:p-8" data-ink="amber">
-            <p className="ab-hand text-2xl opacity-80">beyond code</p>
-            <h3 className="mt-2 font-bold text-2xl leading-tight">
-              Not everything I do lives in a terminal.
-            </h3>
-            <p className="mt-3 leading-relaxed">
-              I&apos;ve worked on deep UX and content rewrites for the Enabling
-              Guide by SG Enable: auditing how it&apos;s organised and
-              rewriting it for caregivers navigating early intervention, therapy
-              and inclusive support, so people can actually find and understand
-              the help available to them. It&apos;s one of the most meaningful
-              projects I&apos;ve been part of.
-            </p>
+        <div className="ab-tile p-6 sm:p-8" data-ink="amber">
+          <p className="ab-hand text-2xl opacity-80">beyond code</p>
+          <h3 className="mt-2 font-bold text-2xl leading-tight">
+            Not everything I do lives in a terminal.
+          </h3>
+          <p className="mt-3 leading-relaxed">
+            I&apos;ve worked on deep UX and content rewrites for the Enabling
+            Guide by SG Enable: auditing how it&apos;s organised and rewriting it
+            for caregivers navigating early intervention, therapy and inclusive
+            support, so people can actually find and understand the help
+            available to them. It&apos;s one of the most meaningful projects
+            I&apos;ve been part of.
+          </p>
+        </div>
+
+        <div className="ab-tile flex flex-wrap items-center gap-x-6 gap-y-3 bg-muted px-6 py-5 sm:px-8 lg:col-span-2">
+          <p className="ab-hand text-2xl text-muted-foreground">I speak</p>
+          <div className="flex flex-wrap gap-2">
+            {LANGUAGES.map((language) => (
+              <Chip className="px-4 py-1.5 text-base" key={language}>
+                {language}
+              </Chip>
+            ))}
           </div>
         </div>
       </div>
