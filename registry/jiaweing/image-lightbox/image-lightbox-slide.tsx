@@ -129,15 +129,25 @@ function useMediaSize(item: LightboxItem) {
     item.width && item.height
       ? { width: item.width, height: item.height }
       : sizes.get(item.src);
-  const onLoad = (
-    event: SyntheticEvent<HTMLImageElement | HTMLVideoElement>
-  ) => {
-    if (!size) {
-      rememberSize(event.currentTarget);
+  const measure = (media: HTMLImageElement | HTMLVideoElement | null) => {
+    if (size || !media) {
+      return;
+    }
+    rememberSize(media);
+    if (sizes.has(item.src)) {
       setLoaded((count) => count + 1);
     }
   };
-  return { size, onLoad };
+  const onLoad = (
+    event: SyntheticEvent<HTMLImageElement | HTMLVideoElement>
+  ) => measure(event.currentTarget);
+  // A file already in the cache can finish before onLoad is attached
+  const mediaRef = (media: HTMLImageElement | HTMLVideoElement | null) => {
+    if (media instanceof HTMLImageElement && media.complete) {
+      measure(media);
+    }
+  };
+  return { size, onLoad, mediaRef };
 }
 
 /** One item in the viewer: the whole file, never stretched or cropped */
@@ -150,7 +160,7 @@ export function LightboxSlide({
   index: number;
   label?: string;
 }) {
-  const { size, onLoad } = useMediaSize(item);
+  const { size, onLoad, mediaRef } = useMediaSize(item);
   const isVideo = item.kind === "video";
   const media = (
     <Lightbox.Media
@@ -168,6 +178,7 @@ export function LightboxSlide({
           playsInline
           poster={item.poster}
           preload="metadata"
+          ref={mediaRef}
           src={item.src}
           width={size?.width}
         />
@@ -178,6 +189,7 @@ export function LightboxSlide({
           draggable={false}
           height={size?.height}
           onLoad={onLoad}
+          ref={mediaRef}
           src={item.src}
           width={size?.width}
         />
