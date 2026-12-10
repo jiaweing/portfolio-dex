@@ -78,7 +78,7 @@ const UnsplashIcon = logo("/logos/unsplash.svg", "Unsplash", true);
 // Rows 1-2: [ventures 3×2] [2 companies][10 years][5 hackathons 1×2]
 //                              [0 interviews 2×1   ]
 // Row 3:    [2 wins][460k][100k][870][60k LinkedIn 2×1]
-// Row 4:    [185][1.4m Threads 3×1][737k][15k]
+// Row 4:    [185][1.4m Threads 3×1][837k][15k]
 //
 // `ventures` is the number of ventures on the site, counted from the
 // projects themselves, so the tile never falls behind the list it links to
@@ -218,7 +218,7 @@ const statsFor = (ventures: number): StatDef[] => [
     snow: "flurry",
   },
   {
-    target: 737,
+    target: 837,
     suffix: "k",
     label: "Threads views",
     sublabel: "past 90 days",
