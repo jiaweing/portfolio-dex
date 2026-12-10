@@ -371,7 +371,7 @@ export function GuestbookBar({
               Sign the book
             </button>
           ) : null}
-          <a className="u26-btn u26-room-book-wall" href="/guestbook">
+          <a className="u26-btn u26-room-book-wall" href="/#guestbook">
             The wall <span aria-hidden="true">→</span>
           </a>
           <Round glyph={CROSS} label="Put the book down" onClick={onClose} />

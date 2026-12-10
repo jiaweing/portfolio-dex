@@ -69,10 +69,6 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       lastModified: new Date("2026-11-29"),
     })),
     {
-      url: `${publicBaseUrl}/guestbook`,
-      lastModified: new Date("2026-10-14"),
-    },
-    {
       url: `${publicBaseUrl}/contributions`,
       lastModified: new Date("2025-01-01"),
     },

@@ -90,7 +90,7 @@ const PAGES = [
   },
   {
     name: "Guestbook",
-    href: "/guestbook",
+    href: "/#guestbook",
     icon: PenLine,
     description: "Sign the wall",
   },

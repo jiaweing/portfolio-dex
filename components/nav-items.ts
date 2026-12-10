@@ -20,7 +20,7 @@ export const NAV_ITEMS = [
   { href: "/books", icon: FolderLibraryIcon, label: "Books" },
   { href: "/setup", icon: Computer, label: "Setup" },
   { href: "/ui", icon: PuzzleIcon, label: "UI" },
-  { href: "/guestbook", icon: BookEditIcon, label: "Guestbook" },
+  { href: "/#guestbook", icon: BookEditIcon, label: "Guestbook" },
 ];
 
 // Home matches only itself; every other page also owns the paths under it

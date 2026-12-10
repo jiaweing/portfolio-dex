@@ -32,7 +32,7 @@ import { C, Cover, hand, Paper, TitlePage } from "./guestbook-pages";
 import { type PageSpot, signedPages } from "./guestbook-signatures";
 import { type Owned, readOwned, writeOwned } from "./owned";
 
-/* The guestbook on /guestbook and on the home page: the same book as the one on the lectern in
+/* The guestbook on the home page: the same book as the one on the lectern in
    the room. A title page, then plain pages: a visitor picks any spot on
    any page and signs there, the way stamps land in the passport, and can
    pick their own signature up and put it down again. */

@@ -166,7 +166,7 @@ export function Contact() {
       </div>
       <p className="mt-8 text-muted-foreground">
         Or leave a mark in the{" "}
-        <Link className={TEXT_LINK} href="/guestbook">
+        <Link className={TEXT_LINK} href="/#guestbook">
           guestbook
         </Link>
         . Writing about me? The{" "}
