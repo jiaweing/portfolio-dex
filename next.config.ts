@@ -97,6 +97,17 @@ const nextConfig: NextConfig = {
         ],
       },
       {
+        // Library files with their version in the path (the read-aloud
+        // voice): a new version gets a new address
+        source: "/vendor/:path*",
+        headers: [
+          {
+            key: "Cache-Control",
+            value: "public, max-age=31536000, immutable",
+          },
+        ],
+      },
+      {
         source: "/",
         headers: [
           {
