@@ -8,87 +8,39 @@ import { Switch } from "@/components/ui/switch";
 import { useHoldPress } from "@/lib/use-hold-press";
 import { TextToSpeechFloatingControls } from "./text-to-speech-floating-controls";
 import {
-  SeekSlider,
   SettingLabel,
   SettingsToggle,
   type SpeechSettings,
   type SpeechTransport,
   SpeedSlider,
   TransportButtons,
+  TransportProgress,
   VoiceSelect,
   VolumeSlider,
 } from "./text-to-speech-parts";
 
-type TextToSpeechControlsProps = Omit<SpeechSettings, "displayVoices"> &
-  Pick<SpeechTransport, "cancel" | "seek" | "progress" | "totalSeconds"> & {
-    text: string;
-    speak: () => void;
-    pause: () => void;
-    resume: () => void;
-    speaking: boolean;
-    paused: boolean;
-    isSupported: boolean;
-    elapsedSeconds: number;
-  };
+interface TextToSpeechControlsProps {
+  transport: SpeechTransport;
+  settings: SpeechSettings;
+  /** Which engine read last, for anyone checking the player */
+  engineName: string;
+  /** Milliseconds from play to the first sound, once measured */
+  firstAudioMs: number | null;
+}
 
 export function TextToSpeechControls({
-  speak,
-  cancel,
-  pause,
-  resume,
-  seek,
-  speaking,
-  paused,
-  voices,
-  selectedVoice,
-  setSelectedVoice,
-  rate,
-  setRate,
-  volume,
-  setVolume,
-  autoScroll,
-  setAutoScroll,
-  progress,
-  elapsedSeconds,
-  totalSeconds,
+  transport,
+  settings,
+  engineName,
+  firstAudioMs,
 }: TextToSpeechControlsProps) {
   const [showSettings, setShowSettings] = React.useState(false);
   const [isMobile, setIsMobile] = React.useState(false);
   const [isPlayerVisible, setIsPlayerVisible] = React.useState(true);
   const [showFloatingPanel, setShowFloatingPanel] = React.useState(false);
   const controlsRef = React.useRef<HTMLDivElement | null>(null);
+  const { autoScroll, setAutoScroll } = settings;
 
-  const handlePlayPause = () => {
-    if (speaking && !paused) pause();
-    else if (paused) resume();
-    else speak();
-  };
-
-  const englishVoices = voices.filter((v) => v.lang.startsWith("en"));
-  const displayVoices = englishVoices.length > 0 ? englishVoices : voices;
-
-  const isActive = speaking || progress > 0;
-  const transport: SpeechTransport = {
-    playing: speaking && !paused,
-    isActive,
-    onPlayPause: handlePlayPause,
-    cancel,
-    seek,
-    progress,
-    totalSeconds,
-  };
-  const settings: SpeechSettings = {
-    voices,
-    displayVoices,
-    selectedVoice,
-    setSelectedVoice,
-    rate,
-    setRate,
-    volume,
-    setVolume,
-    autoScroll,
-    setAutoScroll,
-  };
   const shouldShowFloatingTrigger = isMobile && !isPlayerVisible;
 
   React.useEffect(() => {
@@ -137,7 +89,11 @@ export function TextToSpeechControls({
   return (
     <>
       <div ref={controlsRef}>
-        <Frame className="sticky top-20 z-10 mb-6 bg-muted/95 backdrop-blur supports-[backdrop-filter]:bg-muted/60">
+        <Frame
+          className="sticky top-20 z-10 mb-6 bg-muted/95 backdrop-blur supports-[backdrop-filter]:bg-muted/60"
+          data-tts-engine={engineName}
+          data-tts-first-audio-ms={firstAudioMs ?? undefined}
+        >
           {/* ── Controls row ── */}
           <div className="flex items-center gap-2 px-2 py-1.5">
             {/* Play / Stop */}
@@ -147,7 +103,7 @@ export function TextToSpeechControls({
 
             {/* Seek slider: time shown on top via renderValue */}
             <div className="min-w-0 flex-1 self-center">
-              <SeekSlider transport={transport} />
+              <TransportProgress transport={transport} />
             </div>
 
             {/* Settings toggle */}

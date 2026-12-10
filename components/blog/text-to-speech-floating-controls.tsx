@@ -1,20 +1,21 @@
 "use client";
 
 import { AnimatePresence, motion } from "framer-motion";
-import { ChevronUp } from "lucide-react";
+import { ChevronUp, LoaderCircle } from "lucide-react";
 import type * as React from "react";
 import { Button } from "@/components/ui/button";
 import { Frame } from "@/components/ui/frame";
 import { Switch } from "@/components/ui/switch";
 import {
   PlayPauseIcon,
-  SeekSlider,
+  playLabel,
   SettingLabel,
   SettingsToggle,
   type SpeechSettings,
   type SpeechTransport,
   SpeedSlider,
   TransportButtons,
+  TransportProgress,
   VoiceSelect,
   VolumeSlider,
 } from "./text-to-speech-parts";
@@ -68,7 +69,7 @@ export function TextToSpeechFloatingControls({
               <div className="flex items-center gap-2">
                 <TransportButtons transport={transport} />
                 <div className="min-w-0 flex-1">
-                  <SeekSlider transport={transport} />
+                  <TransportProgress transport={transport} />
                 </div>
                 <SettingsToggle
                   className="size-8"
@@ -113,6 +114,7 @@ export function TextToSpeechFloatingControls({
             transition={{ duration: 0.2, ease: "easeOut" }}
           >
             <Button
+              aria-label={playLabel(transport)}
               className="size-12 rounded-full shadow-lg"
               onClick={transport.onPlayPause}
               onContextMenu={(e) => {
@@ -124,7 +126,11 @@ export function TextToSpeechFloatingControls({
               onPointerUp={cancelHoldToOpen}
               size="icon"
             >
-              <PlayPauseIcon className="size-5" playing={transport.playing} />
+              {transport.busy ? (
+                <LoaderCircle className="size-5 animate-spin" />
+              ) : (
+                <PlayPauseIcon className="size-5" playing={transport.playing} />
+              )}
             </Button>
           </motion.div>
         )}
