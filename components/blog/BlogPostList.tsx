@@ -85,7 +85,9 @@ export function BlogPostList({ allPosts, ssrGeneratedAt }: BlogPostListProps) {
     queryKey: ["blog-posts-full"],
     queryFn: async () => {
       const res = await fetch("/api/content/blog");
-      if (!res.ok) throw new Error("Failed to fetch posts");
+      if (!res.ok) {
+        throw new Error("Failed to fetch posts");
+      }
       return res.json();
     },
     initialData: { posts: allPosts, generatedAt: ssrGeneratedAt },
@@ -122,6 +124,7 @@ export function BlogPostList({ allPosts, ssrGeneratedAt }: BlogPostListProps) {
 
   const [displayCount, setDisplayCount] = useState(PAGE_SIZE);
 
+  // biome-ignore lint/correctness/useExhaustiveDependencies: a new search, tag, sort or date starts the list back at one page
   useEffect(() => {
     setDisplayCount(PAGE_SIZE);
   }, [
@@ -184,7 +187,9 @@ export function BlogPostList({ allPosts, ssrGeneratedAt }: BlogPostListProps) {
     const pinned: BlogPost[] = [];
     if (showPinned) {
       for (const post of posts) {
-        if (post.pinned) pinned.push(post);
+        if (post.pinned) {
+          pinned.push(post);
+        }
       }
     }
 
@@ -197,7 +202,9 @@ export function BlogPostList({ allPosts, ssrGeneratedAt }: BlogPostListProps) {
 
   useEffect(() => {
     const sentinel = sentinelRef.current;
-    if (!sentinel) return;
+    if (!sentinel) {
+      return;
+    }
 
     const observer = new IntersectionObserver(
       (entries) => {
@@ -249,7 +256,9 @@ export function BlogPostList({ allPosts, ssrGeneratedAt }: BlogPostListProps) {
 
   const handleDayClick = (day: Date) => {
     const key = formatDate(day, "yyyy-MM-dd");
-    if (!postsByDay.has(key)) return;
+    if (!postsByDay.has(key)) {
+      return;
+    }
     setSelectedDay((prev) => (prev && isSameDay(prev, day) ? null : day));
   };
 
