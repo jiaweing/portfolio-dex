@@ -7,6 +7,7 @@ import { BlogLLMMenu } from "@/components/blog/BlogLLMMenu";
 import { BlogTextToSpeech } from "@/components/blog/BlogTextToSpeech";
 import { MobileTocSheet } from "@/components/blog/MobileTocSheet";
 import { PostDate } from "@/components/blog/PostDate";
+import { PostTagDots } from "@/components/blog/post-list/post-row";
 import { ReadingTime } from "@/components/blog/ReadingTime";
 import {
   TableOfContents,
@@ -18,12 +19,7 @@ import { SeenEgg } from "@/components/easter-eggs/EggTriggers";
 import { PostSponsor } from "@/components/sponsors/sponsor-slots";
 import { Button } from "@/components/ui/button";
 import { FadeIn } from "@/components/ui/fade-in";
-import {
-  Tooltip,
-  TooltipContent,
-  TooltipProvider,
-  TooltipTrigger,
-} from "@/components/ui/tooltip";
+import { TooltipProvider } from "@/components/ui/tooltip";
 import {
   blockToPlainText,
   extractDescriptionFromBlocks,
@@ -32,12 +28,11 @@ import {
 } from "@/lib/blocks";
 import { createBlogMarkdown } from "@/lib/blog-markdown";
 import { getBlogPost, getBlogPosts } from "@/lib/content";
+import { postDay } from "@/lib/content-values";
 import { AUTHOR_JSON_LD, breadcrumbJsonLd } from "@/lib/json-ld";
 import { blogPostUrl, generateBlogMetadata, siteUrl } from "@/lib/metadata";
 import { type RouteProps, slugParams } from "@/lib/route-props";
 import { highlightCodeBlocks } from "@/lib/shiki";
-import { getTagColorClass } from "@/lib/tag-colors";
-import { cn } from "@/lib/utils";
 
 export const revalidate = 3600;
 
@@ -149,6 +144,7 @@ export default async function BlogPostPage({ params }: RouteProps) {
               <div className="flex w-full items-start justify-between gap-3">
                 <Button
                   className="!p-0 text-muted-foreground"
+                  nativeButton={false}
                   render={
                     <Link className="flex items-center gap-1" href="/blog" />
                   }
@@ -167,23 +163,15 @@ export default async function BlogPostPage({ params }: RouteProps) {
                 <h1 className="font-semibold">{post.title}</h1>
                 {post.tags && post.tags.length > 0 && (
                   <TooltipProvider>
-                    <div className="flex items-center gap-1.5">
-                      {post.tags.map((tag) => (
-                        <Tooltip key={`${post.id}-${tag}`}>
-                          <TooltipTrigger asChild>
-                            <span
-                              className={cn(
-                                "inline-flex h-2 w-2 shrink-0 rounded-full",
-                                getTagColorClass(tag, post.tagColors?.[tag])
-                              )}
-                            />
-                          </TooltipTrigger>
-                          <TooltipContent>
-                            <p className="capitalize">{tag}</p>
-                          </TooltipContent>
-                        </Tooltip>
-                      ))}
-                    </div>
+                    <PostTagDots
+                      className="gap-1.5"
+                      dotClassName="h-2 w-2"
+                      post={{
+                        id: post.id,
+                        tags: post.tags,
+                        tagColors: post.tagColors,
+                      }}
+                    />
                   </TooltipProvider>
                 )}
               </div>
@@ -289,7 +277,7 @@ export default async function BlogPostPage({ params }: RouteProps) {
                               className="flex h-6 w-6 shrink-0 items-center justify-center rounded border font-medium text-muted-foreground text-xs tabular-nums"
                               dateTime={p.date}
                             >
-                              {new Date(p.date).getDate()}
+                              {postDay(p.date).getDate()}
                             </time>
                           )}
                           <Link
@@ -299,38 +287,20 @@ export default async function BlogPostPage({ params }: RouteProps) {
                             {p.title}
                           </Link>
                           {p.tags && p.tags.length > 0 && (
-                            <div className="flex shrink-0 items-center gap-1">
-                              {p.tags.map((tag) => (
-                                <Tooltip key={`${p.id}-${tag}`}>
-                                  <TooltipTrigger asChild>
-                                    <span
-                                      className={cn(
-                                        "inline-flex h-1.5 w-1.5 shrink-0 rounded-full",
-                                        getTagColorClass(
-                                          tag,
-                                          p.tagColors?.[tag]
-                                        )
-                                      )}
-                                    />
-                                  </TooltipTrigger>
-                                  <TooltipContent>
-                                    <div className="flex flex-col gap-0.5">
-                                      <p className="capitalize">{tag}</p>
-                                      {p.postTags && p.postTags.length > 0 && (
-                                        <p className="text-muted-foreground/70">
-                                          {p.postTags.join(", ")}
-                                        </p>
-                                      )}
-                                    </div>
-                                  </TooltipContent>
-                                </Tooltip>
-                              ))}
-                            </div>
+                            <PostTagDots
+                              className="shrink-0"
+                              post={{
+                                id: p.id,
+                                tags: p.tags,
+                                tagColors: p.tagColors,
+                                postTags: p.postTags,
+                              }}
+                            />
                           )}
                         </div>
                         {p.date && (
                           <span className="shrink-0 text-muted-foreground/50 text-xs tabular-nums">
-                            {new Date(p.date).toLocaleDateString("en-US", {
+                            {postDay(p.date).toLocaleDateString("en-US", {
                               month: "short",
                               year: "numeric",
                             })}

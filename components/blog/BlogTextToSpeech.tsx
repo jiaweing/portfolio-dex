@@ -18,10 +18,12 @@ interface BlogTextToSpeechProps {
 
 export function BlogTextToSpeech({ blocks, children }: BlogTextToSpeechProps) {
   const text = blocksSpeechText(blocks);
-  const [autoScroll, setAutoScrollState] = React.useState(() => {
+  // The saved choice is read after load, so server and browser start equal
+  const [autoScroll, setAutoScrollState] = React.useState(true);
+  React.useEffect(() => {
     const saved = loadItem(AUTOSCROLL_KEY);
-    return saved === null ? true : saved === "true";
-  });
+    if (saved !== null) setAutoScrollState(saved === "true");
+  }, []);
 
   const setAutoScroll = React.useCallback((v: boolean) => {
     setAutoScrollState(v);
@@ -62,19 +64,17 @@ export function BlogTextToSpeech({ blocks, children }: BlogTextToSpeechProps) {
     setText(text);
   }, [text, setText]);
 
-  if (!isSupported) {
-    return <>{children}</>;
-  }
-
+  // The provider always renders so the post text has the same shape on the
+  // server and in the browser; only the bar waits for speech support
   return (
     <SpeechHighlightProvider
       autoScroll={autoScroll}
       currentCharIndex={currentCharIndex}
       isPaused={paused}
       isSpeaking={speaking}
-      onWordClick={seekToChar}
+      onWordClick={isSupported ? seekToChar : undefined}
     >
-      {text && (
+      {isSupported && text && (
         <FadeIn delay={0.15}>
           <TextToSpeechControls
             autoScroll={autoScroll}

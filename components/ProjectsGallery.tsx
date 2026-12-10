@@ -176,7 +176,7 @@ function ProjectCard({
                 </div>
               </div>
 
-              {project.url && (
+              {project.url && !project.isSiteGone && (
                 <button
                   className="flex h-8 w-8 items-center justify-center rounded-full bg-white/10 text-white backdrop-blur-md transition-transform duration-100 hover:scale-110"
                   onClick={(e) => {

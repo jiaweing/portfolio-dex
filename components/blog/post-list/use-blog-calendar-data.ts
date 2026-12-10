@@ -8,6 +8,7 @@ import {
 } from "date-fns";
 import { useMemo } from "react";
 import type { BlogPost } from "@/lib/content";
+import { postDay } from "@/lib/content-values";
 import { inCategories, inPostTags } from "./post-filters";
 
 // Posts grouped by day and the month grid for the calendar view.
@@ -22,7 +23,7 @@ export function useBlogCalendarData(
     const map = new Map<string, BlogPost[]>();
     for (const post of posts) {
       if (!post.date) continue;
-      const key = formatDate(new Date(post.date), "yyyy-MM-dd");
+      const key = formatDate(postDay(post.date), "yyyy-MM-dd");
       const existing = map.get(key);
       if (existing) {
         existing.push(post);
@@ -73,7 +74,7 @@ export function useBlogCalendarData(
   const { minMonth, maxMonth } = useMemo(() => {
     const dates = posts
       .filter((p) => p.date)
-      .map((p) => startOfMonth(new Date(p.date!)));
+      .map((p) => startOfMonth(postDay(p.date!)));
     const min =
       dates.length > 0
         ? dates.reduce((a, b) => (a < b ? a : b))

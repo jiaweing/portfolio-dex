@@ -66,7 +66,7 @@ export function ProjectContent({
         {/* Links */}
         <FadeIn delay={0.45}>
           <div className="flex items-center gap-4 pt-2">
-            {project.url && (
+            {project.url && !project.isSiteGone && (
               <a
                 className="inline-flex items-center gap-2 font-medium text-primary text-sm hover:underline"
                 href={project.url}

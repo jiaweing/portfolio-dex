@@ -3,6 +3,7 @@ import Link from "next/link";
 import { beliefs, TOPICS } from "@/components/about/data";
 import { BeliefDeck, CountUp } from "@/components/about/interactive";
 import { Section, TEXT_LINK } from "@/components/about/parts";
+import { postDay } from "@/lib/content-values";
 
 export interface PostLine {
   slug: string;
@@ -97,7 +98,7 @@ export function Writing({
               key={post.slug}
             >
               <span className="ab-hand text-muted-foreground text-xl leading-none">
-                {day.format(new Date(post.date))}
+                {day.format(postDay(post.date))}
               </span>
               <span className="font-bold text-foreground text-lg leading-snug">
                 {post.title}

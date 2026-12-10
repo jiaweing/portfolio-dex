@@ -10,19 +10,32 @@ import {
   TooltipTrigger,
 } from "@/components/ui/tooltip";
 import type { BlogPost } from "@/lib/content";
+import { postDay } from "@/lib/content-values";
 import { getTagColorClass } from "@/lib/tag-colors";
 import { cn } from "@/lib/utils";
 
-// One colour dot per category, each naming the category and the post's tags on hover
-function PostTagDots({ post }: { post: BlogPost }) {
+// One colour dot per category, each naming the category and the post's tags on hover.
+// Server pages use it too: the dot is built here, on the client side, so the
+// tooltip trigger renders the same span on the server and in the browser
+export function PostTagDots({
+  post,
+  className,
+  dotClassName = "h-1.5 w-1.5",
+}: {
+  post: Pick<BlogPost, "id" | "tags" | "tagColors"> &
+    Partial<Pick<BlogPost, "postTags">>;
+  className?: string;
+  dotClassName?: string;
+}) {
   return (
-    <div className="flex items-center gap-1">
+    <div className={cn("flex items-center gap-1", className)}>
       {post.tags?.map((tag) => (
         <Tooltip key={`${post.id}-${tag}`}>
           <TooltipTrigger asChild>
             <span
               className={cn(
-                "inline-flex h-1.5 w-1.5 shrink-0 rounded-full",
+                "inline-flex shrink-0 rounded-full",
+                dotClassName,
                 getTagColorClass(tag, post.tagColors?.[tag])
               )}
             />
@@ -83,7 +96,7 @@ export function PostRow({
           className="relative z-10 hidden shrink-0 text-muted-foreground text-xs tabular-nums sm:block"
           dateTime={post.date}
         >
-          {formatDate(new Date(post.date), "MMM d, yyyy")}
+          {formatDate(postDay(post.date), "MMM d, yyyy")}
         </time>
       )}
     </article>
