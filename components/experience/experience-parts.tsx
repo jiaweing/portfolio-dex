@@ -16,55 +16,56 @@ export interface ExperienceItemType {
   invertImage?: "light" | "dark" | "always";
 }
 
-/** The entry's image, or the favicon of its site when it has none */
+/** The entry's image, or the favicon of its site when it has none, small
+    enough to sit in the line beside the name */
 export function ExperienceLogo({ item }: { item: ExperienceItemType }) {
   return (
-    <div className="h-10 w-10 shrink-0">
+    <span className="flex size-[18px] shrink-0 items-center justify-center">
       {item.image ? (
-        <div className="h-full w-full p-1.5">
-          {/* biome-ignore lint/performance/noImgElement: logos keep their own aspect ratio inside the square */}
-          {/* biome-ignore lint/correctness/useImageSize: sized by the square around it */}
-          <img
-            alt={item.organization}
-            className={cn(
-              "h-full w-full rounded-sm object-contain",
-              item.invertImage === "dark" && "dark:invert",
-              item.invertImage === "light" && "invert dark:invert-0",
-              item.invertImage === "always" && "invert"
-            )}
-            decoding="async"
-            loading="lazy"
-            src={item.image}
-          />
-        </div>
+        // biome-ignore lint/performance/noImgElement: logos keep their own aspect ratio inside the square
+        // biome-ignore lint/correctness/useImageSize: sized by the square around it
+        <img
+          alt=""
+          className={cn(
+            "size-full rounded-[4px] object-contain",
+            item.invertImage === "dark" && "dark:invert",
+            item.invertImage === "light" && "invert dark:invert-0",
+            item.invertImage === "always" && "invert"
+          )}
+          decoding="async"
+          loading="lazy"
+          src={item.image}
+        />
       ) : (
-        <div className="h-full w-full rounded-sm p-1.5">
-          <Favicon
-            className="h-full w-full text-sm"
-            fallback={item.organization.charAt(0)}
-            hide={item.hideFavicon}
-            invert={item.invertFavicon}
-            url={item.url}
-          />
-        </div>
+        <Favicon
+          className="size-full rounded-[4px] text-[10px]"
+          fallback={item.organization.charAt(0)}
+          hide={item.hideFavicon}
+          invert={item.invertFavicon}
+          url={item.url}
+        />
       )}
-    </div>
+    </span>
   );
 }
 
 export function ExperienceName({ item }: { item: ExperienceItemType }) {
   return (
-    <span className="font-medium leading-relaxed dark:text-white">
+    <span className="min-w-0 font-medium text-foreground underline-offset-4 group-hover:underline group-hover:decoration-foreground/30">
       {item.organization}
     </span>
   );
 }
 
-export function ExperienceDescription({ item }: { item: ExperienceItemType }) {
+export function ExperienceDescription({
+  item,
+  className,
+}: {
+  item: ExperienceItemType;
+  className?: string;
+}) {
   return item.description ? (
-    <span className="text-muted-foreground/80 text-sm leading-relaxed dark:text-muted-foreground/70">
-      {item.description}
-    </span>
+    <p className={cn("text-muted-foreground", className)}>{item.description}</p>
   ) : null;
 }
 

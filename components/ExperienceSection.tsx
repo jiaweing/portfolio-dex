@@ -11,7 +11,7 @@ interface ExperienceSectionProps {
 
 export function ExperienceSection({ projects }: ExperienceSectionProps) {
   return (
-    <div className="mx-auto my-8 mt-6 space-y-6">
+    <div className="mx-auto mt-16 mb-8 space-y-16">
       <PresentSection />
       <AchievementsSection />
       <PastSection />

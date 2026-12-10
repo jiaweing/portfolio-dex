@@ -1,3 +1,4 @@
+import { HomeListCount, HomeListHeading, Leader } from "@/components/home-list";
 import profileData from "@/data/profile.json";
 import {
   ExperienceDescription,
@@ -7,36 +8,43 @@ import {
   ExperienceName,
 } from "./experience-parts";
 
+/** One place: logo, name, a dotted line out to the role, and what it is
+    on the line below, lined up under the name. On a phone a long name and
+    role cannot share a line with the dots, so the role follows the name
+    instead and wraps under it when it must. */
 function ExperienceItem({ item }: { item: ExperienceItemType }) {
   const inner = (
-    <>
-      <ExperienceLogo item={item} />
-      <div className="flex min-w-0 flex-col gap-0.5">
-        <div className="flex min-w-0 flex-wrap items-center gap-1.5">
+    <div className="flex gap-2.5">
+      {/* One line tall, so the logo sits level with the name */}
+      <span className="flex h-[1.625em] shrink-0 items-center">
+        <ExperienceLogo item={item} />
+      </span>
+      <div className="min-w-0 flex-1">
+        <div className="flex flex-wrap items-center gap-x-2 sm:flex-nowrap sm:gap-x-2.5">
           <ExperienceName item={item} />
           {item.title && (
-            <span className="shrink-0 whitespace-nowrap rounded-full bg-muted px-2 text-xs leading-relaxed">
-              {item.title}
-            </span>
+            <>
+              <Leader className="hidden sm:block" />
+              <span className="text-muted-foreground sm:shrink-0 sm:text-right">
+                {item.title}
+              </span>
+            </>
           )}
         </div>
-        <ExperienceDescription item={item} />
+        <ExperienceDescription className="mt-0.5" item={item} />
       </div>
-    </>
+    </div>
   );
 
   if (item.url) {
     return (
-      <ExperienceLink
-        className="-mx-2 flex min-w-0 items-center gap-3 rounded-sm px-2 py-2 transition-colors duration-150 hover:bg-muted/50"
-        url={item.url}
-      >
+      <ExperienceLink className="group block" url={item.url}>
         {inner}
       </ExperienceLink>
     );
   }
 
-  return <div className="flex min-w-0 items-center gap-3 py-2">{inner}</div>;
+  return <div>{inner}</div>;
 }
 
 function ExperienceList({
@@ -48,8 +56,11 @@ function ExperienceList({
 }) {
   return (
     <div>
-      <h3 className="mb-2 font-semibold">{title}</h3>
-      <div className="text-sm leading-relaxed">
+      <HomeListHeading
+        aside={<HomeListCount count={items.length} />}
+        title={title}
+      />
+      <div className="space-y-4 text-sm leading-relaxed">
         {items.map((item, index) => (
           // biome-ignore lint/suspicious/noArrayIndexKey: fixed list from the profile data, never reordered
           <ExperienceItem item={item} key={index} />
