@@ -139,7 +139,9 @@ export function BlogTextToSpeech({ blocks, children }: BlogTextToSpeechProps) {
       onWordClick={engine ? player.seekToChar : undefined}
     >
       {engine && text && (
-        <FadeIn delay={0.15}>
+        // Sticky on wider screens so the player stays in reach while the post
+        // scrolls; phones get the floating button instead
+        <FadeIn className="z-10 md:sticky md:top-20" delay={0.15}>
           <TextToSpeechControls
             engineName={engineName}
             firstAudioMs={player.firstAudioMs}
