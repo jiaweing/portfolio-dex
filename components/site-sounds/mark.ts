@@ -12,15 +12,7 @@ const OFF = '[data-site-sounds="off"]';
 const AUTO = "data-cue-auto";
 const EMPHASIS = "data-cuelume-emphasis";
 
-const KINDS = [
-  "tap",
-  "type",
-  "select",
-  "toggle",
-  "open",
-  "close",
-  "navigate",
-] as const;
+const KINDS = ["tap", "type", "select", "toggle", "open", "close"] as const;
 type Kind = (typeof KINDS)[number];
 
 export interface Mark {
@@ -65,13 +57,14 @@ export interface Here {
 
 const QUIET_TAP: Mark = { kind: "tap", subtle: true };
 
-/** A link to another page of the site turns the page; any other link is a
-    light tap. `aside` is a click that opens the link somewhere else. */
+/** A link to another page of the site is silent: page changes make no
+    sound. Any other link is a light tap. `aside` is a click that opens the
+    link somewhere else. */
 export function linkMark(
   link: { href: string; target: string; download: boolean },
   here: Here,
   aside = false
-): Mark {
+): Mark | null {
   let url: URL;
   try {
     url = new URL(link.href, here.origin);
@@ -87,7 +80,7 @@ export function linkMark(
   if (leaves || samePage || NOT_A_PAGE.test(url.pathname)) {
     return QUIET_TAP;
   }
-  return { kind: "navigate" };
+  return null;
 }
 
 function fieldMark(el: Element): Mark | null {

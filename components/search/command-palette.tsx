@@ -29,7 +29,12 @@ import { useTheme } from "next-themes";
 import { type ReactNode, useCallback, useEffect, useState } from "react";
 import { useSweepPush } from "@/components/page-transition/use-sweep-push";
 import { ScrollFadeEffect } from "@/components/scroll-fade-effect";
-import { cue, sinceCue, switchSounds } from "@/components/site-sounds/cue";
+import {
+  cue,
+  hush,
+  sinceCue,
+  switchSounds,
+} from "@/components/site-sounds/cue";
 import {
   CommandDialog,
   CommandEmpty,
@@ -182,12 +187,12 @@ const STYLES = [
 const SOUNDS_OFF = {
   name: "Turn Sounds Off",
   icon: VolumeX,
-  description: "Clicks, page turns and menus go quiet",
+  description: "Clicks and menus go quiet",
 };
 const SOUNDS_ON = {
   name: "Turn Sounds On",
   icon: Volume2,
-  description: "Clicks, page turns and menus make a sound",
+  description: "Clicks and menus make a sound",
 };
 
 /** A row picked by a click has just made its sound */
@@ -204,20 +209,26 @@ function PaletteItem({
   item,
   value,
   onSelect,
+  quiet = false,
   children,
 }: {
   item: PaletteEntry;
   value: string;
   onSelect: () => void;
+  /** A row that changes page: page changes make no sound */
+  quiet?: boolean;
   children?: ReactNode;
 }) {
   const Icon = item.icon;
   return (
     <CommandItem
       className="gap-3 py-2"
+      data-site-sounds={quiet ? "off" : undefined}
       onSelect={() => {
-        // A click on the row has sounded already; Enter has not
-        if (sinceCue("select") > PICK_HEARD_MS) {
+        if (quiet) {
+          hush();
+        } else if (sinceCue("select") > PICK_HEARD_MS) {
+          // A click on the row has sounded already; Enter has not
           cue("select");
         }
         onSelect();
@@ -311,6 +322,7 @@ export function CommandPalette({ open, onOpenChange }: CommandPaletteProps) {
                 item={page}
                 key={page.href}
                 onSelect={() => navigate(page.href)}
+                quiet
                 value={`page ${page.name} ${page.description}`}
               />
             ))}
