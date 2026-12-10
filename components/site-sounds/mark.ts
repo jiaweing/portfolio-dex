@@ -5,7 +5,8 @@
 
    A control marked by hand keeps its cue. Anything inside an element with
    data-site-sounds="off" is left alone: the 3D room has sounds of its own,
-   and the side wheel and the search button play theirs from code. */
+   the side wheel changes page, which makes no sound, and the search button
+   plays its own from code. */
 
 const OFF = '[data-site-sounds="off"]';
 /** On a control this file marked, with the mark it gave */
