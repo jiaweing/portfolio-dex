@@ -1,8 +1,8 @@
 import { STAMP_PAGES, YEARS } from "@/lib/passport-data";
 import { RosetteSymbol } from "./crest";
+import { Cover } from "./passport-cover";
 import {
   BackPage,
-  Cover,
   DataPage,
   EmptyPage,
   NoticePage,
@@ -24,9 +24,12 @@ import "./passport-stamps.css";
 export function PassportBook({
   heading: Title = "h2",
   id = "passport",
+  inWindow = false,
 }: {
   heading?: "h1" | "h2" | null;
   id?: string;
+  /** In the home page's window, where it opens by itself */
+  inWindow?: boolean;
 }) {
   return (
     <>
@@ -44,6 +47,7 @@ export function PassportBook({
           ) : null
         }
         id={id}
+        inWindow={inWindow}
         pages={[
           <NoticePage key="notice" />,
           <DataPage key="data" />,

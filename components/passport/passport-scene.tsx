@@ -102,6 +102,7 @@ export function PassportScene({
   pages,
   end,
   id,
+  inWindow = false,
 }: {
   /** The section's heading; the home page keeps it for screen readers */
   header: ReactNode;
@@ -110,6 +111,9 @@ export function PassportScene({
   end: ReactNode;
   /** The anchor the section answers to, such as "passport" on the home page */
   id?: string;
+  /** In a window of its own: it opens by itself once the window is in,
+      and the page behind it never scrolls */
+  inWindow?: boolean;
 }) {
   const book = useRef<BookHandle>(null);
   const [place, setPlace] = useState<BookPlace>({
@@ -121,9 +125,22 @@ export function PassportScene({
   const wasOpen = useRef(false);
   const onTurn = useCallback((next: BookPlace) => setPlace(next), []);
 
+  // In its window the book swings open once the window has faded in
+  useEffect(() => {
+    if (!inWindow) {
+      return;
+    }
+    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)");
+    const wait = window.setTimeout(
+      () => book.current?.showPage(0),
+      reduce.matches ? 0 : 380
+    );
+    return () => window.clearTimeout(wait);
+  }, [inWindow]);
+
   // Opening the book brings the whole of it into view
   useEffect(() => {
-    if (place.open && !wasOpen.current) {
+    if (place.open && !wasOpen.current && !inWindow) {
       const reduce = window.matchMedia("(prefers-reduced-motion: reduce)");
       stage.current?.scrollIntoView({
         behavior: reduce.matches ? "auto" : "smooth",
@@ -131,7 +148,7 @@ export function PassportScene({
       });
     }
     wasOpen.current = place.open;
-  }, [place.open]);
+  }, [place.open, inWindow]);
   const pageHeight = usePageHeight(stage, place.open);
 
   // On the bearer spread the book lies turned, its spine along the top

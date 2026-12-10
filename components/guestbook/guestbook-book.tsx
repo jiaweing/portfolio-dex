@@ -1,15 +1,17 @@
 "use client";
 
-import { PenLine } from "lucide-react";
+import { BookHeart, PenLine } from "lucide-react";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type { InkStroke } from "@/components/arc/signature-pad/ink";
 import { inkBounds } from "@/components/arc/signature-pad/signature-export";
 import { SignaturePad } from "@/components/arc/signature-pad/signature-pad";
 import { strokePath } from "@/components/arc/signature-pad/stroke-outline";
 import {
+  HomeBookDialog,
   HomeBookFigure,
-  HomeBookPanel,
-  HomeBookTitle,
+  HomeBookTile,
+  useBookWindow,
+  useWhenShown,
 } from "@/components/home-book-panel";
 import { SeasonalEmoji } from "@/components/SeasonalEmoji";
 import { Button } from "@/components/ui/button";
@@ -40,7 +42,25 @@ import { type Owned, readOwned, writeOwned } from "./owned";
 /* The guestbook on the home page: the same book as the one on the lectern in
    the room. A title page, then plain pages: a visitor picks any spot on
    any page and signs there, the way stamps land in the passport, and can
-   pick their own signature up and put it down again. */
+   pick their own signature up and put it down again. On the page it is a
+   tile with the shut book on it; the book opens in a window of its own. */
+
+/** From this many signatures on, the tile shows the count as a big number */
+const CROWD = 10;
+
+/** The tallest a page may be, so the open book, its buttons and the
+    window's heading all fit the screen without scrolling */
+function usePageHeight() {
+  const [height, setHeight] = useState<number>();
+  useEffect(() => {
+    const measure = () =>
+      setHeight(Math.max(300, Math.round(window.innerHeight - 250)));
+    measure();
+    window.addEventListener("resize", measure);
+    return () => window.removeEventListener("resize", measure);
+  }, []);
+  return height;
+}
 
 /** The line under the heading, for where the visitor is in signing */
 function hint({ signed, placing }: { signed: boolean; placing: boolean }) {
@@ -51,6 +71,65 @@ function hint({ signed, placing }: { signed: boolean; placing: boolean }) {
   return placing
     ? "Tap any spot on any page to sign there."
     : "Leave your mark anywhere, on any page.";
+}
+
+/** The guestbook's tile on the home page, with the shut book lying on it */
+function GuestbookTile({
+  id,
+  count,
+  signed,
+  onOpen,
+  onSign,
+}: {
+  id: string;
+  /** How many have signed, once it is known */
+  count: number | null;
+  signed: boolean;
+  onOpen: () => void;
+  /** Left out once the visitor has signed, or while signing cannot work */
+  onSign?: () => void;
+}) {
+  const crowd = count !== null && count >= CROWD;
+  return (
+    <HomeBookTile
+      actions={
+        onSign ? (
+          <Button onClick={onSign} size="sm">
+            <PenLine />
+            Sign it
+          </Button>
+        ) : null
+      }
+      caption={
+        <>
+          guestbook
+          <SeasonalEmoji size={14} />
+        </>
+      }
+      className={cn(...FONT_CLASSES)}
+      cover={<Cover total={count} />}
+      icon={<BookHeart className="h-4 w-4" />}
+      id={id}
+      onOpen={onOpen}
+      openLabel="Open the guestbook"
+      snow="icicles"
+      tilt="left"
+    >
+      {/* The cover carries the count too. Out here it is a big number, so
+          it waits until there is a crowd to count. */}
+      {crowd && <HomeBookFigure label="signatures" value={count} />}
+      <p
+        className={cn(
+          "glance-quiet text-muted-foreground text-sm",
+          crowd && "mt-3"
+        )}
+      >
+        {signed
+          ? "You've signed. Open it to see yours."
+          : "Leave your mark anywhere, on any page."}
+      </p>
+    </HomeBookTile>
+  );
 }
 
 export function GuestbookBook({
@@ -66,6 +145,10 @@ export function GuestbookBook({
     "loading"
   );
   const [open, setOpen] = useState(false);
+  const [shown, setShown] = useBookWindow(id);
+  const pageHeight = usePageHeight();
+  // Asked for from the tile: the window opens and the pen is handed over
+  const [signNext, setSignNext] = useState(false);
   // The visitor has the pen and is choosing where to sign
   const [placing, setPlacing] = useState(false);
   const [mark, setMark] = useState<PageSpot | null>(null);
@@ -219,6 +302,51 @@ export function GuestbookBook({
     setMark(null);
   };
 
+  // Once the window is in, the book swings open: at the pages people last
+  // signed for someone come to sign, at the title page for a look
+  useWhenShown(shown, () => {
+    if (signNext && canSign) {
+      sign();
+    } else {
+      book.current?.showPage(0);
+    }
+    setSignNext(false);
+  });
+
+  const onShown = (next: boolean) => {
+    setShown(next);
+    if (!next) {
+      stop();
+      setSignNext(false);
+    }
+  };
+
+  const signFromTile = () => {
+    setSignNext(true);
+    setShown(true);
+  };
+
+  const signButtons = canSign && (
+    <>
+      {!placing && (
+        <Button onClick={sign} size="sm">
+          <PenLine />
+          Sign the guestbook
+        </Button>
+      )}
+      {placing && (
+        <>
+          <Button onClick={pickForMe} size="sm" variant="secondary">
+            Pick a spot for me
+          </Button>
+          <Button onClick={stop} size="sm" variant="ghost">
+            Cancel
+          </Button>
+        </>
+      )}
+    </>
+  );
+
   const pages = [
     <TitlePage
       key="title"
@@ -237,83 +365,56 @@ export function GuestbookBook({
     }),
   ];
 
+  const count = status === "ready" ? total : null;
+
   return (
     <>
-      <HomeBookPanel
-        about={
+      <GuestbookTile
+        count={count}
+        id={id}
+        onOpen={() => setShown(true)}
+        onSign={canSign ? signFromTile : undefined}
+        signed={signed}
+      />
+
+      <HomeBookDialog
+        actions={signButtons || null}
+        className={cn(...FONT_CLASSES)}
+        description={hint({ signed, placing: placing && canSign })}
+        onOpenChange={onShown}
+        open={shown}
+        title={
           <>
-            <HomeBookTitle
-              id={id}
-              title={
-                <>
-                  guestbook
-                  <SeasonalEmoji size={16} />
-                </>
-              }
-            >
-              <p aria-live="polite">
-                {hint({ signed, placing: placing && canSign })}
-              </p>
-            </HomeBookTitle>
-            <div className="flex flex-wrap items-end gap-x-8 gap-y-4 min-[1360px]:flex-col min-[1360px]:items-start">
-              {/* Held a line tall while it loads, so nothing jumps */}
-              <div className={cn(status !== "ready" && "invisible")}>
-                <HomeBookFigure
-                  label={total === 1 ? "signature" : "signatures"}
-                  value={total}
-                />
-              </div>
-              {/* Always a row tall, so the book never jumps as the buttons change */}
-              <div className="flex min-h-9 flex-wrap items-center gap-2">
-                {canSign && !placing && (
-                  <Button onClick={sign} size="sm">
-                    <PenLine />
-                    Sign the guestbook
-                  </Button>
-                )}
-                {canSign && placing && (
-                  <>
-                    <Button onClick={pickForMe} size="sm" variant="secondary">
-                      Pick a spot for me
-                    </Button>
-                    <Button onClick={stop} size="sm" variant="ghost">
-                      Cancel
-                    </Button>
-                  </>
-                )}
-              </div>
-            </div>
+            guestbook
+            <SeasonalEmoji size={16} />
           </>
         }
-        book={
-          /* Turning pages and moving signatures are drags, so the book's
-             text never gets selected, dragged or long-pressed into a menu */
-          <div className="select-none [-webkit-touch-callout:none] [&_*]:[-webkit-user-drag:none]">
-            <InteractiveBook
-              cover={<Cover total={status === "ready" ? total : null} />}
-              end={
-                <Paper className="items-center justify-center">
-                  <p
-                    className={cn(hand, "-rotate-2 text-[9cqw]")}
-                    style={{ color: C.faint }}
-                  >
-                    Thanks for coming by
-                  </p>
-                </Paper>
-              }
-              label="Jia Wei's guestbook"
-              maxPageWidth={420}
-              openLabel="Open the guestbook"
-              pages={pages}
-              ref={book}
-            />
-          </div>
-        }
-        className={cn(...FONT_CLASSES)}
-        flip
-        id={id}
-        snow="icicles"
-      />
+      >
+        {/* Turning pages and moving signatures are drags, so the book's
+            text never gets selected, dragged or long-pressed into a menu */}
+        <div className="select-none pt-3 pb-2 [-webkit-touch-callout:none] [&_*]:[-webkit-user-drag:none]">
+          <InteractiveBook
+            cover={<Cover total={count} />}
+            end={
+              <Paper className="items-center justify-center">
+                <p
+                  className={cn(hand, "-rotate-2 text-[9cqw]")}
+                  style={{ color: C.faint }}
+                >
+                  Thanks for coming by
+                </p>
+              </Paper>
+            }
+            label="Jia Wei's guestbook"
+            maxPageHeight={pageHeight}
+            maxPageWidth={420}
+            openLabel="Open the guestbook"
+            pages={pages}
+            ref={book}
+            shuts={false}
+          />
+        </div>
+      </HomeBookDialog>
 
       <Credenza
         onOpenChange={(next) => {
