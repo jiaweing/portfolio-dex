@@ -112,7 +112,7 @@ export function BlogPostListOrder({
           <SelectContent
             align="end"
             alignItemWithTrigger={false}
-            className="max-h-80"
+            className="max-h-80 w-auto min-w-48"
           >
             <SelectItem className="text-xs" value={ANY_TIME}>
               Any time
