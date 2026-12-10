@@ -29,9 +29,7 @@ export type NeuralBlocker =
 
 function hasWasmSimd() {
   try {
-    return (
-      typeof WebAssembly === "object" && WebAssembly.validate(SIMD_PROBE)
-    );
+    return typeof WebAssembly === "object" && WebAssembly.validate(SIMD_PROBE);
   } catch {
     return false;
   }

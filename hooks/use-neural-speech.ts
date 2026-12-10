@@ -2,11 +2,7 @@
 
 import * as React from "react";
 import { useSpeechPosition } from "@/hooks/use-speech-position";
-import {
-  LS_RATE,
-  LS_VOLUME,
-  lsReadNumber,
-} from "@/hooks/use-speech-synthesis";
+import { LS_RATE, LS_VOLUME, lsReadNumber } from "@/hooks/use-speech-synthesis";
 import { saveItem } from "@/lib/storage";
 import { chunkAt, type SpeechChunk, speechChunks } from "@/lib/tts/chunks";
 import {

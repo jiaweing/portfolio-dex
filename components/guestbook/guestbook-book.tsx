@@ -90,7 +90,8 @@ function GuestbookSpot({
   return (
     <HomeBookSpot
       className={cn(...FONT_CLASSES)}
-      cover={<Cover total={count} />}
+      // The count is the row beside the book, so the cover stays clean
+      cover={<Cover total={null} />}
       id={id}
       onOpen={onOpen}
       openLabel="Open the guestbook"
