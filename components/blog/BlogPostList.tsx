@@ -6,6 +6,7 @@ import { CalendarDays, List } from "lucide-react";
 import { Suspense, useEffect, useMemo, useRef, useState } from "react";
 import { BlogPostCalendar } from "@/components/blog/post-list/blog-post-calendar";
 import { BlogPostListFilters } from "@/components/blog/post-list/blog-post-list-filters";
+import { BlogPostListOrder } from "@/components/blog/post-list/blog-post-list-order";
 import { BlogPostListView } from "@/components/blog/post-list/blog-post-list-view";
 import { PAGE_SIZE } from "@/components/blog/post-list/constants";
 import {
@@ -15,11 +16,21 @@ import {
 import { groupByMonth } from "@/components/blog/post-list/post-months";
 import { useBlogCalendarData } from "@/components/blog/post-list/use-blog-calendar-data";
 import { useBlogTagStats } from "@/components/blog/post-list/use-blog-tag-stats";
+import { useBlogViews } from "@/components/blog/post-views";
 import { RssFeedLink } from "@/components/blog/rss-feed-link";
 import { ScrollProgress } from "@/components/core/scroll-progress";
 import { SeasonalEmoji } from "@/components/SeasonalEmoji";
 import { FadeIn } from "@/components/ui/fade-in";
 import { Toggle } from "@/components/ui/toggle";
+import {
+  DEFAULT_SORT,
+  inPeriod,
+  parsePeriod,
+  parseSort,
+  periodsOf,
+  sortPosts,
+  sortsByDate,
+} from "@/lib/blog-list-order";
 import type { BlogPost } from "@/lib/content";
 import {
   toggleListParam,
@@ -84,11 +95,42 @@ export function BlogPostList({ allPosts, ssrGeneratedAt }: BlogPostListProps) {
 
   const posts = data.posts;
 
+  const { data: views, isError: viewsFailed } = useBlogViews();
+  // A "views" link opened while Plausible is down reads as newest first
+  const urlSort = parseSort(searchParams.get("sort"));
+  const sort = urlSort === "views" && viewsFailed ? DEFAULT_SORT : urlSort;
+  const period = parsePeriod(searchParams.get("date"));
+  const periods = useMemo(() => periodsOf(posts), [posts]);
+
+  const setSort = (next: string) =>
+    updateQuery((params) => {
+      if (next === DEFAULT_SORT) {
+        params.delete("sort");
+      } else {
+        params.set("sort", next);
+      }
+    });
+
+  const setPeriod = (next: string | null) =>
+    updateQuery((params) => {
+      if (next) {
+        params.set("date", next);
+      } else {
+        params.delete("date");
+      }
+    });
+
   const [displayCount, setDisplayCount] = useState(PAGE_SIZE);
 
   useEffect(() => {
     setDisplayCount(PAGE_SIZE);
-  }, [search, selectedTags.join(","), selectedPostTags.join(",")]);
+  }, [
+    search,
+    selectedTags.join(","),
+    selectedPostTags.join(","),
+    sort,
+    period,
+  ]);
 
   const { allTags, allPostTags, tagColors, tagCounts, postTagCounts } =
     useBlogTagStats(posts, selectedTags, selectedPostTags);
@@ -108,10 +150,11 @@ export function BlogPostList({ allPosts, ssrGeneratedAt }: BlogPostListProps) {
   const hasActiveFilters =
     search.trim().length > 0 ||
     selectedTags.length > 0 ||
-    selectedPostTags.length > 0;
+    selectedPostTags.length > 0 ||
+    period !== null;
 
   const filteredPosts = useMemo(() => {
-    return posts.filter((post) => {
+    const matching = posts.filter((post) => {
       const matchesSearch =
         search.length === 0 ||
         post.title.toLowerCase().includes(search) ||
@@ -119,23 +162,38 @@ export function BlogPostList({ allPosts, ssrGeneratedAt }: BlogPostListProps) {
         post.tags?.some((t) => t.toLowerCase().includes(search));
       const matchesTags = inCategories(post, selectedTags);
       const matchesPostTags = inPostTags(post, selectedPostTags);
-      return matchesSearch && matchesTags && matchesPostTags;
+      return (
+        matchesSearch &&
+        matchesTags &&
+        matchesPostTags &&
+        inPeriod(post, period)
+      );
     });
-  }, [posts, search, selectedTags, selectedPostTags]);
+    return sortPosts(matching, sort, views);
+  }, [posts, search, selectedTags, selectedPostTags, period, sort, views]);
 
   const visiblePosts = filteredPosts.slice(0, displayCount);
   const hasMore = displayCount < filteredPosts.length;
 
+  const byDate = sortsByDate(sort);
+  // Pinned posts lead only the default list; a filter or another order shows
+  // exactly what was asked for
+  const showPinned = !hasActiveFilters && sort === DEFAULT_SORT;
+
   const { pinnedPosts, groups } = useMemo(() => {
     const pinned: BlogPost[] = [];
-    if (!hasActiveFilters) {
+    if (showPinned) {
       for (const post of posts) {
         if (post.pinned) pinned.push(post);
       }
     }
 
-    return { pinnedPosts: pinned, groups: groupByMonth(visiblePosts) };
-  }, [visiblePosts, posts, hasActiveFilters]);
+    const flatGroups = visiblePosts.length > 0 ? [{ posts: visiblePosts }] : [];
+    return {
+      pinnedPosts: pinned,
+      groups: byDate ? groupByMonth(visiblePosts) : flatGroups,
+    };
+  }, [visiblePosts, posts, showPinned, byDate]);
 
   useEffect(() => {
     const sentinel = sentinelRef.current;
@@ -245,6 +303,18 @@ export function BlogPostList({ allPosts, ssrGeneratedAt }: BlogPostListProps) {
         updateQuery={updateQuery}
       />
 
+      {viewMode === "list" && (
+        <BlogPostListOrder
+          onPeriodChange={setPeriod}
+          onSortChange={setSort}
+          period={period}
+          periods={periods}
+          shownCount={filteredPosts.length}
+          sort={sort}
+          viewsAvailable={!viewsFailed}
+        />
+      )}
+
       {viewMode === "calendar" && (
         <BlogPostCalendar
           calendarDate={calendarDate}
@@ -271,12 +341,13 @@ export function BlogPostList({ allPosts, ssrGeneratedAt }: BlogPostListProps) {
 
       {viewMode === "list" && (
         <BlogPostListView
+          flat={!byDate}
           groups={groups}
-          hasActiveFilters={hasActiveFilters}
           hasMore={hasMore}
           pinnedPosts={pinnedPosts}
           sentinelRef={sentinelRef}
           setDisplayCount={setDisplayCount}
+          showPinned={showPinned}
         />
       )}
     </div>

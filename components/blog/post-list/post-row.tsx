@@ -60,14 +60,15 @@ export function PostTagDots({
 /**
  * A post in the blog list. Rows fade the rest of their `group/list` parent on
  * hover. A month row leads with the day and ends with the category dots; a
- * pinned row leads with the dots and shows the full date on the right.
+ * flat row (pinned posts, or a list sorted by views or title, which has no
+ * month headings) leads with the dots and shows the full date on the right.
  */
 export function PostRow({
   post,
-  pinned = false,
+  flat = false,
 }: {
   post: BlogPost;
-  pinned?: boolean;
+  flat?: boolean;
 }) {
   return (
     <article
@@ -75,7 +76,7 @@ export function PostRow({
       style={{ pointerEvents: "auto" }}
     >
       <div className="relative z-10 flex min-w-0 items-center gap-2">
-        {pinned ? (
+        {flat ? (
           <div className="flex h-6 w-6 items-center justify-center">
             <PostTagDots post={post} />
           </div>
@@ -90,11 +91,11 @@ export function PostRow({
             {post.title}
           </Link>
         </BlogPostHoverCard>
-        {!pinned && <PostTagDots post={post} />}
+        {!flat && <PostTagDots post={post} />}
       </div>
       <div className="relative z-10 flex shrink-0 items-center gap-3 text-muted-foreground text-xs tabular-nums">
         <PostViews compact slug={post.slug} />
-        {pinned && post.date && (
+        {flat && post.date && (
           <time className="hidden sm:block" dateTime={post.date}>
             {formatDate(postDay(post.date), "MMM d, yyyy")}
           </time>
