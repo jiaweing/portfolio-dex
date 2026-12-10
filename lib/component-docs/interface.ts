@@ -5,8 +5,23 @@ export const INTERFACE_DOCS: Record<string, ComponentDocExtra> = {
   "image-lightbox": {
     group: "Interface",
     usage: {
-      imports: `import { ImageLightbox } from "@/components/image-lightbox";`,
-      code: `<ImageLightbox alt="The launch poster" src="/poster.png" />`,
+      imports: `import {
+  ImageLightbox,
+  ImageLightboxGroup,
+  ImageLightboxTrigger,
+  triggerImageClass,
+} from "@/components/image-lightbox";`,
+      code: `<ImageLightbox alt="The launch poster" src="/poster.png" />
+
+<ImageLightboxGroup items={shots}>
+  {shots.map((shot) => (
+    <ImageLightboxTrigger itemId={shot.id} key={shot.id}>
+      {({ imageRef }) => (
+        <img alt={shot.alt} className={triggerImageClass} ref={imageRef} src={shot.src} />
+      )}
+    </ImageLightboxTrigger>
+  ))}
+</ImageLightboxGroup>`,
     },
     props: [
       {
@@ -16,7 +31,7 @@ export const INTERFACE_DOCS: Record<string, ComponentDocExtra> = {
           {
             name: "alt",
             type: "string",
-            description: "Alt text, also the dialog title.",
+            description: "Real alt text, or an empty string.",
           },
           {
             name: "thumbnailSrc",
@@ -26,29 +41,13 @@ export const INTERFACE_DOCS: Record<string, ComponentDocExtra> = {
           {
             name: "width / height",
             type: "number",
-            description: "Intrinsic size, so the page does not shift.",
+            description:
+              "Intrinsic size, so the page does not shift. Read from the file when missing.",
           },
           {
             name: "caption",
-            type: "ReactNode",
-            description: "Shown under the full image.",
-          },
-          {
-            name: "maxZoom",
-            type: "number",
-            default: "4",
-            description: "Largest zoom, where 1 is the fitted size.",
-          },
-          {
-            name: "zoomStep",
-            type: "number",
-            default: "0.25",
-            description: "Zoom per button press or wheel tick.",
-          },
-          {
-            name: "labels",
-            type: "{ zoomIn?, zoomOut?, reset?, close? }",
-            description: "Control labels, for other languages.",
+            type: "string",
+            description: "Real caption text, shown under the full image.",
           },
           {
             name: "className",
@@ -57,6 +56,49 @@ export const INTERFACE_DOCS: Record<string, ComponentDocExtra> = {
           },
           {
             name: "triggerClassName",
+            type: "string",
+            description: "Classes for the thumbnail button.",
+          },
+        ],
+      },
+      {
+        of: "ImageLightboxGroup",
+        rows: [
+          {
+            name: "items",
+            type: "LightboxItem[]",
+            description:
+              "Every image or video in the viewer: id, src, alt, and optional caption, thumbnailSrc, width, height, kind and poster.",
+          },
+          {
+            name: "children",
+            type: "ReactNode",
+            description: "The gallery, with an ImageLightboxTrigger per item.",
+          },
+          {
+            name: "onIndexChange",
+            type: "(index: number) => void",
+            description:
+              "Called as the viewer moves, so a carousel behind it can follow.",
+          },
+        ],
+      },
+      {
+        of: "ImageLightboxTrigger",
+        rows: [
+          {
+            name: "itemId",
+            type: "string",
+            description: "The id of the item it opens.",
+          },
+          {
+            name: "children",
+            type: "({ imageRef }) => ReactNode",
+            description:
+              "The thumbnail. Put imageRef on its img so the viewer grows out of it.",
+          },
+          {
+            name: "className",
             type: "string",
             description: "Classes for the thumbnail button.",
           },

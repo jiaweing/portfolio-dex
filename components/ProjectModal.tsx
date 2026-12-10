@@ -66,6 +66,15 @@ export function ProjectModal({ project, blocks }: ProjectModalProps) {
       >
         <DrawerContent
           className="fixed right-0 bottom-0 left-0 z-[240] mt-24 flex max-h-[85vh] flex-col outline-none"
+          // An open image viewer takes Escape first
+          onEscapeKeyDown={(event) => {
+            if (
+              event.target instanceof Element &&
+              event.target.closest("[data-ramka-portal]")
+            ) {
+              event.preventDefault();
+            }
+          }}
           onOpenAutoFocus={focusDrawer}
           overlayClassName="z-[240]"
         >

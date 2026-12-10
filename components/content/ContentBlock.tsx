@@ -11,12 +11,12 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import type { Block } from "@/lib/blocks";
+import { ImageLightbox } from "@/registry/jiaweing/image-lightbox/image-lightbox";
 import { BlockHeading } from "./block-heading";
 import { getBlockTextLength, useBlockCharOffset } from "./block-text-length";
 import { CALLOUT_COLORS } from "./callout-colors";
 import { CodeBlock } from "./code-block";
 import { type HighlightTracker, renderRichText } from "./content-rich-text";
-import { ImageLightbox } from "./ImageLightbox";
 import { useSpeechHighlight } from "./SpeechHighlightContext";
 
 export function ContentBlock({
@@ -163,7 +163,7 @@ export function ContentBlock({
 
       return (
         <figure className="my-6">
-          <ImageLightbox alt={caption || "Image"} src={imageUrl} />
+          <ImageLightbox alt={caption} caption={caption} src={imageUrl} />
           {caption && (
             <figcaption className="mt-2 text-center text-muted-foreground text-sm">
               {caption}
