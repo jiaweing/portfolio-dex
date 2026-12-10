@@ -6,6 +6,11 @@ import type { InkStroke } from "@/components/arc/signature-pad/ink";
 import { inkBounds } from "@/components/arc/signature-pad/signature-export";
 import { SignaturePad } from "@/components/arc/signature-pad/signature-pad";
 import { strokePath } from "@/components/arc/signature-pad/stroke-outline";
+import {
+  HomeBookFigure,
+  HomeBookPanel,
+  HomeBookTitle,
+} from "@/components/home-book-panel";
 import { SeasonalEmoji } from "@/components/SeasonalEmoji";
 import { Button } from "@/components/ui/button";
 import {
@@ -49,14 +54,10 @@ function hint({ signed, placing }: { signed: boolean; placing: boolean }) {
 }
 
 export function GuestbookBook({
-  id,
-  section = false,
+  id = "guestbook",
 }: {
-  /** The anchor the book answers to, when it sits inside another page */
+  /** The anchor the section answers to on the home page */
   id?: string;
-  /** On the home page it is one section among many, so its heading is a
-      section heading rather than the page's own title */
-  section?: boolean;
 } = {}) {
   const book = useRef<BookHandle>(null);
   const [entries, setEntries] = useState<GuestbookEntry[]>([]);
@@ -218,8 +219,6 @@ export function GuestbookBook({
     setMark(null);
   };
 
-  const Heading = section ? "h3" : "h1";
-
   const pages = [
     <TitlePage
       key="title"
@@ -239,68 +238,82 @@ export function GuestbookBook({
   ];
 
   return (
-    <div
-      className={cn("space-y-10", section && "scroll-mt-24", ...FONT_CLASSES)}
-      id={id}
-    >
-      <div className="space-y-3 text-center">
-        <Heading className="flex items-center justify-center gap-1.5 font-semibold">
-          guestbook
-          <SeasonalEmoji size={16} />
-        </Heading>
-        <p aria-live="polite" className="text-muted-foreground text-sm">
-          {hint({ signed, placing: placing && canSign })}
-        </p>
-        {/* Always a row tall, so the book never jumps as the buttons change */}
-        <div className="flex min-h-9 items-center justify-center gap-2">
-          {canSign && !placing && (
-            <Button onClick={sign} size="sm">
-              <PenLine />
-              Sign the guestbook
-            </Button>
-          )}
-          {canSign && placing && (
-            <>
-              <Button onClick={pickForMe} size="sm" variant="secondary">
-                Pick a spot for me
-              </Button>
-              <Button onClick={stop} size="sm" variant="ghost">
-                Cancel
-              </Button>
-            </>
-          )}
-        </div>
-      </div>
-
-      {/* Wider than the text column, so two pages open side by side read well.
-          Turning pages and moving signatures are drags, so the book's text
-          never gets selected, dragged or long-pressed into a menu. */}
-      <div
-        className="select-none [-webkit-touch-callout:none] [&_*]:[-webkit-user-drag:none]"
-        style={{
-          width: "min(calc(100vw - 2rem), 60rem)",
-          marginLeft: "calc(50% - min(50vw - 1rem, 30rem))",
-        }}
-      >
-        <InteractiveBook
-          cover={<Cover total={status === "ready" ? total : null} />}
-          end={
-            <Paper className="items-center justify-center">
-              <p
-                className={cn(hand, "-rotate-2 text-[9cqw]")}
-                style={{ color: C.faint }}
-              >
-                Thanks for coming by
+    <>
+      <HomeBookPanel
+        about={
+          <>
+            <HomeBookTitle
+              id={id}
+              title={
+                <>
+                  guestbook
+                  <SeasonalEmoji size={16} />
+                </>
+              }
+            >
+              <p aria-live="polite">
+                {hint({ signed, placing: placing && canSign })}
               </p>
-            </Paper>
-          }
-          label="Jia Wei's guestbook"
-          maxPageWidth={420}
-          openLabel="Open the guestbook"
-          pages={pages}
-          ref={book}
-        />
-      </div>
+            </HomeBookTitle>
+            <div className="flex flex-wrap items-end gap-x-8 gap-y-4 min-[1360px]:flex-col min-[1360px]:items-start">
+              {/* Held a line tall while it loads, so nothing jumps */}
+              <div className={cn(status !== "ready" && "invisible")}>
+                <HomeBookFigure
+                  label={total === 1 ? "signature" : "signatures"}
+                  value={total}
+                />
+              </div>
+              {/* Always a row tall, so the book never jumps as the buttons change */}
+              <div className="flex min-h-9 flex-wrap items-center gap-2">
+                {canSign && !placing && (
+                  <Button onClick={sign} size="sm">
+                    <PenLine />
+                    Sign the guestbook
+                  </Button>
+                )}
+                {canSign && placing && (
+                  <>
+                    <Button onClick={pickForMe} size="sm" variant="secondary">
+                      Pick a spot for me
+                    </Button>
+                    <Button onClick={stop} size="sm" variant="ghost">
+                      Cancel
+                    </Button>
+                  </>
+                )}
+              </div>
+            </div>
+          </>
+        }
+        book={
+          /* Turning pages and moving signatures are drags, so the book's
+             text never gets selected, dragged or long-pressed into a menu */
+          <div className="select-none [-webkit-touch-callout:none] [&_*]:[-webkit-user-drag:none]">
+            <InteractiveBook
+              cover={<Cover total={status === "ready" ? total : null} />}
+              end={
+                <Paper className="items-center justify-center">
+                  <p
+                    className={cn(hand, "-rotate-2 text-[9cqw]")}
+                    style={{ color: C.faint }}
+                  >
+                    Thanks for coming by
+                  </p>
+                </Paper>
+              }
+              label="Jia Wei's guestbook"
+              maxPageWidth={420}
+              openLabel="Open the guestbook"
+              pages={pages}
+              ref={book}
+            />
+          </div>
+        }
+        className={cn(...FONT_CLASSES)}
+        flip
+        id={id}
+        snow="icicles"
+      />
 
       <Credenza
         onOpenChange={(next) => {
@@ -338,6 +351,6 @@ export function GuestbookBook({
           </div>
         </CredenzaContent>
       </Credenza>
-    </div>
+    </>
   );
 }

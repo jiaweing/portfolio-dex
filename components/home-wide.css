@@ -7,13 +7,18 @@
     width: var(--home-wide);
     margin-inline: calc((100% - var(--home-wide)) / 2);
   }
+}
 
-  /* The passport breaks out of the column on its own; here it takes the
-     wide band instead, to line up with the sections around it */
-  .home-wide .pp-book {
-    width: 100%;
-    margin-left: 0;
-  }
+/* The passport breaks out of the column on its own; in its home tile it
+   keeps to the tile instead */
+.home-book .pp-book {
+  width: 100%;
+  margin-left: 0;
+}
+
+/* In the tile the book needs less room above and below for its shadow */
+.home-book .pp-stage {
+  padding: 0.75rem 0 1.25rem;
 }
 
 /* The lead glance tile: one flat spot ink, the year's lime, in Y2K. No
