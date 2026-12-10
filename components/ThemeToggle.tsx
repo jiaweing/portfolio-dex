@@ -121,7 +121,7 @@ export function ThemeToggle() {
         <CommandPalette onOpenChange={setIsSearchOpen} open={isSearchOpen} />
       )}
       <div
-        className="fixed top-[calc(1.5rem+var(--site-bar,0px))] right-6 z-50 flex items-center gap-1"
+        className="fixed inset-x-0 top-[calc(1.5rem+var(--site-bar,0px))] z-50 mx-auto flex w-fit items-center gap-1 lg:right-6 lg:left-auto lg:mx-0"
         data-site-chrome="controls"
       >
         <SiteStatsChip />
