@@ -19,12 +19,13 @@ import "./passport-stamps.css";
    cover swings open on the notice and the data page, and every press turns
    a spread of stamps. On a phone it shows one page at a time. */
 
-/** `heading` is h2 inside a page that has its own h1, like the home page */
+/** `heading` is h2 inside a page that has its own h1; null leaves it out,
+    for a section that shows its own heading, like the home page's */
 export function PassportBook({
   heading: Title = "h2",
   id = "passport",
 }: {
-  heading?: "h1" | "h2";
+  heading?: "h1" | "h2" | null;
   id?: string;
 }) {
   return (
@@ -36,9 +37,11 @@ export function PassportBook({
         cover={<Cover />}
         end={<BackPage />}
         header={
-          <Title className="sr-only">
-            Passport, travel record {YEARS.from} to {YEARS.to}
-          </Title>
+          Title ? (
+            <Title className="sr-only">
+              Passport, travel record {YEARS.from} to {YEARS.to}
+            </Title>
+          ) : null
         }
         id={id}
         pages={[

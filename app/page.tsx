@@ -7,7 +7,7 @@ import { RssFeedLink } from "@/components/blog/rss-feed-link";
 import { ExperienceSection } from "@/components/ExperienceSection";
 import { GuestbookBook } from "@/components/guestbook/guestbook-book";
 import { ProfileBio } from "@/components/ProfileBio";
-import { PassportBook } from "@/components/passport/passport-book";
+import { HomePassport } from "@/components/passport/home-passport";
 import { ventureCount } from "@/components/projects/project-list";
 import { StatsBento } from "@/components/StatsBento";
 import { SponsorsSection } from "@/components/sponsors/sponsor-slots";
@@ -69,23 +69,23 @@ export default async function Home() {
               <StatsBento ventures={ventureCount(projects)} />
             </div>
           </FadeIn>
-          {/* The 2025 trip as a passport; /passport sends people here. It is
-              close to half of everything on this page and sits far down
-              it, so it is put in when the reader gets near. */}
-          <div className="home-wide mt-16 lg:mt-24">
-            <LazyMount className="h-[612px] lg:h-[711px]" id="passport">
-              <PassportBook />
-            </LazyMount>
-          </div>
-          {/* The guestbook lives here only, to read and sign right on the
-              home page; /guestbook sends people here. Put in when the reader
-              gets near, like the passport above it. */}
-          <div className="mt-16 lg:mt-24">
+          {/* The passport and the guestbook, as two wide tiles in the same
+              fill as At a glance, words beside the book on a wide screen.
+              /passport and /guestbook send people here. They are close to
+              half of everything on this page and sit far down it, so each
+              is put in when the reader gets near. */}
+          <div className="home-wide mt-16 space-y-3 lg:mt-24">
             <LazyMount
-              className="h-[560px] scroll-mt-24 lg:h-[700px]"
+              className="h-[700px] sm:h-[640px] lg:h-[730px] min-[1360px]:h-[650px]"
+              id="passport"
+            >
+              <HomePassport />
+            </LazyMount>
+            <LazyMount
+              className="h-[720px] sm:h-[640px] lg:h-[730px] min-[1360px]:h-[640px]"
               id="guestbook"
             >
-              <GuestbookBook id="guestbook" section />
+              <GuestbookBook id="guestbook" />
             </LazyMount>
           </div>
           {recentPosts.length > 0 && (
