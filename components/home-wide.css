@@ -213,3 +213,10 @@ html:not([data-style="classic"]) .glance-loud {
 .home-book-window [data-slot="book-pager-label"] {
   color: rgb(255 255 255 / 0.78);
 }
+
+/* The 2026 chrome gives every dialog a light dotted veil (u26-chrome
+   panels.css). The book window keeps the dots but darkens the veil so the
+   page behind falls well back and only the book reads. */
+html body .home-book-veil[data-slot="dialog-overlay"] {
+  background-color: rgb(10 8 6 / 0.82);
+}
