@@ -4,10 +4,7 @@
 export const EMAIL = "hey@jiaweing.com";
 
 export const SECTIONS = [
-  { id: "numbers", label: "In numbers" },
   { id: "story", label: "How it started" },
-  { id: "builds", label: "What I've built" },
-  { id: "now", label: "Now" },
   { id: "north", label: "Where I'm headed" },
   { id: "writing", label: "Writing" },
   { id: "beliefs", label: "Beliefs" },
@@ -26,70 +23,6 @@ export const ROLES = [
 ];
 
 export type Ink = "lime" | "pink" | "cyan" | "amber" | "ink" | "plain";
-
-export interface Stat {
-  /** The number counted up to */
-  value: number;
-  /** Written after the number: "k+", "+" or nothing */
-  suffix: string;
-  /** Written before it, as in "#1" */
-  prefix?: string;
-  label: string;
-  note: string;
-  ink: Ink;
-  /** Takes two columns on a wide screen */
-  wide?: boolean;
-}
-
-/** `posts` is the live number of blog posts; `ventures` the number of
-    ventures on the site, counted the same way as on the home page */
-export const stats = (posts: number, ventures: number): Stat[] => [
-  {
-    value: 470,
-    suffix: "k+",
-    label: "players on titan.tf",
-    note: "A Team Fortress 2 community I launched at 15, on 50+ servers around the world.",
-    ink: "lime",
-    wide: true,
-  },
-  {
-    value: ventures,
-    suffix: "",
-    label: "ventures built",
-    note: "Some worked, some didn't. All of them taught me something.",
-    ink: "ink",
-  },
-  {
-    value: posts,
-    suffix: "+",
-    label: "blog posts",
-    note: "On AI, developer tools and startups.",
-    ink: "plain",
-  },
-  {
-    value: 17,
-    suffix: "",
-    label: "apps in 3 months",
-    note: "Shipped in one stretch, at my most intense.",
-    ink: "plain",
-  },
-  {
-    value: 1,
-    suffix: "",
-    prefix: "#",
-    label: "in Singapore",
-    note: "Google APAC Solution Challenge 2025, out of 3,300+ students. Top 10 in APAC.",
-    ink: "pink",
-  },
-  {
-    value: 460,
-    suffix: "k+",
-    label: "views on Unsplash",
-    note: "Top 25% of contributors, with 4.3k+ downloads.",
-    ink: "cyan",
-    wide: true,
-  },
-];
 
 export interface Chapter {
   /** The big mark on the line: an age or a year */
@@ -126,7 +59,7 @@ export const CHAPTERS: Chapter[] = [
     mark: "15",
     unit: "years old",
     title: "titan.tf",
-    text: "A community gaming platform for Team Fortress 2. It grew to 470k+ unique players, 50+ servers around the world and a Steam group of 20k+. I ran it through polytechnic and national service, and I still maintain it today.",
+    text: "A community gaming platform for Team Fortress 2, and my first taste of shipping something people used every day. I learned more about product, servers, community and debugging until 4am than any course could teach. I still look after it today.",
     link: { label: "titan.tf", href: "http://titan.tf" },
   },
   {
@@ -137,8 +70,8 @@ export const CHAPTERS: Chapter[] = [
   },
   {
     mark: "2025",
-    title: "A studio, and a win for Singapore",
-    text: "I co-founded Base 7, a software studio for local-first, privacy-trusting products. The same year: top 1 in Singapore and top 10 in APAC at the Google Solution Challenge.",
+    title: "Base 7",
+    text: "I co-founded Base 7, a software studio for local-first, privacy-trusting products. Technology should give people superpowers, and feel seamless, human and invisible.",
   },
   {
     mark: "Now",
@@ -147,99 +80,6 @@ export const CHAPTERS: Chapter[] = [
     link: { label: "ryuhq.com", href: "https://ryuhq.com" },
   },
 ];
-
-export interface Build {
-  name: string;
-  kind: string;
-  text: string;
-  facts: string[];
-  href: string;
-  /** Shown in place of the address */
-  site: string;
-  logo: string;
-  /** The fill behind the logo, when it is not a square of its own */
-  logoOn?: "ink" | "paper";
-  /** The logo is a bare mark and needs room inside its tile */
-  logoInset?: boolean;
-}
-
-export const FEATURED_BUILD: Build & { cover: string } = {
-  name: "titan.tf",
-  kind: "Community gaming platform",
-  text: "That first taste of shipping something real, something thousands of people used every day, changed everything. I was 15 and I learned more about product, servers, community and debugging until 4am than any course could teach.",
-  facts: [
-    "470k+ unique players",
-    "50+ servers worldwide",
-    "20k+ in the Steam group",
-  ],
-  href: "https://titan.tf",
-  site: "titan.tf",
-  logo: "/logos/titan.png",
-  logoOn: "ink",
-  logoInset: true,
-  cover: "/content/projects/titan/cover.webp",
-};
-
-export const BUILDS: Build[] = [
-  {
-    name: "Decosmic",
-    kind: "AI agents, no code",
-    text: "One of the first platforms for deploying AI agents grounded in trusted documents through retrieval-augmented generation. What I learned from it now powers what I'm building next.",
-    facts: ["RAG", "No code"],
-    href: "http://decosmic.com",
-    site: "decosmic.com",
-    logo: "/logos/decosmic.png",
-  },
-  {
-    name: "Update Night",
-    kind: "Newsletter, podcast and community",
-    text: "It started as a newsletter and grew into a curated AI tools directory, a podcast, a Discord and a Telegram channel. I ran it every single week for over 2 years. Consistency is underrated.",
-    facts: ["2+ years, weekly", "Podcast"],
-    href: "http://updatenight.com",
-    site: "updatenight.com",
-    logo: "/logos/updatenight.png",
-  },
-  {
-    name: "supply.tf",
-    kind: "Streetwear label",
-    text: "Not a tech company. A brand built around stories of chasing dreams and refusing to blend in. Every drop is limited, and every collection tells its own story.",
-    facts: ["Limited drops", "Story-driven"],
-    href: "http://supply.tf",
-    site: "supply.tf",
-    logo: "/logos/supply.png",
-  },
-  {
-    name: "Base 7",
-    kind: "Software studio",
-    text: "Co-founded in January 2025 to build local-first, privacy-trusting products. Technology should give people superpowers, and feel seamless, human and invisible.",
-    facts: ["Local-first", "No lock-in"],
-    href: "/projects/base-7",
-    site: "The story",
-    logo: "/logos/base7.svg",
-    logoOn: "paper",
-    logoInset: true,
-  },
-];
-
-export const RYU = {
-  lede: "Message AI agents from the chat apps you already use.",
-  text: [
-    "Ryu lets you talk to AI agents from Telegram, Slack, Discord, WhatsApp or iMessage. Run Claude Code, Codex, Gemini CLI or your own agent with any model, on your computer, your own server or Ryu Cloud.",
-    "Developers have incredible agent capabilities: tool calling, orchestration, memory, sub-agents. Normal people have no way to use any of it. Ryu is the bridge.",
-  ],
-  facts: [
-    {
-      name: "Any chat app",
-      note: "Telegram, Slack, Discord, WhatsApp or iMessage",
-    },
-    { name: "Any model", note: "Local models, your own keys or a Ryu plan" },
-    {
-      name: "You approve",
-      note: "Sending, posting and merging wait for you",
-    },
-  ],
-  href: "https://ryuhq.com",
-};
 
 export const NORTH = [
   {
@@ -318,40 +158,6 @@ export const beliefs = (ventures: number): Belief[] => [
     name: "Stand out, don't blend in",
     text: "My mission has always been to help myself and others do exactly that. With belief and strategy, you can win against all odds.",
     ink: "pink",
-  },
-];
-
-export const AWARDS = [
-  {
-    name: "Google APAC Solution Challenge 2025",
-    result: "Top 1 in Singapore, top 10 in APAC",
-    note: "Out of 3,300+ students",
-    logo: "/logos/google.svg",
-  },
-  {
-    name: "Dell Cloud Native Awards",
-    result: "1st place, twice",
-    note: "Professional Software Development and Cloud Computing",
-    logo: "/logos/dell.svg",
-  },
-  {
-    name: "Dell InnovateFest 2025",
-    result: "Finalist",
-    note: "Featured in The Business Times",
-    logo: "/logos/dell.svg",
-  },
-];
-
-export const EDUCATION = [
-  {
-    name: "BSc (Hons) Computing Science",
-    place: "Singapore Institute of Technology and University of Glasgow",
-    note: "In progress",
-  },
-  {
-    name: "Diploma in Business Information Systems",
-    place: "Republic Polytechnic",
-    note: "Director's Roll of Honour, top 10% of cohort for 3 years running",
   },
 ];
 

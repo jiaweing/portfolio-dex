@@ -34,17 +34,6 @@
   box-shadow: 8px 8px 0 var(--ab-shade);
 }
 
-.ab-bob {
-  animation: ab-bob 6s ease-in-out infinite;
-}
-
-@keyframes ab-bob {
-  50% {
-    translate: 0 -10px;
-    rotate: 3deg;
-  }
-}
-
 /* ---- Mission, vision, purpose ------------------------------------------- */
 
 .ab-north-tab {
@@ -167,7 +156,6 @@
 @media (prefers-reduced-motion: reduce) {
   .ab-star,
   .ab-band-run,
-  .ab-bob,
   .ab-line::after {
     animation: none;
   }

@@ -54,13 +54,6 @@ export function AboutHero() {
             for the web and desktop, and I write about technology, AI, startups
             and the things I&apos;m trying to figure out along the way.
           </p>
-          <p className="mt-4 flex items-start gap-3 font-semibold text-foreground">
-            <span
-              aria-hidden="true"
-              className="mt-[0.45rem] ml-1 size-2.5 shrink-0 rounded-full bg-[var(--ab-green)] ring-4 ring-[var(--ab-green)]/30"
-            />
-            Currently CEO at A Major, building Ryu and Update Night.
-          </p>
           <div className="mt-7 flex flex-wrap items-center gap-3">
             <a className="ab-cta" href={`mailto:${EMAIL}`}>
               <Mail aria-hidden="true" className="size-4" />

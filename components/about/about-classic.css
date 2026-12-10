@@ -5,7 +5,6 @@
 
 html[data-style="classic"] .ab {
   --ab-display: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
-  --ab-num: var(--ab-display);
   --ab-hand: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
   --ab-shade: transparent;
 }
@@ -14,7 +13,6 @@ html[data-style="classic"] .ab {
 
 html[data-style="classic"] .ab .ab-display,
 html[data-style="classic"] .ab .ab-name,
-html[data-style="classic"] .ab .ab-number,
 html[data-style="classic"] .ab .ab-mark,
 html[data-style="classic"] .ab .ab-north-tab {
   font-weight: 700;
@@ -24,10 +22,6 @@ html[data-style="classic"] .ab .ab-north-tab {
 
 html[data-style="classic"] .ab .ab-name {
   line-height: 0.92;
-}
-
-html[data-style="classic"] .ab .ab-number {
-  font-stretch: normal;
 }
 
 html[data-style="classic"] .ab .ab-hand {

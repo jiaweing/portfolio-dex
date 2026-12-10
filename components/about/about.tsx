@@ -1,29 +1,17 @@
 import { Background, Contact } from "@/components/about/background";
-import { Builds, North, Now } from "@/components/about/builds";
-import { SECTIONS, stats } from "@/components/about/data";
+import { SECTIONS } from "@/components/about/data";
 import { AboutHero } from "@/components/about/hero";
-import { Numbers, Story } from "@/components/about/sections";
-import { Beliefs, type PostLine, Writing } from "@/components/about/writing";
+import { North, Story } from "@/components/about/sections";
+import { Beliefs, Writing } from "@/components/about/writing";
 import "./about.css";
 import "./about-slabs.css";
 import "./about-classic.css";
 
-/** The About page. `posts` is the number of blog posts, rounded down to
-    the ten; `thisYear` how many of them are from `year`; `latest` the
-    newest few; `ventures` the venture count the home page shows. */
-export function About({
-  posts,
-  thisYear,
-  year,
-  latest,
-  ventures,
-}: {
-  posts: number;
-  ventures: number;
-  thisYear: number;
-  year: number;
-  latest: PostLine[];
-}) {
+/** The About page: the story, the reasons and the person, and none of
+    what the home page already lists (the numbers, the ventures, the
+    latest posts, the awards and the schools). `ventures` is the venture
+    count the home page shows. */
+export function About({ ventures }: { ventures: number }) {
   return (
     <div className="ab pt-4 pb-16">
       <AboutHero />
@@ -40,12 +28,9 @@ export function About({
         ))}
       </nav>
 
-      <Numbers stats={stats(posts, ventures)} />
       <Story />
-      <Builds ventures={ventures} />
-      <Now />
       <North />
-      <Writing latest={latest} posts={posts} thisYear={thisYear} year={year} />
+      <Writing />
       <Beliefs ventures={ventures} />
       <Background />
       <Contact />
