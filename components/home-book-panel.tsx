@@ -185,7 +185,7 @@ export function HomeBookDialog({
   return (
     <Dialog onOpenChange={onOpenChange} open={open}>
       <DialogPortal>
-        <DialogOverlay className="z-[150] bg-black/80" />
+        <DialogOverlay className="home-book-veil z-[150] bg-black/80" />
         <DialogPrimitive.Content
           className={cn(
             "home-book home-book-window t-modal fixed inset-0 z-[150] flex flex-col items-center overflow-y-auto overflow-x-hidden px-2 pt-16 pb-8 outline-none sm:px-8",
