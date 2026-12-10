@@ -86,11 +86,6 @@ function ImageLightboxGroup({
           className={cn(
             "group/viewer fixed inset-0 flex flex-col overscroll-contain text-sm text-white/80 outline-none",
             "[--viewer-top:calc(4.5rem_+_env(safe-area-inset-top,0px))]",
-            many
-              ? "[--viewer-bottom:calc(4.5rem_+_env(safe-area-inset-bottom,0px))]"
-              : "[--viewer-bottom:calc(3rem_+_env(safe-area-inset-bottom,0px))]",
-            thumbnails &&
-              "md:[--viewer-bottom:calc(9.25rem_+_env(safe-area-inset-bottom,0px))]",
             fadeClass
           )}
         >
@@ -125,7 +120,7 @@ function ImageLightboxGroup({
           <Lightbox.Slides
             aria-label={LABELS.slides}
             aria-roledescription={LABELS.carousel}
-            className="flex-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+            className="min-h-0 flex-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
           >
             {items.map((item, index) => (
               <LightboxSlide
@@ -161,12 +156,12 @@ function ImageLightboxGroup({
 
           <div
             className={cn(
-              "pointer-events-none absolute inset-x-0 bottom-0 z-1 flex flex-col items-center gap-1.5 px-4 pb-[calc(1rem_+_env(safe-area-inset-bottom,0px))] text-center leading-snug",
+              "pointer-events-none relative z-1 flex flex-none flex-col items-center gap-1.5 px-4 pb-[calc(1rem_+_env(safe-area-inset-bottom,0px))] text-center leading-snug",
               chromeClass,
               "group-data-zoomed/viewer:invisible group-data-zoomed/viewer:opacity-0"
             )}
           >
-            <Lightbox.Caption className="pointer-events-auto not-data-has-caption:hidden max-w-[min(100%,72ch)] select-text" />
+            <Lightbox.Caption className="pointer-events-auto line-clamp-3 not-data-has-caption:hidden max-w-[min(100%,72ch)] select-text max-md:line-clamp-2" />
             {many ? (
               <Lightbox.Counter className="tabular-nums [direction:ltr] [unicode-bidi:isolate]">
                 {({ current, total }) => `${current} of ${total}`}

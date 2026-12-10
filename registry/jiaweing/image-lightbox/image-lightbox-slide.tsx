@@ -214,7 +214,7 @@ export function LightboxSlide({
   );
 
   return (
-    <Lightbox.Slide className="h-full min-w-full flex-[0_0_100%] px-6 pt-(--viewer-top) pb-(--viewer-bottom) max-md:px-0">
+    <Lightbox.Slide className="h-full min-w-full flex-[0_0_100%] px-6 pt-(--viewer-top) pb-6 max-md:px-0 max-md:pb-4">
       <Lightbox.Item
         aria-label={label}
         aria-roledescription={LABELS.slide}
