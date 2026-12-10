@@ -408,6 +408,7 @@ export function InteractiveBook({
               <p
                 aria-live="polite"
                 className="min-w-36 text-center font-medium text-muted-foreground tabular-nums"
+                data-slot="book-pager-label"
               >
                 {where}
               </p>
