@@ -9,10 +9,15 @@ import {
   useState,
 } from "react";
 import { Leader } from "@/components/home-list";
+import { XIcon } from "lucide-react";
+import { Dialog as DialogPrimitive } from "radix-ui";
+import { Button } from "@/components/ui/button";
 import {
   Dialog,
-  DialogContent,
+  DialogClose,
   DialogDescription,
+  DialogOverlay,
+  DialogPortal,
   DialogTitle,
 } from "@/components/ui/dialog";
 import { cn } from "@/lib/utils";
@@ -155,7 +160,11 @@ export function HomeBookLink({
   );
 }
 
-/** The window the book opens in, with its name and anything to do with it */
+/** The book on its own over a dark veil: no panel and no heading on show.
+    The name and the hint stay for screen readers only. A close button sits
+    in the top right corner of the screen, and a press on the bare veil
+    shuts the book too. Anything to do with the book, such as signing the
+    guestbook, sits as plain buttons under it. */
 export function HomeBookDialog({
   open,
   onOpenChange,
@@ -175,29 +184,45 @@ export function HomeBookDialog({
 }) {
   return (
     <Dialog onOpenChange={onOpenChange} open={open}>
-      <DialogContent
-        className={cn(
-          "home-book max-h-[calc(100dvh-1rem)] w-[min(68rem,calc(100%-1rem))] max-w-none gap-3 overflow-y-auto overflow-x-hidden bg-background p-4 sm:max-w-none sm:p-7",
-          className
-        )}
-      >
-        <div className="flex flex-wrap items-end justify-between gap-x-6 gap-y-3 pr-10">
-          <div className="space-y-1">
-            <DialogTitle className="flex items-center gap-1.5 font-semibold text-base">
-              {title}
-            </DialogTitle>
-            <DialogDescription aria-live="polite">
-              {description}
-            </DialogDescription>
-          </div>
-          {actions && (
-            <div className="flex min-h-9 flex-wrap items-center gap-2">
-              {actions}
-            </div>
+      <DialogPortal>
+        <DialogOverlay className="bg-[rgb(10_8_6/0.78)]" />
+        <DialogPrimitive.Content
+          className={cn(
+            "home-book home-book-window t-modal fixed inset-0 z-50 flex flex-col items-center overflow-y-auto overflow-x-hidden px-2 pt-16 pb-8 outline-none sm:px-8",
+            className
           )}
-        </div>
-        {children}
-      </DialogContent>
+          data-lenis-prevent
+          onPointerDown={(event) => {
+            // Only a press on the bare veil, not on the book or a button
+            if (event.target === event.currentTarget) {
+              onOpenChange(false);
+            }
+          }}
+        >
+          <DialogTitle className="sr-only">{title}</DialogTitle>
+          <DialogDescription aria-live="polite" className="sr-only">
+            {description}
+          </DialogDescription>
+          <div className="my-auto flex w-full max-w-[64rem] flex-col items-center gap-4">
+            {children}
+            {actions && (
+              <div className="flex min-h-9 flex-wrap items-center justify-center gap-2">
+                {actions}
+              </div>
+            )}
+          </div>
+          <DialogClose asChild>
+            <Button
+              className="home-book-close fixed top-3 right-3 z-10 sm:top-5 sm:right-5"
+              size="icon"
+              variant="secondary"
+            >
+              <XIcon />
+              <span className="sr-only">Close</span>
+            </Button>
+          </DialogClose>
+        </DialogPrimitive.Content>
+      </DialogPortal>
     </Dialog>
   );
 }
