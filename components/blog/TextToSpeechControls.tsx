@@ -90,7 +90,7 @@ export function TextToSpeechControls({
     <>
       <div ref={controlsRef}>
         <Frame
-          className="sticky top-20 z-10 mb-6 bg-muted/95 backdrop-blur supports-[backdrop-filter]:bg-muted/60"
+          className="mb-6 bg-muted/95 backdrop-blur supports-[backdrop-filter]:bg-muted/60"
           data-tts-engine={engineName}
           data-tts-first-audio-ms={firstAudioMs ?? undefined}
         >
