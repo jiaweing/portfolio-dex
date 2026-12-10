@@ -8,6 +8,7 @@ import {
   PopoverContent,
   PopoverTrigger,
 } from "@/components/ui/popover";
+import { useControlsPanel } from "@/hooks/use-controls-panel";
 import type { SiteStats } from "@/lib/plausible";
 import { shortCount } from "@/lib/site-stats-format";
 import { cn } from "@/lib/utils";
@@ -66,6 +67,7 @@ export function SiteStatsChip() {
 
 function StatsCounter({ stats }: { stats: SiteStats }) {
   const [open, setOpen] = useState(false);
+  const panel = useControlsPanel();
   const year = shortCount(stats.visitors);
   // A live read that came back empty for the month shows the year alone
   const month = stats.last30.visitors > 0;
@@ -115,7 +117,7 @@ function StatsCounter({ stats }: { stats: SiteStats }) {
         </span>
       </PopoverTrigger>
       <PopoverContent
-        align="end"
+        {...panel}
         className="w-[min(22rem,calc(100vw-2rem))] gap-0 p-1.5"
         data-site-chrome="stats-menu"
       >
