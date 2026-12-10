@@ -25,6 +25,17 @@ async function fetchBlogViews(): Promise<Record<string, number>> {
   return data.views;
 }
 
+/** Views per post slug. One shared request for every count and the list's
+    "Most viewed" sort */
+export function useBlogViews() {
+  return useQuery({
+    queryKey: ["blog-views"],
+    queryFn: fetchBlogViews,
+    staleTime: FIFTEEN_MINUTES,
+    retry: 1,
+  });
+}
+
 export function PostViews({
   slug,
   compact = false,
@@ -35,12 +46,7 @@ export function PostViews({
   compact?: boolean;
   className?: string;
 }) {
-  const { data, isPending } = useQuery({
-    queryKey: ["blog-views"],
-    queryFn: fetchBlogViews,
-    staleTime: FIFTEEN_MINUTES,
-    retry: 1,
-  });
+  const { data, isPending } = useBlogViews();
 
   if (isPending) {
     return (

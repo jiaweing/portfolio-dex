@@ -9,19 +9,24 @@ import { PAGE_SIZE } from "./constants";
 import { PostRow } from "./post-row";
 
 interface BlogPostListViewProps {
-  groups: { label: string; posts: BlogPost[] }[];
+  /** Month groups, or one group with no label for a flat list */
+  groups: { label?: string; posts: BlogPost[] }[];
+  /** Rows show the full date instead of month headings */
+  flat: boolean;
   pinnedPosts: BlogPost[];
-  hasActiveFilters: boolean;
+  showPinned: boolean;
   hasMore: boolean;
   sentinelRef: React.RefObject<HTMLDivElement | null>;
   setDisplayCount: React.Dispatch<React.SetStateAction<number>>;
 }
 
-// The list view: pinned posts, posts grouped by month and infinite scroll.
+// The list view: pinned posts, posts grouped by month (or one flat list for
+// sorts that are not by date) and infinite scroll.
 export function BlogPostListView({
   groups,
+  flat,
   pinnedPosts,
-  hasActiveFilters,
+  showPinned,
   hasMore,
   sentinelRef,
   setDisplayCount,
@@ -35,25 +40,27 @@ export function BlogPostListView({
       <FadeIn delay={0.1}>
         <TooltipProvider>
           <div className="group/list space-y-6">
-            {!hasActiveFilters && pinnedPosts.length > 0 && (
+            {showPinned && pinnedPosts.length > 0 && (
               <>
                 <p className="mb-2 font-medium text-muted-foreground">Pinned</p>
                 <div className="grid gap-1 space-y-1">
                   {pinnedPosts.map((post) => (
-                    <PostRow key={post.id} pinned post={post} />
+                    <PostRow flat key={post.id} post={post} />
                   ))}
                 </div>
               </>
             )}
 
             {groups.map((group) => (
-              <div key={group.label}>
-                <p className="mb-2 font-medium text-muted-foreground">
-                  {group.label}
-                </p>
+              <div key={group.label ?? "all"}>
+                {group.label && (
+                  <p className="mb-2 font-medium text-muted-foreground">
+                    {group.label}
+                  </p>
+                )}
                 <div className="grid gap-1 space-y-1">
                   {group.posts.map((post) => (
-                    <PostRow key={post.id} post={post} />
+                    <PostRow flat={flat} key={post.id} post={post} />
                   ))}
                 </div>
               </div>

@@ -110,6 +110,7 @@ export function BlogPostListFilters({
                     params.delete("search");
                     params.delete("category");
                     params.delete("tags");
+                    params.delete("date");
                   });
                 }}
                 type="button"
