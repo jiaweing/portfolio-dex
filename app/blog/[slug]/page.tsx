@@ -32,6 +32,7 @@ import {
 } from "@/lib/blocks";
 import { createBlogMarkdown } from "@/lib/blog-markdown";
 import { getBlogPost, getBlogPosts } from "@/lib/content";
+import { postDay } from "@/lib/content-values";
 import { AUTHOR_JSON_LD, breadcrumbJsonLd } from "@/lib/json-ld";
 import { blogPostUrl, generateBlogMetadata, siteUrl } from "@/lib/metadata";
 import { type RouteProps, slugParams } from "@/lib/route-props";
@@ -289,7 +290,7 @@ export default async function BlogPostPage({ params }: RouteProps) {
                               className="flex h-6 w-6 shrink-0 items-center justify-center rounded border font-medium text-muted-foreground text-xs tabular-nums"
                               dateTime={p.date}
                             >
-                              {new Date(p.date).getDate()}
+                              {postDay(p.date).getDate()}
                             </time>
                           )}
                           <Link
@@ -330,7 +331,7 @@ export default async function BlogPostPage({ params }: RouteProps) {
                         </div>
                         {p.date && (
                           <span className="shrink-0 text-muted-foreground/50 text-xs tabular-nums">
-                            {new Date(p.date).toLocaleDateString("en-US", {
+                            {postDay(p.date).toLocaleDateString("en-US", {
                               month: "short",
                               year: "numeric",
                             })}

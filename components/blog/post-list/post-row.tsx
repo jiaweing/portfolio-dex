@@ -10,6 +10,7 @@ import {
   TooltipTrigger,
 } from "@/components/ui/tooltip";
 import type { BlogPost } from "@/lib/content";
+import { postDay } from "@/lib/content-values";
 import { getTagColorClass } from "@/lib/tag-colors";
 import { cn } from "@/lib/utils";
 
@@ -83,7 +84,7 @@ export function PostRow({
           className="relative z-10 hidden shrink-0 text-muted-foreground text-xs tabular-nums sm:block"
           dateTime={post.date}
         >
-          {formatDate(new Date(post.date), "MMM d, yyyy")}
+          {formatDate(postDay(post.date), "MMM d, yyyy")}
         </time>
       )}
     </article>

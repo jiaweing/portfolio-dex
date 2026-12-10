@@ -1,6 +1,7 @@
 import { About } from "@/components/about/about";
 import { ventureCount } from "@/components/projects/project-list";
 import { getBlogPosts, getProjects } from "@/lib/content";
+import { postDay } from "@/lib/content-values";
 import {
   dynamicOgImage,
   generateMetadata as pageMetadata,
@@ -37,7 +38,7 @@ export default async function AboutPage() {
     ? new Date(posts[0].date).getFullYear()
     : new Date().getFullYear();
   const thisYear = posts.filter(
-    (post) => new Date(post.date).getFullYear() === year
+    (post) => postDay(post.date).getFullYear() === year
   ).length;
 
   return (

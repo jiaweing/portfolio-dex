@@ -6,6 +6,7 @@ import {
 import stackData from "@/content/stack.json";
 import { type Block, calculateReadingTime } from "@/lib/blocks";
 import { markdownToBlocks } from "@/lib/blocks-markdown";
+import { absoluteUrl, decodeSlug, isSiteGone } from "@/lib/content-values";
 
 // All content lives in /content as markdown, collected by Fumadocs at build
 // time. This module holds the content types and their loaders.
@@ -41,6 +42,8 @@ export interface Project {
   title: string;
   description: string;
   url?: string;
+  /** The project's own domain no longer exists, so no link goes to it */
+  isSiteGone?: boolean;
   github?: string;
   techStack: string[];
   badges: { name: string; color: string }[];
@@ -137,7 +140,8 @@ export async function getBlogPosts(options?: {
 export async function getBlogPost(
   slug: string
 ): Promise<{ post: BlogPost | null; blocks: Block[] }> {
-  const entry = blogCollection.find((e) => slugOf(e) === slug);
+  const wanted = decodeSlug(slug);
+  const entry = blogCollection.find((e) => slugOf(e) === wanted);
   const includeHidden = process.env.OG_BUILD_INCLUDE_UNPUBLISHED === "true";
   if (!(entry && isVisible(entry, includeHidden))) {
     return { post: null, blocks: [] };
@@ -188,7 +192,8 @@ function toProject(entry: ProjectEntry): Project {
     slug,
     title: entry.title,
     description: entry.description,
-    url: entry.url,
+    url: absoluteUrl(entry.url),
+    isSiteGone: isSiteGone(slug),
     github: entry.github,
     techStack: entry.techStack,
     badges: entry.badges,
