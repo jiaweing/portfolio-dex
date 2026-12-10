@@ -1,6 +1,6 @@
 "use client";
 
-import { BookHeart, PenLine } from "lucide-react";
+import { PenLine } from "lucide-react";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type { InkStroke } from "@/components/arc/signature-pad/ink";
 import { inkBounds } from "@/components/arc/signature-pad/signature-export";
@@ -8,8 +8,9 @@ import { SignaturePad } from "@/components/arc/signature-pad/signature-pad";
 import { strokePath } from "@/components/arc/signature-pad/stroke-outline";
 import {
   HomeBookDialog,
-  HomeBookFigure,
-  HomeBookTile,
+  HomeBookLink,
+  HomeBookRow,
+  HomeBookSpot,
   useBookWindow,
   useWhenShown,
 } from "@/components/home-book-panel";
@@ -42,11 +43,8 @@ import { type Owned, readOwned, writeOwned } from "./owned";
 /* The guestbook on the home page: the same book as the one on the lectern in
    the room. A title page, then plain pages: a visitor picks any spot on
    any page and signs there, the way stamps land in the passport, and can
-   pick their own signature up and put it down again. On the page it is a
-   tile with the shut book on it; the book opens in a window of its own. */
-
-/** From this many signatures on, the tile shows the count as a big number */
-const CROWD = 10;
+   pick their own signature up and put it down again. On the page it is the
+   shut book lying there; the book opens in a window of its own. */
 
 /** The tallest a page may be, so the open book, its buttons and the
     window's heading all fit the screen without scrolling */
@@ -73,8 +71,8 @@ function hint({ signed, placing }: { signed: boolean; placing: boolean }) {
     : "Leave your mark anywhere, on any page.";
 }
 
-/** The guestbook's tile on the home page, with the shut book lying on it */
-function GuestbookTile({
+/** The guestbook on the home page: the shut book lying on the page */
+function GuestbookSpot({
   id,
   count,
   signed,
@@ -89,46 +87,38 @@ function GuestbookTile({
   /** Left out once the visitor has signed, or while signing cannot work */
   onSign?: () => void;
 }) {
-  const crowd = count !== null && count >= CROWD;
   return (
-    <HomeBookTile
-      actions={
-        onSign ? (
-          <Button onClick={onSign} size="sm">
-            <PenLine />
-            Sign it
-          </Button>
-        ) : null
-      }
-      caption={
+    <HomeBookSpot
+      className={cn(...FONT_CLASSES)}
+      cover={<Cover total={count} />}
+      id={id}
+      onOpen={onOpen}
+      openLabel="Open the guestbook"
+      tilt="right"
+      title={
         <>
           guestbook
           <SeasonalEmoji size={14} />
         </>
       }
-      className={cn(...FONT_CLASSES)}
-      cover={<Cover total={count} />}
-      icon={<BookHeart className="h-4 w-4" />}
-      id={id}
-      onOpen={onOpen}
-      openLabel="Open the guestbook"
-      snow="icicles"
-      tilt="left"
     >
-      {/* The cover carries the count too. Out here it is a big number, so
-          it waits until there is a crowd to count. */}
-      {crowd && <HomeBookFigure label="signatures" value={count} />}
-      <p
-        className={cn(
-          "glance-quiet text-muted-foreground text-sm",
-          crowd && "mt-3"
-        )}
-      >
-        {signed
-          ? "You've signed. Open it to see yours."
-          : "Leave your mark anywhere, on any page."}
+      {count !== null && count > 0 && (
+        <HomeBookRow
+          name={count === 1 ? "signature" : "signatures"}
+          value={count.toLocaleString("en")}
+        />
+      )}
+      <p className="py-0.5 text-muted-foreground">
+        {signed ? "You've signed it." : "Leave your mark on any page."}
       </p>
-    </HomeBookTile>
+      {onSign ? (
+        <HomeBookLink onClick={onSign}>Sign it</HomeBookLink>
+      ) : (
+        <HomeBookLink onClick={onOpen}>
+          {signed ? "See yours" : "Open it"}
+        </HomeBookLink>
+      )}
+    </HomeBookSpot>
   );
 }
 
@@ -369,7 +359,7 @@ export function GuestbookBook({
 
   return (
     <>
-      <GuestbookTile
+      <GuestbookSpot
         count={count}
         id={id}
         onOpen={() => setShown(true)}

@@ -26,61 +26,59 @@
   filter: none;
 }
 
-/* The passport and guestbook tiles, two At a glance rows tall. The slot
-   holds that room before a tile is put in, so nothing below it moves. */
+/* The passport and the guestbook lie on the page side by side. The slot
+   holds their room before a book is put in, so nothing below it moves. */
 .home-slot-book {
-  height: 15rem;
+  min-height: 19rem;
 }
 
-@media (min-width: 640px) {
+@media (min-width: 768px) {
   .home-slot-book {
-    height: calc(320px + 0.75rem);
+    min-height: 13.5rem;
   }
 }
 
-@media (min-width: 1280px) {
-  .home-slot-book {
-    height: calc(352px + 0.75rem);
-  }
-}
-
-/* The shut book lying on its tile, at a tilt, its foot running off the
-   tile's edge as if the tile were only part of the desk. Under the cover a
+/* The shut book lying straight on the page, at a tilt. Under the cover a
    block of pages shows at the fore edge, so it reads as a book and not a
-   card. Pointing at the tile picks the book up a little. */
+   card. Pointing at it picks it up a little, the way the photos grow. */
 .home-book-cover {
-  position: absolute;
-  z-index: 1;
-  top: 1.5rem;
-  right: 8%;
-  width: min(36%, 13rem);
+  position: relative;
+  flex: none;
+  display: block;
+  width: min(78%, 8.25rem);
+  margin: 0.5rem 0 0.25rem 0.5rem;
   aspect-ratio: 88 / 125;
-  rotate: 8deg;
-  pointer-events: none;
+  rotate: -5deg;
+  border-radius: 2px 9px 9px 2px;
   transition:
     rotate 0.55s cubic-bezier(0.2, 0.8, 0.2, 1),
     translate 0.55s cubic-bezier(0.2, 0.8, 0.2, 1);
 }
 
-.home-book-tile[data-tilt="left"] .home-book-cover {
-  rotate: -7deg;
+.home-book-spot[data-tilt="right"] .home-book-cover {
+  rotate: 4deg;
 }
 
-@media (min-width: 640px) {
+@media (min-width: 768px) {
   .home-book-cover {
-    top: 2.75rem;
+    width: 8.75rem;
+    margin: 0.5rem 0.25rem 0.5rem 0.5rem;
   }
 }
 
-.home-book-tile:hover .home-book-cover,
-.home-book-tile:focus-within .home-book-cover {
-  rotate: 3deg;
-  translate: 0 -0.6rem;
+.home-book-cover:hover,
+.home-book-cover:focus-visible {
+  rotate: -1deg;
+  translate: 0 -0.5rem;
 }
 
-.home-book-tile[data-tilt="left"]:hover .home-book-cover,
-.home-book-tile[data-tilt="left"]:focus-within .home-book-cover {
-  rotate: -2deg;
+.home-book-spot[data-tilt="right"] .home-book-cover:hover,
+.home-book-spot[data-tilt="right"] .home-book-cover:focus-visible {
+  rotate: 1deg;
+}
+
+.home-book-cover:focus-visible {
+  box-shadow: 0 0 0 3px var(--ring);
 }
 
 .home-book-cover-pages,
