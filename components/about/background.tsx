@@ -48,11 +48,11 @@ export function Background() {
           </h3>
           <p className="mt-3 leading-relaxed">
             I&apos;ve worked on deep UX and content rewrites for the Enabling
-            Guide by SG Enable: auditing how it&apos;s organised and rewriting it
-            for caregivers navigating early intervention, therapy and inclusive
-            support, so people can actually find and understand the help
-            available to them. It&apos;s one of the most meaningful projects
-            I&apos;ve been part of.
+            Guide by SG Enable: auditing how it&apos;s organised and rewriting
+            it for caregivers navigating early intervention, therapy and
+            inclusive support, so people can actually find and understand the
+            help available to them. It&apos;s one of the most meaningful
+            projects I&apos;ve been part of.
           </p>
         </div>
 
