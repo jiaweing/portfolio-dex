@@ -39,22 +39,27 @@ export function ProjectContent({
                   </h1>
                   {isBeta(project) && <BetaTag className="text-[11px]" />}
                   {project.logo && (
-                    <Avatar className="size-12 rounded-xl border border-white/10 bg-zinc-900/50">
+                    <Avatar
+                      className={cn(
+                        "size-12 rounded-xl border border-white/10 bg-zinc-900/50",
+                        project.logoDark && "dark:hidden"
+                      )}
+                    >
                       <AvatarImage
                         alt={project.title}
-                        className={cn(
-                          "object-cover",
-                          project.logoDark && "dark:hidden"
-                        )}
+                        className="object-cover"
                         src={project.logo}
                       />
-                      {project.logoDark && (
-                        <AvatarImage
-                          alt={project.title}
-                          className="hidden object-cover dark:block"
-                          src={project.logoDark}
-                        />
-                      )}
+                      <AvatarFallback>{project.title[0]}</AvatarFallback>
+                    </Avatar>
+                  )}
+                  {project.logo && project.logoDark && (
+                    <Avatar className="hidden size-12 rounded-xl border border-white/10 bg-zinc-900/50 dark:flex">
+                      <AvatarImage
+                        alt={project.title}
+                        className="object-cover"
+                        src={project.logoDark}
+                      />
                       <AvatarFallback>{project.title[0]}</AvatarFallback>
                     </Avatar>
                   )}

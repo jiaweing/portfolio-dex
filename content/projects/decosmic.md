@@ -24,4 +24,4 @@ Decosmic fixes this by turning your knowledge base into a structured intelligenc
 - **Context-Aware:** Responses are based on your real documents, not hallucinations.
 - **Deploy Anywhere:** Embed agents in your internal tools, support systems, or workflows.
 ### Legacy
-Decosmic pioneered the local-first, data-grounded approach to AI agents. The technology and lessons from Decosmic now power the core architecture of [Ryu](/projects/ryu), bringing grounded intelligence to the desktop.
+Decosmic pioneered the local-first, data-grounded approach to AI agents. The technology and lessons from Decosmic now power the core architecture of [Ryu](https://jiaweing.com/projects/ryu), bringing grounded intelligence to the desktop.
