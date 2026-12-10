@@ -1,89 +1,20 @@
 import { ArrowUpRight, Mail } from "lucide-react";
-import Image from "next/image";
 import Link from "next/link";
-import {
-  AWARDS,
-  EDUCATION,
-  ELSEWHERE,
-  EMAIL,
-  LANGUAGES,
-  STACK,
-} from "@/components/about/data";
+import { ELSEWHERE, EMAIL, LANGUAGES, STACK } from "@/components/about/data";
 import { CopyEmail } from "@/components/about/interactive";
 import { Chip, Section, TEXT_LINK } from "@/components/about/parts";
 
-/** The background: awards, school, the stack and the work away from code */
+/** The background: the stack, the languages and the work away from code.
+    Awards and schools are on the home page, so they are not repeated here */
 export function Background() {
   return (
     <Section
       id="background"
-      index={8}
-      lede="Where I studied, what I've won and what I build with."
+      index={5}
+      lede="What I build with, and what I do away from the code."
       title="The background"
     >
       <div className="grid grid-cols-1 gap-3 lg:grid-cols-2">
-        <div className="ab-tile bg-muted p-6 sm:p-8">
-          <p className="ab-hand text-2xl text-muted-foreground">
-            along the way
-          </p>
-          <ul className="mt-4 space-y-5">
-            {AWARDS.map((award) => (
-              <li className="flex items-start gap-4" key={award.name}>
-                <span className="grid size-12 shrink-0 place-items-center rounded-2xl bg-[var(--ab-paper-2)]">
-                  <Image
-                    alt=""
-                    className="size-7 object-contain"
-                    height={56}
-                    src={award.logo}
-                    unoptimized
-                    width={56}
-                  />
-                </span>
-                <div>
-                  <h3 className="font-bold text-foreground text-xl leading-tight">
-                    {award.result}
-                  </h3>
-                  <p className="mt-0.5 font-semibold text-foreground/85">
-                    {award.name}
-                  </p>
-                  <p className="text-muted-foreground text-sm">{award.note}</p>
-                </div>
-              </li>
-            ))}
-          </ul>
-          <p className="mt-6 text-muted-foreground leading-relaxed">
-            And a stint at MINDEF, where I built a machine learning risk model
-            and automated data pipelines for datasets of 100k+ records.
-          </p>
-        </div>
-
-        <div className="grid grid-cols-1 gap-3">
-          <div className="ab-tile p-6 sm:p-8" data-ink="cyan">
-            <p className="ab-hand text-2xl opacity-80">school</p>
-            <ul className="mt-3 space-y-4">
-              {EDUCATION.map((school) => (
-                <li key={school.name}>
-                  <h3 className="font-bold text-xl leading-tight">
-                    {school.name}
-                  </h3>
-                  <p className="mt-0.5 font-medium">{school.place}</p>
-                  <p className="text-sm opacity-75">{school.note}</p>
-                </li>
-              ))}
-            </ul>
-          </div>
-          <div className="ab-tile bg-muted p-6 sm:p-8">
-            <p className="ab-hand text-2xl text-muted-foreground">I speak</p>
-            <div className="mt-3 flex flex-wrap gap-2">
-              {LANGUAGES.map((language) => (
-                <Chip className="px-4 py-1.5 text-base" key={language}>
-                  {language}
-                </Chip>
-              ))}
-            </div>
-          </div>
-        </div>
-
         <div className="ab-tile bg-muted p-6 sm:p-8">
           <p className="ab-hand text-2xl text-muted-foreground">
             my day-to-day stack
@@ -123,6 +54,17 @@ export function Background() {
             help available to them. It&apos;s one of the most meaningful
             projects I&apos;ve been part of.
           </p>
+        </div>
+
+        <div className="ab-tile flex flex-wrap items-center gap-x-6 gap-y-3 bg-muted px-6 py-5 sm:px-8 lg:col-span-2">
+          <p className="ab-hand text-2xl text-muted-foreground">I speak</p>
+          <div className="flex flex-wrap gap-2">
+            {LANGUAGES.map((language) => (
+              <Chip className="px-4 py-1.5 text-base" key={language}>
+                {language}
+              </Chip>
+            ))}
+          </div>
         </div>
       </div>
     </Section>

@@ -1,58 +1,15 @@
 import { ArrowUpRight } from "lucide-react";
-import { CHAPTERS, type Stat } from "@/components/about/data";
-import { CountUp } from "@/components/about/interactive";
+import { CHAPTERS } from "@/components/about/data";
+import { NorthStar } from "@/components/about/interactive";
 import { Section, TEXT_LINK } from "@/components/about/parts";
 import { cn } from "@/lib/utils";
-
-/** The short version: six numbers on tiles */
-export function Numbers({ stats }: { stats: Stat[] }) {
-  return (
-    <Section
-      id="numbers"
-      index={1}
-      lede="The short version, for anyone in a hurry."
-      title="In numbers"
-    >
-      <dl className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
-        {stats.map((stat) => (
-          <div
-            className={cn(
-              "ab-tile ab-lift flex min-h-52 flex-col justify-between gap-6 p-6",
-              stat.wide && "lg:col-span-2"
-            )}
-            data-ink={stat.ink}
-            key={stat.label}
-          >
-            <dt className="order-2">
-              <span className="block font-bold text-xl leading-tight">
-                {stat.label}
-              </span>
-              <span className="mt-1 block max-w-sm text-sm leading-snug opacity-75">
-                {stat.note}
-              </span>
-            </dt>
-            <dd className="ab-count order-1">
-              <span className="ab-number block">
-                <CountUp
-                  prefix={stat.prefix}
-                  suffix={stat.suffix}
-                  value={stat.value}
-                />
-              </span>
-            </dd>
-          </div>
-        ))}
-      </dl>
-    </Section>
-  );
-}
 
 /** How it started: one line from 13 years old to now */
 export function Story() {
   return (
     <Section
       id="story"
-      index={2}
+      index={1}
       lede="I got hooked on building things early, and I never really stopped."
       title="How it started"
     >
@@ -107,6 +64,20 @@ export function Story() {
           Build things, ship them, see what happens.
         </span>
       </p>
+    </Section>
+  );
+}
+
+/** Where I'm headed: mission, vision and purpose, one at a time */
+export function North() {
+  return (
+    <Section
+      id="north"
+      index={2}
+      lede="What I'm building toward, and why. Pick one."
+      title="Where I'm headed"
+    >
+      <NorthStar />
     </Section>
   );
 }
