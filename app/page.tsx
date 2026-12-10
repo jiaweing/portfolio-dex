@@ -1,9 +1,5 @@
-import Link from "next/link";
 import { AppDeck } from "@/components/AppDeck";
-import { PostTags } from "@/components/blog/PostTags";
-import { PostDayBadge } from "@/components/blog/post-day-badge";
-import { groupByMonth } from "@/components/blog/post-list/post-months";
-import { RssFeedLink } from "@/components/blog/rss-feed-link";
+import { HomeWriting } from "@/components/blog/home-writing";
 import { ExperienceSection } from "@/components/ExperienceSection";
 import { GuestbookBook } from "@/components/guestbook/guestbook-book";
 import { ProfileBio } from "@/components/ProfileBio";
@@ -31,7 +27,6 @@ export default async function Home() {
     getBlogPosts(),
   ]);
   const recentPosts = allPosts.slice(0, 5);
-  const groups = groupByMonth(recentPosts);
 
   return (
     <>
@@ -91,52 +86,7 @@ export default async function Home() {
           {recentPosts.length > 0 && (
             <FadeIn delay={0.3}>
               <div className="mt-16">
-                <div className="mb-4 flex items-center justify-between">
-                  <div className="flex items-center gap-2">
-                    <h3 className="font-semibold">writing</h3>
-                    <RssFeedLink />
-                  </div>
-                  <Link
-                    className="text-muted-foreground text-sm hover:text-foreground"
-                    href="/blog"
-                  >
-                    all {allPosts.length} posts{" "}
-                    <span aria-hidden="true" className="t-learn-arrow">
-                      →
-                    </span>
-                  </Link>
-                </div>
-                <div className="space-y-6 text-sm leading-relaxed">
-                  {groups.map((group) => (
-                    <div key={group.label}>
-                      <p className="mb-2 font-medium text-muted-foreground">
-                        {group.label}
-                      </p>
-                      <div className="grid gap-1 space-y-1">
-                        {group.posts.map((post) => (
-                          <article
-                            className="group relative flex min-w-0"
-                            key={post.id}
-                          >
-                            <div className="flex min-w-0 items-center gap-2">
-                              {post.date && <PostDayBadge date={post.date} />}
-                              <Link
-                                className="min-w-0 truncate font-medium text-foreground leading-relaxed"
-                                href={`/blog/${post.slug}`}
-                              >
-                                {post.title}
-                              </Link>
-                              <PostTags
-                                tagColors={post.tagColors}
-                                tags={post.tags}
-                              />
-                            </div>
-                          </article>
-                        ))}
-                      </div>
-                    </div>
-                  ))}
-                </div>
+                <HomeWriting posts={recentPosts} total={allPosts.length} />
               </div>
             </FadeIn>
           )}
