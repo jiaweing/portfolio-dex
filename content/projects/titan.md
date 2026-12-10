@@ -1,22 +1,23 @@
 ---
-order: 61
+order: 3.8
 title: "titan.tf"
-description: "A Team Fortress 2 community serving 470k+ players with custom game servers"
-url: "http://titan.tf"
-techStack: ["sourcemod","php"]
-badges: [{"name":"470k players","color":"default"},{"name":"10k monthly active","color":"green"}]
-status: "Past"
-year: "2013"
+description: "Team Fortress 2 servers, a player economy and the community around them, with 470k+ players signed up"
+url: "https://titan.tf"
+techStack: ["sourcemod","nextjs","hono"]
+badges: [{"name":"470k players","color":"default"}]
+status: "Active"
+year: "2015"
 logo: "/content/projects/titan/logo.webp"
 cover: "/content/projects/titan/cover.webp"
 screenshots: ["/content/projects/titan/screenshot-1.webp"]
-lastEdited: "2026-01-02T13:38:00.000Z"
+lastEdited: "2026-12-10T08:00:00.000Z"
 ---
 
-## About
-A Team Fortress 2 community project founded in 2015.
-## Stats
-- **Reach:** Over 470k unique players.
-- **Engagement:** Average of 9k monthly players, peak of 300 concurrent players.
-- **Infrastructure:** 50+ game servers worldwide.
-- **Community:** 20k+ Steam group members.
+**Team Fortress 2 servers, a player economy and the community around them.**
+titan.tf runs original, custom and always changing Team Fortress 2 servers. It has been running since 2015, and more than 470,000 players have signed up with Steam.
+### What it does
+- **Game:** custom servers on five continents, with opt-in custom content and loadouts that follow you into the game.
+- **Economy:** earn XP and gems just by playing, then spend them in the shop, the market, trading, the battle pass and contracts.
+- **Community:** forum, chat, profiles, weekly events, workshop, challenges and leaderboards.
+
+Free to play. Sign in with your Steam account.

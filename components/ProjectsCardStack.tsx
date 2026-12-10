@@ -12,6 +12,7 @@ import {
   sortByYearDesc,
 } from "@/components/projects/project-list";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
+import { cn } from "@/lib/utils";
 import "swiper/css";
 import "swiper/css/effect-cards";
 import { EffectCards, Keyboard, Mousewheel } from "swiper/modules";
@@ -199,14 +200,31 @@ function ActiveProjectInfo({
             {project.title}
           </h2>
           {project.logo ? (
-            <Avatar className="size-8 rounded-lg border border-white/10 bg-zinc-900/50">
-              <AvatarImage
-                alt={project.title}
-                className="object-cover"
-                src={project.logo}
-              />
-              <AvatarFallback>{project.title[0]}</AvatarFallback>
-            </Avatar>
+            <>
+              <Avatar
+                className={cn(
+                  "size-8 rounded-lg border border-white/10 bg-zinc-900/50",
+                  project.logoDark && "dark:hidden"
+                )}
+              >
+                <AvatarImage
+                  alt={project.title}
+                  className="object-cover"
+                  src={project.logo}
+                />
+                <AvatarFallback>{project.title[0]}</AvatarFallback>
+              </Avatar>
+              {project.logoDark && (
+                <Avatar className="hidden size-8 rounded-lg border border-white/10 bg-zinc-900/50 dark:flex">
+                  <AvatarImage
+                    alt={project.title}
+                    className="object-cover"
+                    src={project.logoDark}
+                  />
+                  <AvatarFallback>{project.title[0]}</AvatarFallback>
+                </Avatar>
+              )}
+            </>
           ) : (
             // Keyed by slide so a failed favicon is retried on the next card
             <ProjectFallbackIcon key={index} project={project} size="sm" />

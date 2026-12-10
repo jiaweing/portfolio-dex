@@ -1,7 +1,7 @@
 ---
 order: 2
 title: "Ryu"
-description: "Your fully private intelligent personal assistant"
+description: "Message AI agents from your chat apps, use any model, and run them on your computer, your server or Ryu Cloud"
 url: "https://ryuhq.com"
 techStack: ["tauri","rust","nextjs","react"]
 badges: []
@@ -9,17 +9,18 @@ status: "Active"
 year: "2026"
 logo: "/content/projects/ryu/icon.webp"
 cover: "/content/projects/ryu/cover.webp"
-screenshots: ["/content/projects/ryu/screenshot-1.webp","/content/projects/ryu/screenshot-2.webp"]
-lastEdited: "2026-01-02T13:38:00.000Z"
+screenshots: ["/content/projects/ryu/site.webp"]
+lastEdited: "2026-12-10T08:00:00.000Z"
 ---
 
-**A privacy-first on-device AI copilot for everyday work.**
-Ryu is a desktop AI assistant that runs entirely on your device. It observes your context-screen, audio, and files-to anticipate your needs without ever sending your sensitive data to the cloud.
-### AI vs. Privacy
-Everyone wants the productivity of AI, but no one wants the security nightmare of sending sensitive data; financial records, proprietary code, private messages to an external black box.
-Most "agents" today are just chatbots that wait for commands and live in the cloud, watching your every move.
-### Local-First Intelligence
-Ryu solves this by processing everything **locally**.
-- **It sees what you see:** Ryu understands your screen context to offer relevant help instantly.
-- **It hears what you hear:** Real-time meeting transcription and summarization, processed on-device.
-- **It keeps your secrets:** Your data never leaves your computer. Period.
+**Message AI agents from the chat apps you already use.**
+Ryu lets you talk to AI agents from Telegram, Slack, Discord, WhatsApp or iMessage. Run Claude Code, Codex, Gemini CLI or your own agent, on your computer, your own server or Ryu Cloud.
+### What it does
+- **Any chat app:** message your agents where you already talk.
+- **Any model:** local models, your own API keys or a Ryu plan.
+- **You stay in charge:** sending, posting and merging wait for your approval.
+- **Budgets and logs:** set spending limits and see everything an agent did.
+### Products
+Bot, Desktop, Agent, Gateway, Build, Skills and Marketplace.
+
+Built at A Major, alongside Backstage.

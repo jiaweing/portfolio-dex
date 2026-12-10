@@ -1,7 +1,7 @@
 ---
 order: 2.2
 title: "Backstage"
-description: "Screen recorder, video editor and thumbnail maker in one open-source desktop app"
+description: "Open-source agentic video and image editing, with screen recording and screenshots, for Mac, Windows and Linux"
 url: "https://backstage.amajor.ai"
 github: "https://github.com/amajorai/backstage"
 techStack: ["open source","tauri","react"]
@@ -9,21 +9,22 @@ badges: []
 status: "Active"
 year: "2026"
 logo: "/content/projects/backstage/logo.webp"
+logoDark: "/content/projects/backstage/logo-dark.webp"
 screenshots: []
-lastEdited: "2026-12-05T08:00:00.000Z"
+lastEdited: "2026-12-10T08:00:00.000Z"
 ---
 
-**Record, edit and make the thumbnail, all in one app.**
-Backstage is a desktop app for Mac, Windows and Linux that records your screen, edits the video and designs YouTube thumbnails. It started as an open-source answer to Canva for thumbnails and grew into the whole video workflow.
+**Agentic video and image editing, on your own computer.**
+Backstage is a modern, open-source alternative to Canva, Screen Studio and CapCut. Record your screen and take screenshots, then edit the video and design the image. Do it yourself or hand it to an AI agent, and it all stays on your own computer.
 ### What it does
-- **Record:** capture the screen, ready to edit.
-- **Edit:** cut and arrange the video in the same app.
-- **Thumbnails:** pull frames from the video, edit with layers, remove backgrounds with local AI, and make or remix images with Gemini.
-- **Agents:** AI agents built in to help with the busywork.
+- **Record:** capture your screen and take screenshots.
+- **Edit:** cut the video and add zooms, including zooms made from your clicks.
+- **Design:** make the thumbnail from your video frames.
+- **Agents:** ask in plain words, and your agent uses the same tools you do, on your own machine.
 ### Pricing
-Open source, or $29 once for the ready-made app. No subscription.
+Download free, or buy the ready-made app for $29 once. No subscription.
 ### Tech
-- Tauri desktop app with React and Vite
+- Tauri desktop app with React and Vite, for Mac, Windows and Linux
 - Bun and Turborepo monorepo with the web site, docs and a browser extension
 
 Built at A Major, alongside Ryu.

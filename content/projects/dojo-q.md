@@ -8,6 +8,7 @@ status: "Open Source"
 year: "2025"
 cover: "/content/projects/dojo-q/cover.webp"
 screenshots: []
+hidden: true
 lastEdited: "2026-04-26T10:49:00.000Z"
 ---
 

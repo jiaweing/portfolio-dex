@@ -50,6 +50,8 @@ export interface Project {
   status: string;
   cover?: string;
   logo?: string;
+  /** Dark mode logo for marks that flip with the theme */
+  logoDark?: string;
   year: string;
   screenshots: string[];
   lastEdited?: string;
@@ -200,6 +202,7 @@ function toProject(entry: ProjectEntry): Project {
     status: entry.status,
     year: entry.year,
     logo: entry.logo,
+    logoDark: entry.logoDark,
     cover: entry.cover,
     screenshots: entry.screenshots,
     lastEdited: entry.lastEdited,
@@ -208,6 +211,7 @@ function toProject(entry: ProjectEntry): Project {
 
 export async function getProjects(): Promise<Project[]> {
   return projectsCollection
+    .filter((entry) => !entry.hidden)
     .toSorted((a, b) => a.order - b.order)
     .map(toProject);
 }
@@ -216,7 +220,7 @@ export async function getProject(
   slug: string
 ): Promise<{ project: Project | null; blocks: Block[] }> {
   const entry = projectsCollection.find((e) => slugOf(e) === slug);
-  if (!entry) return { project: null, blocks: [] };
+  if (!entry || entry.hidden) return { project: null, blocks: [] };
   return { project: toProject(entry), blocks: await loadBlocks(entry) };
 }
 

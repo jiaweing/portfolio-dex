@@ -10,6 +10,7 @@ import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { FadeIn } from "@/components/ui/fade-in";
 import type { Block } from "@/lib/blocks";
 import type { Project } from "@/lib/content";
+import { cn } from "@/lib/utils";
 
 interface ProjectContentProps {
   project: Project;
@@ -38,11 +39,26 @@ export function ProjectContent({
                   </h1>
                   {isBeta(project) && <BetaTag className="text-[11px]" />}
                   {project.logo && (
-                    <Avatar className="size-12 rounded-xl border border-white/10 bg-zinc-900/50">
+                    <Avatar
+                      className={cn(
+                        "size-12 rounded-xl border border-white/10 bg-zinc-900/50",
+                        project.logoDark && "dark:hidden"
+                      )}
+                    >
                       <AvatarImage
                         alt={project.title}
                         className="object-cover"
                         src={project.logo}
+                      />
+                      <AvatarFallback>{project.title[0]}</AvatarFallback>
+                    </Avatar>
+                  )}
+                  {project.logo && project.logoDark && (
+                    <Avatar className="hidden size-12 rounded-xl border border-white/10 bg-zinc-900/50 dark:flex">
+                      <AvatarImage
+                        alt={project.title}
+                        className="object-cover"
+                        src={project.logoDark}
                       />
                       <AvatarFallback>{project.title[0]}</AvatarFallback>
                     </Avatar>

@@ -40,9 +40,13 @@ export const projects = defineCollections({
     status: z.string().default(""),
     year: z.string().default(""),
     logo: z.string().optional(),
+    // Logo shown in dark mode, for marks that flip colour with the theme
+    logoDark: z.string().optional(),
     cover: z.string().optional(),
     screenshots: z.array(z.string()).default([]),
     lastEdited: z.string().optional(),
+    // Kept in the repo but not listed or routed, e.g. nothing live to show yet
+    hidden: z.boolean().default(false),
   }),
 });
 
