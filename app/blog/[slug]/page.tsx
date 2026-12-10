@@ -8,6 +8,7 @@ import { BlogTextToSpeech } from "@/components/blog/BlogTextToSpeech";
 import { MobileTocSheet } from "@/components/blog/MobileTocSheet";
 import { PostDate } from "@/components/blog/PostDate";
 import { PostTagDots } from "@/components/blog/post-list/post-row";
+import { PostViews } from "@/components/blog/post-views";
 import { ReadingTime } from "@/components/blog/ReadingTime";
 import {
   TableOfContents,
@@ -181,9 +182,10 @@ export default async function BlogPostPage({ params }: RouteProps) {
                 </p>
               )}
             </div>
-            <div className="flex items-center gap-2 text-muted-foreground text-sm">
+            <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-muted-foreground text-sm">
               <PostDate date={post.date} />
               <ReadingTime minutes={post.readingTime} />
+              <PostViews slug={post.slug} />
             </div>
             <PostSponsor className="mt-5" />
           </div>

@@ -67,18 +67,19 @@ const RANGE = "last-12-months";
 const REVALIDATE_SECONDS = 3600;
 const TIMEOUT_MS = 8000;
 
-interface Row {
+export interface Row {
   metrics: number[];
   dimensions: string[];
 }
 
-interface Creds {
+export interface Creds {
   key: string;
   id: string;
   secret: string;
 }
 
-function creds(): Creds | null {
+/** Shared with lib/blog-views, which reads the same Plausible */
+export function creds(): Creds | null {
   const key = process.env.PLAUSIBLE_API_KEY;
   const id = process.env.CF_ACCESS_CLIENT_ID;
   const secret = process.env.CF_ACCESS_CLIENT_SECRET;
@@ -86,8 +87,9 @@ function creds(): Creds | null {
 }
 
 /** One Stats API v2 query. Redirects are not followed: a redirect here is
-    the Access login page, not data. */
-async function query(c: Creds, body: object): Promise<Row[]> {
+    the Access login page, not data. The date range is the last 12 months
+    unless the body sets its own. */
+export async function query(c: Creds, body: object): Promise<Row[]> {
   const res = await fetch(`${BASE}/api/v2/query`, {
     method: "POST",
     headers: {
