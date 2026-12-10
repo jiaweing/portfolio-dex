@@ -1,7 +1,13 @@
 "use client";
 
+// biome-ignore lint/performance/noNamespaceImport: ramka documents its parts as one namespace
 import * as Lightbox from "@ramka/react/lightbox";
-import { type FocusEvent, type SyntheticEvent, useState } from "react";
+import {
+  type FocusEvent,
+  type SyntheticEvent,
+  useCallback,
+  useState,
+} from "react";
 
 import { cn } from "@/lib/utils";
 
@@ -38,7 +44,10 @@ export const LABELS = {
   carousel: "carousel",
 };
 
-type Size = { width: number; height: number };
+interface Size {
+  width: number;
+  height: number;
+}
 export type ImageRef = (node: HTMLImageElement | null) => void;
 
 // Natural sizes of files already loaded on the page, by src, so a slide is
@@ -129,24 +138,34 @@ function useMediaSize(item: LightboxItem) {
     item.width && item.height
       ? { width: item.width, height: item.height }
       : sizes.get(item.src);
-  const measure = (media: HTMLImageElement | HTMLVideoElement | null) => {
-    if (size || !media) {
-      return;
-    }
-    rememberSize(media);
-    if (sizes.has(item.src)) {
-      setLoaded((count) => count + 1);
-    }
-  };
-  const onLoad = (event: SyntheticEvent<HTMLImageElement | HTMLVideoElement>) =>
-    measure(event.currentTarget);
-  // A file already in the cache can finish before onLoad is attached
-  const mediaRef = (media: HTMLImageElement | HTMLVideoElement | null) => {
-    if (media instanceof HTMLImageElement && media.complete) {
-      measure(media);
-    }
-  };
-  return { size, onLoad, mediaRef };
+  const known = size !== undefined;
+  const { src } = item;
+  // Without a stored size, the file's own size is read once it loads, or
+  // straight away when it is already complete (a cached file can finish
+  // before a load listener is attached)
+  const mediaRef = useCallback(
+    (media: HTMLImageElement | HTMLVideoElement | null) => {
+      if (known || !media) {
+        return;
+      }
+      const measure = () => {
+        rememberSize(media);
+        if (sizes.has(src)) {
+          setLoaded((count) => count + 1);
+        }
+      };
+      const video = media instanceof HTMLVideoElement;
+      if (video ? media.readyState >= 1 : media.complete) {
+        measure();
+        return;
+      }
+      const type = video ? "loadedmetadata" : "load";
+      media.addEventListener(type, measure, { once: true });
+      return () => media.removeEventListener(type, measure);
+    },
+    [known, src]
+  );
+  return { size, mediaRef };
 }
 
 /** One item in the viewer: the whole file, never stretched or cropped */
@@ -159,7 +178,7 @@ export function LightboxSlide({
   index: number;
   label?: string;
 }) {
-  const { size, onLoad, mediaRef } = useMediaSize(item);
+  const { size, mediaRef } = useMediaSize(item);
   const isVideo = item.kind === "video";
   const media = (
     <Lightbox.Media
@@ -173,7 +192,6 @@ export function LightboxSlide({
           className="bg-black"
           controls
           height={size?.height}
-          onLoadedMetadata={onLoad}
           playsInline
           poster={item.poster}
           preload="metadata"
@@ -187,7 +205,6 @@ export function LightboxSlide({
           alt={item.alt}
           draggable={false}
           height={size?.height}
-          onLoad={onLoad}
           ref={mediaRef}
           src={item.src}
           width={size?.width}

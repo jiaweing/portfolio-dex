@@ -1,5 +1,6 @@
 "use client";
 
+// biome-ignore lint/performance/noNamespaceImport: ramka documents its parts as one namespace
 import * as Lightbox from "@ramka/react/lightbox";
 import { ChevronLeft, ChevronRight, Minus, Plus, X } from "lucide-react";
 import type { ComponentProps, ReactNode } from "react";
@@ -188,7 +189,9 @@ function ImageLightboxGroup({
                       alt=""
                       className="block h-12.5 w-auto max-w-30 rounded-md object-cover"
                       draggable={false}
+                      height={item.height}
                       src={item.thumbnailSrc ?? item.poster ?? item.src}
+                      width={item.width}
                     />
                   </Lightbox.Thumbnail>
                 ))}
@@ -310,6 +313,6 @@ export {
   type ImageLightboxGroupProps,
   type ImageLightboxProps,
   type ImageLightboxTriggerProps,
-  type LightboxItem,
   triggerImageClass,
 };
+export type { LightboxItem } from "./image-lightbox-slide";
