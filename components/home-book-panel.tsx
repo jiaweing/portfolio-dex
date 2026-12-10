@@ -1,6 +1,8 @@
 "use client";
 
 import { motion } from "framer-motion";
+import { XIcon } from "lucide-react";
+import { Dialog as DialogPrimitive } from "radix-ui";
 import {
   type ReactNode,
   useCallback,
@@ -9,8 +11,6 @@ import {
   useState,
 } from "react";
 import { Leader } from "@/components/home-list";
-import { XIcon } from "lucide-react";
-import { Dialog as DialogPrimitive } from "radix-ui";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
