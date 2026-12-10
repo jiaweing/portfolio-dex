@@ -4,6 +4,7 @@ import { formatDate } from "date-fns";
 import Link from "next/link";
 import { BlogPostHoverCard } from "@/components/blog/BlogPostHoverCard";
 import { PostDayBadge } from "@/components/blog/post-day-badge";
+import { PostViews } from "@/components/blog/post-views";
 import {
   Tooltip,
   TooltipContent,
@@ -70,7 +71,7 @@ export function PostRow({
 }) {
   return (
     <article
-      className="group hover:!opacity-100 hit-area-y-2 relative flex flex-col gap-2 transition-opacity duration-1000 ease-out hover:duration-50 group-hover/list:opacity-30 sm:flex-row sm:items-center sm:justify-between"
+      className="group hover:!opacity-100 hit-area-y-2 relative flex items-center justify-between gap-2 transition-opacity duration-1000 ease-out hover:duration-50 group-hover/list:opacity-30"
       style={{ pointerEvents: "auto" }}
     >
       <div className="relative z-10 flex min-w-0 items-center gap-2">
@@ -91,14 +92,14 @@ export function PostRow({
         </BlogPostHoverCard>
         {!pinned && <PostTagDots post={post} />}
       </div>
-      {pinned && post.date && (
-        <time
-          className="relative z-10 hidden shrink-0 text-muted-foreground text-xs tabular-nums sm:block"
-          dateTime={post.date}
-        >
-          {formatDate(postDay(post.date), "MMM d, yyyy")}
-        </time>
-      )}
+      <div className="relative z-10 flex shrink-0 items-center gap-3 text-muted-foreground text-xs tabular-nums">
+        <PostViews compact slug={post.slug} />
+        {pinned && post.date && (
+          <time className="hidden sm:block" dateTime={post.date}>
+            {formatDate(postDay(post.date), "MMM d, yyyy")}
+          </time>
+        )}
+      </div>
     </article>
   );
 }
