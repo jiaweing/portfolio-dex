@@ -48,6 +48,12 @@ const nextConfig: NextConfig = {
         permanent: true,
       },
       {
+        // So does the guestbook, right under the passport
+        source: "/guestbook",
+        destination: "/#guestbook",
+        permanent: true,
+      },
+      {
         source: "/wrapped",
         destination: "/2026",
         permanent: false,

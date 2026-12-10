@@ -77,9 +77,9 @@ export default async function Home() {
               <PassportBook />
             </LazyMount>
           </div>
-          {/* The guestbook itself, to read and sign right here; /guestbook
-              shows the same book on its own. Put in when the reader gets
-              near, like the passport above it. */}
+          {/* The guestbook lives here only, to read and sign right on the
+              home page; /guestbook sends people here. Put in when the reader
+              gets near, like the passport above it. */}
           <div className="mt-16 lg:mt-24">
             <LazyMount
               className="h-[560px] scroll-mt-24 lg:h-[700px]"
