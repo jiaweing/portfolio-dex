@@ -60,16 +60,21 @@ export function useBookKeys(
         return;
       }
       const target = e.target as HTMLElement | null;
-      // Keys typed into a field, or into a dialog over the book, are not for it
-      if (
-        target?.closest("input,textarea,select,[contenteditable=true]") ||
-        document.querySelector("[role=dialog]")
-      ) {
+      // Keys typed into a field are not for it
+      if (target?.closest("input,textarea,select,[contenteditable=true]")) {
+        return;
+      }
+      // Nor are keys in a dialog over the book. When the book itself sits in
+      // a dialog, as on the home page, the arrows still turn it and Escape
+      // is left to the dialog to close.
+      const dialog = [...document.querySelectorAll("[role=dialog]")].at(-1);
+      const inDialog = Boolean(box.current && dialog?.contains(box.current));
+      if (dialog && (!inDialog || e.key === "Escape")) {
         return;
       }
       keys[e.key]?.();
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [open, next, prev, go, id]);
+  }, [box, open, next, prev, go, id]);
 }
