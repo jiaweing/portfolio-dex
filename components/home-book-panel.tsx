@@ -31,11 +31,12 @@ export function HomeBookPanel({
     <section
       aria-labelledby={`${id}-title`}
       className={cn(
-        "home-book relative grid scroll-mt-24 gap-5 overflow-hidden rounded-3xl bg-muted/30 p-4 sm:p-6 lg:p-8",
+        "home-book relative grid scroll-mt-24 overflow-hidden rounded-3xl bg-muted/30 p-4 sm:p-6 lg:p-8",
         flip
           ? "min-[1360px]:grid-cols-[minmax(0,1fr)_15rem]"
           : "min-[1360px]:grid-cols-[15rem_minmax(0,1fr)]",
-        "min-[1360px]:gap-8",
+        // Each side of 1360px has its own rules, so neither has to win
+        "max-[1359px]:gap-5 min-[1360px]:gap-8",
         className
       )}
       id={id}
@@ -43,8 +44,9 @@ export function HomeBookPanel({
       <SeasonalCardAccent className="z-0" snow={snow} />
       <div
         className={cn(
-          "relative z-[1] flex flex-col gap-5 sm:flex-row sm:items-end sm:justify-between",
-          "min-[1360px]:flex-col min-[1360px]:items-stretch min-[1360px]:justify-between min-[1360px]:py-1",
+          "relative z-[1] flex flex-col gap-5",
+          "sm:max-[1359px]:flex-row sm:max-[1359px]:items-end sm:max-[1359px]:justify-between",
+          "min-[1360px]:justify-between min-[1360px]:py-1",
           flip && "min-[1360px]:order-last"
         )}
       >

@@ -16,9 +16,15 @@
   margin-left: 0;
 }
 
-/* In the tile the book needs less room above and below for its shadow */
+/* In the tile the book needs less room above and below for its shadow.
+   The stage's drop shadow filter paints a pale box over the tile's fill,
+   so it goes; the cover and pages keep shadows of their own. */
 .home-book .pp-stage {
   padding: 0.75rem 0 1.25rem;
+}
+
+.home-book .pp-stage-book {
+  filter: none;
 }
 
 /* The lead glance tile: one flat spot ink, the year's lime, in Y2K. No
