@@ -206,3 +206,10 @@ html:not([data-style="classic"]) .glance-loud {
   font-weight: 800;
   font-stretch: 88%;
 }
+
+/* The open book floats on a dark veil, the same in light and dark, so the
+   page behind falls back and only the book reads. The page count under it
+   turns light to stay legible on the veil. */
+.home-book-window [data-slot="book-pager-label"] {
+  color: rgb(255 255 255 / 0.78);
+}
