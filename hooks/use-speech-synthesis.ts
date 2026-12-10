@@ -45,6 +45,10 @@ interface UseSpeechSynthesisReturn {
 
 const WORDS_PER_SECOND = 150 / 60;
 
+const noSubscribe = () => () => {};
+const hasSpeechSynthesis = () => "speechSynthesis" in window;
+const noSpeechOnServer = () => false;
+
 export function useSpeechSynthesis(
   options: UseSpeechSynthesisOptions = {}
 ): UseSpeechSynthesisReturn {
@@ -81,8 +85,13 @@ export function useSpeechSynthesis(
   const savedVoiceNameRef = React.useRef<string | null>(loadItem(LS_VOICE));
   const totalSecondsRef = React.useRef(0);
 
-  const isSupported =
-    typeof window !== "undefined" && "speechSynthesis" in window;
+  // False on the server and on the first browser paint, so hydration matches;
+  // the read-aloud bar appears right after
+  const isSupported = React.useSyncExternalStore(
+    noSubscribe,
+    hasSpeechSynthesis,
+    noSpeechOnServer
+  );
 
   const estimateDuration = React.useCallback((text: string) => {
     const totalWords = text.split(/\s+/).filter(Boolean).length;
