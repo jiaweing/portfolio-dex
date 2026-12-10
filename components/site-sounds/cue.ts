@@ -30,8 +30,19 @@ export function sinceCue(name?: string) {
   return performance.now() - at;
 }
 
-/** Plays a cue from code: an outcome, a page change, a panel opening */
+let hushedUntil = Number.NEGATIVE_INFINITY;
+
+/** Page changes make no sound: a move to another page started from code
+    (search) calls this, so the panel closing on the way stays quiet too */
+export function hush(ms = 800) {
+  hushedUntil = performance.now() + ms;
+}
+
+/** Plays a cue from code: an outcome, a panel opening */
 export function cue(name: SoundName, options?: PlayOptions) {
+  if (performance.now() < hushedUntil) {
+    return;
+  }
   noteCue(name);
   play(name, options);
 }
