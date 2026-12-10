@@ -67,7 +67,9 @@ export function HomeBookTile({
           {caption}
         </span>
       </h3>
-      <div className="relative z-[1] max-w-[58%]">
+      {/* No z-index here: it would trap the actions under the button that
+          covers the tile, and they need to sit above it */}
+      <div className="relative max-w-[55%]">
         {children}
         {actions && (
           <div className="relative z-[3] mt-4 flex flex-wrap items-center gap-2">
