@@ -165,7 +165,7 @@ function ImageLightboxGroup({
               "group-data-zoomed/viewer:invisible group-data-zoomed/viewer:opacity-0"
             )}
           >
-            <Lightbox.Caption className="pointer-events-auto max-w-[min(100%,72ch)] select-text not-data-has-caption:hidden" />
+            <Lightbox.Caption className="pointer-events-auto not-data-has-caption:hidden max-w-[min(100%,72ch)] select-text" />
             {many ? (
               <Lightbox.Counter className="tabular-nums [direction:ltr] [unicode-bidi:isolate]">
                 {({ current, total }) => `${current} of ${total}`}

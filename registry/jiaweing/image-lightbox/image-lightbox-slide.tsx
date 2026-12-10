@@ -138,9 +138,8 @@ function useMediaSize(item: LightboxItem) {
       setLoaded((count) => count + 1);
     }
   };
-  const onLoad = (
-    event: SyntheticEvent<HTMLImageElement | HTMLVideoElement>
-  ) => measure(event.currentTarget);
+  const onLoad = (event: SyntheticEvent<HTMLImageElement | HTMLVideoElement>) =>
+    measure(event.currentTarget);
   // A file already in the cache can finish before onLoad is attached
   const mediaRef = (media: HTMLImageElement | HTMLVideoElement | null) => {
     if (media instanceof HTMLImageElement && media.complete) {
