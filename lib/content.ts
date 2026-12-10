@@ -7,6 +7,11 @@ import stackData from "@/content/stack.json";
 import { type Block, calculateReadingTime } from "@/lib/blocks";
 import { markdownToBlocks } from "@/lib/blocks-markdown";
 import { absoluteUrl, decodeSlug, isSiteGone } from "@/lib/content-values";
+import {
+  type ThemedImage,
+  themedPagesOf,
+  themedShotOf,
+} from "@/lib/site-shots";
 
 // All content lives in /content as markdown, collected by Fumadocs at build
 // time. This module holds the content types and their loaders.
@@ -48,7 +53,16 @@ export interface Project {
   techStack: string[];
   badges: { name: string; color: string }[];
   status: string;
+  /** Card cover: a tall photo of the project's site, else its own cover art */
   cover?: string;
+  /** The cover photo taken with the site in dark mode, when it has one */
+  coverDark?: string;
+  /** Cover art set in the project's own file, kept for its gallery */
+  originalCover?: string;
+  /** Wide photo of the project's site for its page header and link previews */
+  banner?: ThemedImage;
+  /** Photos of the site's other pages and sign-in screens, for its gallery */
+  pages?: ThemedImage[];
   logo?: string;
   /** Dark mode logo for marks that flip with the theme */
   logoDark?: string;
@@ -187,6 +201,19 @@ export async function getPage(
 
 type ProjectEntry = (typeof projectsCollection)[number];
 
+// A photo of the project's site wins over its own cover art, so every card
+// shows what the project looks like today
+function coversOf(slug: string, art: string | undefined) {
+  const photo = themedShotOf(slug, "cover");
+  return {
+    cover: photo?.src ?? art,
+    coverDark: photo?.dark,
+    originalCover: art,
+    banner: themedShotOf(slug, "site"),
+    pages: themedPagesOf(slug),
+  };
+}
+
 function toProject(entry: ProjectEntry): Project {
   const slug = slugOf(entry);
   return {
@@ -203,7 +230,7 @@ function toProject(entry: ProjectEntry): Project {
     year: entry.year,
     logo: entry.logo,
     logoDark: entry.logoDark,
-    cover: entry.cover,
+    ...coversOf(slug, entry.cover),
     screenshots: entry.screenshots,
     lastEdited: entry.lastEdited,
   };

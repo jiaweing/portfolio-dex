@@ -1,78 +1,720 @@
 {
   "shots": {
+    "1-vs-all-respawn": {
+      "src": "/content/projects/1-vs-all-respawn/site.webp",
+      "url": "https://github.com/titantf/1-vs-All-Respawn",
+      "capturedAt": "2026-12-10",
+      "dark": false,
+      "cover": true,
+      "repo": true
+    },
+    "agoda-agent": {
+      "src": "/content/projects/agoda-agent/site.webp",
+      "url": "https://github.com/jiaweing/agoda-agent",
+      "capturedAt": "2026-12-10",
+      "dark": false,
+      "cover": true,
+      "repo": true
+    },
     "alchemy": {
       "src": "/content/projects/alchemy/site.webp",
       "url": "https://alchemy.titan.tf/",
-      "capturedAt": "2026-12-04"
+      "capturedAt": "2026-12-10",
+      "dark": false,
+      "cover": true,
+      "pages": [
+        {
+          "src": "/content/projects/alchemy/page-1.webp",
+          "url": "https://alchemy.titan.tf/login",
+          "label": "Sign in",
+          "auth": true
+        },
+        {
+          "src": "/content/projects/alchemy/page-2.webp",
+          "url": "https://alchemy.titan.tf/games/cs2",
+          "label": "Counter-Strike 2"
+        },
+        {
+          "src": "/content/projects/alchemy/page-3.webp",
+          "url": "https://alchemy.titan.tf/games/l4d2",
+          "label": "Left 4 Dead 2"
+        },
+        {
+          "src": "/content/projects/alchemy/page-4.webp",
+          "url": "https://alchemy.titan.tf/games/project-zomboid",
+          "label": "Project Zomboid"
+        },
+        {
+          "src": "/content/projects/alchemy/page-5.webp",
+          "url": "https://alchemy.titan.tf/games/palworld",
+          "label": "Palworld"
+        },
+        {
+          "src": "/content/projects/alchemy/page-6.webp",
+          "url": "https://alchemy.titan.tf/games/minecraft-java",
+          "label": "Minecraft: Java Edition"
+        }
+      ]
+    },
+    "altq-qr-reader": {
+      "src": "/content/projects/altq-qr-reader/site.webp",
+      "url": "https://github.com/jiaweing/altq-qr-reader-extension",
+      "capturedAt": "2026-12-10",
+      "dark": false,
+      "cover": true,
+      "repo": true
+    },
+    "any-headshot": {
+      "src": "/content/projects/any-headshot/site.webp",
+      "url": "https://github.com/titantf/Any-Headshot",
+      "capturedAt": "2026-12-10",
+      "dark": false,
+      "cover": true,
+      "repo": true
+    },
+    "auto-swipe": {
+      "src": "/content/projects/auto-swipe/site.webp",
+      "url": "https://github.com/jiaweing/Tinder-OkCupid-Bumble-Auto-Swipe",
+      "capturedAt": "2026-12-10",
+      "dark": false,
+      "cover": true,
+      "repo": true
     },
     "backstage": {
       "src": "/content/projects/backstage/site.webp",
       "url": "https://backstage.amajor.ai/",
-      "capturedAt": "2026-12-10"
+      "capturedAt": "2026-12-10",
+      "dark": false,
+      "cover": true,
+      "pages": [
+        {
+          "src": "/content/projects/backstage/page-1.webp",
+          "url": "https://backstage.amajor.ai/login",
+          "label": "Create an account or sign in | Backstage",
+          "auth": true
+        },
+        {
+          "src": "/content/projects/backstage/page-2.webp",
+          "url": "https://backstage.amajor.ai/download",
+          "label": "Download"
+        },
+        {
+          "src": "/content/projects/backstage/page-3.webp",
+          "url": "https://backstage.amajor.ai/credits",
+          "label": "Credits"
+        },
+        {
+          "src": "/content/projects/backstage/page-4.webp",
+          "url": "https://backstage.amajor.ai/brand",
+          "label": "Brand kit"
+        }
+      ]
     },
     "base-7": {
       "src": "/content/projects/base-7/site.webp",
       "url": "https://base07.com/",
-      "capturedAt": "2026-12-01",
-      "archived": "20250401041257"
+      "capturedAt": "2026-12-10",
+      "archived": "20250401041257",
+      "dark": false,
+      "cover": true
+    },
+    "base7-landing": {
+      "src": "/content/projects/base7-landing/site.webp",
+      "url": "https://github.com/jiaweing/base7-landing",
+      "capturedAt": "2026-12-10",
+      "dark": false,
+      "cover": true,
+      "repo": true
+    },
+    "been": {
+      "src": "/content/projects/been/site.webp",
+      "url": "https://been.place/",
+      "capturedAt": "2026-12-10",
+      "archived": "20241006062613",
+      "dark": false,
+      "cover": true
+    },
+    "change-class-on-kill": {
+      "src": "/content/projects/change-class-on-kill/site.webp",
+      "url": "https://github.com/titantf/Change-Class-on-Kill",
+      "capturedAt": "2026-12-10",
+      "dark": false,
+      "cover": true,
+      "repo": true
+    },
+    "classwarfare-arena": {
+      "src": "/content/projects/classwarfare-arena/site.webp",
+      "url": "https://github.com/titantf/ClassWarfare-Arena",
+      "capturedAt": "2026-12-10",
+      "dark": false,
+      "cover": true,
+      "repo": true
+    },
+    "classwarfare-mvm": {
+      "src": "/content/projects/classwarfare-mvm/site.webp",
+      "url": "https://github.com/titantf/ClassWarfare-MvM",
+      "capturedAt": "2026-12-10",
+      "dark": false,
+      "cover": true,
+      "repo": true
+    },
+    "color-by-number": {
+      "src": "/content/projects/color-by-number/site.webp",
+      "url": "https://github.com/jiaweing/color-by-number",
+      "capturedAt": "2026-12-10",
+      "dark": false,
+      "cover": true,
+      "repo": true
+    },
+    "copilot-chat-api": {
+      "src": "/content/projects/copilot-chat-api/site.webp",
+      "url": "https://github.com/jiaweing/copilot-chat-api",
+      "capturedAt": "2026-12-10",
+      "dark": false,
+      "cover": true,
+      "repo": true
     },
     "decosmic": {
       "src": "/content/projects/decosmic/site.webp",
       "url": "https://decosmic.com/",
-      "capturedAt": "2026-12-01"
+      "capturedAt": "2026-12-10",
+      "dark": false,
+      "cover": true,
+      "pages": [
+        {
+          "src": "/content/projects/decosmic/page-1.webp",
+          "url": "https://decosmic.com/login",
+          "label": "Sign In",
+          "auth": true
+        },
+        {
+          "src": "/content/projects/decosmic/page-2.webp",
+          "url": "https://decosmic.com/blog",
+          "label": "Blog"
+        },
+        {
+          "src": "/content/projects/decosmic/page-3.webp",
+          "url": "https://decosmic.com/pricing",
+          "label": "Pricing"
+        },
+        {
+          "src": "/content/projects/decosmic/page-4.webp",
+          "url": "https://decosmic.com/register",
+          "label": "🎉 Open beta in Feb 2025 - pre register now!",
+          "auth": true
+        },
+        {
+          "src": "/content/projects/decosmic/page-5.webp",
+          "url": "https://decosmic.com/join",
+          "label": "Join Waitlist"
+        },
+        {
+          "src": "/content/projects/decosmic/page-6.webp",
+          "url": "https://decosmic.com/docs/platform",
+          "label": "Docs"
+        }
+      ]
+    },
+    "dotnet8-jwt-api-boilerplate": {
+      "src": "/content/projects/dotnet8-jwt-api-boilerplate/site.webp",
+      "url": "https://github.com/jiaweing/dotnet8-jwt-api-boilerplate",
+      "capturedAt": "2026-12-10",
+      "dark": false,
+      "cover": true,
+      "repo": true
+    },
+    "dropdrawer": {
+      "src": "/content/projects/dropdrawer/site.webp",
+      "url": "https://dropdrawer.jiaweing.com/",
+      "capturedAt": "2026-12-10",
+      "dark": true,
+      "cover": true
+    },
+    "free-for-all": {
+      "src": "/content/projects/free-for-all/site.webp",
+      "url": "https://github.com/titantf/Free-For-All",
+      "capturedAt": "2026-12-10",
+      "dark": false,
+      "cover": true,
+      "repo": true
+    },
+    "gemini-telegram-bot": {
+      "src": "/content/projects/gemini-telegram-bot/site.webp",
+      "url": "https://github.com/jiaweing/GeminiTelegramBot",
+      "capturedAt": "2026-12-10",
+      "dark": false,
+      "cover": true,
+      "repo": true
+    },
+    "infection": {
+      "src": "/content/projects/infection/site.webp",
+      "url": "https://github.com/titantf/Infection",
+      "capturedAt": "2026-12-10",
+      "dark": false,
+      "cover": true,
+      "repo": true
+    },
+    "jiaweing-ui": {
+      "src": "/content/projects/jiaweing-ui/site.webp",
+      "url": "https://ui.jiaweing.com/docs",
+      "capturedAt": "2026-12-10",
+      "dark": false,
+      "cover": true,
+      "pages": [
+        {
+          "src": "/content/projects/jiaweing-ui/page-1.webp",
+          "url": "https://ui.jiaweing.com/",
+          "label": "jiaweing/ui"
+        },
+        {
+          "src": "/content/projects/jiaweing-ui/page-2.webp",
+          "url": "https://ui.jiaweing.com/docs/installation",
+          "label": "Docs"
+        },
+        {
+          "src": "/content/projects/jiaweing-ui/page-3.webp",
+          "url": "https://ui.jiaweing.com/docs/components",
+          "label": "Components"
+        },
+        {
+          "src": "/content/projects/jiaweing-ui/page-4.webp",
+          "url": "https://ui.jiaweing.com/blocks",
+          "label": "Blocks"
+        },
+        {
+          "src": "/content/projects/jiaweing-ui/page-5.webp",
+          "url": "https://ui.jiaweing.com/charts/area",
+          "label": "Charts"
+        },
+        {
+          "src": "/content/projects/jiaweing-ui/page-6.webp",
+          "url": "https://ui.jiaweing.com/docs/directory",
+          "label": "Directory"
+        }
+      ]
+    },
+    "lemon8-travel-agent": {
+      "src": "/content/projects/lemon8-travel-agent/site.webp",
+      "url": "https://github.com/jiaweing/lemon8-travel-research-agent",
+      "capturedAt": "2026-12-10",
+      "dark": true,
+      "cover": true,
+      "repo": true
+    },
+    "localllm-api": {
+      "src": "/content/projects/localllm-api/site.webp",
+      "url": "https://github.com/jiaweing/localLLM-api",
+      "capturedAt": "2026-12-10",
+      "dark": false,
+      "cover": true,
+      "repo": true
+    },
+    "localrag-api": {
+      "src": "/content/projects/localrag-api/site.webp",
+      "url": "https://github.com/jiaweing/localRAG-api",
+      "capturedAt": "2026-12-10",
+      "dark": false,
+      "cover": true,
+      "repo": true
     },
     "loot": {
       "src": "/content/projects/loot/site.webp",
       "url": "http://loot.tf/",
-      "capturedAt": "2026-12-01",
-      "archived": "20171116055217"
+      "capturedAt": "2026-12-10",
+      "archived": "20171116055217",
+      "dark": false,
+      "cover": true
     },
     "megacharged": {
       "src": "/content/projects/megacharged/site.webp",
       "url": "https://mc.jiaweing.com/",
-      "capturedAt": "2026-12-10"
+      "capturedAt": "2026-12-10",
+      "dark": true,
+      "cover": true,
+      "pages": [
+        {
+          "src": "/content/projects/megacharged/page-1.webp",
+          "url": "https://mc.jiaweing.com/db/monsters/snoutter",
+          "label": "Snoutter",
+          "dark": true
+        },
+        {
+          "src": "/content/projects/megacharged/page-2.webp",
+          "url": "https://mc.jiaweing.com/db/bosses/juggler",
+          "label": "Juggler",
+          "dark": true
+        },
+        {
+          "src": "/content/projects/megacharged/page-3.webp",
+          "url": "https://mc.jiaweing.com/db/monsters/charger?a=sanctum-gardens-campaign-1&f=monster%3ATID_DRAGONLING_CHARGER&x=107.1&y=85.9&z=1.38",
+          "label": "Charger",
+          "dark": true
+        },
+        {
+          "src": "/content/projects/megacharged/page-4.webp",
+          "url": "https://mc.jiaweing.com/db/bosses/heavy-boomer",
+          "label": "Heavy Boomer",
+          "dark": true
+        },
+        {
+          "src": "/content/projects/megacharged/page-5.webp",
+          "url": "https://mc.jiaweing.com/db/bosses/savage-spirit",
+          "label": "Savage Spirit",
+          "dark": true
+        }
+      ]
     },
     "orchard": {
       "src": "/content/projects/orchard/site.webp",
       "url": "https://orchard.jiaweing.com/",
-      "capturedAt": "2026-12-05"
+      "capturedAt": "2026-12-10",
+      "dark": true,
+      "cover": true,
+      "pages": [
+        {
+          "src": "/content/projects/orchard/page-1.webp",
+          "url": "https://orchard.jiaweing.com/brand/",
+          "label": "Brand",
+          "dark": true
+        }
+      ]
     },
     "paoverse": {
       "src": "/content/projects/paoverse/site.webp",
       "url": "https://paoverse.com/en-sgd",
-      "capturedAt": "2026-12-01"
+      "capturedAt": "2026-12-10",
+      "dark": false,
+      "cover": true,
+      "pages": [
+        {
+          "src": "/content/projects/paoverse/page-1.webp",
+          "url": "https://paoverse.com/en-sgd/pages/about",
+          "label": "About"
+        },
+        {
+          "src": "/content/projects/paoverse/page-2.webp",
+          "url": "https://paoverse.com/en-sgd/collections/all",
+          "label": "All Products"
+        },
+        {
+          "src": "/content/projects/paoverse/page-3.webp",
+          "url": "https://paoverse.com/contact/",
+          "label": "Contact Support"
+        },
+        {
+          "src": "/content/projects/paoverse/page-4.webp",
+          "url": "https://paoverse.com/en-usd/collections/berry-bliss",
+          "label": "Shop now!"
+        },
+        {
+          "src": "/content/projects/paoverse/page-5.webp",
+          "url": "https://paoverse.com/en-usd/products/around-the-world-2026-desk-calendar",
+          "label": "Around The World - 2026 Desk Calendar $15.87 SGD $13.22 SGD"
+        },
+        {
+          "src": "/content/projects/paoverse/page-6.webp",
+          "url": "https://paoverse.com/en-usd/products/berry-bliss-oversized-tee",
+          "label": "Berry Bliss Oversized Tee $39.66 SGD"
+        }
+      ]
+    },
+    "portfolio-dex": {
+      "src": "/content/projects/portfolio-dex/site.webp",
+      "url": "https://github.com/jiaweing/portfolio-dex",
+      "capturedAt": "2026-12-10",
+      "dark": false,
+      "cover": true,
+      "repo": true
     },
     "renown": {
       "src": "/content/projects/renown/site.webp",
       "url": "https://renown.tf/",
-      "capturedAt": "2026-12-04"
+      "capturedAt": "2026-12-10",
+      "dark": false,
+      "cover": true,
+      "pages": [
+        {
+          "src": "/content/projects/renown/page-1.webp",
+          "url": "https://renown.tf/login",
+          "label": "Sign in | Renown",
+          "auth": true
+        },
+        {
+          "src": "/content/projects/renown/page-2.webp",
+          "url": "https://renown.tf/season-0",
+          "label": "See the update",
+          "auth": true
+        }
+      ]
+    },
+    "resize-mod": {
+      "src": "/content/projects/resize-mod/site.webp",
+      "url": "https://github.com/titantf/Resize-Mod",
+      "capturedAt": "2026-12-10",
+      "dark": false,
+      "cover": true,
+      "repo": true
+    },
+    "resize-projectiles": {
+      "src": "/content/projects/resize-projectiles/site.webp",
+      "url": "https://github.com/titantf/Resize-Projectiles",
+      "capturedAt": "2026-12-10",
+      "dark": false,
+      "cover": true,
+      "repo": true
     },
     "ryu": {
       "src": "/content/projects/ryu/site.webp",
       "url": "https://ryuhq.com/",
-      "capturedAt": "2026-12-10"
+      "capturedAt": "2026-12-10",
+      "dark": false,
+      "cover": true,
+      "pages": [
+        {
+          "src": "/content/projects/ryu/page-1.webp",
+          "url": "https://ryuhq.com/login",
+          "label": "Sign in",
+          "auth": true
+        },
+        {
+          "src": "/content/projects/ryu/page-2.webp",
+          "url": "https://ryuhq.com/enterprise",
+          "label": "Enterprise",
+          "auth": true
+        },
+        {
+          "src": "/content/projects/ryu/page-3.webp",
+          "url": "https://ryuhq.com/pricing",
+          "label": "See plans"
+        },
+        {
+          "src": "/content/projects/ryu/page-4.webp",
+          "url": "https://ryuhq.com/blog",
+          "label": "View all posts"
+        },
+        {
+          "src": "/content/projects/ryu/page-5.webp",
+          "url": "https://ryuhq.com/community",
+          "label": "Community"
+        },
+        {
+          "src": "/content/projects/ryu/page-6.webp",
+          "url": "https://ryuhq.com/discord",
+          "label": "Discord"
+        }
+      ]
+    },
+    "server-refresh": {
+      "src": "/content/projects/server-refresh/site.webp",
+      "url": "https://github.com/titantf/Server-Refresh",
+      "capturedAt": "2026-12-10",
+      "dark": false,
+      "cover": true,
+      "repo": true
+    },
+    "spotify-auto-playlist": {
+      "src": "/content/projects/spotify-auto-playlist/site.webp",
+      "url": "https://github.com/jiaweing/Spotify-Auto-Playlist",
+      "capturedAt": "2026-12-10",
+      "dark": false,
+      "cover": true,
+      "repo": true
+    },
+    "sudden-death": {
+      "src": "/content/projects/sudden-death/site.webp",
+      "url": "https://github.com/titantf/Sudden-Death",
+      "capturedAt": "2026-12-10",
+      "dark": false,
+      "cover": true,
+      "repo": true
     },
     "supply": {
       "src": "/content/projects/supply/site.webp",
       "url": "https://supply.tf/en-sgd",
-      "capturedAt": "2026-12-01"
+      "capturedAt": "2026-12-10",
+      "dark": false,
+      "cover": true,
+      "pages": [
+        {
+          "src": "/content/projects/supply/page-1.webp",
+          "url": "https://supply.tf/en-sgd/collections/all",
+          "label": "Browse"
+        },
+        {
+          "src": "/content/projects/supply/page-2.webp",
+          "url": "https://supply.tf/contact/",
+          "label": "Contact Support"
+        },
+        {
+          "src": "/content/projects/supply/page-3.webp",
+          "url": "https://supply.tf/en-usd/products/sold-out-create-the-change-tee-bundle",
+          "label": "Sold Out [SOLD OUT] Create the Change Tee Bundle $93.56 SGD $75.14 SGD"
+        }
+      ]
+    },
+    "teleport-on-kill": {
+      "src": "/content/projects/teleport-on-kill/site.webp",
+      "url": "https://github.com/titantf/Teleport-on-Kill",
+      "capturedAt": "2026-12-10",
+      "dark": false,
+      "cover": true,
+      "repo": true
+    },
+    "tf2-borderlands": {
+      "src": "/content/projects/tf2-borderlands/site.webp",
+      "url": "https://github.com/jiaweing/TF2-Borderlands",
+      "capturedAt": "2026-12-10",
+      "dark": false,
+      "cover": true,
+      "repo": true
+    },
+    "tf2-navmeshes": {
+      "src": "/content/projects/tf2-navmeshes/site.webp",
+      "url": "https://github.com/jiaweing/TF2-Navs",
+      "capturedAt": "2026-12-10",
+      "dark": false,
+      "cover": true,
+      "repo": true
+    },
+    "tf2-norefunds": {
+      "src": "/content/projects/tf2-norefunds/site.webp",
+      "url": "https://github.com/jiaweing/TF2-NoRefunds",
+      "capturedAt": "2026-12-10",
+      "dark": false,
+      "cover": true,
+      "repo": true
     },
     "titan": {
       "src": "/content/projects/titan/site.webp",
       "url": "https://titan.tf/",
-      "capturedAt": "2026-12-01"
+      "capturedAt": "2026-12-10",
+      "dark": false,
+      "cover": true,
+      "pages": [
+        {
+          "src": "/content/projects/titan/page-1.webp",
+          "url": "https://titan.tf/login",
+          "label": "Sign In with Steam",
+          "auth": true
+        },
+        {
+          "src": "/content/projects/titan/page-2.webp",
+          "url": "https://titan.tf/plus",
+          "label": "Learn more"
+        },
+        {
+          "src": "/content/projects/titan/page-3.webp",
+          "url": "https://titan.tf/home",
+          "label": "Home"
+        },
+        {
+          "src": "/content/projects/titan/page-4.webp",
+          "url": "https://titan.tf/servers",
+          "label": "Servers"
+        },
+        {
+          "src": "/content/projects/titan/page-5.webp",
+          "url": "https://titan.tf/forum",
+          "label": "Forum",
+          "auth": true
+        },
+        {
+          "src": "/content/projects/titan/page-6.webp",
+          "url": "https://titan.tf/events",
+          "label": "Events"
+        }
+      ]
+    },
+    "total-mayhem": {
+      "src": "/content/projects/total-mayhem/site.webp",
+      "url": "https://github.com/titantf/Total-Mayhem",
+      "capturedAt": "2026-12-10",
+      "dark": false,
+      "cover": true,
+      "repo": true
+    },
+    "unsplash-download": {
+      "src": "/content/projects/unsplash-download/site.webp",
+      "url": "https://github.com/jiaweing/Unsplash-Multiple-Download",
+      "capturedAt": "2026-12-10",
+      "dark": false,
+      "cover": true,
+      "repo": true
     },
     "update-night": {
       "src": "/content/projects/update-night/site.webp",
       "url": "https://app.updatenight.com/",
-      "capturedAt": "2026-12-10"
+      "capturedAt": "2026-12-10",
+      "dark": false,
+      "cover": true,
+      "pages": [
+        {
+          "src": "/content/projects/update-night/page-1.webp",
+          "url": "https://app.updatenight.com/login",
+          "label": "Sign in",
+          "auth": true
+        },
+        {
+          "src": "/content/projects/update-night/page-2.webp",
+          "url": "https://app.updatenight.com/directory",
+          "label": "Directory",
+          "auth": true
+        },
+        {
+          "src": "/content/projects/update-night/page-3.webp",
+          "url": "https://app.updatenight.com/projects",
+          "label": "Projects"
+        },
+        {
+          "src": "/content/projects/update-night/page-4.webp",
+          "url": "https://app.updatenight.com/talent",
+          "label": "People"
+        },
+        {
+          "src": "/content/projects/update-night/page-5.webp",
+          "url": "https://app.updatenight.com/events",
+          "label": "Challenges"
+        },
+        {
+          "src": "/content/projects/update-night/page-6.webp",
+          "url": "https://app.updatenight.com/publishers",
+          "label": "Publishers"
+        }
+      ]
+    },
+    "updatenight-agent": {
+      "src": "/content/projects/updatenight-agent/site.webp",
+      "url": "https://github.com/jiaweing/updatenight-agent",
+      "capturedAt": "2026-12-10",
+      "dark": false,
+      "cover": true,
+      "repo": true
+    },
+    "verify-supply-tf": {
+      "src": "/content/projects/verify-supply-tf/site.webp",
+      "url": "https://verify.supply.tf/",
+      "capturedAt": "2026-12-10",
+      "archived": "20250222024124",
+      "dark": false,
+      "cover": true
+    },
+    "youtube-playlist-delete": {
+      "src": "/content/projects/youtube-playlist-delete/site.webp",
+      "url": "https://github.com/jiaweing/YouTube-Playlist-Delete-Video",
+      "capturedAt": "2026-12-10",
+      "dark": false,
+      "cover": true,
+      "repo": true
     }
   },
   "skipped": {
-    "been": "net::ERR_NAME_NOT_RESOLVED at https://been.place/, and its 6 archived copies: shows an error page",
+    "best-before": "github.com is not the project's own landing page",
+    "bus-map": "github.com is not the project's own landing page",
     "division-null": "discord.com is not the project's own landing page",
     "insanity": "net::ERR_NAME_NOT_RESOLVED at http://insanity.tf/, and no archived copy",
     "nfc": "tally.so is not the project's own landing page",
+    "tf2-toggle-chat": "gamebanana.com is not the project's own landing page",
+    "toomanybinds": "gamebanana.com is not the project's own landing page",
     "vephius": "answered 503, and its 2 archived copies: loads without its styles",
     "winner": "net::ERR_NAME_NOT_RESOLVED at http://winner.tf/, and no archived copy"
   }

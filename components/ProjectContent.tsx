@@ -25,6 +25,12 @@ export function ProjectContent({
   showHeader = true,
   showLink = false,
 }: ProjectContentProps) {
+  const headerImages = [
+    project.banner,
+    ...(project.pages ?? []),
+    project.originalCover,
+    ...(project.screenshots ?? []),
+  ].filter((image) => image !== undefined);
   return (
     <div className="space-y-8">
       {/* Title and Date */}
@@ -137,18 +143,10 @@ export function ProjectContent({
         )}
       </div>
 
-      {/* Header Image & Gallery */}
-      {(project.cover ||
-        (project.screenshots && project.screenshots.length > 0)) && (
+      {/* Header Image & Gallery: the site's pages, then the project's own art */}
+      {headerImages.length > 0 && (
         <FadeIn delay={0.3}>
-          <ProjectGallery
-            images={[
-              project.cover ? project.cover : null,
-              ...(project.screenshots || []).map(
-                (_, i) => project.screenshots[i]
-              ),
-            ].filter((img): img is string => !!img)}
-          />
+          <ProjectGallery images={headerImages} />
         </FadeIn>
       )}
 

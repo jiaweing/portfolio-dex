@@ -4,6 +4,7 @@ import { motion, useMotionValue, useSpring, useTransform } from "framer-motion";
 import Image from "next/image";
 import Link from "next/link";
 import { GenerativeGradient } from "@/components/GenerativeGradient";
+import { ProjectCover } from "@/components/projects/project-cover";
 import { ProjectFallbackIcon } from "@/components/projects/project-fallback-icon";
 import {
   type ProjectListProps,
@@ -131,19 +132,17 @@ function ProjectCard({
             {/* Background Image */}
             <div className="absolute inset-0">
               {project.cover ? (
-                <Image
-                  alt={project.title}
-                  className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
-                  fill
+                <ProjectCover
+                  className="h-full w-full object-cover object-top transition-transform duration-500 group-hover:scale-105"
+                  project={project}
                   sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 25vw"
-                  src={project.cover}
-                  unoptimized
                 />
               ) : (
                 <GenerativeGradient title={project.title} />
               )}
-              {/* Overlay Gradient */}
-              <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-black/40 opacity-60 transition-opacity group-hover:opacity-80" />
+              {/* Shade at the top and bottom so the white text reads on
+                  bright site photos, the middle left clear */}
+              <div className="absolute inset-0 bg-[linear-gradient(to_bottom,rgb(0_0_0/0.7)_0%,rgb(0_0_0/0.08)_30%,rgb(0_0_0/0.15)_48%,rgb(0_0_0/0.88)_100%)] transition-opacity group-hover:opacity-90" />
             </div>
             {/* Drawn before the header so logos and buttons stay on top */}
             <SeasonalCardAccent className="z-0" snow={snowLook(index)} />

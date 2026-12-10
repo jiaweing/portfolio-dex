@@ -208,7 +208,11 @@ export function generateProjectMetadata(project: Project): Metadata {
   return generateMetadata({
     title: project.title,
     description: project.description,
-    image: articleImage(project, "project"),
+    // Link previews are wide, so the wide site photo, not the tall card one
+    image: articleImage(
+      { ...project, cover: project.banner?.src ?? project.originalCover },
+      "project"
+    ),
     url: `/projects/${project.slug}`,
     type: "article",
     category: "project",

@@ -1,22 +1,34 @@
 import fs from "node:fs";
 import path from "node:path";
-import puppeteer, { type Browser } from "puppeteer";
-import { isVenture } from "@/components/projects/project-list";
+import puppeteer, {
+  type Browser,
+  type Page,
+  type ScreenshotClip,
+} from "puppeteer";
 import { getProjects, type Project } from "@/lib/content";
 import {
+  SITE_COVER_CLIP,
+  SITE_COVER_SIZE,
   SITE_SHOT_SIZE,
   SITE_SHOT_VIEWPORT,
   type SiteShot,
   type SiteShotManifest,
+  shotFile,
   siteShotPath,
 } from "@/lib/site-shots";
-import { clearOverlays, photoProblem } from "./site-shot-page";
+import { clearOverlays, looksDark, photoProblem } from "./site-shot-page";
+import { clearTour, fingerprint, shootTour, type TourLink, tourLinks } from "./site-shot-tour";
 
-/* Photographs the landing page of every venture for the photo cards on the
-   home page. Each photo goes to public/content/projects/<slug>/site.webp and
-   data/site-shots.json records which projects have one.
+/* Photographs the landing page of every project, for the photo cards on the
+   home page and the covers on /projects. Each page is shot in its light and
+   dark look: a wide photo (site.webp) and a tall cover (cover-site.webp),
+   with -dark versions when the site has a dark look of its own. A live
+   site's other public pages and its sign-in screens are shot too
+   (page-1.webp and on), for the gallery on the project's page. A project
+   with no site but a public repo, and no cover of its own, gets its GitHub
+   page instead. data/site-shots.json records which projects have photos.
 
-   bun run shots:sites              every venture that has a site
+   bun run shots:sites              every project that has a site or repo
    bun run shots:sites ryu supply   only these projects
 
    Cookie banners and pop-ups are closed first, and a photo that comes out
@@ -35,6 +47,8 @@ const LOAD_TIMEOUT_MS = 45_000;
 const ARCHIVE_TIMEOUT_MS = 120_000;
 // Time for fonts, hero animations and lazy images to settle after load
 const SETTLE_MS = 3500;
+// Longest wait for the network to go quiet after the page has loaded
+const QUIET_MS = 10_000;
 // Time for a banner or pop-up to finish closing once dismissed
 const OVERLAY_SETTLE_MS = 800;
 // A project's year is when it launched or last mattered, so its site can be
@@ -61,6 +75,8 @@ const NOT_A_LANDING_PAGE = [
 // checked by eye after a run. They are never photographed.
 const NOT_THE_PROJECT: Record<string, string> = {};
 
+const GITHUB_REPO = /^https?:\/\/(www\.)?github\.com\/[^/]+\/[^/#?]+/;
+
 const WWW = /^www\./;
 const HAS_SCHEME = /^https?:\/\//;
 const YEAR = /^\d{4}$/;
@@ -75,87 +91,169 @@ const today = () => new Date().toISOString().slice(0, 10);
 const message = (error: unknown) =>
   (error instanceof Error ? error.message : String(error)).split("\n")[0];
 
-/** The project's address as a full URL: some are saved without a scheme */
-function siteUrl(project: Project): URL | null {
-  if (!project.url) {
+/** An address as a full URL: some are saved without a scheme */
+function asUrl(address: string | undefined): URL | null {
+  if (!address) {
     return null;
   }
   try {
-    return new URL(
-      HAS_SCHEME.test(project.url) ? project.url : `https://${project.url}`
-    );
+    return new URL(HAS_SCHEME.test(address) ? address : `https://${address}`);
   } catch {
     return null;
   }
 }
 
-/** Why a project is not photographed at all, or null when it should be */
-function skipReason(project: Project, url: URL | null): string | null {
+/** The page to photograph: the project's own site, else its public repo
+    when it has no cover of its own. Null, with the reason, when neither. */
+function pageToShoot(project: Project): { url: URL | null; skip?: string } {
   if (NOT_THE_PROJECT[project.slug]) {
-    return NOT_THE_PROJECT[project.slug];
+    return { url: null, skip: NOT_THE_PROJECT[project.slug] };
   }
-  if (!url) {
-    return project.url ? "address is not a URL" : "no site";
+  const site = asUrl(project.url);
+  if (site && !NOT_A_LANDING_PAGE.includes(bareHost(site.hostname))) {
+    return { url: site };
   }
-  if (NOT_A_LANDING_PAGE.includes(bareHost(url.hostname))) {
-    return `${url.hostname} is not the project's own landing page`;
+  const repo = [project.github, project.url].find(
+    (address) => address && GITHUB_REPO.test(address)
+  );
+  if (repo && !project.originalCover) {
+    return { url: new URL(repo) };
   }
-  return null;
+  if (!site) {
+    return { url: null, skip: project.url ? "address is not a URL" : "no site" };
+  }
+  return {
+    url: null,
+    skip: `${site.hostname} is not the project's own landing page`,
+  };
 }
 
-/** Opens an address and saves a photo of the top of the page. `sameHostAs`
-    guards against a dead domain that forwards to somebody else's page. */
-async function photograph(
+/** Opens an address in one colour scheme and checks it is fit to photograph.
+    `sameHostAs` guards against a dead domain that forwards to somebody
+    else's page. */
+async function openPage(
   browser: Browser,
   href: string,
-  file: string,
+  scheme: "light" | "dark",
   { timeout, sameHostAs }: { timeout: number; sameHostAs?: URL }
 ) {
   const page = await browser.newPage();
-  try {
-    await page.setUserAgent(USER_AGENT);
-    await page.setViewport({ ...SITE_SHOT_VIEWPORT, deviceScaleFactor: 1 });
-    await page.emulateMediaFeatures([
-      { name: "prefers-color-scheme", value: "light" },
-      { name: "prefers-reduced-motion", value: "reduce" },
-    ]);
-    const response = await page.goto(href, {
-      waitUntil: "networkidle2",
-      timeout,
-    });
-    if (!response?.ok()) {
-      throw new Error(`answered ${response?.status() ?? "nothing"}`);
-    }
-    const landed = new URL(page.url());
-    if (
-      sameHostAs &&
-      bareHost(landed.hostname) !== bareHost(sameHostAs.hostname)
-    ) {
-      throw new Error(`redirects to ${landed.hostname}`);
-    }
-    await wait(SETTLE_MS);
-    await clearOverlays(page);
-    await wait(OVERLAY_SETTLE_MS);
-    const problem = await photoProblem(page);
-    if (problem) {
-      throw new Error(problem);
-    }
+  await page.setUserAgent(USER_AGENT);
+  await page.setViewport({ ...SITE_SHOT_VIEWPORT, deviceScaleFactor: 1 });
+  await page.emulateMediaFeatures([
+    { name: "prefers-color-scheme", value: scheme },
+    { name: "prefers-reduced-motion", value: "reduce" },
+  ]);
+  const response = await page.goto(href, {
+    waitUntil: "domcontentloaded",
+    timeout,
+  });
+  if (!response?.ok()) {
+    throw new Error(`answered ${response?.status() ?? "nothing"}`);
+  }
+  const landed = new URL(page.url());
+  if (
+    sameHostAs &&
+    bareHost(landed.hostname) !== bareHost(sameHostAs.hostname)
+  ) {
+    throw new Error(`redirects to ${landed.hostname}`);
+  }
+  // One stuck tracker can hold the load event for minutes, so the waits for
+  // the rest of the page and for the network to go quiet are capped
+  await page
+    .waitForFunction(() => document.readyState === "complete", {
+      timeout: QUIET_MS,
+    })
+    .catch(() => undefined);
+  await page
+    .waitForNetworkIdle({ idleTime: 500, concurrency: 2, timeout: QUIET_MS })
+    .catch(() => undefined);
+  await wait(SETTLE_MS);
+  await clearOverlays(page);
+  // Down past the cover's depth and back, so lazy images and scroll-in
+  // sections below the fold are drawn before the tall photo
+  await page.evaluate((y) => window.scrollTo(0, y), SITE_COVER_CLIP.height);
+  await wait(OVERLAY_SETTLE_MS);
+  await page.evaluate(() => window.scrollTo(0, 0));
+  await wait(OVERLAY_SETTLE_MS);
+  const problem = await photoProblem(page);
+  if (problem) {
+    throw new Error(problem);
+  }
+  return { page, landed };
+}
+
+/** Saves the wide photo and the tall cover of an open page */
+async function savePhotos(page: Page, slug: string, dark: boolean) {
+  const save = (kind: "site" | "cover", clip: ScreenshotClip) => {
+    const file = path.join(ROOT, "public", shotFile(slug, kind, dark));
     fs.mkdirSync(path.dirname(file), { recursive: true });
-    await page.screenshot({
+    return page.screenshot({
       path: file as `${string}.webp`,
       type: "webp",
       quality: WEBP_QUALITY,
-      clip: {
-        x: 0,
-        y: 0,
-        ...SITE_SHOT_VIEWPORT,
-        scale: SITE_SHOT_SIZE.width / SITE_SHOT_VIEWPORT.width,
-      },
+      captureBeyondViewport: kind === "cover",
+      clip,
     });
-    return landed.href;
+  };
+  await save("site", {
+    x: 0,
+    y: 0,
+    ...SITE_SHOT_VIEWPORT,
+    scale: SITE_SHOT_SIZE.width / SITE_SHOT_VIEWPORT.width,
+  });
+  await save("cover", {
+    x: 0,
+    y: 0,
+    ...SITE_COVER_CLIP,
+    scale: SITE_COVER_SIZE.width / SITE_COVER_CLIP.width,
+  });
+}
+
+/** Photographs an address in its light look, then in its dark look when it
+    has one. Returns where it landed and whether a dark look was saved. */
+async function photograph(
+  browser: Browser,
+  href: string,
+  slug: string,
+  options: { timeout: number; sameHostAs?: URL }
+) {
+  const light = await openPage(browser, href, "light", options);
+  let lightIsDark: boolean;
+  let links: TourLink[] = [];
+  let print = "";
+  try {
+    lightIsDark = await looksDark(light.page);
+    await savePhotos(light.page, slug, false);
+    links = await tourLinks(light.page);
+    print = await fingerprint(light.page);
   } finally {
-    await page.close();
+    await light.page.close();
   }
+  for (const kind of ["site", "cover"] as const) {
+    fs.rmSync(path.join(ROOT, "public", shotFile(slug, kind, true)), {
+      force: true,
+    });
+  }
+  // A site that is dark already, or that does not change, keeps one look
+  const result = { landed: light.landed, links, print, dark: false };
+  if (lightIsDark) {
+    return result;
+  }
+  try {
+    const dark = await openPage(browser, href, "dark", options);
+    try {
+      if (await looksDark(dark.page)) {
+        await savePhotos(dark.page, slug, true);
+        result.dark = true;
+      }
+    } finally {
+      await dark.page.close();
+    }
+  } catch {
+    // the light photo stands for both
+  }
+  return result;
 }
 
 /** Asks the Wayback Machine for the times it has a good copy of an address,
@@ -217,16 +315,37 @@ async function capture(
   url: URL
 ): Promise<SiteShot> {
   const src = siteShotPath(project.slug);
-  const file = path.join(ROOT, "public", src);
+  const repo = GITHUB_REPO.test(url.href) || undefined;
   let liveError: string;
   try {
-    const landed = await photograph(browser, url.href, file, {
+    const shot = await photograph(browser, url.href, project.slug, {
       timeout: LOAD_TIMEOUT_MS,
       sameHostAs: url,
     });
-    return { src, url: landed, capturedAt: today() };
+    const pages = repo
+      ? []
+      : await shootTour(browser, openPage, {
+          root: ROOT,
+          slug: project.slug,
+          landed: shot.landed,
+          links: shot.links,
+          landingPrint: shot.print,
+          dark: shot.dark,
+        });
+    return {
+      src,
+      url: shot.landed.href,
+      capturedAt: today(),
+      dark: shot.dark,
+      cover: true,
+      repo,
+      pages: pages.length > 0 ? pages : undefined,
+    };
   } catch (error) {
     liveError = message(error);
+  }
+  if (repo) {
+    throw new Error(liveError);
   }
   const copies = await archivedCopies(project, url);
   if (copies.length === 0) {
@@ -235,14 +354,18 @@ async function capture(
   const copyErrors = new Set<string>();
   for (const copy of copies) {
     try {
-      await photograph(browser, copy.href, file, {
+      const { dark } = await photograph(browser, copy.href, project.slug, {
         timeout: ARCHIVE_TIMEOUT_MS,
       });
+      // An archived copy gets no tour: its links lead out of the archive
+      clearTour(ROOT, project.slug);
       return {
         src,
         url: url.href,
         capturedAt: today(),
         archived: copy.timestamp,
+        dark,
+        cover: true,
       };
     } catch (error) {
       copyErrors.add(message(error));
@@ -266,13 +389,28 @@ function saveManifest(manifest: SiteShotManifest) {
   );
 }
 
-/** Photographs one venture in a browser of its own, so one site's hang or
-    crash cannot spoil the next, and records the outcome in the manifest */
-async function shootVenture(project: Project, manifest: SiteShotManifest) {
+// Chrome can take a minute to start on a busy computer
+const LAUNCH_TIMEOUT_MS = 180_000;
+let browser: Browser | null = null;
+
+/** The run's one browser, started again when a site crashed it */
+async function theBrowser(): Promise<Browser> {
+  if (!browser?.connected) {
+    await browser?.close().catch(() => undefined);
+    browser = await puppeteer.launch({
+      headless: true,
+      timeout: LAUNCH_TIMEOUT_MS,
+      args: ["--no-sandbox"],
+    });
+  }
+  return browser;
+}
+
+/** Photographs one project and records the outcome in the manifest */
+async function shootProject(project: Project, manifest: SiteShotManifest) {
   const { slug } = project;
-  const url = siteUrl(project);
-  const skip = skipReason(project, url);
-  if (skip || !url) {
+  const { url, skip } = pageToShoot(project);
+  if (!url) {
     delete manifest.shots[slug];
     delete manifest.skipped[slug];
     if (project.url) {
@@ -281,9 +419,8 @@ async function shootVenture(project: Project, manifest: SiteShotManifest) {
     console.log(`skip  ${slug}: ${skip}`);
     return;
   }
-  const browser = await puppeteer.launch({ headless: true });
   try {
-    const shot = await capture(browser, project, url);
+    const shot = await capture(await theBrowser(), project, url);
     manifest.shots[slug] = shot;
     delete manifest.skipped[slug];
     console.log(
@@ -298,17 +435,15 @@ async function shootVenture(project: Project, manifest: SiteShotManifest) {
       manifest.skipped[slug] = message(error);
       console.warn(`fail  ${slug}: ${message(error)}`);
     }
-  } finally {
-    await browser.close().catch(() => undefined);
   }
 }
 
 async function main() {
   const only = new Set(process.argv.slice(2));
-  const ventures = (await getProjects()).filter(isVenture);
-  const unknown = [...only].filter((s) => !ventures.some((p) => p.slug === s));
+  const projects = await getProjects();
+  const unknown = [...only].filter((s) => !projects.some((p) => p.slug === s));
   if (unknown.length > 0) {
-    throw new Error(`Not a venture: ${unknown.join(", ")}`);
+    throw new Error(`Not a project: ${unknown.join(", ")}`);
   }
 
   const manifest: SiteShotManifest = JSON.parse(
@@ -316,14 +451,15 @@ async function main() {
   );
   const keepAlive = setInterval(() => undefined, KEEP_ALIVE_MS);
   try {
-    for (const project of ventures) {
+    for (const project of projects) {
       if (only.size === 0 || only.has(project.slug)) {
-        await shootVenture(project, manifest);
+        await shootProject(project, manifest);
         saveManifest(manifest);
       }
     }
   } finally {
     clearInterval(keepAlive);
+    await browser?.close().catch(() => undefined);
   }
   console.log(
     `${Object.keys(manifest.shots).length} photos, ${Object.keys(manifest.skipped).length} sites without one. Look at the new photos before committing.`

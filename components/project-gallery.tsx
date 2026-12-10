@@ -12,10 +12,52 @@ import {
   CarouselPrevious,
 } from "@/components/ui/carousel";
 import { Dialog, DialogContent } from "@/components/ui/dialog";
+import type { ThemedImage } from "@/lib/site-shots";
 import { cn } from "@/lib/utils";
 
+type GalleryImageSource = string | ThemedImage;
+
 interface ProjectGalleryProps {
-  images: string[];
+  images: GalleryImageSource[];
+}
+
+interface GalleryImageProps {
+  image: GalleryImageSource;
+  alt: string;
+  className: string;
+  priority: boolean;
+}
+
+// One gallery picture; a site photo with a dark mode version swaps with the
+// theme through CSS
+/** A page photo's label, else a numbered name */
+const altOf = (image: string | ThemedImage, fallback: string) =>
+  (typeof image === "string" ? undefined : image.label) ?? fallback;
+
+function GalleryImage({ image, alt, className, priority }: GalleryImageProps) {
+  const { src, dark } = typeof image === "string" ? { src: image } : image;
+  return (
+    <>
+      <Image
+        alt={alt}
+        className={cn(className, dark && "dark:hidden")}
+        fill
+        priority={priority}
+        src={src}
+        unoptimized
+      />
+      {dark && (
+        <Image
+          alt={alt}
+          className={cn(className, "hidden dark:block")}
+          fill
+          priority={priority}
+          src={dark}
+          unoptimized
+        />
+      )}
+    </>
+  );
 }
 
 export default function ProjectGallery({ images }: ProjectGalleryProps) {
@@ -147,19 +189,17 @@ export default function ProjectGallery({ images }: ProjectGalleryProps) {
           setApi={setMainApi}
         >
           <CarouselContent>
-            {images.map((url, index) => (
+            {images.map((image, index) => (
               <CarouselItem key={index}>
                 <div
                   className="group/image relative aspect-video cursor-zoom-in overflow-hidden rounded-2xl"
                   onClick={() => openGalleryHandler(index)}
                 >
-                  <Image
-                    alt={`Project Image ${index + 1}`}
-                    className="object-cover transition-transform duration-700 ease-in-out group-hover/image:scale-105"
-                    fill
+                  <GalleryImage
+                    alt={altOf(image, `Project Image ${index + 1}`)}
+                    className="object-cover object-top transition-transform duration-700 ease-in-out group-hover/image:scale-105"
+                    image={image}
                     priority={index === 0}
-                    src={url}
-                    unoptimized
                   />
                   <div className="absolute inset-0 flex items-center justify-center bg-black/0 opacity-0 transition-colors hover:bg-black/10 hover:opacity-100">
                     <ZoomIn className="h-12 w-12 text-white drop-shadow-md" />
@@ -195,19 +235,17 @@ export default function ProjectGallery({ images }: ProjectGalleryProps) {
               setApi={setApi}
             >
               <CarouselContent className="h-full">
-                {images.map((url, index) => (
+                {images.map((image, index) => (
                   <CarouselItem
                     className="flex h-full max-h-full items-center justify-center"
                     key={index}
                   >
                     <div className="relative flex h-full w-full items-center justify-center">
-                      <Image
-                        alt={`Screenshot ${index + 1}`}
+                      <GalleryImage
+                        alt={altOf(image, `Screenshot ${index + 1}`)}
                         className="object-contain"
-                        fill
+                        image={image}
                         priority={index === initialSlide}
-                        src={url}
-                        unoptimized
                       />
                     </div>
                   </CarouselItem>

@@ -1,4 +1,5 @@
 import type { Page } from "puppeteer";
+import sharp from "sharp";
 
 /* Page clean-up and checks for scripts/capture-site-shots.ts: clear the
    banners and pop-ups that cover a landing page, and tell a usable photo from
@@ -134,4 +135,16 @@ export function photoProblem(page: Page): Promise<string | null> {
     ERROR_WORDS.source,
     MAX_ERROR_PAGE_TEXT
   );
+}
+
+// Mean brightness, from 0 to 1, below which the top of a page reads as dark
+const DARK_BRIGHTNESS = 0.4;
+
+/** Whether the top of the page reads as dark, from its pixels, so a site
+    with only a dark look, or one that ignores the dark scheme, keeps a
+    single photo */
+export async function looksDark(page: Page): Promise<boolean> {
+  const shot = await page.screenshot({ type: "png" });
+  const { channels } = await sharp(shot).resize(64, 40).greyscale().stats();
+  return channels[0].mean / 255 < DARK_BRIGHTNESS;
 }
