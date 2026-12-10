@@ -2,19 +2,22 @@
 
 import * as React from "react";
 import { loadItem, saveItem } from "@/lib/storage";
+import { bestVoice } from "@/lib/tts/voice-pick";
 
-const LS_RATE = "tts-rate";
-const LS_VOLUME = "tts-volume";
+export const LS_RATE = "tts-rate";
+export const LS_VOLUME = "tts-volume";
 const LS_VOICE = "tts-voice";
 
 // A saved number setting, 1 when missing, unreadable or zero
-function lsReadNumber(key: string): number {
+export function lsReadNumber(key: string): number {
   const saved = loadItem(key);
   return saved ? Number.parseFloat(saved) || 1 : 1;
 }
 
 interface UseSpeechSynthesisOptions {
   onEnd?: () => void;
+  /** The first sound after speak() */
+  onStart?: () => void;
 }
 
 interface UseSpeechSynthesisReturn {
@@ -52,7 +55,7 @@ const noSpeechOnServer = () => false;
 export function useSpeechSynthesis(
   options: UseSpeechSynthesisOptions = {}
 ): UseSpeechSynthesisReturn {
-  const { onEnd } = options;
+  const { onEnd, onStart } = options;
 
   const [speaking, setSpeaking] = React.useState(false);
   const [paused, setPaused] = React.useState(false);
@@ -174,10 +177,8 @@ export function useSpeechSynthesis(
         const savedVoice = savedVoiceNameRef.current
           ? availableVoices.find((v) => v.name === savedVoiceNameRef.current)
           : null;
-        const englishVoice = availableVoices.find(
-          (v) => v.lang.startsWith("en") && v.localService
-        );
-        const voice = savedVoice ?? englishVoice ?? availableVoices[0];
+        const voice = savedVoice ?? bestVoice(availableVoices);
+        if (!voice) return;
         setSelectedVoiceState(voice);
         selectedVoiceRef.current = voice;
       }
@@ -219,6 +220,7 @@ export function useSpeechSynthesis(
         text.length > 0 ? (offset / text.length) * totalDuration : 0;
 
       utterance.onstart = () => {
+        onStart?.();
         setPlaying(true);
         pausedTimeRef.current = 0;
         setElapsedSeconds(initialElapsed);
@@ -255,6 +257,7 @@ export function useSpeechSynthesis(
       clearProgressTimer,
       startProgressTimer,
       onEnd,
+      onStart,
       updateTotal,
       setPlaying,
       setCharIndex,

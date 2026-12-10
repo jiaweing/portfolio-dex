@@ -68,6 +68,7 @@
     "glimm": "0.4.2",
     "hugeicons-react": "^0.3.0",
     "input-otp": "^1.4.2",
+    "kokoro-js": "1.2.1",
     "lenis": "^1.3.23",
     "lucide-react": "^1.8.0",
     "motion": "^12.23.12",

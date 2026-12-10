@@ -1,6 +1,7 @@
 "use client";
 
 import {
+  LoaderCircle,
   Minus,
   Pause,
   Play,
@@ -21,13 +22,24 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { formatClock } from "@/lib/format";
+import type { TtsDevice } from "@/lib/tts/kokoro-protocol";
 
 // The pieces the inline speech player and the floating mobile player share.
+
+/** The voice model coming in, shown in place of the progress bar */
+export interface ModelLoadView {
+  phase: "download" | "prepare";
+  loaded: number;
+  total: number;
+  device: TtsDevice | null;
+}
 
 /** Playback state and actions */
 export interface SpeechTransport {
   /** Speaking and not paused */
   playing: boolean;
+  /** Playing, but the next sentence is still being made */
+  busy: boolean;
   /** Something has played, so stop has work to do */
   isActive: boolean;
   onPlayPause: () => void;
@@ -35,15 +47,22 @@ export interface SpeechTransport {
   seek: (percent: number) => void;
   progress: number;
   totalSeconds: number;
+  /** Set while the voice model loads */
+  load: ModelLoadView | null;
+}
+
+export interface VoiceOption {
+  value: string;
+  label: string;
 }
 
 /** Voice, volume, speed and auto-scroll */
 export interface SpeechSettings {
-  voices: SpeechSynthesisVoice[];
-  /** The voices offered in the picker: English ones when there are any */
-  displayVoices: SpeechSynthesisVoice[];
-  selectedVoice: SpeechSynthesisVoice | null;
-  setSelectedVoice: (voice: SpeechSynthesisVoice) => void;
+  voiceOptions: VoiceOption[];
+  voiceValue: string;
+  onVoiceChange: (value: string) => void;
+  /** Which engine reads, and why the model is off when it is */
+  voiceNote: string | null;
   rate: number;
   setRate: (rate: number) => void;
   volume: number;
@@ -66,6 +85,11 @@ export function PlayPauseIcon({
   );
 }
 
+export function playLabel(transport: SpeechTransport) {
+  if (transport.playing) return "Pause";
+  return transport.isActive ? "Resume" : "Listen";
+}
+
 /** Play or pause, then stop */
 export function TransportButtons({
   transport,
@@ -75,14 +99,20 @@ export function TransportButtons({
   return (
     <>
       <Button
+        aria-label={playLabel(transport)}
         className="size-9 rounded-full"
         onClick={transport.onPlayPause}
         size="icon"
         variant="default"
       >
-        <PlayPauseIcon className="size-4" playing={transport.playing} />
+        {transport.busy ? (
+          <LoaderCircle className="size-4 animate-spin" />
+        ) : (
+          <PlayPauseIcon className="size-4" playing={transport.playing} />
+        )}
       </Button>
       <Button
+        aria-label="Stop"
         className="size-8"
         disabled={!transport.isActive}
         onClick={transport.cancel}
@@ -149,28 +179,80 @@ export function SettingLabel({ children }: { children: React.ReactNode }) {
 }
 
 export function VoiceSelect({ settings }: { settings: SpeechSettings }) {
-  const { voices, displayVoices, selectedVoice, setSelectedVoice } = settings;
+  const { voiceOptions, voiceValue, onVoiceChange, voiceNote } = settings;
   return (
-    <Select
-      onValueChange={(value) => {
-        const voice = voices.find((v) => v.name === value);
-        if (voice) {
-          setSelectedVoice(voice);
-        }
-      }}
-      value={selectedVoice?.name ?? ""}
-    >
-      <SelectTrigger className="w-full">
-        <SelectValue placeholder="Select voice" />
-      </SelectTrigger>
-      <SelectContent>
-        {displayVoices.map((voice) => (
-          <SelectItem key={voice.name} value={voice.name}>
-            {voice.name} ({voice.lang})
-          </SelectItem>
-        ))}
-      </SelectContent>
-    </Select>
+    <>
+      <Select onValueChange={onVoiceChange} value={voiceValue}>
+        <SelectTrigger className="w-full">
+          <SelectValue placeholder="Select voice" />
+        </SelectTrigger>
+        <SelectContent>
+          {voiceOptions.map((option) => (
+            <SelectItem key={option.value} value={option.value}>
+              {option.label}
+            </SelectItem>
+          ))}
+        </SelectContent>
+      </Select>
+      {voiceNote && (
+        <p className="text-muted-foreground text-xs">{voiceNote}</p>
+      )}
+    </>
+  );
+}
+
+const DEVICE_NAMES: Record<TtsDevice, string> = {
+  webgpu: "WebGPU",
+  wasm: "WebAssembly",
+};
+
+export function deviceName(device: TtsDevice) {
+  return DEVICE_NAMES[device];
+}
+
+/** Real bytes read against the model's size; no number until the size of
+    the model file is known */
+function loadText(load: ModelLoadView) {
+  if (load.phase === "prepare") {
+    return load.device
+      ? `Starting voice model on ${deviceName(load.device)}`
+      : "Starting voice model";
+  }
+  if (load.total < 1_000_000) return "Loading voice model";
+  const percent = Math.floor((load.loaded / load.total) * 100);
+  return `Loading voice model ${percent}% of ${Math.round(load.total / 1_000_000)} MB`;
+}
+
+export function ModelLoadBar({ load }: { load: ModelLoadView }) {
+  const known = load.phase === "download" && load.total >= 1_000_000;
+  const percent = known ? Math.floor((load.loaded / load.total) * 100) : 0;
+  return (
+    <div className="space-y-1.5 px-1">
+      <p className="truncate text-muted-foreground text-xs tabular-nums">
+        {loadText(load)}
+      </p>
+      {known && (
+        <progress
+          aria-label="Voice model download"
+          className="block h-1 w-full appearance-none overflow-hidden rounded-full bg-foreground/10 [&::-moz-progress-bar]:rounded-full [&::-moz-progress-bar]:bg-primary [&::-webkit-progress-bar]:bg-transparent [&::-webkit-progress-value]:rounded-full [&::-webkit-progress-value]:bg-primary"
+          max={100}
+          value={percent}
+        />
+      )}
+    </div>
+  );
+}
+
+/** The progress bar, or the model's loading while it comes in */
+export function TransportProgress({
+  transport,
+}: {
+  transport: SpeechTransport;
+}) {
+  return transport.load ? (
+    <ModelLoadBar load={transport.load} />
+  ) : (
+    <SeekSlider transport={transport} />
   );
 }
 
