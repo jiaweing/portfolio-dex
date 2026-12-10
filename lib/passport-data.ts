@@ -13,9 +13,9 @@ import { wrappedData } from "@/lib/wrapped-data";
    Highlands are there because he listed them on 5 Dec 2026, also undated.
    Taipei, Taichung, Zhangjiajie and Changsha are there because he listed
    them on 6 Dec 2026. No vlog shows those trips either. On 11 Dec 2026 he
-   said both Taiwan stops were in 2019, so those two are stamped 2019; the
-   China ones stay undated. He also said Kuala Lumpur was in 2023, so that
-   stamp says 2023; Penang and Genting Highlands stay undated.
+   said both Taiwan stops were in 2019, so those two are stamped 2019, and
+   that Kuala Lumpur and all of China were in 2023, so those say 2023.
+   Penang and Genting Highlands stay undated.
    Add a place only when a source shows the trip. */
 
 export type StampShape =
@@ -165,8 +165,8 @@ const GROUPS: { date: string; stamps: Raw[] }[] = [
     stamps: [
       raw("Taipei", "Taiwan", "rect", "red", -6, "2019"),
       raw("Taichung", "Taiwan", "circle-dots", "teal", 9, "2019"),
-      raw("Zhangjiajie", "China", "oval", "green", -10),
-      raw("Changsha", "China", "hexagon", "orange", 7),
+      raw("Zhangjiajie", "China", "oval", "green", -10, "2023"),
+      raw("Changsha", "China", "hexagon", "orange", 7, "2023"),
     ],
   },
 ];
