@@ -7,6 +7,7 @@ import {
   PopoverContent,
   PopoverTrigger,
 } from "@/components/ui/popover";
+import { useControlsPanel } from "@/hooks/use-controls-panel";
 import {
   CORE_EGGS,
   countCore,
@@ -66,6 +67,7 @@ export function EggTracker() {
   const count = countCore(found);
   const complete = count >= TOTAL_EGGS;
   const [open, setOpen] = useState(false);
+  const panel = useControlsPanel();
 
   useEffect(() => {
     const onOpen = () => setOpen(true);
@@ -96,7 +98,7 @@ export function EggTracker() {
         </span>
       </PopoverTrigger>
       <PopoverContent
-        align="end"
+        {...panel}
         className="w-80 gap-0 p-1.5"
         data-site-chrome="eggs-menu"
       >
