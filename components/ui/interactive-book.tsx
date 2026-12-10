@@ -75,6 +75,9 @@ export interface InteractiveBookProps {
   maxPageHeight?: number;
   /** False hides the buttons under the book */
   controls?: boolean;
+  /** False drops the button that shuts the book, for a book in a window
+      that has its own close button */
+  shuts?: boolean;
   /** Called when the book opens, turns or shuts. Keep it stable. */
   onTurn?: (place: BookPlace) => void;
   /** Put on every page and on the inside of both covers: the paper */
@@ -164,6 +167,7 @@ export function InteractiveBook({
   maxPageWidth = 420,
   maxPageHeight,
   controls = true,
+  shuts = true,
   onTurn,
   pageClassName,
   coverClassName,
@@ -410,9 +414,11 @@ export function InteractiveBook({
               <Round disabled={at >= last} label="Turn the page" onClick={next}>
                 <ChevronRight className="size-4" />
               </Round>
-              <Round label="Close the book" onClick={() => go(0)}>
-                <X className="size-4" />
-              </Round>
+              {shuts && (
+                <Round label="Close the book" onClick={() => go(0)}>
+                  <X className="size-4" />
+                </Round>
+              )}
             </>
           ) : (
             <button
