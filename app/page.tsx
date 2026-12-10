@@ -64,11 +64,11 @@ export default async function Home() {
               <StatsBento ventures={ventureCount(projects)} />
             </div>
           </FadeIn>
-          {/* The passport and the guestbook, as two more tiles straight
-              under At a glance, each with its book lying shut on it. A
-              tile opens its book in a window. /passport and /guestbook
-              send people here, and land with the book open. */}
-          <div className="home-wide mt-3 grid gap-3 sm:grid-cols-2">
+          {/* The passport and the guestbook, lying shut on the page side
+              by side in the reading column, with no card under them. A
+              book opens in a window. /passport and /guestbook send people
+              here, and land with the book open. */}
+          <div className="mt-16 grid grid-cols-2 gap-x-6 gap-y-8">
             <LazyMount className="home-slot-book" id="passport">
               <HomePassport />
             </LazyMount>

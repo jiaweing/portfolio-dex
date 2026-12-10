@@ -1,8 +1,14 @@
 "use client";
 
-import { type ReactNode, useCallback, useEffect, useState } from "react";
-import { SeasonalCardAccent } from "@/components/SeasonalCardAccent";
-import type { SnowLook } from "@/components/SeasonalSnow";
+import { motion } from "framer-motion";
+import {
+  type ReactNode,
+  useCallback,
+  useEffect,
+  useRef,
+  useState,
+} from "react";
+import { Leader } from "@/components/home-list";
 import {
   Dialog,
   DialogContent,
@@ -11,105 +17,141 @@ import {
 } from "@/components/ui/dialog";
 import { cn } from "@/lib/utils";
 
-/* The passport and the guestbook on the home page: two tiles that carry on
-   straight from the At a glance grid, in its fill, its type and its
-   corners, with the shut book lying on each one at a tilt. Pressing a tile
-   lifts the book off the page into a window of its own, where it swings
-   open, so the home page never has to hold a whole open book. */
+/* The passport and the guestbook on the home page. No card and no fill:
+   each shut book lies straight on the page at a tilt, the way the photos
+   do, with a few plain lines beside it set like the lists below. Pressing
+   a book lifts it off the page into a window of its own, where it swings
+   open, so the home page never has to hold a whole open book. With a
+   mouse a book can be picked up and dragged about; it springs back. */
 
-export function HomeBookTile({
+/** Whether the pointer is a mouse. A finger on a book has to scroll the
+    page, so only a mouse may drag it. */
+function useFinePointer() {
+  const [fine, setFine] = useState(false);
+  useEffect(() => {
+    const query = window.matchMedia("(hover: hover) and (pointer: fine)");
+    const read = () => setFine(query.matches);
+    read();
+    query.addEventListener("change", read);
+    return () => query.removeEventListener("change", read);
+  }, []);
+  return fine;
+}
+
+export function HomeBookSpot({
   id,
-  icon,
-  caption,
+  title,
   children,
-  actions,
   cover,
   openLabel,
   onOpen,
-  tilt = "right",
-  snow = "cap",
+  tilt = "left",
   className,
 }: {
-  /** The anchor the tile answers to, such as "passport" */
+  /** The anchor the book answers to, such as "passport" */
   id: string;
-  icon: ReactNode;
-  /** The tile's small heading, at the top like every glance tile */
-  caption: ReactNode;
-  /** The numbers and words at the foot of the tile */
+  /** The book's small label, set like the labels over the lists */
+  title: ReactNode;
+  /** The lines beside the book */
   children: ReactNode;
-  /** Buttons of their own, which sit over the press that opens the book */
-  actions?: ReactNode;
   /** The book's front cover, drawn to fill its box */
   cover: ReactNode;
   openLabel: string;
   onOpen: () => void;
   tilt?: "left" | "right";
-  snow?: SnowLook;
   className?: string;
 }) {
+  const canDrag = useFinePointer();
+  // A drag ends in a click too; that one must not open the book
+  const dragged = useRef(false);
   return (
     <section
       aria-labelledby={`${id}-title`}
       className={cn(
-        "home-book-tile home-slot-book glance-tile group relative flex scroll-mt-24 flex-col justify-between gap-4 overflow-hidden rounded-2xl bg-muted/30 p-5 transition-colors hover:bg-muted/50",
+        "home-book-spot home-slot-book flex scroll-mt-24 flex-col gap-5 md:flex-row md:items-center md:gap-6",
         className
       )}
       data-tilt={tilt}
       id={id}
     >
-      <SeasonalCardAccent className="z-0" snow={snow} />
-      <h3
-        className="glance-quiet relative z-[1] flex items-center gap-1.5 text-muted-foreground"
-        id={`${id}-title`}
+      {/* The shut book: a block of pages under the cover */}
+      <motion.button
+        aria-label={openLabel}
+        className="home-book-cover cursor-pointer outline-none"
+        drag={canDrag}
+        dragElastic={1}
+        dragSnapToOrigin
+        dragTransition={{ bounceStiffness: 260, bounceDamping: 22 }}
+        onClick={() => {
+          if (dragged.current) {
+            return;
+          }
+          onOpen();
+        }}
+        onDragEnd={() => {
+          window.setTimeout(() => {
+            dragged.current = false;
+          }, 80);
+        }}
+        onDragStart={() => {
+          dragged.current = true;
+        }}
+        type="button"
+        whileDrag={{ scale: 1.08, zIndex: 40 }}
       >
-        <span className="glance-icon flex">{icon}</span>
-        <span className="flex items-center gap-1 font-normal text-xs">
-          {caption}
-        </span>
-      </h3>
-      {/* No z-index here: it would trap the actions under the button that
-          covers the tile, and they need to sit above it */}
-      <div className="relative max-w-[55%]">
-        {children}
-        {actions && (
-          <div className="relative z-[3] mt-4 flex flex-wrap items-center gap-2">
-            {actions}
-          </div>
-        )}
-      </div>
-      {/* The shut book, lying on the tile: a block of pages under the cover */}
-      <div aria-hidden="true" className="home-book-cover">
         <span className="home-book-cover-pages" />
         <span className="home-book-cover-face">{cover}</span>
+      </motion.button>
+      <div className="min-w-0 flex-1 text-sm leading-relaxed">
+        <h3
+          className="mb-2 flex items-center gap-1.5 font-medium text-muted-foreground"
+          id={`${id}-title`}
+        >
+          {title}
+        </h3>
+        {children}
       </div>
-      {/* The whole tile opens the book */}
-      <button
-        aria-label={openLabel}
-        className="absolute inset-0 z-[2] cursor-pointer rounded-2xl outline-none focus-visible:ring-2 focus-visible:ring-ring"
-        onClick={onOpen}
-        type="button"
-      />
     </section>
   );
 }
 
-/** A number in the At a glance face, with its label under it */
-export function HomeBookFigure({
+/** A line beside a book, set like a row of the lists: its name, a dotted
+    line, then its value */
+export function HomeBookRow({
+  name,
   value,
-  label,
 }: {
+  name: string;
   value: ReactNode;
-  label: string;
 }) {
   return (
-    <div className="flex flex-col">
-      <span className="glance-loud font-semibold text-4xl text-foreground leading-none md:text-5xl">
-        {value}
+    <p className="group flex items-center gap-2.5 py-0.5">
+      <span className="font-medium text-foreground">{name}</span>
+      <Leader />
+      <span className="text-muted-foreground tabular-nums">{value}</span>
+    </p>
+  );
+}
+
+/** What there is to do with a book, as a plain link under its lines */
+export function HomeBookLink({
+  onClick,
+  children,
+}: {
+  onClick: () => void;
+  children: ReactNode;
+}) {
+  return (
+    <button
+      className="mt-2 cursor-pointer text-muted-foreground underline-offset-4 outline-none transition-colors hover:text-foreground focus-visible:underline"
+      onClick={onClick}
+      type="button"
+    >
+      {children}{" "}
+      <span aria-hidden="true" className="t-learn-arrow">
+        →
       </span>
-      <span className="glance-quiet mt-2 text-muted-foreground text-sm">
-        {label}
-      </span>
-    </div>
+    </button>
   );
 }
 
