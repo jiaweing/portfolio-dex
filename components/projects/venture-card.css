@@ -1,6 +1,6 @@
 /* The Y2K print of a venture card. Classic keeps the soft photo print set
    in the component's own classes. The Y2K print is a card from the Wrapped
-   page: card paper, an ink outline and a hard shadow, the name in the
+   page without its outline: card paper and a hard shadow, the name in the
    display face, and the year on a spot-ink sticker stuck to the corner. */
 
 /* The year's ink: every venture of one year wears the same sticker */
@@ -20,32 +20,10 @@
   --vc-ink: var(--spot-pink);
 }
 
-/* The stickers stand proud of the cards, so the rows sit a little further
-   apart than the Classic prints do */
-html[data-style="wrapped"] .vc-wall {
-  row-gap: 1.75rem;
-  column-gap: 1rem;
-}
-
-@media (min-width: 40rem) {
-  html[data-style="wrapped"] .vc-wall {
-    row-gap: 2rem;
-    column-gap: 1.25rem;
-  }
-}
-
-@media (min-width: 80rem) {
-  html[data-style="wrapped"] .vc-wall {
-    row-gap: 2.5rem;
-    column-gap: 2rem;
-  }
-}
-
 html[data-style="wrapped"] .vc-card {
   position: relative;
   padding: 0.3rem 0.3rem 0.45rem;
   background: var(--card);
-  border: 2.5px solid var(--foreground);
   border-radius: 14px;
   box-shadow: 4px 4px 0 var(--shade);
   transition:
@@ -70,10 +48,9 @@ html[data-style="wrapped"] .vc:focus-visible .vc-card {
   outline-offset: 3px;
 }
 
-/* The photo, cut square into the card with its own ink rule */
+/* The photo, cut square into the card */
 html[data-style="wrapped"] .vc-shot {
   background: var(--muted);
-  border: 2px solid var(--foreground);
   border-radius: 8px;
   box-shadow: none;
 }
@@ -116,14 +93,21 @@ html[data-style="wrapped"] .vc:hover .vc-year {
   rotate: calc(var(--tilt) * 2.2);
 }
 
-/* Beta, as a second sticker in the print's own ink */
+/* Beta, as a second sticker over the card's other top corner, so it never
+   takes room from the name */
 html[data-style="wrapped"] .vc-card [data-slot="beta-tag"] {
+  position: absolute;
+  top: -0.55rem;
+  left: -0.45rem;
+  z-index: 1;
   padding: 0 0.35rem;
   font-size: 0.5rem;
   line-height: 1.7;
   color: oklch(0.2 0.02 62);
   background: var(--spot-amber);
   border: 1.5px solid oklch(0.2 0.02 62);
+  box-shadow: 2px 2px 0 oklch(0.2 0.02 62);
+  rotate: -7deg;
 }
 
 @media (min-width: 40rem) {
@@ -166,8 +150,8 @@ html[data-style="wrapped"] .vc-card [data-slot="beta-tag"] {
 }
 
 /* ---- The app icons beside the cards -------------------------------------
-   Ventures with no photo. The same print: an ink outline and a hard shadow
-   in place of the soft one, which is set inline and so needs the override. */
+   Ventures with no photo. The same print: a hard shadow in place of the
+   soft one, which is set inline and so needs the override. */
 
 html[data-style="wrapped"] .ait {
   transition:
@@ -186,7 +170,6 @@ html[data-style="wrapped"] .ait:active {
 }
 
 html[data-style="wrapped"] .ait-icon {
-  border: 2.5px solid var(--foreground);
   box-shadow: 3px 3px 0 var(--shade) !important;
   transition: box-shadow 0.15s ease;
 }
