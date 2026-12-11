@@ -1,6 +1,7 @@
-/* The home page's Ventures and At a glance step out of the reading column
-   on a wide screen, to about the width of the photos above them. 12rem a
-   side keeps them clear of the wheel nav; they stop growing at 70rem. */
+/* The home page's At a glance steps out of the reading column on a wide
+   screen, to about the width of the photos. 12rem a side keeps it clear of
+   the wheel nav; it stops growing at 70rem. The pile of ventures takes the
+   same width (see venture-scatter.css). */
 @media (min-width: 1024px) {
   .home-wide {
     --home-wide: clamp(100%, 100vw - 24rem, 70rem);

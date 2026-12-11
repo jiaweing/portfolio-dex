@@ -46,24 +46,21 @@ export default async function Home() {
       <div className="relative">
         <div className="relative z-10">
           {/* Temporarily hidden. Restore import when bringing this banner back. */}
-          <ProfileBio />
-          <SponsorsSection className="mt-12" />
-          <FadeIn delay={0.2}>
-            <div className="mt-16">
-              <PhotoGallery />
+          {/* The ventures share the bio's row on a wide screen, scattered
+              down its left and right edges. Below that they are a pile
+              under the photos (see venture-scatter.css). */}
+          <div className="vs-stage">
+            <div className="vs-bio">
+              <ProfileBio />
             </div>
-          </FadeIn>
-          <FadeIn delay={0.25}>
-            <div className="mt-12">
-              <AppDeck projects={projects} />
-            </div>
-          </FadeIn>
-          <FadeIn delay={0.3}>
-            <div className="home-wide mt-16 lg:mt-24">
-              <h3 className="mb-4 font-semibold">at a glance</h3>
-              <StatsBento ventures={ventureCount(projects)} />
-            </div>
-          </FadeIn>
+            <SponsorsSection className="mt-12" />
+            <FadeIn delay={0.2}>
+              <div className="mt-16">
+                <PhotoGallery />
+              </div>
+            </FadeIn>
+            <AppDeck projects={projects} />
+          </div>
           {/* The passport and the guestbook, lying shut on the page side
               by side in the middle of the reading column: just the two
               books, no card under them and no words beside them. A book
@@ -86,6 +83,12 @@ export default async function Home() {
           )}
           <FadeIn delay={0.4}>
             <ExperienceSection projects={projects} />
+          </FadeIn>
+          <FadeIn delay={0.3}>
+            <div className="home-wide mt-16 lg:mt-24">
+              <h3 className="mb-4 font-semibold">at a glance</h3>
+              <StatsBento ventures={ventureCount(projects)} />
+            </div>
           </FadeIn>
         </div>
       </div>

@@ -46,9 +46,10 @@ interface VentureCardProps {
   isEager: boolean;
 }
 
-// A venture as a photo print: its landing page in a frame, and its app icon,
-// name and year on the strip below. In the Y2K style the print becomes a
-// Wrapped card with the year on a sticker (see venture-card.css).
+// A venture as a photo print: its landing page, and its app icon, name and
+// year on the strip below. The print has no outline; its paper and its
+// shadow set it off the page. In the Y2K style it becomes a Wrapped card
+// with the year on a sticker (see venture-card.css).
 export function VentureCard({
   project,
   shot,
@@ -69,21 +70,21 @@ export function VentureCard({
       }
       className="vc group relative block outline-none hover:z-20 focus-visible:z-20"
       data-ink={project.year ? yearInk(project.year) : undefined}
+      draggable={false}
       href={`/projects/${project.slug}`}
       style={lean}
     >
-      <div className="vc-card rounded-[16px] border border-black/[0.06] bg-white p-1.5 pb-2 shadow-[0_1px_2px_rgba(0,0,0,0.06),0_10px_24px_-8px_rgba(0,0,0,0.22)] transition-[transform,box-shadow] duration-300 ease-out [transform:translate(var(--dx),var(--dy))_rotate(var(--tilt))] group-hover:shadow-[0_2px_4px_rgba(0,0,0,0.08),0_18px_36px_-10px_rgba(0,0,0,0.32)] group-focus-visible:ring-2 group-focus-visible:ring-ring motion-reduce:transition-none sm:rounded-[20px] sm:p-2 sm:pb-2.5 dark:border-white/10 dark:bg-zinc-900 dark:shadow-[0_1px_2px_rgba(0,0,0,0.4),0_10px_24px_-8px_rgba(0,0,0,0.7)] group-hover:[transform:translateY(-6px)_rotate(0deg)_scale(1.04)]">
+      <div className="vc-card rounded-[16px] bg-white p-1.5 pb-2 shadow-[0_1px_2px_rgba(0,0,0,0.06),0_10px_24px_-8px_rgba(0,0,0,0.22)] transition-[transform,box-shadow] duration-300 ease-out [transform:translate(var(--dx),var(--dy))_rotate(var(--tilt))] group-hover:shadow-[0_2px_4px_rgba(0,0,0,0.08),0_18px_36px_-10px_rgba(0,0,0,0.32)] group-focus-visible:ring-2 group-focus-visible:ring-ring motion-reduce:transition-none sm:rounded-[20px] sm:p-2 sm:pb-2.5 dark:bg-zinc-900 dark:shadow-[0_1px_2px_rgba(0,0,0,0.4),0_10px_24px_-8px_rgba(0,0,0,0.7)] group-hover:[transform:translateY(-6px)_rotate(0deg)_scale(1.04)]">
         <div className="vc-shot relative aspect-[8/5] select-none overflow-hidden rounded-[10px] bg-zinc-100 ring-1 ring-black/5 ring-inset sm:rounded-[12px] dark:bg-zinc-800 dark:ring-white/10">
           <Image
             alt={`${project.title} landing page`}
             className="pointer-events-none object-cover object-top"
             draggable={false}
             fill
-            // The first rows start loading straight away, but without a
-            // preload: the wall sits below the fold, so it must not hold
-            // up the bio's first paint
+            // The first prints start loading straight away, but without a
+            // preload, so they never hold up the bio's first paint
             loading={isEager ? "eager" : "lazy"}
-            sizes="(min-width: 1280px) 300px, (min-width: 640px) 200px, 45vw"
+            sizes="(min-width: 640px) 220px, 45vw"
             src={shot}
           />
         </div>

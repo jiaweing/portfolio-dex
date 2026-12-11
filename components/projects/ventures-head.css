@@ -1,8 +1,8 @@
 /* The heading of the home page's ventures: "Shipping since I was 15" and
    the link to all of them. Classic sets it plain; the Y2K print sets it in
    the display face with the age on a lime sticker and the link as an ink
-   button. Below xl it runs across the top; from xl it fills the rail beside
-   the wall of prints, one phrase per line. */
+   button. It heads the pile of ventures. On a wide screen the ventures lie
+   beside the bio and only the link shows (see venture-scatter.css). */
 
 .vh-title {
   margin-top: 0.9rem;
@@ -56,17 +56,6 @@
 
 .vh-all:hover svg {
   translate: 3px 0;
-}
-
-@media (min-width: 80rem) {
-  .vh-title {
-    font-size: 2.1rem;
-  }
-
-  /* "Shipping" on its own line, "since I was 15" under it */
-  .vh-title > .vh-line {
-    display: block;
-  }
 }
 
 /* ---- The Y2K print ------------------------------------------------------ */
@@ -132,24 +121,6 @@ html[data-style="wrapped"] .vh-all:active {
 html[data-style="wrapped"] .vh-all:focus-visible {
   outline: 3px solid var(--spot-pink);
   outline-offset: 3px;
-}
-
-/* In the rail the age grows into the headline's last line */
-@media (min-width: 80rem) {
-  html[data-style="wrapped"] .vh-title {
-    font-size: 1.85rem;
-  }
-
-  html[data-style="wrapped"] .vh-age {
-    display: table;
-    margin: 0.3rem 0 0 0.1rem;
-    padding: 0.02em 0.2em 0;
-    font-size: 4.6rem;
-    line-height: 1;
-    border-width: 4px;
-    border-radius: 1.1rem;
-    box-shadow: 7px 7px 0 var(--shade);
-  }
 }
 
 @media (prefers-reduced-motion: reduce) {

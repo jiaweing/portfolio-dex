@@ -1,21 +1,36 @@
 import { ArrowRight } from "lucide-react";
 import Link from "next/link";
+import type { CSSProperties, ReactNode } from "react";
 import "./projects/ventures-head.css";
+import "./projects/venture-scatter.css";
 import { AppIconTile } from "@/components/projects/app-icon-tile";
+import { DragItem } from "@/components/projects/drag-item";
 import {
   isVenture,
   type ProjectListProps,
   ventureCount,
 } from "@/components/projects/project-list";
 import { VentureCard } from "@/components/projects/venture-card";
+import {
+  iconLean,
+  type ScatterSide,
+  type ScatterSlot,
+  scatterSlots,
+} from "@/components/projects/venture-scatter";
 import type { Project } from "@/lib/content";
 import { siteShotOf } from "@/lib/site-shots";
 
 const HOME_PROJECT_LIMIT = 32;
 // Ventures left off the home page; they stay on /projects and their own pages
 const HIDDEN_ON_HOME = new Set(["loot", "insanity", "novus"]);
-// Cards in the first rows load straight away, the rest as they scroll in
+// The first prints load straight away, the rest as they scroll in
 const EAGER_CARDS = 6;
+// Places in the pile below a wide screen: the icons come after every print,
+// and the link to all ventures comes last
+const ICONS_FROM = 600;
+const LINK_PLACE = 900;
+
+const SIDES: ScatterSide[] = ["left", "right"];
 
 // Ventures with a photo of their landing page, then those without, each in
 // the order they came in
@@ -33,8 +48,34 @@ function splitByShot(projects: Project[]) {
   return { withShot, withoutShot };
 }
 
-// The home page's ventures: a loose pile of photo prints of their landing
-// pages on top, and the ventures with no photo as plain app icons below
+interface Piece {
+  key: string;
+  kind: "card" | "icon";
+  slot: ScatterSlot;
+  /** Place in the pile below a wide screen */
+  place: number;
+  /** An icon's lean, in degrees */
+  lean?: number;
+  /** A print that hangs a little lower in the pile */
+  isLow?: boolean;
+  node: ReactNode;
+}
+
+// Where a piece lies, handed to venture-scatter.css as custom properties
+const pieceStyle = (piece: Piece, deal: number) =>
+  ({
+    "--x": piece.slot.x.toFixed(3),
+    "--y": piece.slot.y.toFixed(3),
+    "--o": piece.slot.o?.toFixed(2),
+    "--r": piece.lean === undefined ? undefined : `${piece.lean}deg`,
+    "--n": piece.place,
+    "--i": deal,
+  }) as CSSProperties;
+
+// The home page's ventures, loose on the page like the photos: photo prints
+// of their landing pages, and plain app icons for the ventures with no
+// photo. On a wide screen they lie scattered down both edges of the bio;
+// below that they are a pile under the photos. Each one can be dragged.
 export function AppDeck({ projects }: ProjectListProps) {
   const ventures = projects.filter(isVenture);
   const { withShot, withoutShot } = splitByShot(
@@ -42,14 +83,44 @@ export function AppDeck({ projects }: ProjectListProps) {
       .filter((project) => !HIDDEN_ON_HOME.has(project.slug))
       .slice(0, HOME_PROJECT_LIMIT)
   );
+  const slots = scatterSlots(withShot.length, withoutShot.length);
 
-  // Below xl: the heading, the prints, then the icons, one under the other.
-  // From xl: a rail on the left with the heading and the icons, and the
-  // prints pinned up beside it, the middle column hung lower.
+  const pieces: Piece[] = [
+    ...withShot.map(
+      ({ project, shot }, index): Piece => ({
+        key: project.id,
+        kind: "card",
+        slot: slots.prints[index],
+        place: index,
+        isLow: index % 2 === 1,
+        node: (
+          <VentureCard
+            index={index}
+            isEager={index < EAGER_CARDS}
+            project={project}
+            shot={shot}
+          />
+        ),
+      })
+    ),
+    ...withoutShot.map(
+      (project, index): Piece => ({
+        key: project.id,
+        kind: "icon",
+        slot: slots.icons[index],
+        place: ICONS_FROM + index,
+        lean: iconLean(index),
+        node: <AppIconTile project={project} />,
+      })
+    ),
+  ];
+
   return (
-    <div className="home-wide xl:grid xl:grid-cols-[16rem_minmax(0,1fr)] xl:grid-rows-[auto_1fr] xl:gap-x-12 xl:[grid-template-areas:'head_wall'_'icons_wall']">
-      <div className="mb-6 xl:mb-0 xl:[grid-area:head]">
-        <h3 className="font-semibold">my ventures</h3>
+    <section aria-labelledby="ventures-title" className="vs">
+      <div className="vs-head mb-6">
+        <h3 className="font-semibold" id="ventures-title">
+          my ventures
+        </h3>
         <p className="vh-title">
           <span className="vh-line">Shipping</span>{" "}
           <span className="vh-tail">
@@ -60,31 +131,41 @@ export function AppDeck({ projects }: ProjectListProps) {
         <p className="vh-sub">
           From titan.tf to Ryu. Some worked, some didn&apos;t.
         </p>
-        <Link className="vh-all" href="/projects">
-          See all {ventureCount(projects)}
-          <ArrowRight aria-hidden="true" strokeWidth={2.6} />
-        </Link>
       </div>
-      {withShot.length > 0 && (
-        <div className="vc-wall grid grid-cols-2 gap-x-3 gap-y-5 px-1 py-2 sm:grid-cols-3 sm:gap-x-4 sm:gap-y-6 lg:grid-cols-4 xl:grid-cols-3 xl:gap-x-8 xl:gap-y-10 xl:pb-12 xl:[grid-area:wall] xl:[&>:nth-child(3n+2)]:translate-y-12">
-          {withShot.map(({ project, shot }, index) => (
-            <VentureCard
-              index={index}
-              isEager={index < EAGER_CARDS}
-              key={project.id}
-              project={project}
-              shot={shot}
-            />
-          ))}
-        </div>
-      )}
-      {withoutShot.length > 0 && (
-        <div className="mt-8 grid grid-cols-4 gap-x-3 gap-y-5 sm:grid-cols-5 md:grid-cols-6 lg:grid-cols-8 xl:mt-10 xl:grid-cols-3 xl:content-start xl:[grid-area:icons]">
-          {withoutShot.map((project) => (
-            <AppIconTile key={project.id} project={project} />
-          ))}
-        </div>
-      )}
-    </div>
+      <div className="vs-pile">
+        {SIDES.map((side) => (
+          <div className="vs-side" data-side={side} key={side}>
+            {pieces.map(
+              (piece, deal) =>
+                piece.slot.side === side && (
+                  <div
+                    className="vs-item"
+                    data-kind={piece.kind}
+                    data-low={piece.isLow ? "" : undefined}
+                    key={piece.key}
+                    style={pieceStyle(piece, deal)}
+                  >
+                    <DragItem>{piece.node}</DragItem>
+                  </div>
+                )
+            )}
+            {side === "right" && (
+              <div
+                className="vs-item"
+                data-kind="all"
+                style={
+                  { "--n": LINK_PLACE, "--i": pieces.length } as CSSProperties
+                }
+              >
+                <Link className="vh-all" href="/projects">
+                  See all {ventureCount(projects)}
+                  <ArrowRight aria-hidden="true" strokeWidth={2.6} />
+                </Link>
+              </div>
+            )}
+          </div>
+        ))}
+      </div>
+    </section>
   );
 }

@@ -11,12 +11,13 @@ const tileStyle = {
 } as CSSProperties;
 
 // A venture as a plain app icon with its name under it, for ventures that
-// have no photo of their landing page. The Y2K style prints it with an ink
-// outline and a hard shadow (see venture-card.css).
+// have no photo of their landing page. The Y2K style prints it with a hard
+// shadow (see venture-card.css).
 export function AppIconTile({ project }: { project: Project }) {
   return (
     <Link
       className="ait relative block w-full transition-transform duration-150 hover:scale-105 active:scale-95 motion-reduce:transition-none"
+      draggable={false}
       href={`/projects/${project.slug}`}
     >
       <div
