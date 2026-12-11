@@ -40,7 +40,12 @@ export function MobileTocSheet({ headings }: { headings: TocHeading[] }) {
             <span className="sr-only">Table of contents</span>
           </button>
         </DrawerTrigger>
-        <DrawerContent className="scroll-fade-effect-y w-72 overflow-y-auto">
+        {/* Same layer as the site's other drawers, above the phone nav bar
+            (z-60), so the card's bottom corners are never covered */}
+        <DrawerContent
+          className="scroll-fade-effect-y z-[240] w-72 overflow-y-auto"
+          overlayClassName="z-[240]"
+        >
           <DrawerHeader>
             <DrawerTitle>Contents</DrawerTitle>
           </DrawerHeader>
