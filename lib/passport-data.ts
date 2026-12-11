@@ -16,6 +16,9 @@ import { wrappedData } from "@/lib/wrapped-data";
    said both Taiwan stops were in 2019, so those two are stamped 2019, and
    that Kuala Lumpur and all of China were in 2023, so those say 2023.
    Penang and Genting Highlands stay undated.
+   On 11 Dec 2026 he also asked for the stamps in date order, so the pages
+   run 2019, 2023, 2024, 2025, and the three undated stamps (Hat Yai,
+   Penang, Genting Highlands) share the last page.
    Add a place only when a source shows the trip. */
 
 export type StampShape =
@@ -75,16 +78,27 @@ const raw = (
 
 const KR = "South Korea";
 
-/** The places, a page each, oldest trip first. The year is what goes on
-    every stamp on the page. */
+/** The places, a page each, in date order: the oldest year first, and the
+    stamps with no date on the last page. The year on a page goes on every
+    stamp that has none of its own. Keep it sorted when a place or a date is
+    added (lib/passport-data.test.ts checks it). */
 const GROUPS: { date: string; stamps: Raw[] }[] = [
+  {
+    date: "2023",
+    stamps: [
+      raw("Taipei", "Taiwan", "rect", "red", -6, "2019"),
+      raw("Taichung", "Taiwan", "circle-dots", "teal", 9, "2019"),
+      raw("Kuala Lumpur", "Malaysia", "rect-band", "indigo", 7),
+      raw("Zhangjiajie", "China", "oval", "green", -10),
+      raw("Changsha", "China", "hexagon", "orange", 7),
+    ],
+  },
   {
     date: "2024",
     stamps: [
       raw("Bangkok", "Thailand", "circle", "magenta", -9),
       raw("Khao Yai", "Thailand", "hexagon", "green", 10),
-      raw("Hat Yai", "Thailand", "rect", "red", -7, ""),
-      raw("Tanjung Pinang", "Indonesia", "oval", "teal", 6),
+      raw("Tanjung Pinang", "Indonesia", "oval", "teal", -6),
     ],
   },
   {
@@ -155,18 +169,9 @@ const GROUPS: { date: string; stamps: Raw[] }[] = [
   {
     date: "",
     stamps: [
-      raw("Penang", "Malaysia", "octagon", "blue", -8),
-      raw("Kuala Lumpur", "Malaysia", "rect-band", "red", 7, "2023"),
+      raw("Hat Yai", "Thailand", "rect", "red", -7),
+      raw("Penang", "Malaysia", "octagon", "blue", 8),
       raw("Genting Highlands", "Malaysia", "triangle", "green", -6),
-    ],
-  },
-  {
-    date: "",
-    stamps: [
-      raw("Taipei", "Taiwan", "rect", "red", -6, "2019"),
-      raw("Taichung", "Taiwan", "circle-dots", "teal", 9, "2019"),
-      raw("Zhangjiajie", "China", "oval", "green", -10, "2023"),
-      raw("Changsha", "China", "hexagon", "orange", 7, "2023"),
     ],
   },
 ];
