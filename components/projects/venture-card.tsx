@@ -6,6 +6,7 @@ import { ICON_SHADOW } from "@/components/projects/icon-shadow";
 import { ProjectIcon } from "@/components/projects/project-icon";
 import type { Project } from "@/lib/content";
 import { hash } from "@/lib/math";
+import { cn } from "@/lib/utils";
 import "./venture-card.css";
 
 // Most a card leans either way, and least, so none sits dead straight
@@ -14,6 +15,8 @@ const MIN_TILT_DEG = 1.2;
 // Most a card strays from its place in the pile, in pixels
 const MAX_SHIFT_X = 6;
 const MAX_SHIFT_Y = 10;
+// Width a print's photo is shown at
+const SHOT_SIZES = "(min-width: 640px) 220px, 45vw";
 
 // Same lean and shift for a card on every visit and on server and browser
 function scatter(index: number) {
@@ -40,8 +43,10 @@ function yearInk(year: string) {
 
 interface VentureCardProps {
   project: Project;
-  /** Photo of the venture's landing page */
+  /** Photo of the venture's landing page, in its light colours */
   shot: string;
+  /** The same page in its dark colours, when the site has them */
+  shotDark?: string;
   index: number;
   isEager: boolean;
 }
@@ -50,9 +55,16 @@ interface VentureCardProps {
 // year on the strip below. The print has no outline; its paper and its
 // shadow set it off the page. In the Y2K style it becomes a Wrapped card
 // with the year on a sticker (see venture-card.css).
+//
+// A site with dark colours of its own has two photos, one over the other,
+// and the theme class on <html> picks which one shows. That class is set
+// before the first paint and by the theme toggle, so the photo never
+// flashes the wrong colours and swaps with the toggle, not only with the
+// system setting. Both are fetched, so the swap has nothing to wait for.
 export function VentureCard({
   project,
   shot,
+  shotDark,
   index,
   isEager,
 }: VentureCardProps) {
@@ -78,15 +90,29 @@ export function VentureCard({
         <div className="vc-shot relative aspect-[8/5] select-none overflow-hidden rounded-[10px] bg-zinc-100 ring-1 ring-black/5 ring-inset sm:rounded-[12px] dark:bg-zinc-800 dark:ring-white/10">
           <Image
             alt={`${project.title} landing page`}
-            className="pointer-events-none object-cover object-top"
+            className={cn(
+              "pointer-events-none object-cover object-top",
+              shotDark && "dark:invisible"
+            )}
             draggable={false}
             fill
             // The first prints start loading straight away, but without a
             // preload, so they never hold up the bio's first paint
             loading={isEager ? "eager" : "lazy"}
-            sizes="(min-width: 640px) 220px, 45vw"
+            sizes={SHOT_SIZES}
             src={shot}
           />
+          {shotDark && (
+            <Image
+              alt={`${project.title} landing page`}
+              className="pointer-events-none invisible object-cover object-top dark:visible"
+              draggable={false}
+              fill
+              loading={isEager ? "eager" : "lazy"}
+              sizes={SHOT_SIZES}
+              src={shotDark}
+            />
+          )}
         </div>
         <div className="vc-strip mt-1.5 flex min-w-0 items-center gap-1.5 px-0.5 sm:mt-2 sm:gap-2">
           <div

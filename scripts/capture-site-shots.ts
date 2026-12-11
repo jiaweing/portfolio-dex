@@ -1,4 +1,5 @@
 import fs from "node:fs";
+import os from "node:os";
 import path from "node:path";
 import puppeteer, { type Browser } from "puppeteer";
 import { isVenture } from "@/components/projects/project-list";
@@ -8,19 +9,32 @@ import {
   SITE_SHOT_VIEWPORT,
   type SiteShot,
   type SiteShotManifest,
+  type SiteShotScheme,
   siteShotPath,
 } from "@/lib/site-shots";
-import { clearOverlays, photoProblem } from "./site-shot-page";
+import {
+  clearOverlays,
+  photoProblem,
+  photosApart,
+  untilCalm,
+} from "./site-shot-page";
 
 /* Photographs the landing page of every venture for the photo cards on the
-   home page. Each photo goes to public/content/projects/<slug>/site.webp and
-   data/site-shots.json records which projects have one.
+   home page, in its light and in its dark colours. The photos go to
+   public/content/projects/<slug>/site.webp and site-dark.webp, and
+   data/site-shots.json records which projects have them.
 
    bun run shots:sites              every venture that has a site
    bun run shots:sites ryu supply   only these projects
 
-   Cookie banners and pop-ups are closed first, and a photo that comes out
-   blank or without the site's styles is thrown away. A site that is down or
+   A site is asked for each colour scheme the way a visitor's system asks,
+   and when that changes nothing, through the theme its own toggle stores. A
+   site that still looks the same has one colour scheme: it keeps one photo,
+   which the card shows in both themes.
+
+   Cookie banners and pop-ups are closed first, a page with a moving hero is
+   photographed once it comes to rest, and a photo that comes out blank or
+   without the site's styles is thrown away. A site that is down or
    gone is photographed from the good Wayback Machine copy nearest the
    project's year. When there is no copy either, the project
    keeps the photo it already has, or goes without one: its card then shows
@@ -33,8 +47,9 @@ const WEBP_QUALITY = 80;
 const LOAD_TIMEOUT_MS = 45_000;
 // The Wayback Machine is slow, and its pages pull every asset through it
 const ARCHIVE_TIMEOUT_MS = 120_000;
-// Time for fonts, hero animations and lazy images to settle after load
-const SETTLE_MS = 3500;
+// Time for fonts, entrance animations and lazy images after load. The page
+// is then watched until it comes to rest (untilCalm).
+const SETTLE_MS = 2500;
 // Time for a banner or pop-up to finish closing once dismissed
 const OVERLAY_SETTLE_MS = 800;
 // A project's year is when it launched or last mattered, so its site can be
@@ -43,6 +58,14 @@ const ARCHIVE_YEARS_BEFORE = 2;
 const ARCHIVE_LOOKUP_TRIES = 3;
 // Archived copies tried, newest first, before a site goes without a photo
 const ARCHIVE_COPIES_TRIED = 8;
+// Photos of one page closer than this (see photosApart) show the same
+// colours. A light and a dark scheme come out several times further apart;
+// a hero or a game lobby that moved between two photos stays well under.
+const SAME_COLOURS = 0.2;
+// Where a toggle built on next-themes, and most hand-made ones, keep the
+// visitor's choice
+const STORED_THEME_KEY = "theme";
+const NOT_MODIFIED = 304;
 // Some sites turn away a browser that says it is headless
 const USER_AGENT =
   "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36";
@@ -103,27 +126,53 @@ function skipReason(project: Project, url: URL | null): string | null {
   return null;
 }
 
-/** Opens an address and saves a photo of the top of the page. `sameHostAs`
-    guards against a dead domain that forwards to somebody else's page. */
+interface PhotoOptions {
+  timeout: number;
+  /** Guards against a dead domain that forwards to somebody else's page */
+  sameHostAs?: URL;
+  scheme: SiteShotScheme;
+  /** Also ask for the scheme through the theme the site's own toggle
+      stores, for a site that does not follow the system setting */
+  viaToggle?: boolean;
+  /** The words the page's other photo shows, to rest on the same ones */
+  sameWordsAs?: string;
+}
+
+/** Opens an address in one colour scheme and saves a photo of the top of
+    the page. Returns where the page landed and the words in the photo. */
 async function photograph(
   browser: Browser,
   href: string,
   file: string,
-  { timeout, sameHostAs }: { timeout: number; sameHostAs?: URL }
+  { timeout, sameHostAs, scheme, viaToggle, sameWordsAs }: PhotoOptions
 ) {
   const page = await browser.newPage();
   try {
     await page.setUserAgent(USER_AGENT);
     await page.setViewport({ ...SITE_SHOT_VIEWPORT, deviceScaleFactor: 1 });
     await page.emulateMediaFeatures([
-      { name: "prefers-color-scheme", value: "light" },
+      { name: "prefers-color-scheme", value: scheme },
       { name: "prefers-reduced-motion", value: "reduce" },
     ]);
+    if (viaToggle) {
+      await page.evaluateOnNewDocument(
+        (key, theme) => {
+          try {
+            localStorage.setItem(key, theme);
+          } catch {
+            // Storage is closed to this page: it keeps its own colours
+          }
+        },
+        STORED_THEME_KEY,
+        scheme
+      );
+    }
     const response = await page.goto(href, {
       waitUntil: "networkidle2",
       timeout,
     });
-    if (!response?.ok()) {
+    // The second photo of a page can be answered from the browser's cache
+    if (!(response?.ok() || response?.status() === NOT_MODIFIED)) {
       throw new Error(`answered ${response?.status() ?? "nothing"}`);
     }
     const landed = new URL(page.url());
@@ -140,6 +189,11 @@ async function photograph(
     if (problem) {
       throw new Error(problem);
     }
+    // Last, so the photo is taken the moment the page holds still
+    const { isCalm, words } = await untilCalm(page, sameWordsAs);
+    if (!isCalm) {
+      console.warn(`      ${href} never came to rest (${scheme})`);
+    }
     fs.mkdirSync(path.dirname(file), { recursive: true });
     await page.screenshot({
       path: file as `${string}.webp`,
@@ -152,7 +206,7 @@ async function photograph(
         scale: SITE_SHOT_SIZE.width / SITE_SHOT_VIEWPORT.width,
       },
     });
-    return landed.href;
+    return { landed: landed.href, words };
   } finally {
     await page.close();
   }
@@ -209,6 +263,82 @@ async function archivedCopies(project: Project, url: URL) {
   }));
 }
 
+const publicFile = (src: string) => path.join(ROOT, "public", src);
+
+/** Photographs an address in its light and its dark colours, to the given
+    files. Returns where the page landed and whether the dark photo differs
+    from the light one. Throws when the light photo cannot be taken. */
+async function photographPair(
+  browser: Browser,
+  href: string,
+  files: Record<SiteShotScheme, string>,
+  options: Omit<PhotoOptions, "scheme">
+) {
+  const { landed, words } = await photograph(browser, href, files.light, {
+    ...options,
+    scheme: "light",
+  });
+  try {
+    await photograph(browser, href, files.dark, {
+      ...options,
+      scheme: "dark",
+      sameWordsAs: words,
+    });
+  } catch (error) {
+    console.warn(`      no dark photo: ${message(error)}`);
+    return { landed, hasDark: false };
+  }
+  const apart = await photosApart(browser, files.light, files.dark);
+  console.log(`      light and dark photos are ${apart.toFixed(3)} apart`);
+  return { landed, hasDark: apart > SAME_COLOURS };
+}
+
+/** Photographs an address in both colour schemes into the project's
+    folder, and says where the page landed and whether it has dark colours
+    of its own. A site that ignores the system setting is asked once more
+    through its own toggle; the photos of that second try are kept only when
+    they do come out in two schemes. */
+async function photographSchemes(
+  browser: Browser,
+  slug: string,
+  href: string,
+  options: Omit<PhotoOptions, "scheme" | "viaToggle"> & { askToggle: boolean }
+) {
+  const { askToggle, ...photo } = options;
+  const files = {
+    light: publicFile(siteShotPath(slug, "light")),
+    dark: publicFile(siteShotPath(slug, "dark")),
+  };
+  const first = await photographPair(browser, href, files, photo);
+  if (first.hasDark) {
+    return first;
+  }
+  if (askToggle) {
+    const scratch = fs.mkdtempSync(path.join(os.tmpdir(), "site-shots-"));
+    const tries = {
+      light: path.join(scratch, "light.webp"),
+      dark: path.join(scratch, "dark.webp"),
+    };
+    try {
+      const second = await photographPair(browser, href, tries, {
+        ...photo,
+        viaToggle: true,
+      });
+      if (second.hasDark) {
+        fs.copyFileSync(tries.light, files.light);
+        fs.copyFileSync(tries.dark, files.dark);
+        return second;
+      }
+    } catch (error) {
+      console.warn(`      asking the site's toggle failed: ${message(error)}`);
+    } finally {
+      fs.rmSync(scratch, { recursive: true, force: true });
+    }
+  }
+  fs.rmSync(files.dark, { force: true });
+  return { landed: first.landed, hasDark: false };
+}
+
 /** Photographs a project's landing page: the live site, else its archived
     copy. Throws with both reasons when neither can be photographed. */
 async function capture(
@@ -216,15 +346,19 @@ async function capture(
   project: Project,
   url: URL
 ): Promise<SiteShot> {
-  const src = siteShotPath(project.slug);
-  const file = path.join(ROOT, "public", src);
+  const { slug } = project;
+  const src = siteShotPath(slug, "light");
+  const dark = (hasDark: boolean) =>
+    hasDark ? { dark: siteShotPath(slug, "dark") } : {};
   let liveError: string;
   try {
-    const landed = await photograph(browser, url.href, file, {
-      timeout: LOAD_TIMEOUT_MS,
-      sameHostAs: url,
-    });
-    return { src, url: landed, capturedAt: today() };
+    const { landed, hasDark } = await photographSchemes(
+      browser,
+      slug,
+      url.href,
+      { timeout: LOAD_TIMEOUT_MS, sameHostAs: url, askToggle: true }
+    );
+    return { src, ...dark(hasDark), url: landed, capturedAt: today() };
   } catch (error) {
     liveError = message(error);
   }
@@ -235,11 +369,15 @@ async function capture(
   const copyErrors = new Set<string>();
   for (const copy of copies) {
     try {
-      await photograph(browser, copy.href, file, {
+      // An archived page keeps no stored theme worth asking for, and each
+      // load through the Wayback Machine is slow
+      const { hasDark } = await photographSchemes(browser, slug, copy.href, {
         timeout: ARCHIVE_TIMEOUT_MS,
+        askToggle: false,
       });
       return {
         src,
+        ...dark(hasDark),
         url: url.href,
         capturedAt: today(),
         archived: copy.timestamp,
@@ -286,10 +424,11 @@ async function shootVenture(project: Project, manifest: SiteShotManifest) {
     const shot = await capture(browser, project, url);
     manifest.shots[slug] = shot;
     delete manifest.skipped[slug];
+    const schemes = shot.dark ? "light and dark" : "one colour scheme";
     console.log(
       shot.archived
-        ? `shot  ${slug}: archived copy of ${shot.url} from ${shot.archived.slice(0, 4)}`
-        : `shot  ${slug}: ${shot.url}`
+        ? `shot  ${slug}: archived copy of ${shot.url} from ${shot.archived.slice(0, 4)}, ${schemes}`
+        : `shot  ${slug}: ${shot.url}, ${schemes}`
     );
   } catch (error) {
     if (manifest.shots[slug]) {
