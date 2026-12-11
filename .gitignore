@@ -49,5 +49,22 @@ next-env.d.ts
 **/public/worker-*.js
 **/public/fallback-*.js
 
-.vercel
-.env*.local
+# agent tools: local settings, caches and copied skills stay out of the repo
+.agents/
+.codex/
+.cursor/
+.gemini/
+.opencode/
+.pi/
+.windsurf/
+.github/copilot/
+.claude/*
+!.claude/launch.json
+.expect/
+.fallow/
+
+# leftovers
+*.log
+*.bak
+*.orig
+*.rej
