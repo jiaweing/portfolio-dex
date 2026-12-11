@@ -3,6 +3,19 @@
    page without its outline: card paper and a hard shadow, the name in the
    display face, and the year on a spot-ink sticker stuck to the corner. */
 
+/* Classic: Beta sits on the photo's corner, so the name keeps the whole
+   strip and is never cut short */
+html:not([data-style="wrapped"]) .vc-card {
+  position: relative;
+}
+
+html:not([data-style="wrapped"]) .vc-card [data-slot="beta-tag"] {
+  position: absolute;
+  top: 0.7rem;
+  left: 0.7rem;
+  z-index: 1;
+}
+
 /* The year's ink: every venture of one year wears the same sticker */
 .vc[data-ink="amber"] {
   --vc-ink: var(--spot-amber);
