@@ -67,15 +67,16 @@ function DrawerOpenMark() {
 }
 
 /* Every drawer floats as a card: --drawer-gap (8px on phones, 12px from md
-   up) away from each screen edge it would otherwise touch, plus the safe
-   area, with all four corners rounded. The element itself is the card, so a
+   up, set in app/styles/colors.css) away from each screen edge it would
+   otherwise touch, plus the safe area, with all four corners at
+   --drawer-radius. The element itself is the card, so a
    drawer that scrolls keeps its background and clips to its corners.
    --initial-transform is vaul's slide distance: the card's own size plus the
    gap, so it starts and ends fully off screen. Vaul paints an ::after in the
    drawer's background past its edge (cover for an overscroll pull); on a
    floating card that would bridge the gap to the screen edge, so it is off. */
 const drawerCard =
-  "group/drawer-content fixed z-50 flex h-auto flex-col overflow-hidden rounded-4xl border border-border bg-popover p-2 text-sm shadow-xl [--drawer-gap:0.5rem] after:hidden md:[--drawer-gap:0.75rem]";
+  "group/drawer-content fixed z-50 flex h-auto flex-col overflow-hidden rounded-(--drawer-radius) border border-border bg-popover p-2 text-sm shadow-xl after:hidden";
 const drawerSides = {
   bottom:
     "data-[vaul-drawer-direction=bottom]:inset-x-(--drawer-gap) data-[vaul-drawer-direction=bottom]:bottom-[calc(var(--drawer-gap)_+_env(safe-area-inset-bottom))] data-[vaul-drawer-direction=bottom]:mt-24 data-[vaul-drawer-direction=bottom]:max-h-[80vh] data-[vaul-drawer-direction=bottom]:[--initial-transform:calc(100%_+_var(--drawer-gap)_+_env(safe-area-inset-bottom))]",
