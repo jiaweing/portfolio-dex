@@ -1650,4 +1650,14 @@ export const socialGrowthData: SocialSnapshot[] = [
     threads: 173,
     x: 255,
   },
+  {
+    day: 158,
+    date: "2026-12-11",
+    tiktok: 24,
+    twitch: 6000,
+    youtube: 186,
+    instagram: 51,
+    threads: 173,
+    x: 255,
+  },
 ];
