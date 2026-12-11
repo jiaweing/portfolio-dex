@@ -2,24 +2,27 @@
   "shots": {
     "alchemy": {
       "src": "/content/projects/alchemy/site.webp",
+      "dark": "/content/projects/alchemy/site-dark.webp",
       "url": "https://alchemy.titan.tf/",
-      "capturedAt": "2026-12-04"
+      "capturedAt": "2026-12-11"
     },
     "backstage": {
       "src": "/content/projects/backstage/site.webp",
+      "dark": "/content/projects/backstage/site-dark.webp",
       "url": "https://backstage.amajor.ai/",
-      "capturedAt": "2026-12-10"
+      "capturedAt": "2026-12-11"
     },
     "base-7": {
       "src": "/content/projects/base-7/site.webp",
       "url": "https://base07.com/",
-      "capturedAt": "2026-12-01",
+      "capturedAt": "2026-12-11",
       "archived": "20250401041257"
     },
     "decosmic": {
       "src": "/content/projects/decosmic/site.webp",
+      "dark": "/content/projects/decosmic/site-dark.webp",
       "url": "https://decosmic.com/",
-      "capturedAt": "2026-12-01"
+      "capturedAt": "2026-12-11"
     },
     "loot": {
       "src": "/content/projects/loot/site.webp",
@@ -29,43 +32,47 @@
     },
     "megacharged": {
       "src": "/content/projects/megacharged/site.webp",
+      "dark": "/content/projects/megacharged/site-dark.webp",
       "url": "https://mc.jiaweing.com/",
-      "capturedAt": "2026-12-10"
+      "capturedAt": "2026-12-11"
     },
     "orchard": {
       "src": "/content/projects/orchard/site.webp",
+      "dark": "/content/projects/orchard/site-dark.webp",
       "url": "https://orchard.jiaweing.com/",
-      "capturedAt": "2026-12-05"
+      "capturedAt": "2026-12-11"
     },
     "paoverse": {
       "src": "/content/projects/paoverse/site.webp",
       "url": "https://paoverse.com/en-sgd",
-      "capturedAt": "2026-12-01"
+      "capturedAt": "2026-12-11"
     },
     "renown": {
       "src": "/content/projects/renown/site.webp",
       "url": "https://renown.tf/",
-      "capturedAt": "2026-12-04"
+      "capturedAt": "2026-12-11"
     },
     "ryu": {
       "src": "/content/projects/ryu/site.webp",
+      "dark": "/content/projects/ryu/site-dark.webp",
       "url": "https://ryuhq.com/",
-      "capturedAt": "2026-12-10"
+      "capturedAt": "2026-12-11"
     },
     "supply": {
       "src": "/content/projects/supply/site.webp",
       "url": "https://supply.tf/en-sgd",
-      "capturedAt": "2026-12-01"
+      "capturedAt": "2026-12-11"
     },
     "titan": {
       "src": "/content/projects/titan/site.webp",
       "url": "https://titan.tf/",
-      "capturedAt": "2026-12-01"
+      "capturedAt": "2026-12-11"
     },
     "update-night": {
       "src": "/content/projects/update-night/site.webp",
+      "dark": "/content/projects/update-night/site-dark.webp",
       "url": "https://app.updatenight.com/",
-      "capturedAt": "2026-12-10"
+      "capturedAt": "2026-12-11"
     }
   },
   "skipped": {
