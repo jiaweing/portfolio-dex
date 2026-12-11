@@ -65,10 +65,11 @@ export default async function Home() {
             </div>
           </FadeIn>
           {/* The passport and the guestbook, lying shut on the page side
-              by side in the reading column, with no card under them. A
-              book opens in a window. /passport and /guestbook send people
+              by side in the middle of the reading column: just the two
+              books, no card under them and no words beside them. A book
+              opens in a window. /passport and /guestbook send people
               here, and land with the book open. */}
-          <div className="mt-16 grid grid-cols-2 gap-x-6 gap-y-8">
+          <div className="mt-16 flex items-start justify-center gap-2 sm:gap-10">
             <LazyMount className="home-slot-book" id="passport">
               <HomePassport />
             </LazyMount>

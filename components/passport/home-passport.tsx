@@ -3,20 +3,18 @@
 import dynamic from "next/dynamic";
 import {
   HomeBookDialog,
-  HomeBookLink,
-  HomeBookRow,
   HomeBookSpot,
   useBookWindow,
 } from "@/components/home-book-panel";
-import { PASSPORT_FACTS, YEARS } from "@/lib/passport-data";
+import { YEARS } from "@/lib/passport-data";
 import { cn } from "@/lib/utils";
 import { PASSPORT_FONTS } from "./fonts";
 import { Cover } from "./passport-cover";
 import "./passport.css";
 
-/* The passport on the home page: the shut book lying on the page, and how
-   far it went beside it. The book itself, every page and stamp of it, is
-   only fetched when someone opens it. */
+/* The passport on the home page: the shut book lying on the page, on its
+   own. The book itself, every page and stamp of it, is only fetched when
+   someone opens it. */
 
 const PassportBook = dynamic(
   () => import("./passport-book").then((m) => m.PassportBook),
@@ -43,11 +41,7 @@ export function HomePassport() {
         onOpen={() => setOpen(true)}
         openLabel="Open the passport"
         title="passport"
-      >
-        <HomeBookRow name="places" value={PASSPORT_FACTS.places} />
-        <HomeBookRow name="countries" value={PASSPORT_FACTS.countries} />
-        <HomeBookLink onClick={() => setOpen(true)}>Flip through</HomeBookLink>
-      </HomeBookSpot>
+      />
       <HomeBookDialog
         description={`The places I went, ${span}, one stamp each. Press a page to turn it.`}
         onOpenChange={setOpen}

@@ -10,7 +10,6 @@ import {
   useRef,
   useState,
 } from "react";
-import { Leader } from "@/components/home-list";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
@@ -22,12 +21,12 @@ import {
 } from "@/components/ui/dialog";
 import { cn } from "@/lib/utils";
 
-/* The passport and the guestbook on the home page. No card and no fill:
-   each shut book lies straight on the page at a tilt, the way the photos
-   do, with a few plain lines beside it set like the lists below. Pressing
-   a book lifts it off the page into a window of its own, where it swings
-   open, so the home page never has to hold a whole open book. With a
-   mouse a book can be picked up and dragged about; it springs back. */
+/* The passport and the guestbook on the home page. No card, no fill and
+   no words beside them: each shut book lies straight on the page at a
+   tilt, the way the photos do. Pressing a book lifts it off the page into
+   a window of its own, where it swings open, so the home page never has
+   to hold a whole open book. With a mouse a book can be picked up and
+   dragged about; it springs back. */
 
 /** Whether the pointer is a mouse. A finger on a book has to scroll the
     page, so only a mouse may drag it. */
@@ -46,7 +45,6 @@ function useFinePointer() {
 export function HomeBookSpot({
   id,
   title,
-  children,
   cover,
   openLabel,
   onOpen,
@@ -55,10 +53,8 @@ export function HomeBookSpot({
 }: {
   /** The anchor the book answers to, such as "passport" */
   id: string;
-  /** The book's small label, set like the labels over the lists */
-  title: ReactNode;
-  /** The lines beside the book */
-  children: ReactNode;
+  /** The book's name, for screen readers only: the cover says the rest */
+  title: string;
   /** The book's front cover, drawn to fill its box */
   cover: ReactNode;
   openLabel: string;
@@ -72,13 +68,13 @@ export function HomeBookSpot({
   return (
     <section
       aria-labelledby={`${id}-title`}
-      className={cn(
-        "home-book-spot home-slot-book flex scroll-mt-24 flex-col gap-5 md:flex-row md:items-center md:gap-6",
-        className
-      )}
+      className={cn("home-book-spot home-slot-book scroll-mt-24", className)}
       data-tilt={tilt}
       id={id}
     >
+      <h3 className="sr-only" id={`${id}-title`}>
+        {title}
+      </h3>
       {/* The shut book: a block of pages under the cover */}
       <motion.button
         aria-label={openLabel}
@@ -107,56 +103,7 @@ export function HomeBookSpot({
         <span className="home-book-cover-pages" />
         <span className="home-book-cover-face">{cover}</span>
       </motion.button>
-      <div className="min-w-0 flex-1 text-sm leading-relaxed">
-        <h3
-          className="mb-2 flex items-center gap-1.5 font-medium text-muted-foreground"
-          id={`${id}-title`}
-        >
-          {title}
-        </h3>
-        {children}
-      </div>
     </section>
-  );
-}
-
-/** A line beside a book, set like a row of the lists: its name, a dotted
-    line, then its value */
-export function HomeBookRow({
-  name,
-  value,
-}: {
-  name: string;
-  value: ReactNode;
-}) {
-  return (
-    <p className="group flex items-center gap-2.5 py-0.5">
-      <span className="font-medium text-foreground">{name}</span>
-      <Leader />
-      <span className="text-muted-foreground tabular-nums">{value}</span>
-    </p>
-  );
-}
-
-/** What there is to do with a book, as a plain link under its lines */
-export function HomeBookLink({
-  onClick,
-  children,
-}: {
-  onClick: () => void;
-  children: ReactNode;
-}) {
-  return (
-    <button
-      className="mt-2 cursor-pointer text-muted-foreground underline-offset-4 outline-none transition-colors hover:text-foreground focus-visible:underline"
-      onClick={onClick}
-      type="button"
-    >
-      {children}{" "}
-      <span aria-hidden="true" className="t-learn-arrow">
-        →
-      </span>
-    </button>
   );
 }
 
