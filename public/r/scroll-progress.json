@@ -1,0 +1,16 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "scroll-progress",
+  "title": "Scroll Progress",
+  "author": "jiaweing <https://jiaweing.com>",
+  "description": "A thin bar that fills from the left as the page, or a scroll box, is read. Pin it where you want with classes.",
+  "files": [
+    {
+      "path": "registry/jiaweing/scroll-progress/scroll-progress.tsx",
+      "content": "\"use client\";\n\nimport {\n  type ComponentProps,\n  type RefObject,\n  useEffect,\n  useState,\n} from \"react\";\n\nimport { cn } from \"@/lib/utils\";\n\ntype ScrollProgressProps = Omit<ComponentProps<\"div\">, \"children\"> & {\n  /** The scroll box to follow. Leave out to follow the page. */\n  container?: RefObject<HTMLElement | null>;\n  /** Name of the bar for screen readers */\n  label?: string;\n};\n\n/**\n * A thin bar that fills from the left as the page, or a scroll box, is\n * read. It has no position of its own: pin it with classes such as\n * `fixed inset-x-0 top-0 z-50`, or `sticky top-0` inside a scroll box.\n */\nfunction ScrollProgress({\n  container,\n  label = \"Reading progress\",\n  className,\n  style,\n  ...props\n}: ScrollProgressProps) {\n  const [progress, setProgress] = useState(0);\n\n  useEffect(() => {\n    const box = container?.current ?? null;\n    let frame = 0;\n\n    const measure = () => {\n      frame = 0;\n      const scrolled = box ? box.scrollTop : window.scrollY;\n      const furthest = box\n        ? box.scrollHeight - box.clientHeight\n        : document.documentElement.scrollHeight - window.innerHeight;\n      const next = furthest > 0 ? scrolled / furthest : 0;\n      setProgress(Math.min(1, Math.max(0, next)));\n    };\n\n    // One measure per frame, however often the scroll event fires\n    const onScroll = () => {\n      if (!frame) {\n        frame = requestAnimationFrame(measure);\n      }\n    };\n\n    const target = box ?? window;\n    target.addEventListener(\"scroll\", onScroll, { passive: true });\n    // A resize changes how far there is to scroll\n    window.addEventListener(\"resize\", onScroll);\n    measure();\n    return () => {\n      target.removeEventListener(\"scroll\", onScroll);\n      window.removeEventListener(\"resize\", onScroll);\n      cancelAnimationFrame(frame);\n    };\n  }, [container]);\n\n  return (\n    <div\n      aria-label={label}\n      aria-valuemax={100}\n      aria-valuemin={0}\n      aria-valuenow={Math.round(progress * 100)}\n      className={cn(\n        \"h-0.5 w-full origin-left bg-primary transition-transform duration-150 ease-out motion-reduce:transition-none\",\n        className\n      )}\n      data-slot=\"scroll-progress\"\n      role=\"progressbar\"\n      style={{ transform: `scaleX(${progress})`, ...style }}\n      {...props}\n    />\n  );\n}\n\nexport { ScrollProgress, type ScrollProgressProps };\n",
+      "type": "registry:component"
+    }
+  ],
+  "categories": ["scroll", "progress"],
+  "type": "registry:component"
+}

@@ -1,0 +1,17 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "back-to-top",
+  "title": "Back to Top",
+  "author": "jiaweing <https://jiaweing.com>",
+  "description": "A round button that appears once the page, or a scroll box, has been scrolled and returns it to the top.",
+  "dependencies": ["lucide-react"],
+  "files": [
+    {
+      "path": "registry/jiaweing/back-to-top/back-to-top.tsx",
+      "content": "\"use client\";\n\nimport { ArrowUp } from \"lucide-react\";\nimport {\n  type ComponentProps,\n  type MouseEvent,\n  type RefObject,\n  useEffect,\n  useState,\n} from \"react\";\n\nimport { cn } from \"@/lib/utils\";\n\ntype BackToTopProps = Omit<ComponentProps<\"button\">, \"type\"> & {\n  /** The scroll box to watch and return to the top. Leave out for the page. */\n  container?: RefObject<HTMLElement | null>;\n  /** Pixels scrolled before the button shows */\n  threshold?: number;\n  /** Name of the button for screen readers */\n  label?: string;\n};\n\n/**\n * A round button that appears once the page, or a scroll box, has been\n * scrolled and returns it to the top. It is fixed to the bottom right of\n * the screen by default: pass `absolute` classes to keep it inside a box.\n */\nfunction BackToTop({\n  container,\n  threshold = 400,\n  label = \"Back to top\",\n  className,\n  children,\n  onClick,\n  ...props\n}: BackToTopProps) {\n  const [visible, setVisible] = useState(false);\n\n  useEffect(() => {\n    const box = container?.current ?? null;\n    const check = () => {\n      setVisible((box ? box.scrollTop : window.scrollY) > threshold);\n    };\n    const target = box ?? window;\n    target.addEventListener(\"scroll\", check, { passive: true });\n    // The page can already be scrolled when this mounts, after a reload\n    check();\n    return () => target.removeEventListener(\"scroll\", check);\n  }, [container, threshold]);\n\n  const toTop = (event: MouseEvent<HTMLButtonElement>) => {\n    onClick?.(event);\n    if (event.defaultPrevented) {\n      return;\n    }\n    const reduced = window.matchMedia(\n      \"(prefers-reduced-motion: reduce)\"\n    ).matches;\n    const options: ScrollToOptions = {\n      top: 0,\n      behavior: reduced ? \"auto\" : \"smooth\",\n    };\n    const box = container?.current ?? null;\n    if (box) {\n      box.scrollTo(options);\n    } else {\n      window.scrollTo(options);\n    }\n  };\n\n  return (\n    <button\n      aria-label={label}\n      className={cn(\n        \"fixed right-4 bottom-6 z-50 flex size-10 items-center justify-center rounded-full border bg-background text-muted-foreground shadow-sm\",\n        \"transition-all duration-300 hover:text-foreground focus-visible:outline-2 focus-visible:outline-ring focus-visible:outline-offset-2 active:scale-95 motion-reduce:transition-none\",\n        // Hidden also takes it out of the tab order and away from screen\n        // readers, and the transition keeps it drawn until the fade ends\n        visible\n          ? \"visible translate-y-0 opacity-100\"\n          : \"pointer-events-none invisible translate-y-2 opacity-0\",\n        className\n      )}\n      data-slot=\"back-to-top\"\n      onClick={toTop}\n      type=\"button\"\n      {...props}\n    >\n      {children ?? <ArrowUp aria-hidden=\"true\" className=\"size-3.5\" />}\n    </button>\n  );\n}\n\nexport { BackToTop, type BackToTopProps };\n",
+      "type": "registry:component"
+    }
+  ],
+  "categories": ["button", "scroll"],
+  "type": "registry:component"
+}

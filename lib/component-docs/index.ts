@@ -1,9 +1,19 @@
 import registry from "@/registry.json";
+import { DATA_DOCS } from "./data";
+import { DATA_DOCS_2 } from "./data-2";
 import { DECOR_DOCS } from "./decor";
+import { DECOR_MORE_DOCS } from "./decor-more";
 import { INTERFACE_DOCS } from "./interface";
+import { MEDIA_DOCS } from "./media";
+import { MEDIA_DOCS_2 } from "./media-2";
 import { MOTION_DOCS } from "./motion";
+import { PARTS_DOCS } from "./parts";
 import { PRINT_DOCS } from "./print";
+import { READING_DOCS } from "./reading";
+import { READING_DOCS_2 } from "./reading-2";
 import { ROOM_PART_DOCS } from "./room-parts";
+import { SECTIONS_DOCS } from "./sections";
+import { SECTIONS_DOCS_2 } from "./sections-2";
 import { STYLE_DOCS } from "./styles";
 import type {
   ComponentDoc,
@@ -27,6 +37,16 @@ const EXTRA: Record<string, ComponentDocExtra> = {
   ...INTERFACE_DOCS,
   ...DECOR_DOCS,
   ...ROOM_PART_DOCS,
+  ...READING_DOCS,
+  ...PARTS_DOCS,
+  ...DECOR_MORE_DOCS,
+  ...DATA_DOCS,
+  ...SECTIONS_DOCS,
+  ...DATA_DOCS_2,
+  ...READING_DOCS_2,
+  ...SECTIONS_DOCS_2,
+  ...MEDIA_DOCS,
+  ...MEDIA_DOCS_2,
 };
 
 export const COMPONENT_DOCS: ComponentDoc[] = (
@@ -54,6 +74,9 @@ export const GROUPS = [
   "Print",
   "Motion",
   "Interface",
+  "Reading",
+  "Data",
+  "Play",
   "Decor",
 ] as const;
 
