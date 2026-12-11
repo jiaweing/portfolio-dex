@@ -1211,6 +1211,537 @@
         "https://jiaweing.com/r/vinyl-figure.json",
         "https://jiaweing.com/r/room-prop.json"
       ]
+    },
+    {
+      "name": "contributions-band",
+      "type": "registry:component",
+      "title": "Contributions Band",
+      "description": "A stretch of days drawn as one band of squares, a week to a column, the way a contribution calendar looks. The squares pop in from the middle, and the day under the pointer shows its count in a tooltip that glides along.",
+      "author": "jiaweing <https://jiaweing.com>",
+      "files": [
+        {
+          "path": "registry/jiaweing/contributions-band/contributions-band.tsx",
+          "type": "registry:component"
+        }
+      ],
+      "categories": ["calendar", "heatmap", "data"]
+    },
+    {
+      "name": "tile-map",
+      "type": "registry:component",
+      "title": "Tile Map",
+      "description": "A run of days as a grid of tiles, a week to a column, with month names, a key and a line that reads out the day under the pointer. The best day gets a ring, and a narrow screen scrolls the map sideways.",
+      "author": "jiaweing <https://jiaweing.com>",
+      "files": [
+        {
+          "path": "registry/jiaweing/tile-map/tile-map.tsx",
+          "type": "registry:component"
+        }
+      ],
+      "categories": ["calendar", "heatmap", "data"]
+    },
+    {
+      "name": "month-bars",
+      "type": "registry:component",
+      "title": "Month Bars",
+      "description": "A bar for each month, growing up from the floor one after another when the chart scrolls into view. The tallest bar takes the accent colour and keeps its value on show, and the others show theirs on hover.",
+      "author": "jiaweing <https://jiaweing.com>",
+      "files": [
+        {
+          "path": "registry/jiaweing/month-bars/month-bars.tsx",
+          "type": "registry:component"
+        }
+      ],
+      "categories": ["chart", "bars", "data"]
+    },
+    {
+      "name": "growth-chart",
+      "type": "registry:component",
+      "title": "Growth Chart",
+      "description": "An area chart of several series on one time axis, each in its own colour, with switches to show or hide a line and a tooltip that follows the pointer. A row of totals comes with it.",
+      "author": "jiaweing <https://jiaweing.com>",
+      "dependencies": ["recharts"],
+      "files": [
+        {
+          "path": "registry/jiaweing/growth-chart/growth-chart.tsx",
+          "type": "registry:component"
+        }
+      ],
+      "categories": ["chart", "area", "data"]
+    },
+    {
+      "name": "visitors-board",
+      "type": "registry:component",
+      "title": "Visitors Board",
+      "description": "One big number on a card with a sentence under it, beside a scoreboard of smaller numbers on dotted leaders. The two halves sit side by side when the board has the room and stack when it does not.",
+      "author": "jiaweing <https://jiaweing.com>",
+      "files": [
+        {
+          "path": "registry/jiaweing/visitors-board/visitors-board.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "registry/jiaweing/visitors-board/short-count.ts",
+          "type": "registry:lib"
+        }
+      ],
+      "categories": ["stats", "analytics", "data"]
+    },
+    {
+      "name": "stat-row",
+      "type": "registry:component",
+      "title": "Stat Row",
+      "description": "A row of numbers, each with a short label. Stat Chip comes with it: a small chip showing one number that opens a popover with the fuller groups of numbers and notes.",
+      "author": "jiaweing <https://jiaweing.com>",
+      "registryDependencies": ["popover"],
+      "files": [
+        {
+          "path": "registry/jiaweing/stat-row/stat-row.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "registry/jiaweing/stat-row/stat-chip.tsx",
+          "type": "registry:component"
+        }
+      ],
+      "categories": ["stats", "popover", "data"]
+    },
+    {
+      "name": "metal-plate",
+      "type": "registry:component",
+      "title": "Metal Plate",
+      "description": "A card with a metal finish, in platinum, gold, silver or bronze, that leans toward the mouse while a shine follows it. A small chip in the same four metals comes with it.",
+      "author": "jiaweing <https://jiaweing.com>",
+      "files": [
+        {
+          "path": "registry/jiaweing/metal-plate/metal-plate.tsx",
+          "type": "registry:component"
+        }
+      ],
+      "categories": ["card", "decor", "hover"]
+    },
+    {
+      "name": "stacked-favicons",
+      "type": "registry:component",
+      "title": "Stacked Favicons",
+      "description": "A small overlapping pile of site icons that can sit in the middle of a sentence. On hover or keyboard focus the pile straightens and spreads out, and each icon shows its name in a tooltip.",
+      "author": "jiaweing <https://jiaweing.com>",
+      "dependencies": ["motion"],
+      "registryDependencies": ["tooltip"],
+      "files": [
+        {
+          "path": "registry/jiaweing/stacked-favicons/stacked-favicons.tsx",
+          "type": "registry:component"
+        }
+      ],
+      "categories": ["icons", "inline", "motion"]
+    },
+    {
+      "name": "photo-print",
+      "type": "registry:component",
+      "title": "Photo Print",
+      "description": "A picture set like a printed photo, with a strip under it for a small mark, a name and a short note. Each print leans and sits slightly off its place, so a grid of them looks like a pile.",
+      "author": "jiaweing <https://jiaweing.com>",
+      "files": [
+        {
+          "path": "registry/jiaweing/photo-print/photo-print.tsx",
+          "type": "registry:component"
+        }
+      ],
+      "categories": ["image", "card", "decor"]
+    },
+    {
+      "name": "app-icon-tile",
+      "type": "registry:component",
+      "title": "App Icon Tile",
+      "description": "An app icon with its name under it, like a phone home screen. It shows your image, then the favicon of the app's site, then a cover drawn from the name, so a tile is never blank.",
+      "author": "jiaweing <https://jiaweing.com>",
+      "registryDependencies": ["https://jiaweing.com/r/generative-cover.json"],
+      "files": [
+        {
+          "path": "registry/jiaweing/app-icon-tile/app-icon-tile.tsx",
+          "type": "registry:component"
+        }
+      ],
+      "categories": ["icon", "grid", "decor"]
+    },
+    {
+      "name": "page-frame",
+      "type": "registry:component",
+      "title": "Page Frame",
+      "description": "A glowing line of turning colours round the edge of the screen, or round one box. It fades in and out on a prop and never takes a click.",
+      "author": "jiaweing <https://jiaweing.com>",
+      "dependencies": ["motion"],
+      "files": [
+        {
+          "path": "registry/jiaweing/page-frame/page-frame.tsx",
+          "type": "registry:component"
+        }
+      ],
+      "categories": ["glow", "decor", "motion"]
+    },
+    {
+      "name": "hero-scene",
+      "type": "registry:component",
+      "title": "Hero Scene",
+      "description": "A drawn landscape to sit behind a page title: a sky with drifting clouds, a mountain with a flag on its summit, a signpost and paper planes gliding past. Each layer has its own depth, so the picture moves with the pointer when it is wrapped in Pointer Parallax.",
+      "author": "jiaweing <https://jiaweing.com>",
+      "files": [
+        {
+          "path": "registry/jiaweing/hero-scene/hero-scene.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "registry/jiaweing/hero-scene/hero-scene-clouds.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "registry/jiaweing/hero-scene/hero-scene-mountain.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "registry/jiaweing/hero-scene/hero-scene-styles.ts",
+          "type": "registry:lib"
+        },
+        {
+          "path": "registry/jiaweing/hero-scene/hero-scene-styles-front.ts",
+          "type": "registry:lib"
+        }
+      ],
+      "categories": ["hero", "illustration", "decor"]
+    },
+    {
+      "name": "lazy-mount",
+      "type": "registry:component",
+      "title": "Lazy Mount",
+      "description": "Holds a heavy part of a page back until the reader scrolls near it, with an empty box of its size in its place. A link to its anchor puts it in at once.",
+      "author": "jiaweing <https://jiaweing.com>",
+      "files": [
+        {
+          "path": "registry/jiaweing/lazy-mount/lazy-mount.tsx",
+          "type": "registry:component"
+        }
+      ],
+      "categories": ["performance", "scroll"]
+    },
+    {
+      "name": "pointer-parallax",
+      "type": "registry:component",
+      "title": "Pointer Parallax",
+      "description": "Layers that shift with the pointer, each by its own depth, so near things travel further than far ones. Still on touch screens and with reduced motion.",
+      "author": "jiaweing <https://jiaweing.com>",
+      "files": [
+        {
+          "path": "registry/jiaweing/pointer-parallax/pointer-parallax.tsx",
+          "type": "registry:component"
+        }
+      ],
+      "categories": ["parallax", "pointer", "motion"]
+    },
+    {
+      "name": "rise",
+      "type": "registry:component",
+      "title": "Rise",
+      "description": "Fades and slides its content into place once, the first time it scrolls into view. Takes a delay for staggering a group and a direction to come from.",
+      "author": "jiaweing <https://jiaweing.com>",
+      "files": [
+        {
+          "path": "registry/jiaweing/rise/rise.tsx",
+          "type": "registry:component"
+        }
+      ],
+      "categories": ["scroll", "reveal", "motion"]
+    },
+    {
+      "name": "section-trail",
+      "type": "registry:component",
+      "title": "Section Trail",
+      "description": "A small rail of markers on the edge of the screen that shows which section is in view and jumps between them. Follows the page or a scroll box.",
+      "author": "jiaweing <https://jiaweing.com>",
+      "files": [
+        {
+          "path": "registry/jiaweing/section-trail/section-trail.tsx",
+          "type": "registry:component"
+        }
+      ],
+      "categories": ["navigation", "scroll"]
+    },
+    {
+      "name": "scroll-fade",
+      "type": "registry:component",
+      "title": "Scroll Fade",
+      "description": "A scroll box whose edges fade out where there is more to scroll to, and stay sharp where there is not. Works up and down or sideways, on any background.",
+      "author": "jiaweing <https://jiaweing.com>",
+      "files": [
+        {
+          "path": "registry/jiaweing/scroll-fade/scroll-fade.tsx",
+          "type": "registry:component"
+        }
+      ],
+      "categories": ["scroll", "mask"]
+    },
+    {
+      "name": "spring-number",
+      "type": "registry:component",
+      "title": "Spring Number",
+      "description": "A number on a spring. It follows every new value from wherever it is, quick at first and easing to rest, and can hold its width so nothing beside it shifts.",
+      "author": "jiaweing <https://jiaweing.com>",
+      "files": [
+        {
+          "path": "registry/jiaweing/spring-number/spring-number.tsx",
+          "type": "registry:component"
+        }
+      ],
+      "categories": ["number", "spring", "motion"]
+    },
+    {
+      "name": "drag-item",
+      "type": "registry:component",
+      "title": "Drag Item",
+      "description": "Something you can pick up and move about, like a photo on a desk. It lifts while held, glides a little when let go, and stays where it lands or springs back.",
+      "author": "jiaweing <https://jiaweing.com>",
+      "dependencies": ["motion"],
+      "files": [
+        {
+          "path": "registry/jiaweing/drag-item/drag-item.tsx",
+          "type": "registry:component"
+        }
+      ],
+      "categories": ["drag", "motion"]
+    },
+    {
+      "name": "scroll-progress",
+      "type": "registry:component",
+      "title": "Scroll Progress",
+      "description": "A thin bar that fills from the left as the page, or a scroll box, is read. Pin it where you want with classes.",
+      "author": "jiaweing <https://jiaweing.com>",
+      "files": [
+        {
+          "path": "registry/jiaweing/scroll-progress/scroll-progress.tsx",
+          "type": "registry:component"
+        }
+      ],
+      "categories": ["scroll", "progress"]
+    },
+    {
+      "name": "table-of-contents",
+      "type": "registry:component",
+      "title": "Table of Contents",
+      "description": "A list of the page's headings, drawn as tick lines, that follows the heading in view. It can fold down to the ticks alone and open on hover.",
+      "author": "jiaweing <https://jiaweing.com>",
+      "files": [
+        {
+          "path": "registry/jiaweing/table-of-contents/table-of-contents.tsx",
+          "type": "registry:component"
+        }
+      ],
+      "categories": ["navigation", "scroll"]
+    },
+    {
+      "name": "back-to-top",
+      "type": "registry:component",
+      "title": "Back to Top",
+      "description": "A round button that appears once the page, or a scroll box, has been scrolled and returns it to the top.",
+      "author": "jiaweing <https://jiaweing.com>",
+      "dependencies": ["lucide-react"],
+      "files": [
+        {
+          "path": "registry/jiaweing/back-to-top/back-to-top.tsx",
+          "type": "registry:component"
+        }
+      ],
+      "categories": ["button", "scroll"]
+    },
+    {
+      "name": "story-view",
+      "type": "registry:component",
+      "title": "Story View",
+      "description": "A stories viewer with progress bars on top. Slides move on by themselves, a tap goes back or on, and a hold pauses. It covers the screen or fills a box.",
+      "author": "jiaweing <https://jiaweing.com>",
+      "dependencies": ["lucide-react"],
+      "files": [
+        {
+          "path": "registry/jiaweing/story-view/story-view.tsx",
+          "type": "registry:component"
+        }
+      ],
+      "categories": ["stories", "media"]
+    },
+    {
+      "name": "code-block",
+      "type": "registry:component",
+      "title": "Code Block",
+      "description": "A framed code block with the language on top and a copy button. It shows highlighted HTML from Shiki in light and dark, or plain text.",
+      "author": "jiaweing <https://jiaweing.com>",
+      "dependencies": ["lucide-react"],
+      "files": [
+        {
+          "path": "registry/jiaweing/code-block/code-block.tsx",
+          "type": "registry:component"
+        }
+      ],
+      "categories": ["code", "content"]
+    },
+    {
+      "name": "link-favicon",
+      "type": "registry:component",
+      "title": "Link Favicon",
+      "description": "A site's small icon, sized to the text around it, to put in front of a link. Links that stay on your own site get none.",
+      "author": "jiaweing <https://jiaweing.com>",
+      "files": [
+        {
+          "path": "registry/jiaweing/link-favicon/link-favicon.tsx",
+          "type": "registry:component"
+        }
+      ],
+      "categories": ["link", "icon"]
+    },
+    {
+      "name": "post-calendar",
+      "type": "registry:component",
+      "title": "Post Calendar",
+      "description": "A month calendar that marks the days with posts, with a coloured dot for each tag. Pick a day to list its posts underneath.",
+      "author": "jiaweing <https://jiaweing.com>",
+      "dependencies": ["lucide-react"],
+      "files": [
+        {
+          "path": "registry/jiaweing/post-calendar/post-calendar.tsx",
+          "type": "registry:component"
+        }
+      ],
+      "categories": ["calendar", "blog"]
+    },
+    {
+      "name": "experience-list",
+      "type": "registry:component",
+      "title": "Experience List",
+      "description": "A list of places and roles set like a contents page: logo, name, a dotted line out to the role, and one line on what the place is. Rows link to their site, or fold open in place.",
+      "author": "jiaweing <https://jiaweing.com>",
+      "dependencies": ["lucide-react"],
+      "files": [
+        {
+          "path": "registry/jiaweing/experience-list/experience-list.tsx",
+          "type": "registry:component"
+        }
+      ],
+      "categories": ["list", "resume"]
+    },
+    {
+      "name": "mobile-bottom-nav",
+      "type": "registry:component",
+      "title": "Mobile Bottom Nav",
+      "description": "A tab bar for the bottom of a phone screen: a few links with an icon and a small label, and an optional round button floating over the middle. It can stick to the screen or sit inside a box.",
+      "author": "jiaweing <https://jiaweing.com>",
+      "files": [
+        {
+          "path": "registry/jiaweing/mobile-bottom-nav/mobile-bottom-nav.tsx",
+          "type": "registry:component"
+        }
+      ],
+      "categories": ["navigation", "mobile"]
+    },
+    {
+      "name": "effect-picker",
+      "type": "registry:component",
+      "title": "Effect Picker",
+      "description": "One small icon that shows the active choice. Press it and the other options slide out beside it, nearest first, with one tooltip that glides along the row.",
+      "author": "jiaweing <https://jiaweing.com>",
+      "dependencies": ["lucide-react", "motion"],
+      "registryDependencies": ["https://jiaweing.com/r/travel-tooltip.json"],
+      "files": [
+        {
+          "path": "registry/jiaweing/effect-picker/effect-picker.tsx",
+          "type": "registry:component"
+        }
+      ],
+      "categories": ["picker", "toolbar", "motion"]
+    },
+    {
+      "name": "command-palette",
+      "type": "registry:component",
+      "title": "Command Palette",
+      "description": "A search field over grouped rows, each with an icon, a name and a muted line, with a search that forgives word order and skipped letters. Use the panel in a page or open it as a dialog on Cmd K.",
+      "author": "jiaweing <https://jiaweing.com>",
+      "registryDependencies": ["command", "dialog"],
+      "files": [
+        {
+          "path": "registry/jiaweing/command-palette/command-palette.tsx",
+          "type": "registry:component"
+        }
+      ],
+      "categories": ["search", "command", "dialog"]
+    },
+    {
+      "name": "travel-tooltip",
+      "type": "registry:component",
+      "title": "Travel Tooltip",
+      "description": "One tooltip shared by a row of buttons. It fades in over the first, then glides to the next and resizes to each label.",
+      "author": "jiaweing <https://jiaweing.com>",
+      "dependencies": ["@base-ui/react"],
+      "files": [
+        {
+          "path": "registry/jiaweing/travel-tooltip/travel-tooltip.tsx",
+          "type": "registry:component"
+        }
+      ],
+      "categories": ["tooltip", "toolbar", "motion"]
+    },
+    {
+      "name": "floating-player",
+      "type": "registry:component",
+      "title": "Floating Player",
+      "description": "A round play button that floats in a corner and opens into a panel with stop, a seek bar and your own settings. It plays nothing itself, so it works with any audio or speech source.",
+      "author": "jiaweing <https://jiaweing.com>",
+      "dependencies": ["lucide-react", "motion"],
+      "files": [
+        {
+          "path": "registry/jiaweing/floating-player/floating-player.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "registry/jiaweing/floating-player/floating-player-parts.tsx",
+          "type": "registry:component"
+        }
+      ],
+      "categories": ["audio", "player", "floating"]
+    },
+    {
+      "name": "book-shelf",
+      "type": "registry:component",
+      "title": "Book Shelf",
+      "description": "A row of book covers on a gentle arc that loops for ever. Drag it, swipe it or Tab through it, and press a book to follow its link or peek at it in a dialog.",
+      "author": "jiaweing <https://jiaweing.com>",
+      "registryDependencies": ["dialog"],
+      "files": [
+        {
+          "path": "registry/jiaweing/book-shelf/book-shelf.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "registry/jiaweing/book-shelf/use-drag-scroll.ts",
+          "type": "registry:hook"
+        }
+      ],
+      "categories": ["books", "carousel", "gallery"]
+    },
+    {
+      "name": "live-banner",
+      "type": "registry:component",
+      "title": "Live Banner",
+      "description": "A live now line with a pulsing dot over a frame for the player, and a round corner button that opens the stream in a small window you can drag and resize. It makes no network calls: you say whether the stream is on and pass the embed.",
+      "author": "jiaweing <https://jiaweing.com>",
+      "dependencies": ["lucide-react"],
+      "files": [
+        {
+          "path": "registry/jiaweing/live-banner/live-banner.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "registry/jiaweing/live-banner/live-window.tsx",
+          "type": "registry:component"
+        }
+      ],
+      "categories": ["live", "video", "floating"]
     }
   ]
 }
