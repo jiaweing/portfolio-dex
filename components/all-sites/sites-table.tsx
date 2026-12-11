@@ -1,13 +1,12 @@
 "use client";
 
-import { bytes, percent, position } from "@/lib/all-sites/format";
+import { bytes, count, percent, position } from "@/lib/all-sites/format";
 import type {
   AllSitesStats,
   SiteRow,
   SourceId,
   ZoneRow,
 } from "@/lib/all-sites/types";
-import { shortCount } from "@/lib/site-stats-format";
 import { cn } from "@/lib/utils";
 import { SOURCES, SourceDot } from "./sources";
 
@@ -16,7 +15,7 @@ import { SOURCES, SourceDot } from "./sources";
    search lists at that site. A dash means that source has no numbers for
    that site. */
 
-const cell = "px-3 py-2 text-right tabular-nums";
+const cell = "whitespace-nowrap px-3 py-2 text-right tabular-nums";
 
 function Num({ n, title }: { n?: number; title?: string }) {
   return n === undefined ? (
@@ -25,7 +24,7 @@ function Num({ n, title }: { n?: number; title?: string }) {
       <span className="sr-only">no numbers</span>
     </span>
   ) : (
-    <span title={title ?? n.toLocaleString()}>{shortCount(n)}</span>
+    <span title={title ?? n.toLocaleString()}>{count(n)}</span>
   );
 }
 

@@ -1,6 +1,7 @@
 /* Formatting for the all-sites stats view. Client safe. */
 
 import { MONTH_SHORT } from "@/lib/format";
+import { shortCount } from "@/lib/site-stats-format";
 
 function parts(date: string) {
   const [y, m, d] = date.split("-").map(Number);
@@ -58,4 +59,13 @@ export function pageLabel(url: string) {
   } catch {
     return url;
   }
+}
+
+/** Like the header's short counts, with millions: 7_075_635 as "7.1M" */
+export function count(n: number) {
+  if (n < 999_950) {
+    return shortCount(n);
+  }
+  const m = Math.round(n / 100_000) / 10;
+  return `${m % 1 === 0 || m >= 100 ? Math.round(m) : m.toFixed(1)}M`;
 }

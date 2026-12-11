@@ -1,6 +1,5 @@
-import { bytes, percent, position } from "@/lib/all-sites/format";
+import { bytes, count, percent, position } from "@/lib/all-sites/format";
 import type { AllSitesStats, SiteRow } from "@/lib/all-sites/types";
-import { shortCount } from "@/lib/site-stats-format";
 import { SOURCES, SourceDot } from "./sources";
 
 /* One card per source that answered, side by side. Each card names what
@@ -38,7 +37,7 @@ function Card({
           className="font-semibold text-2xl tabular-nums leading-none"
           title={big.toLocaleString()}
         >
-          {shortCount(big)}
+          {count(big)}
         </span>{" "}
         <span className="text-muted-foreground text-xs">{s.unit}</span>
       </p>
@@ -69,8 +68,8 @@ export function SourceCards({ stats }: { stats: AllSitesStats }) {
         big={p.visitors}
         key="plausible"
         lines={[
-          { label: "visits", value: shortCount(p.visits) },
-          { label: "pageviews", value: shortCount(p.pageviews) },
+          { label: "visits", value: count(p.visits) },
+          { label: "pageviews", value: count(p.pageviews) },
         ]}
         source="plausible"
       />
@@ -80,10 +79,10 @@ export function SourceCards({ stats }: { stats: AllSitesStats }) {
         big={c.visits}
         key="cloudflare"
         lines={[
-          { label: "page views", value: shortCount(c.pageviews) },
+          { label: "page views", value: count(c.pageviews) },
           ...(zones
             ? [
-                { label: "all requests", value: shortCount(zones.requests) },
+                { label: "all requests", value: count(zones.requests) },
                 { label: "data served", value: bytes(zones.bytes) },
               ]
             : []),
@@ -96,7 +95,7 @@ export function SourceCards({ stats }: { stats: AllSitesStats }) {
         big={g.clicks}
         key="gsc"
         lines={[
-          { label: "impressions", value: shortCount(g.impressions) },
+          { label: "impressions", value: count(g.impressions) },
           { label: "click rate", value: percent(g.ctr) },
           ...(g.position > 0
             ? [{ label: "average position", value: position(g.position) }]
