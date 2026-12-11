@@ -184,6 +184,15 @@ function StatsCounter({ stats }: { stats: SiteStats }) {
               </Link>
             </li>
           )}
+          <li className="pt-1">
+            <Link
+              className="text-foreground underline decoration-muted-foreground/40 underline-offset-4 hover:decoration-foreground"
+              href="/analytics#sites"
+              onClick={() => setOpen(false)}
+            >
+              All my sites
+            </Link>
+          </li>
         </ul>
       </PopoverContent>
     </Popover>

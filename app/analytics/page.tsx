@@ -1,3 +1,4 @@
+import { AllSitesStats } from "@/components/all-sites/all-sites-stats";
 import { GrowthChart } from "@/components/growth/GrowthChart";
 import { GrowthDashboard } from "@/components/growth/GrowthDashboard";
 import { FadeIn } from "@/components/ui/fade-in";
@@ -39,6 +40,10 @@ export default async function AnalyticsPage() {
 
         <div>
           <GrowthChart data={socialGrowthData} />
+        </div>
+
+        <div className="mx-auto max-w-2xl px-6">
+          <AllSitesStats />
         </div>
       </div>
     </FadeIn>
