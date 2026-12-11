@@ -106,7 +106,13 @@ export function TrendChart({
               tickLine={false}
             />
             {shown.map((s) => (
-              <YAxis domain={[0, "auto"]} hide key={s} yAxisId={s} />
+              <YAxis
+                // Headroom so a peak does not touch the top edge
+                domain={[0, (max: number) => Math.max(1, max * 1.1)]}
+                hide
+                key={s}
+                yAxisId={s}
+              />
             ))}
             <Tooltip content={<DayTooltip />} />
             {shown.map((s) => (

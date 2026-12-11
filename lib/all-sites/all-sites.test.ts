@@ -1,5 +1,6 @@
 import { describe, expect, test } from "bun:test";
 import { aggregate, answered, type SourceReads, select } from "./aggregate";
+import { count } from "./format";
 import { ownedProperties } from "./gsc";
 import { cleanHost, isOwned } from "./owned";
 import { chunk, daysBetween, parseRange, presetRange } from "./range";
@@ -212,4 +213,12 @@ describe("aggregate", () => {
     expect(select(full, "evil.example").site).toBeUndefined();
     expect(select(full, null).days).toBe(full.days);
   });
+});
+
+test("counts in thousands and millions", () => {
+  expect(count(940)).toBe("940");
+  expect(count(11_770)).toBe("11.8k");
+  expect(count(999_960)).toBe("1M");
+  expect(count(7_075_635)).toBe("7.1M");
+  expect(count(42_090_130)).toBe("42.1M");
 });

@@ -1,6 +1,5 @@
-import { pageLabel, position } from "@/lib/all-sites/format";
+import { count, pageLabel, position } from "@/lib/all-sites/format";
 import type { TopRow } from "@/lib/all-sites/types";
-import { shortCount } from "@/lib/site-stats-format";
 import { SourceDot } from "./sources";
 
 /* The searches and pages that brought the most Google clicks. */
@@ -37,9 +36,9 @@ function List({
                 {label(r.key)}
               </span>
               <span className="shrink-0 text-muted-foreground text-xs tabular-nums">
-                <span className="text-foreground">{shortCount(r.clicks)}</span>
+                <span className="text-foreground">{count(r.clicks)}</span>
                 {" · "}
-                {shortCount(r.impressions)}
+                {count(r.impressions)}
                 {r.position > 0 && ` · ${position(r.position)}`}
               </span>
             </li>
