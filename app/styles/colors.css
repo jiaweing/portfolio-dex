@@ -60,6 +60,17 @@
   --ds-shadow-book-border: inset 0 1px 2px 0 rgba(255, 255, 255, 0.3);
   --background: oklch(1 0 0);
   --foreground: oklch(0.141 0.005 285.823);
+  /* Every drawer and bottom sheet floats as a card: this far off the screen
+     edges (plus the safe area), with these corners. The radius is the
+     theme's 4xl, so it follows each site style's --radius. */
+  --drawer-gap: 0.5rem;
+  --drawer-radius: calc(var(--radius) * 2.6);
+}
+
+@media (min-width: 48rem) {
+  :root {
+    --drawer-gap: 0.75rem;
+  }
 }
 
 /* The chart palette is the same in both themes. */
