@@ -188,9 +188,11 @@ export function renderRichText(
     }
 
     if (t.href) {
+      // A bare URL as link text has no spaces to wrap at: let it break
+      // anywhere so it never pushes the page wider than the screen
       content = (
         <a
-          className="underline underline-offset-2 transition-opacity hover:opacity-70"
+          className="wrap-anywhere underline underline-offset-2 transition-opacity hover:opacity-70"
           href={t.href}
           rel="noopener noreferrer"
           target="_blank"
