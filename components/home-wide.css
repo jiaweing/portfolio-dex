@@ -26,15 +26,20 @@
   filter: none;
 }
 
-/* The passport and the guestbook lie on the page side by side. The slot
-   holds their room before a book is put in, so nothing below it moves. */
+/* The passport and the guestbook lie on the page side by side, as a pair
+   in the middle of the column, with no words beside them. The slot is a
+   book's size plus its room, and holds it before the book is put in, so
+   nothing around it moves. */
 .home-slot-book {
-  min-height: 19rem;
+  --home-book-width: min(8.75rem, 35vw);
+  flex: none;
+  width: calc(var(--home-book-width) + 1rem);
+  min-height: calc(var(--home-book-width) * 125 / 88 + 1rem);
 }
 
 @media (min-width: 768px) {
   .home-slot-book {
-    min-height: 13.5rem;
+    --home-book-width: 10rem;
   }
 }
 
@@ -45,8 +50,8 @@
   position: relative;
   flex: none;
   display: block;
-  width: min(78%, 8.25rem);
-  margin: 0.5rem 0 0.25rem 0.5rem;
+  width: var(--home-book-width);
+  margin: 0.5rem;
   aspect-ratio: 88 / 125;
   rotate: -5deg;
   border-radius: 2px 9px 9px 2px;
@@ -57,13 +62,6 @@
 
 .home-book-spot[data-tilt="right"] .home-book-cover {
   rotate: 4deg;
-}
-
-@media (min-width: 768px) {
-  .home-book-cover {
-    width: 8.75rem;
-    margin: 0.5rem 0.25rem 0.5rem 0.5rem;
-  }
 }
 
 .home-book-cover:hover,

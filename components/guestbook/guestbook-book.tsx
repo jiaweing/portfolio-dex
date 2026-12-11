@@ -8,8 +8,6 @@ import { SignaturePad } from "@/components/arc/signature-pad/signature-pad";
 import { strokePath } from "@/components/arc/signature-pad/stroke-outline";
 import {
   HomeBookDialog,
-  HomeBookLink,
-  HomeBookRow,
   HomeBookSpot,
   useBookWindow,
   useWhenShown,
@@ -71,58 +69,6 @@ function hint({ signed, placing }: { signed: boolean; placing: boolean }) {
     : "Leave your mark anywhere, on any page.";
 }
 
-/** The guestbook on the home page: the shut book lying on the page */
-function GuestbookSpot({
-  id,
-  count,
-  signed,
-  onOpen,
-  onSign,
-}: {
-  id: string;
-  /** How many have signed, once it is known */
-  count: number | null;
-  signed: boolean;
-  onOpen: () => void;
-  /** Left out once the visitor has signed, or while signing cannot work */
-  onSign?: () => void;
-}) {
-  return (
-    <HomeBookSpot
-      className={cn(...FONT_CLASSES)}
-      // The count is the row beside the book, so the cover stays clean
-      cover={<Cover total={null} />}
-      id={id}
-      onOpen={onOpen}
-      openLabel="Open the guestbook"
-      tilt="right"
-      title={
-        <>
-          guestbook
-          <SeasonalEmoji size={14} />
-        </>
-      }
-    >
-      {count !== null && count > 0 && (
-        <HomeBookRow
-          name={count === 1 ? "signature" : "signatures"}
-          value={count.toLocaleString("en")}
-        />
-      )}
-      <p className="py-0.5 text-muted-foreground">
-        {signed ? "You've signed it." : "Leave your mark on any page."}
-      </p>
-      {onSign ? (
-        <HomeBookLink onClick={onSign}>Sign it</HomeBookLink>
-      ) : (
-        <HomeBookLink onClick={onOpen}>
-          {signed ? "See yours" : "Open it"}
-        </HomeBookLink>
-      )}
-    </HomeBookSpot>
-  );
-}
-
 export function GuestbookBook({
   id = "guestbook",
 }: {
@@ -138,8 +84,6 @@ export function GuestbookBook({
   const [open, setOpen] = useState(false);
   const [shown, setShown] = useBookWindow(id);
   const pageHeight = usePageHeight();
-  // Asked for from the tile: the window opens and the pen is handed over
-  const [signNext, setSignNext] = useState(false);
   // The visitor has the pen and is choosing where to sign
   const [placing, setPlacing] = useState(false);
   const [mark, setMark] = useState<PageSpot | null>(null);
@@ -293,28 +237,17 @@ export function GuestbookBook({
     setMark(null);
   };
 
-  // Once the window is in, the book swings open: at the pages people last
-  // signed for someone come to sign, at the title page for a look
+  // Once the window is in, the book swings open at its title page. The
+  // button under it hands over the pen.
   useWhenShown(shown, () => {
-    if (signNext && canSign) {
-      sign();
-    } else {
-      book.current?.showPage(0);
-    }
-    setSignNext(false);
+    book.current?.showPage(0);
   });
 
   const onShown = (next: boolean) => {
     setShown(next);
     if (!next) {
       stop();
-      setSignNext(false);
     }
-  };
-
-  const signFromTile = () => {
-    setSignNext(true);
-    setShown(true);
   };
 
   const signButtons = canSign && (
@@ -360,12 +293,16 @@ export function GuestbookBook({
 
   return (
     <>
-      <GuestbookSpot
-        count={count}
+      {/* The shut book lying on the page, on its own. Its cover stays
+          clean: the count is on the title page inside. */}
+      <HomeBookSpot
+        className={cn(...FONT_CLASSES)}
+        cover={<Cover total={null} />}
         id={id}
         onOpen={() => setShown(true)}
-        onSign={canSign ? signFromTile : undefined}
-        signed={signed}
+        openLabel="Open the guestbook"
+        tilt="right"
+        title="guestbook"
       />
 
       <HomeBookDialog
