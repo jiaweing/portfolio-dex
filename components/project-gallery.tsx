@@ -183,6 +183,8 @@ export default function ProjectGallery({ images }: ProjectGalleryProps) {
       <Dialog onOpenChange={setIsOpen} open={isOpen}>
         <DialogContent
           className="z-1000 flex flex-col items-center justify-center overflow-hidden border-none bg-transparent p-0 shadow-none outline-none [&>button]:top-4 [&>button]:right-4 [&>button]:rounded-full [&>button]:bg-black/50 [&>button]:p-2 [&>button]:text-white [&>button]:drop-shadow-lg [&>button]:hover:bg-black/70 [&>button]:hover:text-white"
+          // The veil rides on the same layer, or the phone nav shows over it
+          overlayClassName="z-1000"
           style={{ maxWidth: "95vw", width: "95vw", height: "95vh" }}
         >
           <div className="relative flex min-h-0 w-full flex-1 items-center justify-center">

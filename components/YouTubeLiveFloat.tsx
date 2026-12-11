@@ -212,9 +212,11 @@ export function YouTubeLiveFloat() {
     [panelWidth]
   );
 
-  // Steps out of the way while a phone drawer is up, so it never covers a form
+  // Sits above the page but under every overlay (the lowest veil is z-50), so
+  // a dimmed window dims the avatar too. It also steps out of the way while a
+  // phone drawer is up, so it never covers a form.
   const wrapperCls =
-    "fixed z-[9999] bottom-20 left-4 lg:bottom-auto lg:top-[calc(1.5rem+var(--site-bar,0px))] lg:left-9 [.drawer-open_&]:invisible";
+    "fixed z-40 bottom-20 left-4 lg:bottom-auto lg:top-[calc(1.5rem+var(--site-bar,0px))] lg:left-9 [.drawer-open_&]:invisible";
   const tooltipSide =
     direction === "down" ? ("right" as const) : ("top" as const);
 

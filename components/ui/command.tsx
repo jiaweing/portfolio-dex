@@ -63,7 +63,16 @@ function CommandDialog({
   // phone does not remount it and lose the search query.
   const isMobile = useIsMobile();
   const isOpen = props.open ?? false;
-  const [latch, setLatch] = useState({ mobile: isMobile, open: isOpen });
+  // Search loads on its first open, a render before useIsMobile has measured,
+  // so the first latch reads the width itself. Without it a phone's first open
+  // latched the desktop dialog, whose veil sits under the bottom nav.
+  const [latch, setLatch] = useState(() => ({
+    mobile:
+      isMobile ||
+      (typeof window !== "undefined" &&
+        window.matchMedia("(max-width: 767px)").matches),
+    open: isOpen,
+  }));
   const showDrawer = isOpen && latch.open ? latch.mobile : isMobile;
   if (latch.open !== isOpen || latch.mobile !== showDrawer) {
     setLatch({ mobile: showDrawer, open: isOpen });

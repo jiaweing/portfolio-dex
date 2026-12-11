@@ -3,6 +3,7 @@
 import { AnimatePresence, motion } from "framer-motion";
 import { X } from "lucide-react";
 import { useCallback, useEffect, useState } from "react";
+import { createPortal } from "react-dom";
 import { cn } from "@/lib/utils";
 import type { WrappedItem } from "@/lib/wrapped-data";
 import { itemIcon } from "./item-icon";
@@ -81,7 +82,9 @@ export function WrappedStoryView({
     onTouchStart: () => setIsPaused(true),
   };
 
-  return (
+  // Drawn on <body>, not inside the page: the page is its own layer, so from
+  // in there the avatar, the header buttons and the phone nav all showed on top.
+  return createPortal(
     <motion.div
       animate={{ opacity: 1 }}
       className="fixed inset-0 z-[999] flex items-center justify-center bg-black"
@@ -251,6 +254,7 @@ export function WrappedStoryView({
           </span>
         </div>
       </div>
-    </motion.div>
+    </motion.div>,
+    document.body
   );
 }
