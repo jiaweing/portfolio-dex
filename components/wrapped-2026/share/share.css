@@ -336,13 +336,22 @@ html.u26-share-locked {
 
 /* ---------- Phones: a sheet that rises from the bottom ---------- */
 
+/* It floats as a card like every drawer on the site: 8px off the sides and
+   the bottom, plus the safe area, with all four corners rounded */
 @media (max-width: 640px) {
   .u26-share-sheet {
-    width: 100%;
-    max-height: calc(100dvh - 48px);
-    margin: auto 0 0;
-    border-bottom: 0;
-    border-radius: 22px 22px 0 0;
+    --share-gap: 8px;
+
+    width: calc(100% - 2 * var(--share-gap));
+    max-height: calc(
+      100dvh -
+      48px -
+      var(--share-gap) -
+      env(safe-area-inset-bottom)
+    );
+    margin: auto var(--share-gap)
+      calc(var(--share-gap) + env(safe-area-inset-bottom));
+    border-radius: 22px;
     box-shadow: 0 -6px 0 var(--share-ink);
   }
 
@@ -355,7 +364,7 @@ html.u26-share-locked {
   }
 
   .u26-share-body {
-    padding: 20px 16px calc(24px + env(safe-area-inset-bottom));
+    padding: 20px 16px 24px;
   }
 
   .u26-share-grid {
@@ -369,7 +378,7 @@ html.u26-share-locked {
 
 @keyframes u26-share-up {
   from {
-    translate: 0 100%;
+    translate: 0 calc(100% + 8px + env(safe-area-inset-bottom));
   }
 }
 

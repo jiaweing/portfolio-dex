@@ -87,7 +87,11 @@ function CommandDialog({
         open={props.open}
       >
         <DrawerContent
-          className={cn("z-[240] p-2 pt-0 outline-none", className)}
+          // The list runs to the card's edges; the handle sits 8px below its top
+          className={cn(
+            "z-[240] p-0 outline-none *:data-[slot=drawer-handle]:mt-2",
+            className
+          )}
           onOpenAutoFocus={(event) => {
             onOpenAutoFocus?.(event);
             focusDrawer(event);

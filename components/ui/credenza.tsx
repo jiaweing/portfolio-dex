@@ -144,7 +144,7 @@ const CredenzaContent = ({
   ) : (
     // Above the site's fixed header and docks, like the dialogs these replace
     <DrawerContent
-      className="fixed right-0 bottom-0 left-0 z-[240] mt-24 flex max-h-[85vh] flex-col outline-none"
+      className="z-[240] max-h-[85vh] outline-none"
       // Move focus into the drawer itself, not a field, so no keyboard pops up
       onOpenAutoFocus={focusDrawer}
       overlayClassName="z-[240]"
