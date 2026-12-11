@@ -58,6 +58,14 @@
   .vs-item[data-low] > .vs-drag {
     translate: 0 0.7rem;
   }
+
+  /* A long name under an icon takes a second line; it is never cut short */
+  .vs .ait-name {
+    overflow: visible;
+    overflow-wrap: anywhere;
+    text-wrap: balance;
+    white-space: normal;
+  }
 }
 
 .vs-item[data-kind="icon"] {
@@ -127,7 +135,10 @@
     width: var(--vs-wide);
     margin-inline: calc((100% - var(--vs-wide)) / 2);
   }
+}
 
+/* Four prints to a row once each one has room for its name */
+@media (min-width: 72rem) {
   .vs-item[data-kind="card"] {
     width: calc((100% - 3.75rem) / 4);
   }
@@ -187,7 +198,7 @@
 
   /* --cw and --ch: a print's width in this strip, and about its height */
   .vs-side[data-side="left"] {
-    --cw: clamp(6.75rem, 66cqw, 10rem);
+    --cw: clamp(7.75rem, 66cqw, 10rem);
     right: calc(100% + 1.5rem);
     width: min((100vw - 100%) / 2 - 13rem, 14rem);
   }
@@ -247,6 +258,11 @@
     pointer-events: auto;
     animation: vs-deal 0.7s cubic-bezier(0.3, 1.3, 0.5, 1) backwards;
     animation-delay: calc(0.3s + var(--i) * 0.05s);
+  }
+
+  /* The left strip's prints are small, and their names shrink to fit */
+  html .vs .vs-side[data-side="left"] .vc-name {
+    font-size: clamp(0.62rem, 5.4cqw, 0.8rem);
   }
 
   /* Dealt out from the bio's edge */
