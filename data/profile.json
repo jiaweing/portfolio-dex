@@ -47,13 +47,6 @@
       "invertImage": "dark"
     },
     {
-      "title": "Founder",
-      "organization": "decosmic.com",
-      "url": "https://decosmic.com",
-      "description": "world's first few pioneers in RAG, anchoring agents on trusted data",
-      "image": "/logos/decosmic.png"
-    },
-    {
       "title": "Campus Lead @ SIT",
       "organization": "Notion",
       "url": "https://notion.so",
@@ -66,13 +59,6 @@
       "url": "https://shopee.sg",
       "description": "SEA's largest e-commerce marketplace",
       "image": "/logos/shopee.svg"
-    },
-    {
-      "title": "Co-Founder",
-      "organization": "paoverse.com",
-      "url": "https://paoverse.com",
-      "description": "400+ followers",
-      "image": "/logos/paoverse.svg"
     },
     {
       "title": "Lead Mobile Developer",
@@ -91,20 +77,6 @@
       "organization": "Singapore Institute of Technology",
       "url": "https://www.singaporetech.edu.sg",
       "description": "2023-2026"
-    },
-    {
-      "title": "Founder",
-      "organization": "casigned",
-      "url": "https://tally.so/r/m6QO4O",
-      "description": "personalized NFC business card service",
-      "image": "/logos/casigned.png"
-    },
-    {
-      "title": "Founder",
-      "organization": "Division Null ∅ (now Update Night)",
-      "url": "https://discord.com/invite/KTCGWC7bZn",
-      "description": "a space to share the latest in tech",
-      "image": "/logos/discord.svg"
     },
     {
       "title": "Administrative Assistant",

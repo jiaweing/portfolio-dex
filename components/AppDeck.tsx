@@ -18,7 +18,7 @@ import {
   scatterSlots,
 } from "@/components/projects/venture-scatter";
 import type { Project } from "@/lib/content";
-import { siteShotOf } from "@/lib/site-shots";
+import { type SiteShotSources, siteShotOf } from "@/lib/site-shots";
 
 const HOME_PROJECT_LIMIT = 32;
 // Ventures left off the home page; they stay on /projects and their own pages
@@ -32,10 +32,10 @@ const LINK_PLACE = 900;
 
 const SIDES: ScatterSide[] = ["left", "right"];
 
-// Ventures with a photo of their landing page, then those without, each in
+// Ventures with photos of their landing page, then those without, each in
 // the order they came in
 function splitByShot(projects: Project[]) {
-  const withShot: { project: Project; shot: string }[] = [];
+  const withShot: { project: Project; shot: SiteShotSources }[] = [];
   const withoutShot: Project[] = [];
   for (const project of projects) {
     const shot = siteShotOf(project.slug);
@@ -98,7 +98,8 @@ export function AppDeck({ projects }: ProjectListProps) {
             index={index}
             isEager={index < EAGER_CARDS}
             project={project}
-            shot={shot}
+            shot={shot.light}
+            shotDark={shot.dark}
           />
         ),
       })
