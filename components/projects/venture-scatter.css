@@ -232,7 +232,7 @@
 
   /* Every print the same size, a little bigger on a bigger screen */
   .vs-item[data-kind="card"] {
-    width: clamp(8rem, 8.5vw, 12.5rem);
+    width: clamp(9.5rem, 8.5vw, 12.5rem);
   }
 
   .vs-item[data-kind="icon"] {
@@ -260,7 +260,7 @@
 
   /* Small prints, so their names shrink to fit */
   html .vs .vc-name {
-    font-size: clamp(0.72rem, 0.6vw + 0.2rem, 0.85rem);
+    font-size: clamp(0.64rem, 0.6vw + 0.05rem, 0.85rem);
   }
 }
 

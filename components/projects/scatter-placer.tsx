@@ -87,12 +87,14 @@ function lay(
   };
 
   const keepOut: Box[] = [
-    // The bio's whole column, top to bottom of the hero
+    // The bio's words. Under them the whole width is free, so on a
+    // smaller wide screen the pieces that miss the sides lie loose below
+    // the bio instead of stacking one by one down a thin side strip.
     {
       x: words.left + sx - AROUND_BIO,
       y: heroTop,
       w: words.width + AROUND_BIO * 2,
-      h: heroBottom - heroTop + 4000,
+      h: words.bottom + sy + AROUND_BIO - heroTop,
     },
     {
       x: width - CORNER_NOTE.w,
