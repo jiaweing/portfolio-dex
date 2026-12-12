@@ -1,20 +1,21 @@
-import { afterEach, describe, expect, test } from "bun:test";
-import { readAll, StatsBusyError } from "./index";
+import { describe, expect, test } from "bun:test";
 import {
   CUSTOM_UPSTREAM_BUDGET,
   CUSTOM_UPSTREAM_KEY,
   countWithin,
+  StatsBusyError,
   takeUpstreamRead,
   UPSTREAM_BUDGET,
   UPSTREAM_KEY,
   type Within,
+  withUpstreamRead,
 } from "./keep";
 
 /** A budget counted in memory at a fixed time, like the no-database path */
 function memoryBudget() {
   const counters = new Map<string, { count: number; until: number }>();
-  const within: Within = async (key, limit) =>
-    countWithin(counters, key, limit, 0);
+  const within: Within = (key, limit) =>
+    Promise.resolve(countWithin(counters, key, limit, 0));
   return { counters, within };
 }
 
@@ -63,31 +64,54 @@ describe("upstream read budget", () => {
   });
 });
 
-describe("readAll over budget", () => {
-  const realFetch = globalThis.fetch;
-  afterEach(() => {
-    globalThis.fetch = realFetch;
-  });
-
-  test("throws StatsBusyError before asking any source", async () => {
-    let calls = 0;
-    globalThis.fetch = (async () => {
-      calls++;
-      throw new Error("no network in tests");
-    }) as unknown as typeof fetch;
+describe("readAll's budget gate", () => {
+  test("over budget it throws StatsBusyError and asks no source", async () => {
     const asked: boolean[] = [];
-    const refuse = async (preset: boolean) => {
+    let reads = 0;
+    const refuse = (preset: boolean) => {
       asked.push(preset);
-      return false;
+      return Promise.resolve(false);
     };
-    const range = { from: "2026-12-01", to: "2026-12-07" };
-    await expect(readAll(range, false, refuse)).rejects.toBeInstanceOf(
+    const read = () => {
+      reads++;
+      return Promise.resolve("numbers");
+    };
+    await expect(withUpstreamRead(false, refuse, read)).rejects.toBeInstanceOf(
       StatsBusyError
     );
-    await expect(readAll(range, true, refuse)).rejects.toBeInstanceOf(
+    await expect(withUpstreamRead(true, refuse, read)).rejects.toBeInstanceOf(
       StatsBusyError
     );
     expect(asked).toEqual([false, true]);
-    expect(calls).toBe(0);
+    expect(reads).toBe(0);
+  });
+
+  test("within budget it reads once", async () => {
+    let reads = 0;
+    const read = () => {
+      reads++;
+      return Promise.resolve("numbers");
+    };
+    const grant = () => Promise.resolve(true);
+    expect(await withUpstreamRead(false, grant, read)).toBe("numbers");
+    expect(reads).toBe(1);
+  });
+
+  test("the 13th custom read of the hour is refused end to end", async () => {
+    const { within } = memoryBudget();
+    const take = (preset: boolean) => takeUpstreamRead(preset, within);
+    let reads = 0;
+    const read = () => {
+      reads++;
+      return Promise.resolve(reads);
+    };
+    for (let i = 0; i < 12; i++) {
+      await withUpstreamRead(false, take, read);
+    }
+    await expect(withUpstreamRead(false, take, read)).rejects.toBeInstanceOf(
+      StatsBusyError
+    );
+    expect(reads).toBe(12);
+    expect(await withUpstreamRead(true, take, read)).toBe(13);
   });
 });

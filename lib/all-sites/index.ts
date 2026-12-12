@@ -8,8 +8,10 @@ import {
   countWithin,
   type Limit,
   ReadKeeper,
+  StatsBusyError,
   takeUpstreamRead,
   type Within,
+  withUpstreamRead,
 } from "./keep";
 import { isShown, PLAUSIBLE_SITES } from "./owned";
 import { readPlausible } from "./plausible";
@@ -37,12 +39,7 @@ const KEPT_RANGES = 32;
 /** Custom ranges one visitor may have read upstream per hour */
 const CUSTOM_PER_VISITOR: Limit = { max: 6, windowSeconds: 3600 };
 
-/** Thrown when a read would go over a cap and nothing is kept to show */
-export class StatsBusyError extends Error {
-  constructor() {
-    super("All-sites stats are over their read budget");
-  }
-}
+export { StatsBusyError };
 
 const keeper = new ReadKeeper<FullRead>(KEPT_RANGES);
 const budgetCounters = new Map<string, { count: number; until: number }>();
@@ -70,15 +67,15 @@ const budgetWithin: Within = (key, limit) => within(key, limit, budgetCounters);
 /** Reads every source for the range, after taking one upstream read from
     the hourly budget (custom ranges from their smaller share). Over budget
     it throws StatsBusyError before any source is asked. */
-export async function readAll(
-  range: DayRange,
-  preset: boolean,
-  take: (preset: boolean) => Promise<boolean> = (p) =>
-    takeUpstreamRead(p, budgetWithin)
-): Promise<FullRead> {
-  if (!(await take(preset))) {
-    throw new StatsBusyError();
-  }
+function readAll(range: DayRange, preset: boolean): Promise<FullRead> {
+  return withUpstreamRead(
+    preset,
+    (p) => takeUpstreamRead(p, budgetWithin),
+    () => readSources(range)
+  );
+}
+
+async function readSources(range: DayRange): Promise<FullRead> {
   let failed = false;
   const guard = <T>(p: Promise<T | null>) =>
     p.catch(() => {

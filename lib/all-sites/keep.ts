@@ -88,6 +88,26 @@ export async function takeUpstreamRead(preset: boolean, within: Within) {
   return within(UPSTREAM_KEY, UPSTREAM_BUDGET);
 }
 
+/** Thrown when a read would go over a cap and nothing is kept to show */
+export class StatsBusyError extends Error {
+  constructor() {
+    super("All-sites stats are over their read budget");
+  }
+}
+
+/** Runs `read` only after `take` grants one upstream read; otherwise throws
+    StatsBusyError without calling it. readAll goes through this. */
+export async function withUpstreamRead<T>(
+  preset: boolean,
+  take: (preset: boolean) => Promise<boolean>,
+  read: () => Promise<T>
+): Promise<T> {
+  if (!(await take(preset))) {
+    throw new StatsBusyError();
+  }
+  return read();
+}
+
 const MAX_COUNTERS = 5000;
 
 /** Counts one more use of `key` and says whether it is still within `limit` */
