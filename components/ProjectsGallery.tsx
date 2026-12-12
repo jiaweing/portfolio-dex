@@ -113,7 +113,8 @@ function ProjectCard({
 
   return (
     <FadeIn delay={index * 0.05} key={project.id}>
-      <Link href={`/projects/${project.slug}`}>
+      {/* No scroll: the project opens as a popup over this page */}
+      <Link href={`/projects/${project.slug}`} scroll={false}>
         <div style={{ perspective: 1000 }}>
           <motion.div
             className="group relative aspect-[4/5] cursor-pointer overflow-hidden rounded-xl border border-zinc-200 bg-zinc-900/50 transition-colors hover:bg-zinc-900 dark:border-white/10"
