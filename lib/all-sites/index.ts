@@ -39,7 +39,7 @@ const KEPT_RANGES = 32;
 /** Custom ranges one visitor may have read upstream per hour */
 const CUSTOM_PER_VISITOR: Limit = { max: 6, windowSeconds: 3600 };
 
-export { StatsBusyError };
+export { StatsBusyError } from "./keep";
 
 const keeper = new ReadKeeper<FullRead>(KEPT_RANGES);
 const budgetCounters = new Map<string, { count: number; until: number }>();

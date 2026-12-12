@@ -39,7 +39,7 @@ describe("upstream read budget", () => {
     expect(custom.filter(Boolean)).toHaveLength(12);
     expect(custom.slice(12)).toEqual([false, false, false]);
     const presets = await takeMany(9, true, within);
-    expect(presets.slice(0, 8)).toEqual(Array(8).fill(true));
+    expect(presets.slice(0, 8)).toEqual(new Array(8).fill(true));
     expect(presets[8]).toBe(false);
   });
 
