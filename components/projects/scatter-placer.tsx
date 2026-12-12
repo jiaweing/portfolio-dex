@@ -1,44 +1,54 @@
 "use client";
 
 import { useEffect, useRef } from "react";
-import { type Box, packScatter } from "@/lib/scatter-pack";
+import { type Box, frameScatter, type Piece } from "@/lib/scatter-frame";
 
-/* On a wide screen the bio is a hero as tall as the screen, and the
-   ventures and the two books lie loose across all the empty room around
-   it, from the edge of the screen to the bio and from under the header to
-   the foot of the hero. Each one gets its own spot (lib/scatter-pack.ts),
-   clear of the bio, the page wheel, the corner notes and each other. Below
-   a wide screen they stay in their pile and this does nothing. */
+/* On a wide screen the bio sits in the very middle of the screen, and the
+   ventures and the two books frame it: the same weight on the left and the
+   right, the same room between them and the bio on both sides, each side
+   in a few loose columns that run from under the header to the foot of
+   the screen (lib/scatter-frame.ts). What does not fit beside the bio lies
+   in a band under it. Below a wide screen they stay in their pile and this
+   does nothing. */
 
 const WIDE = "(min-width: 80rem)";
-// Room kept between pieces, and around the bio, the wheel and the screen edge
-const GAP = 22;
-const AROUND_BIO = 36;
-const EDGE = 24;
-// The page's left edge fades under a blur as wide as this (SiteHeader.tsx)
-const LEFT_BLUR = 188;
+// Least room between two pieces, across and down
+const GAP_X = 40;
+const GAP_Y = 28;
+// How far a piece may stray out of its column, so the columns read loose
+const STRAY = 12;
+// Room between the bio's words and the nearest piece, on both sides
+const AROUND_BIO = 64;
+// The page's left edge fades under a blur as wide as this (SiteHeader.tsx).
+// The right keeps the same margin, so the frame is even.
+const EDGE = 188;
 // The hero starts this far above the bio, just under the avatar and the
 // buttons along the top of the page
 const ABOVE_BIO = 16;
 // The hero stops this far above the foot of the screen
 const BELOW = 24;
+// Room between the bio's words and the link to every venture under them
+const LINK_GAP = 28;
 // The notes that sit in the screen's bottom right corner on a first visit
 const CORNER_NOTE = { w: 372, h: 184 };
 
 const PIECES =
   '.vs-item[data-kind="card"], .vs-item[data-kind="icon"], .vs-item[data-kind="book"]';
+// Which go beside the bio first; the rest may end up in the band under it
+const RANK: Record<string, number> = { book: 0, card: 1, icon: 2 };
 
-function sizeOf(item: HTMLElement) {
+function sizeOf(item: HTMLElement): Piece {
   // An icon's name may be wider than the icon
   const name = item.querySelector<HTMLElement>(".ait-name");
   return {
     w: Math.max(item.offsetWidth, name?.scrollWidth ?? 0),
     h: item.offsetHeight,
+    rank: RANK[item.dataset.kind ?? ""] ?? 2,
   };
 }
 
 function putAt(item: HTMLElement, x: number, y: number) {
-  // The piece hangs off its strip beside the bio, so its spot on the page
+  // The piece hangs off its strip over the bio, so its spot on the page
   // becomes a spot in the strip
   const strip = (item.offsetParent as HTMLElement | null) ?? item;
   const at = strip.getBoundingClientRect();
@@ -49,105 +59,92 @@ function putAt(item: HTMLElement, x: number, y: number) {
 function clear(deck: HTMLElement, bio: HTMLElement) {
   delete deck.dataset.placed;
   bio.style.minHeight = "";
-  bio.removeAttribute("data-tall");
+  bio.style.paddingTop = "";
   for (const item of deck.querySelectorAll<HTMLElement>(".vs-item")) {
     item.style.left = "";
     item.style.top = "";
   }
 }
 
-/** Lays every piece out; gives the hero height it needed */
-function lay(
-  deck: HTMLElement,
-  bio: HTMLElement,
-  content: HTMLElement,
-  atLeast: number
-) {
+/** Puts the bio in the middle of the screen and lays every piece out
+    around it. Spots are on the page as it is with the page at the top. */
+function lay(deck: HTMLElement, bio: HTMLElement, content: HTMLElement) {
   const sx = window.scrollX;
   const sy = window.scrollY;
   const width = document.documentElement.clientWidth;
+  const screen = window.innerHeight;
+
+  bio.style.paddingTop = "";
+  bio.style.minHeight = "";
   const bioTop = bio.getBoundingClientRect().top + sy;
   const heroTop = bioTop - ABOVE_BIO;
+  const heroBottom = screen - BELOW;
 
-  // The hero fills the screen, or the bio if that is taller. When there
-  // are more pieces than the screen holds it is taller still, and then the
-  // bio keeps to its top instead of the middle.
-  const wanted = window.innerHeight - BELOW - bioTop;
-  bio.style.minHeight = `${Math.round(Math.max(wanted, atLeast, 0))}px`;
-  bio.toggleAttribute("data-tall", atLeast > wanted);
+  // The words and the link under them sit in the very middle of the
+  // screen, unless that would put them under the buttons along the top
+  const link = deck.querySelector<HTMLElement>('.vs-item[data-kind="all"]');
+  const linkRoom = link ? link.offsetHeight + LINK_GAP : 0;
+  const group = content.getBoundingClientRect().height + linkRoom;
+  const top = Math.max(
+    bioTop,
+    Math.min((screen - group) / 2, heroBottom - group)
+  );
+  bio.style.paddingTop = `${Math.round(top - bioTop)}px`;
 
   const words = content.getBoundingClientRect();
-  const column = bio.getBoundingClientRect();
-  const heroBottom = Math.max(column.bottom + sy, words.bottom + sy);
-  const field: Box = {
-    x: LEFT_BLUR,
-    y: heroTop,
-    w: width - LEFT_BLUR - EDGE,
-    h: heroBottom - heroTop,
-  };
+  const wordsBottom = words.bottom + sy;
+  if (link) {
+    putAt(
+      link,
+      words.left + sx + (words.width - link.offsetWidth) / 2,
+      wordsBottom + LINK_GAP
+    );
+  }
+  const bottom = Math.max(heroBottom, wordsBottom + linkRoom);
 
+  // The same room on both sides, measured out from the bio's words
+  const inLeft = words.left + sx - AROUND_BIO;
+  const inRight = words.right + sx + AROUND_BIO;
+  const sideW = Math.max(0, Math.min(inLeft - EDGE, width - EDGE - inRight));
+  const sides: [Box, Box] = [
+    { x: inLeft - sideW, y: heroTop, w: sideW, h: bottom - heroTop },
+    { x: inRight, y: heroTop, w: sideW, h: bottom - heroTop },
+  ];
   const keepOut: Box[] = [
-    // The bio's words. Under them the whole width is free, so on a
-    // smaller wide screen the pieces that miss the sides lie loose below
-    // the bio instead of stacking one by one down a thin side strip.
-    {
-      x: words.left + sx - AROUND_BIO,
-      y: heroTop,
-      w: words.width + AROUND_BIO * 2,
-      h: words.bottom + sy + AROUND_BIO - heroTop,
-    },
     {
       x: width - CORNER_NOTE.w,
-      y: sy + window.innerHeight - CORNER_NOTE.h,
+      y: screen - CORNER_NOTE.h,
       w: CORNER_NOTE.w,
       h: CORNER_NOTE.h,
     },
   ];
-  // The page wheel and the banner over the top of the page are fixed to
-  // the screen; keep clear of where they sit with the page at the top
-  const wheel = document.querySelector('nav[aria-label="Main"]');
-  if (wheel) {
-    const at = wheel.getBoundingClientRect();
-    keepOut.push({ x: 0, y: at.top, w: at.right - 28, h: at.height });
-  }
-  const banner = document.querySelector("div.fixed.top-6");
-  if (banner) {
-    const at = banner.getBoundingClientRect();
-    keepOut.push({ x: at.left, y: 0, w: at.width, h: at.bottom + 8 });
-  }
-
-  // The link to every venture sits just right of the bio, at its foot
-  const link = deck.querySelector<HTMLElement>('.vs-item[data-kind="all"]');
-  if (link) {
-    const x = words.right + sx + AROUND_BIO;
-    const y = words.bottom + sy - link.offsetHeight;
-    putAt(link, x, y);
-    keepOut.push({ x, y, w: link.offsetWidth, h: link.offsetHeight });
-  }
 
   const items = [...deck.querySelectorAll<HTMLElement>(PIECES)];
-  const sizes = items.map(sizeOf);
-  const result = packScatter({
-    field,
+  const pieces = items.map(sizeOf);
+  const bandTop = bottom + GAP_Y * 2;
+  const result = frameScatter({
+    sides,
+    page: { x: EDGE, w: width - EDGE * 2 },
+    bandTop,
+    pieces,
     keepOut,
-    sizes,
-    gap: GAP,
+    gapX: GAP_X,
+    gapY: GAP_Y,
+    stray: STRAY,
   });
   for (const [index, item] of items.entries()) {
     const spot = result.spots[index];
     if (spot) {
       // A name wider than its icon hangs out evenly on both sides
-      putAt(item, spot.x + (sizes[index].w - item.offsetWidth) / 2, spot.y);
+      putAt(item, spot.x + (pieces[index].w - item.offsetWidth) / 2, spot.y);
     }
   }
-  // Too many pieces for the screen: the hero grows to hold them
-  if (result.height > field.h + 1) {
-    return result.height - ABOVE_BIO;
-  }
-  return 0;
+  // The hero is as tall as the screen, and holds the band when there is one
+  const end = result.band > 0 ? bandTop + result.band + BELOW : bottom;
+  bio.style.minHeight = `${Math.round(end - bioTop)}px`;
 }
 
-/** Spreads the ventures and books across the hero; renders nothing */
+/** Frames the bio with the ventures and books; renders nothing */
 export function ScatterPlacer() {
   const mark = useRef<HTMLSpanElement>(null);
 
@@ -171,15 +168,7 @@ export function ScatterPlacer() {
         clear(deck, bio);
         return;
       }
-      // A second pass when the hero had to grow, so the link and the
-      // keep-outs follow the bio to its new place
-      const taller = lay(deck, bio, content, 0);
-      if (taller > 0) {
-        const still = lay(deck, bio, content, taller);
-        if (still > 0) {
-          bio.style.minHeight = `${Math.round(still)}px`;
-        }
-      }
+      lay(deck, bio, content);
       deck.dataset.placed = "";
     };
     const ask = () => {
