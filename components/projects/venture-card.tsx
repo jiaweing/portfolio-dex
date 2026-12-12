@@ -61,6 +61,9 @@ interface VentureCardProps {
 // before the first paint and by the theme toggle, so the photo never
 // flashes the wrong colours and swaps with the toggle, not only with the
 // system setting. Both are fetched, so the swap has nothing to wait for.
+// scroll={false}: the project opens as a popup over this page, so the page
+// stays where it was. Next would otherwise scroll to the popup, which it
+// skips for being fixed, and land on whatever follows it: the footer.
 export function VentureCard({
   project,
   shot,
@@ -84,6 +87,7 @@ export function VentureCard({
       data-ink={project.year ? yearInk(project.year) : undefined}
       draggable={false}
       href={`/projects/${project.slug}`}
+      scroll={false}
       style={lean}
     >
       <div className="vc-card rounded-[16px] bg-white p-1.5 pb-2 shadow-[0_1px_2px_rgba(0,0,0,0.06),0_10px_24px_-8px_rgba(0,0,0,0.22)] transition-[transform,box-shadow] duration-300 ease-out [transform:translate(var(--dx),var(--dy))_rotate(var(--tilt))] group-hover:shadow-[0_2px_4px_rgba(0,0,0,0.08),0_18px_36px_-10px_rgba(0,0,0,0.32)] group-focus-visible:ring-2 group-focus-visible:ring-ring motion-reduce:transition-none sm:rounded-[20px] sm:p-2 sm:pb-2.5 dark:bg-zinc-900 dark:shadow-[0_1px_2px_rgba(0,0,0,0.4),0_10px_24px_-8px_rgba(0,0,0,0.7)] group-hover:[transform:translateY(-6px)_rotate(0deg)_scale(1.04)]">
