@@ -30,6 +30,11 @@ import { type ReactNode, useCallback, useEffect, useState } from "react";
 import { useSweepPush } from "@/components/page-transition/use-sweep-push";
 import { ScrollFadeEffect } from "@/components/scroll-fade-effect";
 import {
+  bestHits,
+  type SearchHit,
+  useSearchContent,
+} from "@/components/search/search-content";
+import {
   cue,
   hush,
   sinceCue,
@@ -97,7 +102,7 @@ const PAGES = [
     name: "Guestbook",
     href: "/#guestbook",
     icon: PenLine,
-    description: "Sign the wall",
+    description: "Sign the book",
   },
   {
     name: "Brand kit",
@@ -247,6 +252,36 @@ function PaletteItem({
   );
 }
 
+// Projects, posts or setup items that match the search, under one heading
+function HitGroup({
+  heading,
+  hits,
+  icon,
+  onPick,
+}: {
+  heading: string;
+  hits: SearchHit[];
+  icon: LucideIcon;
+  onPick: (href: string) => void;
+}) {
+  if (hits.length === 0) {
+    return null;
+  }
+  return (
+    <CommandGroup heading={heading}>
+      {hits.map((hit) => (
+        <PaletteItem
+          item={{ name: hit.name, description: hit.description, icon }}
+          key={hit.href}
+          onSelect={() => onPick(hit.href)}
+          quiet
+          value={hit.value}
+        />
+      ))}
+    </CommandGroup>
+  );
+}
+
 function searchFilter(value: string, search: string): number {
   if (!search.trim()) return 1;
   const v = value.toLowerCase();
@@ -267,6 +302,14 @@ export function CommandPalette({ open, onOpenChange }: CommandPaletteProps) {
   const [, setSiteStyle] = useSiteStyle();
   const [sounds] = useSiteSounds();
   const [isMobile, setIsMobile] = useState(false);
+  const [search, setSearch] = useState("");
+  const content = useSearchContent(open);
+
+  useEffect(() => {
+    if (!open) {
+      setSearch("");
+    }
+  }, [open]);
 
   useEffect(() => {
     setIsMobile(window.matchMedia("(max-width: 640px)").matches);
@@ -299,7 +342,7 @@ export function CommandPalette({ open, onOpenChange }: CommandPaletteProps) {
     <CommandDialog
       className="site-command"
       commandClassName="p-0"
-      description="Search pages"
+      description="Search pages, projects, posts and setup"
       filter={searchFilter}
       onOpenAutoFocus={isMobile ? (e) => e.preventDefault() : undefined}
       onOpenChange={onOpenChange}
@@ -308,9 +351,11 @@ export function CommandPalette({ open, onOpenChange }: CommandPaletteProps) {
     >
       <CommandInput
         onValueChange={(value) => {
+          setSearch(value);
           if (value.trim().toLowerCase().includes("ryu")) findEgg("search");
         }}
-        placeholder="Search pages..."
+        placeholder="Search pages, projects, posts..."
+        value={search}
       />
       <CommandList className="relative z-10 -mt-4 max-h-none overflow-y-hidden rounded-2xl border-foreground/10 border-t bg-popover bg-clip-padding sm:border-b [&_[cmdk-group-heading]]:px-4 [&_[cmdk-group]]:p-0 [&_[cmdk-item]]:rounded-none [&_[cmdk-item]]:px-4">
         {/* In the phone drawer it shrinks to what the half-screen card has
@@ -329,6 +374,25 @@ export function CommandPalette({ open, onOpenChange }: CommandPaletteProps) {
               />
             ))}
           </CommandGroup>
+
+          <HitGroup
+            heading="Projects"
+            hits={bestHits(content.projects, search, searchFilter, 5)}
+            icon={LayoutGrid}
+            onPick={navigate}
+          />
+          <HitGroup
+            heading="Writing"
+            hits={bestHits(content.posts, search, searchFilter, 8)}
+            icon={BookOpen}
+            onPick={navigate}
+          />
+          <HitGroup
+            heading="Setup"
+            hits={bestHits(content.setup, search, searchFilter, 5)}
+            icon={Laptop}
+            onPick={navigate}
+          />
 
           <CommandGroup heading="Actions">
             {ACTIONS.map((action) => (
