@@ -70,6 +70,10 @@ const layout = [
 const FAN_WIDTH = 970;
 const FAN_MARGIN = 64;
 const FAN_HEIGHT = 350;
+/** Where the page wheel shows (Tailwind lg), and how much of the left edge
+    its labels take */
+const NAV_FROM = 1024;
+const NAV_CLEAR = 150;
 
 // Each photo opens full screen, so the viewer needs its real size
 const PHOTO_SIZES: Record<string, { width: number; height: number }> = {
@@ -101,8 +105,11 @@ export const PhotoGallery = ({
 
   useEffect(() => {
     const fit = () => {
-      const room = document.documentElement.clientWidth - FAN_MARGIN;
-      setFanScale(Math.min(1, room / FAN_WIDTH));
+      const width = document.documentElement.clientWidth;
+      // From lg up the page wheel sits on the left edge, so the fan keeps
+      // clear of it on both sides (it is centred) and no photo lies under it
+      const side = width >= NAV_FROM ? NAV_CLEAR : FAN_MARGIN / 2;
+      setFanScale(Math.min(1, (width - side * 2) / FAN_WIDTH));
     };
     fit();
     window.addEventListener("resize", fit);

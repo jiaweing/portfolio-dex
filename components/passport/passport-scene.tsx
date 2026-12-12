@@ -140,32 +140,47 @@ type Pose = { angle: number; scale: number };
 
 /** Plays the quarter turn between two poses. The book shrinks as far as it
     must at every step, so its corners, swinging out wider than either end,
-    never run off the screen and get cut. */
+    never run off the screen and get cut. Opening, the pages grow while the
+    book turns, so the steps are worked out again each time they change. */
 function playTurn(
   el: HTMLElement,
   twoUp: boolean,
   from: Pose,
-  to: Pose,
+  to: () => Pose,
   wait: number
 ) {
-  const size = measureBook(el, twoUp);
-  const frames: Keyframe[] = [];
-  for (let step = 0; step <= TURN_STEPS; step++) {
-    const t = step / TURN_STEPS;
-    const angle = from.angle + (to.angle - from.angle) * t;
-    let scale = from.scale + (to.scale - from.scale) * t;
-    // The ends are where the book rests, kept exactly as they are
-    if (size && step > 0 && step < TURN_STEPS) {
-      scale = Math.min(scale, fitAt(angle, size.book, size.room));
+  const frames = () => {
+    const size = measureBook(el, twoUp);
+    const end = to();
+    const list: Keyframe[] = [];
+    for (let step = 0; step <= TURN_STEPS; step++) {
+      const t = step / TURN_STEPS;
+      const angle = from.angle + (end.angle - from.angle) * t;
+      let scale = from.scale + (end.scale - from.scale) * t;
+      // The ends are where the book rests, kept exactly as they are
+      if (size && step > 0 && step < TURN_STEPS) {
+        scale = Math.min(scale, fitAt(angle, size.book, size.room));
+      }
+      list.push({ rotate: `${angle}deg`, scale: `${scale}` });
     }
-    frames.push({ rotate: `${angle}deg`, scale: `${scale}` });
-  }
-  return el.animate(frames, {
+    return list;
+  };
+  const turn = el.animate(frames(), {
     duration: TURN_MS,
     delay: wait,
     easing: TURN_EASE,
     fill: "backwards",
   });
+  const page = el.querySelector('[data-book-face="end"]');
+  if (page && typeof ResizeObserver !== "undefined") {
+    const watch = new ResizeObserver(() => {
+      (turn.effect as KeyframeEffect | null)?.setKeyframes(frames());
+    });
+    watch.observe(page);
+    const stop = () => watch.disconnect();
+    turn.finished.then(stop, stop);
+  }
+  return turn;
 }
 
 /** Where the book is right now, partway through a turn or at rest */
@@ -262,7 +277,16 @@ export function PassportScene({
     const measure = () => setScale(restScale(el));
     measure();
     window.addEventListener("resize", measure);
-    return () => window.removeEventListener("resize", measure);
+    // The pages grow as the book opens, so it is measured again as they do
+    const watch = new ResizeObserver(measure);
+    const page = el.querySelector('[data-book-face="end"]');
+    if (page) {
+      watch.observe(page);
+    }
+    return () => {
+      window.removeEventListener("resize", measure);
+      watch.disconnect();
+    };
   }, [turned, restScale]);
 
   // The turn itself, played as the book goes on to or off the bearer spread
@@ -274,9 +298,9 @@ export function PassportScene({
     if (!(el && bookEl)) {
       return;
     }
-    const to: Pose = turned
-      ? { angle: 90, scale: restScale(el) }
-      : { angle: 0, scale: 1 };
+    const target = (): Pose =>
+      turned ? { angle: 90, scale: restScale(el) } : { angle: 0, scale: 1 };
+    const to = target();
     // Halfway through a turn it carries on from where it has got to
     const busy = turning.current?.playState === "running";
     const from = busy ? poseNow(bookEl) : rest.current;
@@ -291,7 +315,7 @@ export function PassportScene({
     }
     // Onto the spread it waits for the cover to swing open first
     const wait = turned && !busy ? TURN_WAIT_MS : 0;
-    turning.current = playTurn(bookEl, twoUp, from, to, wait);
+    turning.current = playTurn(bookEl, twoUp, from, target, wait);
     // restScale follows twoUp, which only changes with the turn itself
     // biome-ignore lint/correctness/useExhaustiveDependencies: see above
   }, [turned]);
