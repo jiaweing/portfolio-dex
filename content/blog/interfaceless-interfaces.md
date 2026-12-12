@@ -8,7 +8,7 @@ postTags: ["Apple","Google","Mobile","Agents","LLMs"]
 ---
 
 The best products are the ones you forget about, because they deliver value so seamlessly that they never demand your attention. They have no login screen, no dashboard, no settings page worth tweaking. They work. I call this idea **interfaceless interfaces**: products designed so well that the interface itself disappears.
-In a previous post, I explored how intelligence is becoming infrastructure, embedded into devices, environments, and workflows rather than confined to apps you open and close. Interfaceless interfaces follow from that shift. When AI is everywhere, the best products stop asking you to interact with them at all.
+In a previous post on [What is ubiquitous AI](/blog/what-is-ubiquitous-ai), I explored how intelligence is becoming infrastructure, embedded into devices, environments, and workflows rather than confined to apps you open and close. Interfaceless interfaces follow from that shift. When AI is everywhere, the best products stop asking you to interact with them at all.
 ## The AirTag principle
 The Apple AirTag might be the purest interfaceless interface ever shipped. You buy it, attach it to something you care about, and forget it exists. There is no app to check daily, no battery notification to stress over, no configuration to optimize. It sits there, silently participating in a global mesh network of hundreds of millions of Apple devices, doing nothing until the moment you need it.
 That moment, when you lose your keys or your luggage goes missing, is the only time the AirTag asks for your attention. And even then, the interaction is minimal. You open Find My, you see a dot on a map, you walk toward it. Done.
