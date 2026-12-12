@@ -18,7 +18,10 @@ const GAP_Y = 28;
 // How far a piece may stray out of its column, so the columns read loose
 const STRAY = 12;
 // Room between the bio's words and the nearest piece, on both sides
-const AROUND_BIO = 64;
+const AROUND_BIO = 80;
+// How much emptier the column next to the bio is kept than the outer ones,
+// so the middle of the hero breathes and the pieces gather toward the edges
+const AIRY = 0.45;
 // The page's left edge fades under a blur as wide as this (SiteHeader.tsx).
 // The right keeps the same margin, so the frame is even.
 const EDGE = 188;
@@ -145,6 +148,7 @@ function lay(deck: HTMLElement, bio: HTMLElement, content: HTMLElement) {
         gapX: GAP_X,
         gapY: Math.round(GAP_Y * fit * fit),
         stray: STRAY,
+        airy: AIRY,
       }),
     };
   };
