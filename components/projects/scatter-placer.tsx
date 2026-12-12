@@ -17,8 +17,13 @@ const GAP_X = 40;
 const GAP_Y = 28;
 // How far a piece may stray out of its column, so the columns read loose
 const STRAY = 12;
-// Room between the bio's words and the nearest piece, on both sides
-const AROUND_BIO = 64;
+// Room between the bio's words and the nearest piece, on both sides. The
+// widest that still fits every piece beside the bio on one screen wins, so
+// the middle of the hero breathes; the last is the least it ever gets.
+const AROUND_BIO = [200, 170, 140, 110, 80];
+// How much emptier the column next to the bio is kept than the outer ones,
+// so the middle of the hero breathes and the pieces gather toward the edges
+const AIRY = 0.45;
 // The page's left edge fades under a blur as wide as this (SiteHeader.tsx).
 // The right keeps the same margin, so the frame is even.
 const EDGE = 188;
@@ -76,6 +81,27 @@ function clear(deck: HTMLElement, bio: HTMLElement) {
   }
 }
 
+interface Laid {
+  fit: number;
+  sizes: Piece[];
+  result: { band: number };
+}
+
+/** The widest room around the bio, then the largest pieces, that leave
+    nothing for the band under it. When nothing does, the pieces keep their
+    full size and the least room, and the rest lie in the band. */
+function widest<T extends Laid>(frame: (fit: number, around: number) => T) {
+  for (const around of AROUND_BIO) {
+    for (const fit of [1, ...SHRINK]) {
+      const laid = frame(fit, around);
+      if (laid.result.band === 0) {
+        return laid;
+      }
+    }
+  }
+  return frame(1, AROUND_BIO.at(-1) ?? 80);
+}
+
 /** Puts the bio in the middle of the screen and lays every piece out
     around it. Spots are on the page as it is with the page at the top. */
 function lay(deck: HTMLElement, bio: HTMLElement, content: HTMLElement) {
@@ -113,13 +139,15 @@ function lay(deck: HTMLElement, bio: HTMLElement, content: HTMLElement) {
   const bottom = Math.max(heroBottom, wordsBottom + linkRoom);
 
   // The same room on both sides, measured out from the bio's words
-  const inLeft = words.left + sx - AROUND_BIO;
-  const inRight = words.right + sx + AROUND_BIO;
-  const sideW = Math.max(0, Math.min(inLeft - EDGE, width - EDGE - inRight));
-  const sides: [Box, Box] = [
-    { x: inLeft - sideW, y: heroTop, w: sideW, h: bottom - heroTop },
-    { x: inRight, y: heroTop, w: sideW, h: bottom - heroTop },
-  ];
+  const sidesAt = (around: number): [Box, Box] => {
+    const inLeft = words.left + sx - around;
+    const inRight = words.right + sx + around;
+    const sideW = Math.max(0, Math.min(inLeft - EDGE, width - EDGE - inRight));
+    return [
+      { x: inLeft - sideW, y: heroTop, w: sideW, h: bottom - heroTop },
+      { x: inRight, y: heroTop, w: sideW, h: bottom - heroTop },
+    ];
+  };
   const keepOut: Box[] = [
     {
       x: width - CORNER_NOTE.w,
@@ -131,13 +159,21 @@ function lay(deck: HTMLElement, bio: HTMLElement, content: HTMLElement) {
 
   const items = [...deck.querySelectorAll<HTMLElement>(PIECES)];
   const bandTop = bottom + GAP_Y * 2;
-  const frame = (fit: number) => {
+  // Measuring the pieces makes the browser lay the page out, so each size
+  // is measured once
+  const measured = new Map<number, Piece[]>();
+  const frame = (fit: number, around: number) => {
     deck.style.setProperty("--vs-fit", String(fit));
-    const sizes = items.map(sizeOf);
+    let sizes = measured.get(fit);
+    if (!sizes) {
+      sizes = items.map(sizeOf);
+      measured.set(fit, sizes);
+    }
     return {
+      fit,
       sizes,
       result: frameScatter({
-        sides,
+        sides: sidesAt(around),
         page: { x: EDGE, w: width - EDGE * 2 },
         bandTop,
         pieces: sizes,
@@ -145,19 +181,12 @@ function lay(deck: HTMLElement, bio: HTMLElement, content: HTMLElement) {
         gapX: GAP_X,
         gapY: Math.round(GAP_Y * fit * fit),
         stray: STRAY,
+        airy: AIRY,
       }),
     };
   };
-  let laid = frame(1);
-  for (const fit of SHRINK) {
-    if (laid.result.band === 0) {
-      break;
-    }
-    laid = frame(fit);
-  }
-  if (laid.result.band > 0) {
-    laid = frame(1);
-  }
+  const laid = widest(frame);
+  deck.style.setProperty("--vs-fit", String(laid.fit));
   const { sizes: pieces, result } = laid;
   for (const [index, item] of items.entries()) {
     const spot = result.spots[index];

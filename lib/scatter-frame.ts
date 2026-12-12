@@ -37,6 +37,10 @@ export interface FrameOptions {
   stray?: number;
   /** Picks the layout; the same seed gives the same layout */
   seed?: number;
+  /** How much emptier the column next to the bio is kept than the rest,
+      from 0 (as full as the others) to 1. Its pieces also keep to the
+      side away from the bio, so the bio has room to breathe. */
+  airy?: number;
 }
 
 export interface FrameResult {
@@ -133,14 +137,23 @@ const neededWith = (column: Column, h: number, gapY: number) =>
 const fullness = (column: Column, gapY: number) =>
   neededWith(column, 0, gapY) / Math.max(column.bottom - column.top, 1);
 
-/** The emptiest column the piece still fits in, or null */
-function roomiest(columns: Column[], piece: Piece, gapY: number) {
+/** The emptiest column the piece still fits in, or null. The column next
+    to the bio counts as fuller than it is by `airy`, so it fills last. */
+function roomiest(
+  columns: Column[],
+  piece: Piece,
+  gapY: number,
+  inner: Column | null,
+  airy: number
+) {
+  const score = (column: Column) =>
+    fullness(column, gapY) + (column === inner ? airy : 0);
   let best: Column | null = null;
   for (const column of columns) {
     const fits =
       piece.w <= column.w &&
       neededWith(column, piece.h, gapY) <= column.bottom - column.top;
-    if (fits && (!best || fullness(column, gapY) < fullness(best, gapY))) {
+    if (fits && (!best || score(column) < score(best))) {
       best = column;
     }
   }
@@ -148,7 +161,9 @@ function roomiest(columns: Column[], piece: Piece, gapY: number) {
 }
 
 /** Puts each piece of a column at its spot: the room left over is spread
-    between them unevenly, so no two columns line up */
+    between them unevenly, so no two columns line up. `away` keeps the
+    pieces to the column's left side (-1) or right side (1) instead of
+    loose across it (0). */
 function settle(
   column: Column,
   pieces: Piece[],
@@ -156,7 +171,8 @@ function settle(
   random: () => number,
   stray: number,
   gapY: number,
-  fill: boolean
+  fill: boolean,
+  away = 0
 ) {
   const order = shuffled(column.items, random);
   const k = order.length;
@@ -172,9 +188,10 @@ function settle(
   for (const [i, index] of order.entries()) {
     const piece = pieces[index];
     const room = (column.w - piece.w) / 2;
-    const reach = Math.max(room, 0) + stray;
+    const reach = away === 0 ? Math.max(room, 0) + stray : stray;
     spots[index] = {
-      x: column.x + room + (random() * 2 - 1) * reach,
+      x:
+        column.x + room + away * Math.max(room, 0) + (random() * 2 - 1) * reach,
       y,
     };
     y += piece.h + gapY + (spare * shares[i + 1]) / total;
@@ -246,6 +263,15 @@ function layBand(
   return band;
 }
 
+/** The column next to the bio: the left side's last, the right side's
+    first. None when the side has only one column. */
+function innerOf(columns: Column[], side: number) {
+  if (columns.length < 2) {
+    return null;
+  }
+  return columns[side === 0 ? columns.length - 1 : 0];
+}
+
 /**
  * Lays every piece out around the bio. The pieces are shared between the
  * two sides by weight, the books first, then the prints, then the icons.
@@ -262,6 +288,7 @@ export function frameScatter(options: FrameOptions): FrameResult {
     gapY = 28,
     stray = 12,
     seed = 7,
+    airy = 0,
   } = options;
   const random = seeded(seed);
   const spots = new Array<{ x: number; y: number }>(pieces.length);
@@ -270,9 +297,10 @@ export function frameScatter(options: FrameOptions): FrameResult {
 
   for (const [s, indexes] of splitSides(pieces).entries()) {
     const columns = columnsOf(sides[s], widest, gapX, gapY, keepOut);
+    const inner = innerOf(columns, s);
     for (const index of indexes) {
       const piece = pieces[index];
-      const best = roomiest(columns, piece, gapY);
+      const best = roomiest(columns, piece, gapY, inner, airy);
       if (best) {
         best.items.push(index);
         best.used += piece.h;
@@ -280,8 +308,11 @@ export function frameScatter(options: FrameOptions): FrameResult {
         leftOver.push(index);
       }
     }
+    // Away from the bio: to the left on the left side, the right on the right
+    const outward = s === 0 ? -1 : 1;
     for (const column of columns) {
-      settle(column, pieces, spots, random, stray, gapY, true);
+      const away = column === inner && airy > 0 ? outward : 0;
+      settle(column, pieces, spots, random, stray, gapY, true, away);
     }
   }
 

@@ -110,4 +110,20 @@ describe("frameScatter", () => {
       }
     }
   });
+
+  test("keeps the column next to the bio emptier when asked", () => {
+    const airy = { ...wide, airy: 0.4 };
+    const result = frameScatter(airy);
+    expect(result.band).toBe(0);
+    const near = (spots: { x: number; y: number }[]) =>
+      boxes(spots, pieces).filter((box) => gapBetween(box, bio) < 200).length;
+    expect(near(result.spots)).toBeLessThan(near(frameScatter(wide).spots));
+    const placed = boxes(result.spots, pieces);
+    for (const [index, box] of placed.entries()) {
+      expect(overlapArea(box, bio)).toBe(0);
+      for (const other of placed.slice(index + 1)) {
+        expect(gapBetween(box, other)).toBeGreaterThanOrEqual(16);
+      }
+    }
+  });
 });
