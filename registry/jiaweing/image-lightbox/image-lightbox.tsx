@@ -94,8 +94,15 @@ function ImageLightbox({
       prev?.width === next.width && prev?.height === next.height ? prev : next
     );
   }, []);
-  const fullWidth = width ?? measured?.width;
-  const fullHeight = height ?? measured?.height;
+  // Only the measured shape is trusted, since the thumbnail may be smaller
+  const ratio = measured ? measured.width / measured.height : undefined;
+  let fullWidth = width ?? measured?.width;
+  let fullHeight = height ?? measured?.height;
+  if (width !== undefined && height === undefined && ratio) {
+    fullHeight = Math.round(width / ratio);
+  } else if (height !== undefined && width === undefined && ratio) {
+    fullWidth = Math.round(height * ratio);
+  }
 
   return (
     <Lightbox.Root>
