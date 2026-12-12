@@ -15,9 +15,9 @@ lastEdited: "2026-01-07T13:20:00.000Z"
 A SourceMod plugin that adds a Borderlands-style black outline effect to all entities in Team Fortress 2, giving the game a cel-shaded comic book aesthetic.
 ---
 ## Features
-- **Borderlands Effect** — Adds black outlines to players, props, and world geometry
-- **Lightweight** — Simple SourceMod plugin with minimal performance impact
-- **Drop-in Ready** — Just install and enable
+- **Borderlands Effect**: Adds black outlines to players, props, and world geometry
+- **Lightweight**: Simple SourceMod plugin with minimal performance impact
+- **Drop-in Ready**: Just install and enable
 ---
 ## Installation
 1. Download `borderlands.smx`

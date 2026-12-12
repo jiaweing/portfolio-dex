@@ -60,7 +60,7 @@ This category is the broadest and most consumer-friendly, and increasingly relev
 <td>No-cache, real-time data from source APIs</td>
 <td>\~190 connectors across CRM, HRIS, accounting, file storage, ecommerce</td>
 <td>Usage-based pricing with real-time data needs</td>
-<td>—</td>
+<td>Not stated</td>
 <td>No</td>
 </tr>
 <tr>
@@ -69,7 +69,7 @@ This category is the broadest and most consumer-friendly, and increasingly relev
 <td>Low-code orchestration builder with embeddable UI</td>
 <td>130+</td>
 <td>Native integration UX embedded in your product</td>
-<td>—</td>
+<td>Not stated</td>
 <td>No</td>
 </tr>
 <tr>

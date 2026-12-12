@@ -15,9 +15,9 @@ lastEdited: "2026-01-07T14:36:00.000Z"
 A SourceMod plugin that teleports you to your victim's position when you kill them. Great for fast-paced combat and aggressive playstyles.
 ---
 ## Features
-- **Instant Teleport** — Move to victim's location on kill
-- **Stay Aggressive** — Keep the momentum going
-- **Lightweight** — No configuration required
+- **Instant Teleport**: Move to victim's location on kill
+- **Stay Aggressive**: Keep the momentum going
+- **Lightweight**: No configuration required
 ---
 ## Tech Stack
 - SourceMod

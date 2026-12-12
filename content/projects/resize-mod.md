@@ -21,9 +21,9 @@ sm_scale <0.1 - 100.0>
 Point at any entity and run the command to resize it.
 ---
 ## Features
-- **Any Entity** — Works on players, props, NPCs
-- **Aim-Based** — Targets whatever you're looking at
-- **Admin Only** — Requires admin privileges
+- **Any Entity**: Works on players, props, NPCs
+- **Aim-Based**: Targets whatever you're looking at
+- **Admin Only**: Requires admin privileges
 ---
 ## Tech Stack
 - SourceMod

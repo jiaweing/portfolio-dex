@@ -14,9 +14,9 @@ lastEdited: "2026-01-07T14:52:00.000Z"
 ## Overview
 SourceMod plugin that disables the ability for players to refund their upgrades in Mann vs Machine mode, adding an extra layer of strategy and commitment to upgrade decisions.
 ## Features
-- **Refund Blocking** — Prevents players from refunding purchased upgrades
-- **MvM Integration** — Works with standard Mann vs Machine gameplay
-- **Lightweight** — Minimal performance impact
+- **Refund Blocking**: Prevents players from refunding purchased upgrades
+- **MvM Integration**: Works with standard Mann vs Machine gameplay
+- **Lightweight**: Minimal performance impact
 ## Installation
 1. Download the compiled plugin (`mvm_norefunds.smx`)
 2. Place in `addons/sourcemod/plugins/`

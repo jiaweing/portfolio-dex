@@ -42,13 +42,13 @@ But edge AI has limits. The most demanding workloads, training frontier models, 
 The most important competitive advantages in AI are becoming physical rather than algorithmic: access to cheap, reliable power, long-term energy contracts, and relationships with grid operators and nuclear plant developers. Energy infrastructure takes years, sometimes decades, to develop, which makes it a moat. In a world where a new model can be trained in weeks and a new API can be launched overnight, the slow, capital-intensive work of securing energy is the one thing competitors can't replicate quickly.
 The best AI companies of the next decade won't just have the best models. They'll have the best power purchase agreements.
 ## References
-1. TechCrunch, "The best AI investment might be in energy tech" (March 2026) — [techcrunch.com](http://techcrunch.com)
-2. Goldman Sachs Research, "How AI Is Transforming Data Centers and Ramping Up Power Demand" — [goldmansachs.com](http://goldmansachs.com)
-3. Morgan Stanley, "Powering AI: Markets Race to Invest in AI Energy Solutions" — [morganstanley.com](http://morganstanley.com)
-4. International Energy Agency, "Energy demand from AI" — [iea.org](http://iea.org)
-5. Forbes, "Why Microsoft And Amazon Are Turning To Nuclear Power For AI" (February 2026) — [forbes.com](http://forbes.com)
-6. S&P Global, "Hyperscalers continue to dominate corporate renewables contracts in 2025" — [spglobal.com](http://spglobal.com)
-7. Pew Research Center, "US data centers' energy use amid the artificial intelligence boom" (October 2025) — [pewresearch.org](http://pewresearch.org)
-8. McKinsey, "The next big shifts in AI workloads and hyperscaler strategies" — [mckinsey.com](http://mckinsey.com)
-9. Utility Dive, "AI is outpacing America's power grid. Nuclear must become a national priority." (March 2026) — [utilitydive.com](http://utilitydive.com)
-10. World Economic Forum, "The AI-energy nexus will dictate AI's future" (December 2025) — [weforum.org](http://weforum.org)
+1. TechCrunch, "The best AI investment might be in energy tech" (March 2026), [techcrunch.com](http://techcrunch.com)
+2. Goldman Sachs Research, "How AI Is Transforming Data Centers and Ramping Up Power Demand", [goldmansachs.com](http://goldmansachs.com)
+3. Morgan Stanley, "Powering AI: Markets Race to Invest in AI Energy Solutions", [morganstanley.com](http://morganstanley.com)
+4. International Energy Agency, "Energy demand from AI", [iea.org](http://iea.org)
+5. Forbes, "Why Microsoft And Amazon Are Turning To Nuclear Power For AI" (February 2026), [forbes.com](http://forbes.com)
+6. S&P Global, "Hyperscalers continue to dominate corporate renewables contracts in 2025", [spglobal.com](http://spglobal.com)
+7. Pew Research Center, "US data centers' energy use amid the artificial intelligence boom" (October 2025), [pewresearch.org](http://pewresearch.org)
+8. McKinsey, "The next big shifts in AI workloads and hyperscaler strategies", [mckinsey.com](http://mckinsey.com)
+9. Utility Dive, "AI is outpacing America's power grid. Nuclear must become a national priority." (March 2026), [utilitydive.com](http://utilitydive.com)
+10. World Economic Forum, "The AI-energy nexus will dictate AI's future" (December 2025), [weforum.org](http://weforum.org)

@@ -15,8 +15,8 @@ lastEdited: "2026-01-03T17:02:00.000Z"
 ## Overview
 A lightweight & fully customizable API server for Contextual Retrieval-Augmented Generation (RAG) operations, supporting document chunking with context generation, multi-embedding semantic search, and reranking.
 ## Modes
-1. **Stateless RAG** — Provide documents and chunks in the request
-2. **Database RAG** — Complete contextual RAG pipeline using PostgreSQL (PgVector)
+1. **Stateless RAG**: Provide documents and chunks in the request
+2. **Database RAG**: Complete contextual RAG pipeline using PostgreSQL (PgVector)
 ## Features
 - 🔍 Text chunking with configurable size and overlap
 - 🧠 Optional context generation using OpenAI or local models
@@ -24,14 +24,14 @@ A lightweight & fully customizable API server for Contextual Retrieval-Augmented
 - 🎯 Hybrid semantic search with configurable weights (60/40 content/context)
 - 🔄 Cross-encoder reranking for better relevance
 ## Search Pipeline
-1. **Initial Retrieval** — Generates query embedding, calculates cosine similarity, applies threshold
-2. **Reranking** — Cross-encoder model for more accurate relevance scoring
+1. **Initial Retrieval**: Generates query embedding, calculates cosine similarity, applies threshold
+2. **Reranking**: Cross-encoder model for more accurate relevance scoring
 ## API Endpoints
-- `POST /v1/chunk` — Process document chunks
-- `POST /v1/query` — Search across chunks
-- `POST /v1/store` — Store document in database
-- `POST /v1/retrieve` — Hybrid semantic search
-- `POST /v1/delete` — Delete chunks by file_id
+- `POST /v1/chunk`: Process document chunks
+- `POST /v1/query`: Search across chunks
+- `POST /v1/store`: Store document in database
+- `POST /v1/retrieve`: Hybrid semantic search
+- `POST /v1/delete`: Delete chunks by file_id
 ## Tech Stack
 - Node.js 18+, PostgreSQL 15+ with pgvector
 - Docker support included

@@ -79,7 +79,7 @@ Organizations, developers, and policymakers should treat AI as infrastructure in
 4. Mayo Clinic, "Impact of Artificial Intelligence-Based Clinical Documentation Tools on Clinical Workflow." [Link](https://www.mayoclinic.org/medical-professionals/physical-medicine-rehabilitation/news/impact-of-artificial-intelligence-based-clinical-documentation-tools-on-clinical-workflow/mqc-20590250)
 5. Walmart Global Tech, "Decking the Aisles with Data: How Walmart's AI-Powered Inventory System Brightens the Holidays." [Link](https://tech.walmart.com/content/walmart-global-tech/en_us/blog/post/walmarts-ai-powered-inventory-system-brightens-the-holidays.html)
 6. Peter Belcak et al., "Small Language Models are the Future of Agentic AI," NVIDIA Research, June 2025. [Link](https://arxiv.org/abs/2506.02153)
-7. European Parliament and Council, "Regulation (EU) 2024/1689 — Artificial Intelligence Act," July 2024. [Link](https://artificialintelligenceact.eu/)
+7. European Parliament and Council, "Regulation (EU) 2024/1689: Artificial Intelligence Act," July 2024. [Link](https://artificialintelligenceact.eu/)
 8. Grace Chang and Heidi Grant, "When AI Amplifies the Biases of Its Users," Harvard Business Review, January 2026. [Link](https://hbr.org/2026/01/when-ai-amplifies-the-biases-of-its-users)
 9. Ashu Garg, "Where AI is Headed in 2026," Foundation Capital. [Link](https://foundationcapital.com/where-ai-is-headed-in-2026/)
 10. Microsoft, "Infinite Scale: The Architecture Behind the Azure AI Superfactory," November 2025. [Link](https://blogs.microsoft.com/blog/2025/11/12/infinite-scale-the-architecture-behind-the-azure-ai-superfactory/)

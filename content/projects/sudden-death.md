@@ -15,9 +15,9 @@ lastEdited: "2026-01-07T14:36:00.000Z"
 A SourceMod plugin that makes the first team to capture the point win instantly. Designed for King of the Hill maps to create fast, intense rounds.
 ---
 ## Features
-- **Instant Win** — First capture wins the round
-- **KOTH Optimized** — Made specifically for King of the Hill
-- **Fast Rounds** — No waiting for timers
+- **Instant Win**: First capture wins the round
+- **KOTH Optimized**: Made specifically for King of the Hill
+- **Fast Rounds**: No waiting for timers
 ---
 ## Tech Stack
 - SourceMod

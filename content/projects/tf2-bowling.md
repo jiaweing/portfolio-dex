@@ -17,11 +17,11 @@ A complete bowling gamemode for Team Fortress 2, originally made for [Titan.TF](
 [Watch Release Trailer](https://www.youtube.com/watch?v=kXK2yqUzSo4)
 ---
 ## Features
-- **Skill-Based** — Uses Loose Cannon mechanics for realistic bowling physics
-- **2 Lanes** — Support for up to 12 players (6 per lane)
-- **Live Scoreboard** — Real-time score tracking with strikes, spares, and baggers
-- **AFK Detection** — Auto-kicks inactive players after 3 frames
-- **Custom Map Support** — Easy configuration for any bowling map
+- **Skill-Based**: Uses Loose Cannon mechanics for realistic bowling physics
+- **2 Lanes**: Support for up to 12 players (6 per lane)
+- **Live Scoreboard**: Real-time score tracking with strikes, spares, and baggers
+- **AFK Detection**: Auto-kicks inactive players after 3 frames
+- **Custom Map Support**: Easy configuration for any bowling map
 ---
 ## Bowling Terms
 <table header-row="true">

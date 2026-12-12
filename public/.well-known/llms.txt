@@ -1,8 +1,8 @@
-# Jia Wei Ng — jiaweing.com
+# Jia Wei Ng, jiaweing.com
 
 > Jia Wei Ng (Jay) is a Singapore-based software engineer, founder, and designer.
 > CEO at amajor.ai (AI agents). Co-founder of Ryu (local-first AI assistant, launching May 2026).
-> Creator of titan.tf — 470k+ unique players, 10k MAU. Google APAC Solution Challenge 2025 Top 1 Singapore.
+> Creator of titan.tf, with 470k+ unique players and 10k MAU. Google APAC Solution Challenge 2025 Top 1 Singapore.
 > 2x Dell Cloud Native Awards winner (1st place). Building in public.
 
 ## Identity
@@ -19,10 +19,10 @@
 - GovTech × OpenAI Hackathon 2024: Top 10%, 25/250
 
 ## Current Ventures
-- amajor.ai — AI agent products company: https://amajor.ai
-- Ryu — local-first consumer AI assistant (May 2026): https://ryuhq.com
-- supply.tf — limited-edition streetwear: https://supply.tf
-- Update Night — weekly tech podcast (2+ years): https://updatenight.com
+- amajor.ai, AI agent products company: https://amajor.ai
+- Ryu, local-first consumer AI assistant (May 2026): https://ryuhq.com
+- supply.tf, limited-edition streetwear: https://supply.tf
+- Update Night, weekly tech podcast (2+ years): https://updatenight.com
 
 ## Selected Projects
 - titan.tf: 470k+ unique players, 10k MAU, 20k+ Steam community members
