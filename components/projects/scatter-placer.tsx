@@ -2,14 +2,17 @@
 
 import { useEffect, useRef } from "react";
 import { type Box, frameScatter, type Piece } from "@/lib/scatter-frame";
+import { type Unit, unitsOf } from "@/lib/scatter-units";
 
 /* On a wide screen the bio sits in the very middle of the screen, and the
-   ventures and the two books frame it: the same weight on the left and the
-   right, the same room between them and the bio on both sides, each side
-   in a few loose columns that run from under the header to the foot of
-   the screen (lib/scatter-frame.ts). What does not fit beside the bio lies
-   in a band under it. Below a wide screen they stay in their pile and this
-   does nothing. */
+   ventures, the two books and the photos frame it: the same weight on the
+   left and the right, the same room between them and the bio on both
+   sides. They lie in a few small runs that lie over each other's edge,
+   with bare table between the runs, and the app icons huddle together
+   (lib/scatter-frame.ts, lib/scatter-units.ts). What does not fit beside
+   the bio lies in a band under it. On the way in they start as one pile
+   over the bio's words and fly out to their spots (venture-scatter.css).
+   Below a wide screen they stay in their pile and this does nothing. */
 
 const WIDE = "(min-width: 80rem)";
 // Least room between two pieces, across and down
@@ -18,12 +21,21 @@ const GAP_Y = 28;
 // How far a piece may stray out of its column, so the columns read loose
 const STRAY = 12;
 // Room between the bio's words and the nearest piece, on both sides. The
-// widest that still fits every piece beside the bio on one screen wins, so
+// widest that still has a fair share of the pieces beside the bio wins, so
 // the middle of the hero breathes; the last is the least it ever gets.
 const AROUND_BIO = [200, 170, 140, 110, 80];
+// The share of the pieces that has to lie beside the bio for that room
+const LEAST_BESIDE = 1 / 3;
 // How much emptier the column next to the bio is kept than the outer ones,
 // so the middle of the hero breathes and the pieces gather toward the edges
-const AIRY = 0.45;
+const AIRY = 0.2;
+// Most pieces in one run, lying over each other's edge
+const RUN = 3;
+// A column is this much wider than its widest piece, so a run's pieces
+// step left and right and never read as a straight stack
+const LOOSE = 0.3;
+// This much of every column beside the bio stays bare table
+const AIR = 0.18;
 // The page's left edge fades under a blur as wide as this (SiteHeader.tsx).
 // The right keeps the same margin, so the frame is even.
 const EDGE = 188;
@@ -36,6 +48,11 @@ const BELOW = 24;
 const LINK_GAP = 28;
 // The notes that sit in the screen's bottom right corner on a first visit
 const CORNER_NOTE = { w: 372, h: 184 };
+// Most a piece leans while it waits in the pile, in degrees either way
+const PILE_LEAN = 14;
+// How far a piece lies off the middle of the pile, across and down, so the
+// pile is a loose heap and not a neat stack
+const PILE_SPREAD = { x: 34, y: 22 };
 
 const PIECES = [
   '.vs-item[data-kind="card"]',
@@ -43,21 +60,17 @@ const PIECES = [
   '.vs-item[data-kind="book"]',
   '.vs-item[data-kind="photo"]',
 ].join(", ");
-// Which go beside the bio first; the rest may end up in the band under it
-const RANK: Record<string, number> = { book: 0, card: 1, photo: 1.5, icon: 2 };
-// When not everything fits beside the bio on one screen, the pieces try
-// these smaller sizes first. If even the smallest leaves some over, they
-// keep their full size and the rest lie in the band under the bio. The
-// room between them shrinks faster than they do.
-const SHRINK = [0.92, 0.85, 0.8, 0.75];
+// The pieces try these sizes, the largest first. When no size fits them all
+// beside the bio, the size that fits the most wins and the rest lie in the
+// band under the bio. The room between them shrinks faster than they do.
+const FITS = [1, 0.92, 0.85, 0.8];
 
-function sizeOf(item: HTMLElement): Piece {
+function sizeOf(item: HTMLElement) {
   // An icon's name may be wider than the icon
   const name = item.querySelector<HTMLElement>(".ait-name");
   return {
     w: Math.max(item.offsetWidth, name?.scrollWidth ?? 0),
     h: item.offsetHeight,
-    rank: RANK[item.dataset.kind ?? ""] ?? 2,
   };
 }
 
@@ -70,6 +83,8 @@ function putAt(item: HTMLElement, x: number, y: number) {
   item.style.top = `${Math.round(y - (at.top + window.scrollY))}px`;
 }
 
+const PILE_VARS = ["--z", "--px", "--py", "--pr", "--d"];
+
 function clear(deck: HTMLElement, bio: HTMLElement) {
   delete deck.dataset.placed;
   deck.style.removeProperty("--vs-fit");
@@ -78,28 +93,85 @@ function clear(deck: HTMLElement, bio: HTMLElement) {
   for (const item of deck.querySelectorAll<HTMLElement>(".vs-item")) {
     item.style.left = "";
     item.style.top = "";
+    for (const name of PILE_VARS) {
+      item.style.removeProperty(name);
+    }
   }
 }
 
 interface Laid {
-  fit: number;
-  sizes: Piece[];
-  result: { band: number };
+  units: Unit[];
+  result: { band: number; beside: number };
 }
 
-/** The widest room around the bio, then the largest pieces, that leave
-    nothing for the band under it. When nothing does, the pieces keep their
-    full size and the least room, and the rest lie in the band. */
-function widest<T extends Laid>(frame: (fit: number, around: number) => T) {
-  for (const around of AROUND_BIO) {
-    for (const fit of [1, ...SHRINK]) {
-      const laid = frame(fit, around);
-      if (laid.result.band === 0) {
-        return laid;
-      }
+/** The most that lie beside the bio with this much room around it: the
+    largest pieces that all fit there, or else the size that fits the most */
+function fullest<T extends Laid>(
+  frame: (fit: number, around: number) => T,
+  around: number
+) {
+  let most: T | null = null;
+  for (const fit of FITS) {
+    const laid = frame(fit, around);
+    if (laid.result.band === 0) {
+      return laid;
+    }
+    if (!most || laid.result.beside > most.result.beside) {
+      most = laid;
     }
   }
-  return frame(1, AROUND_BIO.at(-1) ?? 80);
+  return most;
+}
+
+/** The widest room around the bio that still has a fair share of the
+    pieces beside it; the rest lie in the band under it. Room comes before
+    a full hero: a few pieces with air around them read calmer than all of
+    them packed in. */
+function widest<T extends Laid>(frame: (fit: number, around: number) => T) {
+  let most: T | null = null;
+  for (const around of AROUND_BIO) {
+    const laid = fullest(frame, around);
+    if (!laid) {
+      continue;
+    }
+    if (laid.result.beside >= laid.units.length * LEAST_BESIDE) {
+      return laid;
+    }
+    if (!most || laid.result.beside > most.result.beside) {
+      most = laid;
+    }
+  }
+  return most ?? frame(1, AROUND_BIO.at(-1) ?? 80);
+}
+
+/** How a piece leans in the pile, the same on every visit */
+const leanOf = (index: number) => (((index * 7919) % 29) / 14 - 1) * PILE_LEAN;
+
+/** How far off the middle of the pile a piece lies, from -most to most */
+const offOf = (index: number, by: number, most: number) =>
+  (((index * by) % 31) / 15 - 1) * most;
+
+/** Each piece's way in: where the pile is, seen from its spot, how it
+    leans there and when it leaves. They leave in one sweep round the
+    pile, from the left over the top to the right. */
+function pileUp(
+  placed: { item: HTMLElement; x: number; y: number }[],
+  pile: { x: number; y: number }
+) {
+  const ways = placed.map(({ item, x, y }, index) => {
+    const dx =
+      pile.x + offOf(index, 4937, PILE_SPREAD.x) - (x + item.offsetWidth / 2);
+    const dy =
+      pile.y + offOf(index, 3251, PILE_SPREAD.y) - (y + item.offsetHeight / 2);
+    return { item, dx, dy, turn: Math.atan2(-dy, -dx), index };
+  });
+  const order = [...ways].sort((a, b) => a.turn - b.turn);
+  for (const [place, way] of order.entries()) {
+    way.item.style.setProperty("--px", `${Math.round(way.dx)}px`);
+    way.item.style.setProperty("--py", `${Math.round(way.dy)}px`);
+    way.item.style.setProperty("--pr", `${leanOf(way.index).toFixed(1)}deg`);
+    way.item.style.setProperty("--d", String(place));
+  }
 }
 
 /** Puts the bio in the middle of the screen and lays every piece out
@@ -158,10 +230,11 @@ function lay(deck: HTMLElement, bio: HTMLElement, content: HTMLElement) {
   ];
 
   const items = [...deck.querySelectorAll<HTMLElement>(PIECES)];
+  const kinds = items.map((item) => item.dataset.kind ?? "");
   const bandTop = bottom + GAP_Y * 2;
   // Measuring the pieces makes the browser lay the page out, so each size
   // is measured once
-  const measured = new Map<number, Piece[]>();
+  const measured = new Map<number, { w: number; h: number }[]>();
   const frame = (fit: number, around: number) => {
     deck.style.setProperty("--vs-fit", String(fit));
     let sizes = measured.get(fit);
@@ -169,32 +242,53 @@ function lay(deck: HTMLElement, bio: HTMLElement, content: HTMLElement) {
       sizes = items.map(sizeOf);
       measured.set(fit, sizes);
     }
+    const sides = sidesAt(around);
+    const units = unitsOf(kinds, sizes, sides[0].w);
     return {
       fit,
       sizes,
+      units,
       result: frameScatter({
-        sides: sidesAt(around),
+        sides,
         page: { x: EDGE, w: width - EDGE * 2 },
         bandTop,
-        pieces: sizes,
+        pieces: units.map((unit): Piece => unit.piece),
         keepOut,
         gapX: GAP_X,
         gapY: Math.round(GAP_Y * fit * fit),
         stray: STRAY,
         airy: AIRY,
+        run: RUN,
+        loose: LOOSE,
+        air: AIR,
       }),
     };
   };
   const laid = widest(frame);
   deck.style.setProperty("--vs-fit", String(laid.fit));
-  const { sizes: pieces, result } = laid;
-  for (const [index, item] of items.entries()) {
-    const spot = result.spots[index];
-    if (spot) {
+  const { sizes, units, result } = laid;
+  const placed: { item: HTMLElement; x: number; y: number }[] = [];
+  for (const [u, unit] of units.entries()) {
+    const spot = result.spots[u];
+    if (!spot) {
+      continue;
+    }
+    for (const part of unit.parts) {
+      const item = items[part.index];
       // A name wider than its icon hangs out evenly on both sides
-      putAt(item, spot.x + (pieces[index].w - item.offsetWidth) / 2, spot.y);
+      const x =
+        spot.x + part.x + (sizes[part.index].w - item.offsetWidth) / 2;
+      const y = spot.y + part.y;
+      putAt(item, x, y);
+      item.style.setProperty("--z", String(result.layers[u] ?? 1));
+      placed.push({ item, x, y });
     }
   }
+  // The pile they fly out of lies in the middle of the bio's words
+  pileUp(placed, {
+    x: words.left + sx + words.width / 2,
+    y: words.top + sy + words.height / 2,
+  });
   // The hero is as tall as the screen, and holds the band when there is one
   const end = result.band > 0 ? bandTop + result.band + BELOW : bottom;
   bio.style.minHeight = `${Math.round(end - bioTop)}px`;

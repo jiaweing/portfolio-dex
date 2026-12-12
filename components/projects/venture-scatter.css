@@ -152,10 +152,11 @@
 }
 
 /* ---- Framing the hero -------------------------------------------------
-   The bio is a hero as tall as the screen, and the ventures and the books
-   frame it in loose columns, the same weight on both sides.
-   scatter-placer.tsx gives each one its spot as left and top; until it
-   has, they stay out of sight, and then they are dealt out. */
+   The bio is a hero as tall as the screen, and the ventures, the books and
+   the photos frame it in a few small runs with bare table between them,
+   the same weight on both sides. scatter-placer.tsx gives each one its
+   spot as left and top; until it has, they stay out of sight, and then
+   they fly out of one pile. */
 @media (min-width: 80rem) {
   /* The wheel nav's box is wider than its words. Its empty right edge
      would lie over the ventures beside it and take every click and drag
@@ -219,10 +220,47 @@
     pointer-events: auto;
   }
 
+  /* The way in: every piece pops up in one pile over the bio's words,
+     waits a beat, then flies out to its spot, one after the other in a
+     sweep round the pile. The placer hands each one the way back to the
+     pile (--px, --py), its lean there (--pr) and its turn (--d). */
   .vs[data-placed] .vs-item {
     visibility: visible;
-    animation: vs-deal 0.7s cubic-bezier(0.3, 1.3, 0.5, 1) backwards;
-    animation-delay: calc(0.15s + var(--i) * 0.045s);
+    animation:
+      vs-pile 0.34s cubic-bezier(0.3, 1.5, 0.5, 1) backwards,
+      vs-fly 0.9s cubic-bezier(0.2, 1.16, 0.32, 1) backwards;
+    animation-delay:
+      calc(var(--d, 0) * 7ms),
+      calc(0.55s + var(--d, 0) * 32ms);
+  }
+
+  /* The link to every venture comes up once the pieces are on their way */
+  .vs[data-placed] .vs-item[data-kind="all"] {
+    animation: vs-rise 0.45s ease-out 1.25s backwards;
+  }
+
+  /* In the Y2K print the year and Beta stickers stay off the prints until
+     one is looked at: thirteen loud stickers at once are what made the
+     hero busy, and in a run they would poke out from under the print
+     above */
+  html[data-style="wrapped"] .vs .vc-year,
+  html[data-style="wrapped"] .vs .vc-card [data-slot="beta-tag"] {
+    opacity: 0;
+    scale: 0.5;
+    transition:
+      opacity 0.15s ease,
+      scale 0.3s cubic-bezier(0.3, 1.5, 0.5, 1),
+      rotate 0.35s cubic-bezier(0.3, 1.4, 0.5, 1);
+  }
+
+  html[data-style="wrapped"] .vs .vc:hover .vc-year,
+  html[data-style="wrapped"] .vs .vc:focus-visible .vc-year,
+  html[data-style="wrapped"] .vs .vc:hover [data-slot="beta-tag"],
+  html[data-style="wrapped"] .vs .vc:focus-visible [data-slot="beta-tag"],
+  html[data-style="wrapped"] .vs .vs-drag[data-held] .vc-year,
+  html[data-style="wrapped"] .vs .vs-drag[data-held] [data-slot="beta-tag"] {
+    opacity: 1;
+    scale: 1;
   }
 
   /* Every print the same size, a little bigger on a bigger screen.
@@ -233,7 +271,6 @@
   }
 
   .vs-item[data-kind="icon"] {
-    --z: 2;
     width: calc(clamp(2.9rem, 3.4vw, 3.75rem) * var(--vs-fit, 1));
     padding: 0;
   }
@@ -306,16 +343,35 @@
   }
 }
 
-@keyframes vs-deal {
+@keyframes vs-pile {
   from {
     opacity: 0;
-    scale: 0.8;
-    translate: var(--from, 0) 1rem;
+    transform: scale(0.2);
+  }
+}
+
+@keyframes vs-fly {
+  from {
+    translate: var(--px, 0) var(--py, 1rem);
+    rotate: var(--pr, 0deg);
+    scale: 0.78;
+  }
+}
+
+@keyframes vs-rise {
+  from {
+    opacity: 0;
+    translate: 0 0.6rem;
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
   .vs-item {
     animation: none !important;
+  }
+
+  html[data-style="wrapped"] .vs .vc-year,
+  html[data-style="wrapped"] .vs .vc-card [data-slot="beta-tag"] {
+    transition: none;
   }
 }
