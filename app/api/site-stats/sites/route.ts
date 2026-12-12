@@ -1,6 +1,7 @@
 import { type NextRequest, NextResponse } from "next/server";
-import { getAllSitesStats, StatsBusyError } from "@/lib/all-sites";
+import { getAllSitesStats } from "@/lib/all-sites";
 import { select } from "@/lib/all-sites/aggregate";
+import { StatsBusyError } from "@/lib/all-sites/keep";
 import { isPreset, parseRange } from "@/lib/all-sites/range";
 import { clientIp } from "@/lib/client-ip";
 
