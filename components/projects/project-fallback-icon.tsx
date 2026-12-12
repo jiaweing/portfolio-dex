@@ -11,7 +11,7 @@ const SIZES = {
 } as const;
 
 interface ProjectFallbackIconProps {
-  project: Pick<Project, "title" | "github" | "url">;
+  project: Pick<Project, "title" | "github" | "url" | "isSiteGone">;
   size: keyof typeof SIZES;
 }
 
@@ -38,7 +38,8 @@ export function ProjectFallbackIcon({
     );
   }
 
-  if (project.url && !faviconError) {
+  // A site that is gone has no favicon to fetch
+  if (project.url && !project.isSiteGone && !faviconError) {
     return (
       <div className={frame}>
         <div className={`relative ${favicon}`}>

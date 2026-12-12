@@ -8,7 +8,10 @@ import { unavatarIcon } from "@/lib/favicon-urls";
 import { cn } from "@/lib/utils";
 
 interface ProjectIconProps {
-  project: Pick<Project, "title" | "logo" | "logoDark" | "url">;
+  project: Pick<
+    Project,
+    "title" | "logo" | "logoDark" | "url" | "isSiteGone"
+  >;
   /** Width the icon shows at, for the browser to pick an image size */
   sizes: string;
   isEager?: boolean;
@@ -31,7 +34,9 @@ const hostOf = (url: string) => {
 // site's favicon on a plain tile, else a gradient made from its name
 export function ProjectIcon({ project, sizes, isEager }: ProjectIconProps) {
   const [faviconError, setFaviconError] = useState(false);
-  const host = project.url ? hostOf(project.url) : null;
+  // A site that is gone has no favicon to fetch
+  const host =
+    project.url && !project.isSiteGone ? hostOf(project.url) : null;
 
   if (project.logo) {
     return (
