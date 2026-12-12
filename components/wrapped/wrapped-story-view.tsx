@@ -249,7 +249,7 @@ export function WrappedStoryView({
 
         {/* Bottom Footer / Branding */}
         <div className="absolute right-0 bottom-8 left-0 z-20 flex justify-center">
-          <span className="font-mono text-white/40 text-xs uppercase tracking-widest">
+          <span className="text-white/40 text-xs uppercase tracking-widest">
             2025 Wrapped · Jia Wei Ng
           </span>
         </div>

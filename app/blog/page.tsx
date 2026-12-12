@@ -5,7 +5,7 @@ import { generateMetadata } from "@/lib/metadata";
 export const revalidate = 3600;
 
 export const metadata = generateMetadata({
-  title: "Blog",
+  title: "Writing",
   description: "Thoughts on software engineering, design, and technology.",
   url: "/blog",
 });

@@ -10,8 +10,8 @@ export async function GET() {
     getProjects().catch(() => []),
   ]);
 
-  const recentPosts = await withSummaries(posts.slice(0, 5)).catch(
-    () => posts.slice(0, 5)
+  const recentPosts = await withSummaries(posts.slice(0, 5)).catch(() =>
+    posts.slice(0, 5)
   );
   const recentProjects = projects.slice(0, 5);
 

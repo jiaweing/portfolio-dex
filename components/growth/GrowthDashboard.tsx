@@ -197,7 +197,7 @@ export function GrowthDashboard({ projects }: Props) {
                 >
                   {d !== null && d !== 0
                     ? `${d > 0 ? "+" : ""}${d} from Day ${snap.day - 1}`
-                    : "—"}
+                    : "\u00A0"}
                 </p>
               </div>
             </Link>
