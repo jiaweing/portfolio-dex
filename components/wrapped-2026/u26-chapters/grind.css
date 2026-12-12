@@ -138,6 +138,13 @@
   animation-delay: calc(var(--i) * 11ms);
 }
 
+/* With reduced motion the pop never runs, so the days must not wait for it. */
+@media (prefers-reduced-motion: reduce) {
+  .u26-map-grid i {
+    opacity: 1;
+  }
+}
+
 @keyframes u26-pop {
   from {
     opacity: 0;

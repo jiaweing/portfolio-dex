@@ -126,8 +126,9 @@
   grid-template-columns: repeat(auto-fit, minmax(96px, 1fr));
   gap: 10px 14px;
   margin: 0;
-  padding: 12px 0 0;
-  border-top: 2.5px dashed var(--line);
+  padding: 12px 14px;
+  background: color-mix(in oklch, var(--fg) 7%, transparent);
+  border-radius: 12px;
 }
 
 .u26-room-stats div {
