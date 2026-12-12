@@ -23,8 +23,9 @@ function PinArt({ children }: { children: ReactNode }) {
   );
 }
 
-// One drawing and one spot ink for each milestone, by its id
-const PINS: Record<string, { ink: string; art: ReactNode }> = {
+// One drawing and one spot ink for each milestone, by its id. The sequel
+// chapter shows the same drawings next to its "New in 2026" list.
+export const PINS: Record<string, { ink: string; art: ReactNode }> = {
   graduated: {
     ink: "var(--cyan)",
     art: (

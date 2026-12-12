@@ -9,6 +9,7 @@ import {
   MILESTONES,
   PROMISES,
 } from "@/lib/wrapped-2026-data";
+import { PINS } from "./founder";
 import { useAutoSwitch, useSeen } from "./hooks";
 import { cycleInk } from "./inks";
 import { ChapterHead, Delta, Rise, type Vars } from "./parts";
@@ -165,7 +166,9 @@ function Firsts() {
                     width={26}
                   />
                 ) : (
-                  <i aria-hidden="true" className="u26-first-gem" />
+                  <span aria-hidden="true" className="u26-first-art">
+                    {PINS[m.id]?.art ?? <i className="u26-first-gem" />}
+                  </span>
                 )}
               </span>
               <span className="u26-first-text">

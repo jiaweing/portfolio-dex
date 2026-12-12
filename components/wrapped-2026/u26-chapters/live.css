@@ -243,8 +243,11 @@
   gap: 12px;
   align-items: center;
   padding: 11px 18px;
-  border-top: 2px dashed color-mix(in oklch, var(--line) 30%, transparent);
   transition: background 140ms ease;
+}
+
+.u26-lead li:nth-child(odd) a {
+  background: color-mix(in oklch, var(--fg) 7%, transparent);
 }
 
 .u26-lead li a:hover {
@@ -343,11 +346,7 @@
 .u26-feed {
   display: flex;
   overflow: hidden;
-  border-top: 2.5px solid var(--line);
-}
-
-.u26-feed:last-child {
-  border-bottom: 2.5px solid var(--line);
+  background: color-mix(in oklch, var(--fg) 12%, transparent);
 }
 
 .u26-feed-row {
@@ -369,7 +368,20 @@
   padding: 12px 20px;
   font-weight: 700;
   white-space: nowrap;
-  border-right: 2.5px solid var(--line);
+}
+
+.u26-feed-row li {
+  display: flex;
+  align-items: center;
+}
+
+.u26-feed-row li::after {
+  flex: none;
+  width: 9px;
+  height: 9px;
+  content: "";
+  background: var(--accent);
+  rotate: 45deg;
 }
 
 .u26-feed-row a:hover {

@@ -163,7 +163,6 @@
       transparent 0 27px,
       color-mix(in oklch, var(--indigo) 22%, transparent) 27px 28px
     ), var(--paper-2);
-  border-bottom: 2.5px dashed var(--ink);
 }
 
 .u26-promise-then .u26-kicker {
@@ -272,6 +271,20 @@
   background: var(--first);
   border: 2.5px solid var(--ink);
   border-radius: 50%;
+}
+
+.u26-first-art {
+  display: grid;
+  place-items: center;
+}
+
+.u26-first-badge svg {
+  width: 26px;
+  height: 26px;
+}
+
+.u26-first-badge .u26-pin-word {
+  font-size: 1.05rem;
 }
 
 .u26-first-gem {
