@@ -338,16 +338,15 @@ html.u26-share-locked {
 
 /* It floats as a card like every drawer on the site: --drawer-gap (from
    app/styles/colors.css) off the sides and the bottom, plus the safe area.
-   All four corners keep the sheet's own 22px, the 2026 print look. */
+   All four corners keep the sheet's own 22px, the 2026 print look. Like
+   every drawer it is at most half the screen tall (--drawer-max-height) and
+   scrolls inside. The title and close button stay at the top, and the
+   share and download buttons wait at the bottom until the list reaches
+   them. */
 @media (max-width: 640px) {
   .u26-share-sheet {
     width: calc(100% - 2 * var(--drawer-gap));
-    max-height: calc(
-      100dvh -
-      48px -
-      var(--drawer-gap) -
-      env(safe-area-inset-bottom)
-    );
+    max-height: var(--drawer-max-height);
     margin: auto var(--drawer-gap)
       calc(var(--drawer-gap) + env(safe-area-inset-bottom));
     border-radius: 22px;
@@ -366,12 +365,36 @@ html.u26-share-locked {
     padding: 20px 16px 24px;
   }
 
+  .u26-share-top,
+  .u26-share-files {
+    position: sticky;
+    z-index: 2;
+    background: var(--card);
+  }
+
+  .u26-share-top {
+    top: 0;
+    margin: -20px -16px 0;
+    padding: 20px 16px 10px;
+  }
+
+  .u26-share-files {
+    bottom: 0;
+    margin: 0 -16px;
+    padding: 10px 16px 14px;
+  }
+
+  .dark .u26 .u26-share-top,
+  .dark .u26 .u26-share-files {
+    background: var(--ink);
+  }
+
   .u26-share-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
   .u26-share-preview {
-    height: min(40dvh, 340px);
+    height: min(26dvh, 220px);
   }
 }
 

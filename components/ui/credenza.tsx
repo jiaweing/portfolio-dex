@@ -14,6 +14,7 @@ import {
 } from "@/components/ui/dialog";
 import {
   Drawer,
+  DrawerBody,
   DrawerClose,
   DrawerContent,
   DrawerDescription,
@@ -142,16 +143,16 @@ const CredenzaContent = ({
       {children}
     </DialogContent>
   ) : (
-    // Above the site's fixed header and docks, like the dialogs these replace
+    // Above the site's fixed header and docks, like the dialogs these replace.
+    // A CredenzaHeader and CredenzaFooter stay put; the CredenzaBody between
+    // them scrolls inside the drawer's half-screen cap.
     <DrawerContent
-      className="z-[240] max-h-[85vh] outline-none"
+      className="z-[240] outline-none"
       // Move focus into the drawer itself, not a field, so no keyboard pops up
       onOpenAutoFocus={focusDrawer}
       overlayClassName="z-[240]"
     >
-      <div className="scroll-fade-effect-y min-h-0 flex-1 overflow-y-auto px-4 pb-4">
-        {children}
-      </div>
+      {children}
     </DrawerContent>
   );
 };
@@ -193,11 +194,22 @@ const CredenzaTitle = ({ className, children, ...props }: CredenzaProps) => {
   );
 };
 
-const CredenzaBody = ({ className, children, ...props }: CredenzaProps) => (
-  <div className={cn("px-2 md:px-0", className)} {...props}>
-    {children}
-  </div>
-);
+const CredenzaBody = ({ className, children, ...props }: CredenzaProps) => {
+  const isDesktop = !useCredenzaMobile();
+
+  return isDesktop ? (
+    <div className={className} {...props}>
+      {children}
+    </div>
+  ) : (
+    <DrawerBody
+      className={cn("scroll-fade-effect-y px-4 pb-4", className)}
+      {...props}
+    >
+      {children}
+    </DrawerBody>
+  );
+};
 
 const CredenzaFooter = ({ className, children, ...props }: CredenzaProps) => {
   const isDesktop = !useCredenzaMobile();

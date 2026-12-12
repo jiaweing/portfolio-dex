@@ -87,9 +87,11 @@ function CommandDialog({
         open={props.open}
       >
         <DrawerContent
-          // The list runs to the card's edges; the handle sits 8px below its top
+          // The list runs to the card's edges; the handle sits 8px below its
+          // top. The handle and the search field stay put while the list
+          // scrolls in what is left of the half-screen card.
           className={cn(
-            "z-[240] p-0 outline-none *:data-[slot=drawer-handle]:mt-2",
+            "z-[240] p-0 outline-none *:data-[slot=drawer-handle]:mt-2 **:data-[slot=command-list]:flex **:data-[slot=command-list]:max-h-none **:data-[slot=command-list]:min-h-0 **:data-[slot=command-list]:flex-1 **:data-[slot=command-list]:flex-col [&_[cmdk-list-sizer]]:flex [&_[cmdk-list-sizer]]:min-h-0 [&_[cmdk-list-sizer]]:flex-1 [&_[cmdk-list-sizer]]:flex-col",
             className
           )}
           onOpenAutoFocus={(event) => {
@@ -103,7 +105,7 @@ function CommandDialog({
             {description}
           </DrawerDescription>
           <Command
-            className={cn("overflow-hidden", commandClassName)}
+            className={cn("min-h-0 flex-1 overflow-hidden", commandClassName)}
             filter={filter}
           >
             {children}
@@ -165,7 +167,7 @@ function CommandList({
   return (
     <CommandPrimitive.List
       className={cn(
-        "no-scrollbar scroll-fade-effect-y max-h-72 scroll-py-1 overflow-y-auto overflow-x-hidden outline-none",
+        "no-scrollbar scroll-fade-effect-y max-h-72 scroll-py-1 overflow-y-auto overflow-x-hidden overscroll-contain outline-none",
         className
       )}
       data-slot="command-list"

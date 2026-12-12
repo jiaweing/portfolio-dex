@@ -62,9 +62,11 @@
   --foreground: oklch(0.141 0.005 285.823);
   /* Every drawer and bottom sheet floats as a card: this far off the screen
      edges (plus the safe area), with these corners. The radius is the
-     theme's 4xl, so it follows each site style's --radius. */
+     theme's 4xl, so it follows each site style's --radius. None is ever
+     taller than half the screen; what does not fit scrolls inside it. */
   --drawer-gap: 0.5rem;
   --drawer-radius: calc(var(--radius) * 2.6);
+  --drawer-max-height: 50dvh;
 }
 
 @media (min-width: 48rem) {

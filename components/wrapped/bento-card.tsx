@@ -7,6 +7,7 @@ import { cn } from "@/lib/utils";
 import type { WrappedItem } from "@/lib/wrapped-data";
 import {
   Credenza,
+  CredenzaBody,
   CredenzaContent,
   CredenzaHeader,
   CredenzaTitle,
@@ -127,7 +128,7 @@ export function BentoCard({ item, className, index }: BentoCardProps) {
           <CredenzaHeader>
             <CredenzaTitle>{item.title}</CredenzaTitle>
           </CredenzaHeader>
-          <div className="scroll-fade-effect-y -mr-4 min-h-0 flex-1 overflow-y-auto pr-4">
+          <CredenzaBody className="scroll-fade-effect-y min-h-0 flex-1 overflow-y-auto overscroll-contain md:-mr-4 md:pr-4">
             <div className="mt-4 grid grid-cols-2 gap-2">
               {item.detailList.map((detail, i) => (
                 <div
@@ -140,7 +141,7 @@ export function BentoCard({ item, className, index }: BentoCardProps) {
                 </div>
               ))}
             </div>
-          </div>
+          </CredenzaBody>
         </CredenzaContent>
       </Credenza>
     );

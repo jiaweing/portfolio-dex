@@ -9,7 +9,12 @@ import {
 } from "@/components/lightbox/site-lightbox";
 import { ProjectContent } from "@/components/ProjectContent";
 import { focusDrawer } from "@/components/ui/credenza";
-import { Drawer, DrawerContent, DrawerTitle } from "@/components/ui/drawer";
+import {
+  Drawer,
+  DrawerBody,
+  DrawerContent,
+  DrawerTitle,
+} from "@/components/ui/drawer";
 import { useIsMobile } from "@/hooks/use-mobile";
 import type { Block } from "@/lib/blocks";
 import type { Project } from "@/lib/content";
@@ -78,7 +83,7 @@ export function ProjectModal({ project, blocks }: ProjectModalProps) {
         <DrawerContent
           // While a viewer is open the card drops its transform, so the
           // viewer inside it lays out against the screen, not the card
-          className="data-lightbox-open:transform-none! data-lightbox-open:touch-auto! z-[240] max-h-[85vh] outline-none data-lightbox-open:will-change-auto!"
+          className="data-lightbox-open:transform-none! data-lightbox-open:touch-auto! z-[240] outline-none data-lightbox-open:will-change-auto!"
           onEscapeKeyDown={(event) => {
             // Escape closes an image viewer opened from the drawer first
             if (closeOpenLightbox()) {
@@ -90,7 +95,8 @@ export function ProjectModal({ project, blocks }: ProjectModalProps) {
           ref={setDrawerElement}
         >
           <DrawerTitle className="sr-only">{project.title}</DrawerTitle>
-          <div className="scroll-fade-effect-y min-h-0 flex-1 overflow-y-auto px-4 pb-4">
+          {/* The handle stays put while the project scrolls under it */}
+          <DrawerBody className="scroll-fade-effect-y px-4 pb-4">
             <LightboxHostContext.Provider value={drawerElement}>
               <ProjectContent
                 blocks={blocks}
@@ -99,7 +105,7 @@ export function ProjectModal({ project, blocks }: ProjectModalProps) {
                 showLink={true}
               />
             </LightboxHostContext.Provider>
-          </div>
+          </DrawerBody>
         </DrawerContent>
       </Drawer>
     );

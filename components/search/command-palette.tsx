@@ -313,7 +313,9 @@ export function CommandPalette({ open, onOpenChange }: CommandPaletteProps) {
         placeholder="Search pages..."
       />
       <CommandList className="relative z-10 -mt-4 max-h-none overflow-y-hidden rounded-2xl border-foreground/10 border-t bg-popover bg-clip-padding sm:border-b [&_[cmdk-group-heading]]:px-4 [&_[cmdk-group]]:p-0 [&_[cmdk-item]]:rounded-none [&_[cmdk-item]]:px-4">
-        <ScrollFadeEffect className="max-h-[min(60vh,420px)]">
+        {/* In the phone drawer it shrinks to what the half-screen card has
+            left under the search field, and scrolls there */}
+        <ScrollFadeEffect className="max-h-[min(60vh,420px)] min-h-0 overscroll-contain">
           <CommandEmpty>No results found.</CommandEmpty>
 
           <CommandGroup heading="Pages">
