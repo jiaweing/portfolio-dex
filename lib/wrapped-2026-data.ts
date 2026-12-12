@@ -107,7 +107,7 @@ export const MILESTONES: Milestone[] = [
     kicker: "Every day",
     title: "15 hour days, 7 days a week",
     body: "Two dev machines running 24/7 crashed more times than I can count.",
-    href: "https://x.com/jiaweing",
+    href: "https://x.com/jiaweihq",
     icon: "/images/icons/Fire.webp",
   },
 ];
@@ -313,7 +313,7 @@ export type Channel = (typeof CHANNELS)[number];
 export const SOCIAL_LINKS = {
   youtube: "https://youtube.com/@jiaweihq",
   threads: "https://www.threads.com/@jiaweihq",
-  x: "https://x.com/jiaweing",
+  x: "https://x.com/jiaweihq",
   instagram: "https://instagram.com/jiaweihq",
   tiktok: "https://tiktok.com/@jiaweihq",
 } as const;
@@ -404,7 +404,7 @@ export const GITHUB_PROFILE = {
 /* X analytics, last 12 months (30 Nov 2025 to 29 Nov 2026), from Jia Wei's
    screenshot */
 export const X_STATS = {
-  href: "https://x.com/jiaweing",
+  href: "https://x.com/jiaweihq",
   impressions: 83_400,
   engagements: 791,
   engagementRate: "0.9%",
