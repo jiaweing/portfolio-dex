@@ -3,6 +3,8 @@ import Link from "next/link";
 import type { CSSProperties, ReactNode } from "react";
 import "./projects/ventures-head.css";
 import "./projects/venture-scatter.css";
+import { LightboxViewer } from "@/components/lightbox/lightbox-viewer";
+import { SiteLightbox } from "@/components/lightbox/site-lightbox";
 import { AppIconTile } from "@/components/projects/app-icon-tile";
 import { DragItem } from "@/components/projects/drag-item";
 import {
@@ -10,6 +12,7 @@ import {
   type ProjectListProps,
   ventureCount,
 } from "@/components/projects/project-list";
+import { ScatterPhoto } from "@/components/projects/scatter-photo";
 import { ScatterPlacer } from "@/components/projects/scatter-placer";
 import { VentureCard } from "@/components/projects/venture-card";
 import {
@@ -19,6 +22,7 @@ import {
   scatterSlots,
 } from "@/components/projects/venture-scatter";
 import type { Project } from "@/lib/content";
+import type { GalleryPhoto } from "@/lib/gallery-photos";
 import { type SiteShotSources, siteShotOf } from "@/lib/site-shots";
 
 const HOME_PROJECT_LIMIT = 32;
@@ -32,6 +36,11 @@ const ICONS_FROM = 600;
 // In the pile the books lie between the prints, after these many of them
 const BOOK_AFTER = [2, 5];
 const LINK_PLACE = 900;
+// The photos only lie in the deck on a wide screen (below that they are the
+// fan under the bio), so their place in the pile never shows
+const PHOTOS_FROM = 800;
+// Each photo's lean, in degrees, so no two sit the same way
+const PHOTO_LEANS = [-4, 3, -2.5, 4.5, -3.5, 2];
 
 const SIDES: ScatterSide[] = ["left", "right"];
 
@@ -53,7 +62,7 @@ function splitByShot(projects: Project[]) {
 
 interface Piece {
   key: string;
-  kind: "card" | "icon" | "book";
+  kind: "card" | "icon" | "book" | "photo";
   slot: ScatterSlot;
   /** Place in the pile below a wide screen */
   place: number;
@@ -63,6 +72,8 @@ interface Piece {
   isLow?: boolean;
   node: ReactNode;
 }
+
+const photoId = (index: number) => `deck-photo-${index}`;
 
 // Where a piece lies, handed to venture-scatter.css as custom properties
 const pieceStyle = (piece: Piece, deal: number) =>
@@ -84,9 +95,12 @@ const pieceStyle = (piece: Piece, deal: number) =>
 export function AppDeck({
   projects,
   books = [],
+  photos = [],
 }: ProjectListProps & {
   /** The shut books, each with its own key, dealt in among the prints */
   books?: { key: string; node: ReactNode }[];
+  /** Photos dealt in among the prints on a wide screen */
+  photos?: readonly GalleryPhoto[];
 }) {
   const ventures = projects.filter(isVenture);
   const { withShot, withoutShot } = splitByShot(
@@ -135,7 +149,33 @@ export function AppDeck({
         node: book.node,
       })
     ),
+    ...photos.map(
+      (photo, index): Piece => ({
+        key: photo.src,
+        kind: "photo",
+        slot: { side: index % 2 === 0 ? "left" : "right", x: 0.5, y: 0.5 },
+        place: PHOTOS_FROM + index,
+        lean: PHOTO_LEANS[index % PHOTO_LEANS.length],
+        node: (
+          <ScatterPhoto
+            height={photo.height}
+            id={photoId(index)}
+            label={`View photo ${index + 1} full screen`}
+            src={photo.src}
+            width={photo.width}
+          />
+        ),
+      })
+    ),
   ];
+  // Every photo opens in one viewer, which walks through all of them
+  const viewerPhotos = photos.map((photo, index) => ({
+    id: photoId(index),
+    src: photo.src,
+    alt: `Photo ${index + 1} of ${photos.length}`,
+    width: photo.width,
+    height: photo.height,
+  }));
 
   return (
     <section aria-labelledby="ventures-title" className="vs">
@@ -155,40 +195,45 @@ export function AppDeck({
           From titan.tf to Ryu. Some worked, some didn&apos;t.
         </p>
       </div>
-      <div className="vs-pile">
-        {SIDES.map((side) => (
-          <div className="vs-side" data-side={side} key={side}>
-            {pieces.map(
-              (piece, deal) =>
-                piece.slot.side === side && (
-                  <div
-                    className="vs-item"
-                    data-kind={piece.kind}
-                    data-low={piece.isLow ? "" : undefined}
-                    key={piece.key}
-                    style={pieceStyle(piece, deal)}
-                  >
-                    <DragItem>{piece.node}</DragItem>
-                  </div>
-                )
-            )}
-            {side === "right" && (
-              <div
-                className="vs-item"
-                data-kind="all"
-                style={
-                  { "--n": LINK_PLACE, "--i": pieces.length } as CSSProperties
-                }
-              >
-                <Link className="vh-all" href="/projects">
-                  See all {ventureCount(projects)}
-                  <ArrowRight aria-hidden="true" strokeWidth={2.6} />
-                </Link>
-              </div>
-            )}
-          </div>
-        ))}
-      </div>
+      <SiteLightbox>
+        <div className="vs-pile">
+          {SIDES.map((side) => (
+            <div className="vs-side" data-side={side} key={side}>
+              {pieces.map(
+                (piece, deal) =>
+                  piece.slot.side === side && (
+                    <div
+                      className="vs-item"
+                      data-kind={piece.kind}
+                      data-low={piece.isLow ? "" : undefined}
+                      key={piece.key}
+                      style={pieceStyle(piece, deal)}
+                    >
+                      <DragItem>{piece.node}</DragItem>
+                    </div>
+                  )
+              )}
+              {side === "right" && (
+                <div
+                  className="vs-item"
+                  data-kind="all"
+                  style={
+                    { "--n": LINK_PLACE, "--i": pieces.length } as CSSProperties
+                  }
+                >
+                  <Link className="vh-all" href="/projects">
+                    See all {ventureCount(projects)}
+                    <ArrowRight aria-hidden="true" strokeWidth={2.6} />
+                  </Link>
+                </div>
+              )}
+            </div>
+          ))}
+        </div>
+        {viewerPhotos.length > 0 && (
+          <LightboxViewer images={viewerPhotos} label="Photos" />
+        )}
+      </SiteLightbox>
     </section>
   );
 }

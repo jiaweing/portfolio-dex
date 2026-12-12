@@ -9,6 +9,7 @@ import {
   LightboxTrigger,
   SiteLightbox,
 } from "@/components/lightbox/site-lightbox";
+import { GALLERY_PHOTOS } from "@/lib/gallery-photos";
 import { cn } from "@/lib/utils";
 import "./gallery.css";
 
@@ -76,14 +77,10 @@ const NAV_FROM = 1024;
 const NAV_CLEAR = 150;
 
 // Each photo opens full screen, so the viewer needs its real size
-const PHOTO_SIZES: Record<string, { width: number; height: number }> = {
-  "/images/gallery/0.JPG": { width: 1600, height: 1067 },
-  "/images/gallery/1.JPG": { width: 1067, height: 1600 },
-  "/images/gallery/2.JPG": { width: 1067, height: 1600 },
-  "/images/gallery/3.JPG": { width: 1200, height: 1600 },
-  "/images/gallery/4.JPG": { width: 1200, height: 1600 },
-  "/images/gallery/5.JPG": { width: 1600, height: 1067 },
-};
+const PHOTO_SIZES: Record<string, { width: number; height: number }> =
+  Object.fromEntries(
+    GALLERY_PHOTOS.map(({ src, width, height }) => [src, { width, height }])
+  );
 
 const imageSources = Object.keys(PHOTO_SIZES);
 

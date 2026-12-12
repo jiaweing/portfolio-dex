@@ -225,19 +225,21 @@
     animation-delay: calc(0.15s + var(--i) * 0.045s);
   }
 
-  /* Every print the same size, a little bigger on a bigger screen */
+  /* Every print the same size, a little bigger on a bigger screen.
+     --vs-fit shrinks them all a step when they would not fit beside the
+     bio on one screen (scatter-placer.tsx). */
   .vs-item[data-kind="card"] {
-    width: clamp(9.5rem, 8.5vw, 12.5rem);
+    width: calc(clamp(9.5rem, 8.5vw, 12.5rem) * var(--vs-fit, 1));
   }
 
   .vs-item[data-kind="icon"] {
     --z: 2;
-    width: clamp(2.9rem, 3.4vw, 3.75rem);
+    width: calc(clamp(2.9rem, 3.4vw, 3.75rem) * var(--vs-fit, 1));
     padding: 0;
   }
 
   .vs .home-slot-book {
-    --home-book-width: clamp(6.5rem, 7vw, 9rem);
+    --home-book-width: calc(clamp(6.5rem, 7vw, 9rem) * var(--vs-fit, 1));
   }
 
   /* The whole name shows under an icon, wider than the icon if need be */
@@ -253,9 +255,47 @@
     white-space: nowrap;
   }
 
-  /* Small prints, so their names shrink to fit */
+  /* Small prints, so their names shrink to fit, and a step more with the
+     prints themselves */
   html .vs .vs-item .vc-name {
-    font-size: clamp(0.66rem, 0.6vw + 0.1rem, 0.85rem);
+    font-size: max(
+      0.6rem,
+      calc(clamp(0.66rem, 0.6vw + 0.1rem, 0.85rem) * var(--vs-fit, 1))
+    );
+  }
+}
+
+/* The photos: below a wide screen they are the fan under the bio, so
+   they stay out of the pile. On a wide screen they lie in among the
+   ventures, each one leaning its own way, and the fan goes. */
+@media (width < 80rem) {
+  .vs-item[data-kind="photo"] {
+    display: none;
+  }
+}
+
+.sp {
+  rotate: var(--r, 0deg);
+  border-radius: 1.1rem;
+  box-shadow:
+    0 1px 2px rgb(0 0 0 / 0.12),
+    0 14px 28px -14px rgb(0 0 0 / 0.45);
+}
+
+@media (min-width: 80rem) {
+  /* A landscape photo as wide as a print, a portrait one narrower */
+  .vs-item[data-kind="photo"] {
+    width: calc(clamp(6.75rem, 5.9vw, 9rem) * var(--vs-fit, 1));
+  }
+
+  .vs-item[data-kind="photo"]:has(.sp[data-wide]) {
+    width: calc(clamp(9.5rem, 8.5vw, 12.5rem) * var(--vs-fit, 1));
+  }
+}
+
+@media (min-width: 80rem) and (scripting: enabled) {
+  .vs-stage .photo-zone {
+    display: none;
   }
 }
 
