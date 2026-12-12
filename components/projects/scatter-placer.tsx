@@ -40,6 +40,10 @@ const PIECES = [
 ].join(", ");
 // Which go beside the bio first; the rest may end up in the band under it
 const RANK: Record<string, number> = { book: 0, card: 1, photo: 1.5, icon: 2 };
+// When not everything fits beside the bio on one screen, the pieces try
+// these smaller sizes first. If even the smallest leaves some over, they
+// keep their full size and the rest lie in the band under the bio.
+const SHRINK = [0.92, 0.85, 0.78];
 
 function sizeOf(item: HTMLElement): Piece {
   // An icon's name may be wider than the icon
@@ -62,6 +66,7 @@ function putAt(item: HTMLElement, x: number, y: number) {
 
 function clear(deck: HTMLElement, bio: HTMLElement) {
   delete deck.dataset.placed;
+  deck.style.removeProperty("--vs-fit");
   bio.style.minHeight = "";
   bio.style.paddingTop = "";
   for (const item of deck.querySelectorAll<HTMLElement>(".vs-item")) {
@@ -124,18 +129,35 @@ function lay(deck: HTMLElement, bio: HTMLElement, content: HTMLElement) {
   ];
 
   const items = [...deck.querySelectorAll<HTMLElement>(PIECES)];
-  const pieces = items.map(sizeOf);
   const bandTop = bottom + GAP_Y * 2;
-  const result = frameScatter({
-    sides,
-    page: { x: EDGE, w: width - EDGE * 2 },
-    bandTop,
-    pieces,
-    keepOut,
-    gapX: GAP_X,
-    gapY: GAP_Y,
-    stray: STRAY,
-  });
+  const frame = (fit: number) => {
+    deck.style.setProperty("--vs-fit", String(fit));
+    const sizes = items.map(sizeOf);
+    return {
+      sizes,
+      result: frameScatter({
+        sides,
+        page: { x: EDGE, w: width - EDGE * 2 },
+        bandTop,
+        pieces: sizes,
+        keepOut,
+        gapX: GAP_X,
+        gapY: Math.round(GAP_Y * fit),
+        stray: STRAY,
+      }),
+    };
+  };
+  let laid = frame(1);
+  for (const fit of SHRINK) {
+    if (laid.result.band === 0) {
+      break;
+    }
+    laid = frame(fit);
+  }
+  if (laid.result.band > 0) {
+    laid = frame(1);
+  }
+  const { sizes: pieces, result } = laid;
   for (const [index, item] of items.entries()) {
     const spot = result.spots[index];
     if (spot) {
