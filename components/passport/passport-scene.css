@@ -18,9 +18,11 @@
   flex-direction: column;
   align-items: center;
   gap: 1.25rem;
-  /* Room above and below for the book's shadow, which this clips */
+  /* Room above and below for the book's shadow */
   padding: 2rem 0 2.5rem;
-  overflow: hidden;
+  /* Never clipped: turning, the book swings wider than the stage, and is
+     kept on the screen by its own size instead (see passport-scene.tsx) */
+  overflow: visible;
   /* Opening scrolls it to the top, clear of the fixed header buttons */
   scroll-margin-top: 5.5rem;
   isolation: isolate;
@@ -34,18 +36,12 @@
 }
 
 /* On the bearer spread the book turns a quarter to the right, spine along
-   the top, and shrinks to keep to its room. It turns once the cover has
-   swung open, and back as soon as the page turns on. */
-.pp-stage-book {
-  transition:
-    rotate 0.7s cubic-bezier(0.4, 0, 0.2, 1),
-    scale 0.7s cubic-bezier(0.4, 0, 0.2, 1);
-}
-
+   the top, and shrinks to keep to its room. This is where it comes to
+   rest; the turn itself is played from passport-scene.tsx, which shrinks
+   the book on the way round so no corner ever leaves the screen. */
 .pp-stage[data-turned] .pp-stage-book {
   rotate: 90deg;
   scale: var(--pp-turn, 0.7);
-  transition-delay: 0.55s;
 }
 
 /* The book is turned by pressing and dragging, so nothing in it selects,
@@ -82,10 +78,4 @@
 .pp-open-key:focus-visible {
   opacity: 1;
   pointer-events: auto;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .pp-stage-book {
-    transition: none;
-  }
 }

@@ -1,10 +1,8 @@
-/* The home page's ventures. On a wide screen they lie scattered down the
-   left and right edges of the bio, loose like the photos, and can be picked
-   up and dragged. Below that there is no room beside the bio, so they sit
-   under the photos as a loose pile with their heading, and still drag.
-   Wide starts at 87rem: there the strip left of the bio, between the wheel
-   nav and the reading column, is 11rem, enough for a print with an icon
-   and its name beside it. */
+/* The home page's ventures and its two shut books. On a wide screen the
+   bio is a hero as tall as the screen, and they lie scattered across all
+   the room around it, loose like the photos, and can be picked up and
+   dragged. Below that there is no room beside the bio, so they sit under
+   the photos as a loose pile with their heading, and still drag. */
 
 .vs-stage {
   display: grid;
@@ -54,7 +52,7 @@
 /* Every other print hangs a little lower, so the rows never line up. The
    shift is on what the hand holds: on the place itself it would keep a
    dragged print under its neighbours. */
-@media (width < 87rem) {
+@media (width < 80rem) {
   .vs-item[data-low] > .vs-drag {
     translate: 0 0.7rem;
   }
@@ -75,6 +73,11 @@
 
 .vs-item[data-kind="all"] {
   flex-basis: 100%;
+}
+
+/* A book takes its own room in the pile, as wide as the book */
+.vs-item[data-kind="book"] {
+  flex: none;
 }
 
 .vs-item[data-kind="all"] .vh-all {
@@ -148,17 +151,29 @@
   }
 }
 
-/* ---- Scattered beside the bio ------------------------------------------
-   The ventures share the bio's row. Two strips hang off the reading column,
-   one each side, as tall as the bio; every print and icon has a place in
-   its strip, given by --x and --y from 0 to 1. The left strip stops short
-   of the wheel nav. */
-@media (min-width: 87rem) {
+/* ---- Scattered around the hero ----------------------------------------
+   The bio is a hero as tall as the screen, and the ventures and the books
+   lie loose all around it, edge to edge. scatter-placer.tsx gives each one
+   its spot as left and top; until it has, they stay out of sight, and then
+   they are dealt out. */
+@media (min-width: 80rem) {
   /* The wheel nav's box is wider than its words. Its empty right edge
-     would lie over the left strip and take every click and drag meant for
-     a venture there, so on this page that edge is cut off. */
+     would lie over the ventures beside it and take every click and drag
+     meant for them, so on this page that edge is cut off. */
   body:has(.vs) nav[aria-label="Main"] {
     clip-path: inset(0 2.75rem 0 0);
+  }
+
+  /* The bio sits in the middle of the hero, or at its top when the hero
+     has grown to hold every venture */
+  .vs-bio {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+  }
+
+  .vs-bio[data-tall] {
+    justify-content: flex-start;
   }
 
   .vs {
@@ -188,57 +203,46 @@
     content: none;
   }
 
+  /* Both strips lie over the bio; the spots are counted from here */
   .vs-side {
     position: absolute;
-    top: 0;
-    bottom: 0;
+    inset: 0;
     display: block;
-    container-type: inline-size;
   }
 
-  /* --cw and --ch: a print's width in this strip, and about its height */
-  .vs-side[data-side="left"] {
-    --cw: clamp(7.75rem, 66cqw, 10rem);
-    right: calc(100% + 1.5rem);
-    width: min((100vw - 100%) / 2 - 13rem, 14rem);
+  /* A piece in the hand brings its strip up with it, over the other strip
+     and the rest of the page */
+  .vs-side:has(.vs-drag[data-held]) {
+    z-index: 70;
   }
 
-  .vs-side[data-side="right"] {
-    --cw: clamp(7.5rem, 47cqw, 11.5rem);
-    left: calc(100% + 1rem);
-    width: min((100vw - 100%) / 2 - 2.75rem, 26rem);
+  .vs-item {
+    position: absolute;
+    top: 0;
+    left: 0;
+    visibility: hidden;
+    pointer-events: auto;
   }
 
-  .vs-side {
-    --ch: calc(var(--cw) * 0.625 + 2.6rem);
+  .vs[data-placed] .vs-item {
+    visibility: visible;
+    animation: vs-deal 0.7s cubic-bezier(0.3, 1.3, 0.5, 1) backwards;
+    animation-delay: calc(0.15s + var(--i) * 0.045s);
   }
 
+  /* Every print the same size, a little bigger on a bigger screen */
   .vs-item[data-kind="card"] {
-    --w: var(--cw);
-    top: calc(var(--y) * (100% - var(--ch)));
+    width: clamp(9.5rem, 8.5vw, 12.5rem);
   }
 
-  /* An icon keeps to a print's row, somewhere down that print's side */
   .vs-item[data-kind="icon"] {
-    --w: clamp(2.75rem, 21cqw, 3.5rem);
     --z: 2;
-    top: calc(
-      var(--y) *
-      (100% - var(--ch)) +
-      (var(--ch) - var(--w) - 1.4rem) *
-      var(--o, 0.5)
-    );
+    width: clamp(2.9rem, 3.4vw, 3.75rem);
     padding: 0;
   }
 
-  .vs-item[data-kind="card"],
-  .vs-item[data-kind="icon"] {
-    position: absolute;
-    left: calc(var(--x) * (100% - var(--w)));
-    width: var(--w);
-    pointer-events: auto;
-    animation: vs-deal 0.7s cubic-bezier(0.3, 1.3, 0.5, 1) backwards;
-    animation-delay: calc(0.3s + var(--i) * 0.05s);
+  .vs .home-slot-book {
+    --home-book-width: clamp(6.5rem, 7vw, 9rem);
   }
 
   /* The whole name shows under an icon, wider than the icon if need be */
@@ -250,28 +254,20 @@
     translate: -50% 0;
   }
 
-  /* The link sits at the foot of the right strip, clear of the last icons */
   .vs-item[data-kind="all"] {
-    position: absolute;
-    left: 0;
-    bottom: 0.25rem;
-    pointer-events: auto;
-    animation: vs-deal 0.7s cubic-bezier(0.3, 1.3, 0.5, 1) backwards;
-    animation-delay: calc(0.3s + var(--i) * 0.05s);
+    white-space: nowrap;
   }
 
-  /* The left strip's prints are small, and their names shrink to fit */
-  html .vs .vs-side[data-side="left"] .vc-name {
-    font-size: clamp(0.62rem, 5.4cqw, 0.8rem);
+  /* Small prints, so their names shrink to fit */
+  html .vs .vs-item .vc-name {
+    font-size: clamp(0.66rem, 0.6vw + 0.1rem, 0.85rem);
   }
+}
 
-  /* Dealt out from the bio's edge */
-  .vs-side[data-side="left"] .vs-item {
-    --from: 3rem;
-  }
-
-  .vs-side[data-side="right"] .vs-item {
-    --from: -3rem;
+/* No script to place them: the ventures stay out of the hero */
+@media (min-width: 80rem) and (scripting: none) {
+  .vs-item {
+    display: none;
   }
 }
 

@@ -1,15 +1,8 @@
 "use client";
 
-import { motion } from "framer-motion";
 import { XIcon } from "lucide-react";
 import { Dialog as DialogPrimitive } from "radix-ui";
-import {
-  type ReactNode,
-  useCallback,
-  useEffect,
-  useRef,
-  useState,
-} from "react";
+import { type ReactNode, useCallback, useEffect, useState } from "react";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
@@ -25,22 +18,10 @@ import { cn } from "@/lib/utils";
    no words beside them: each shut book lies straight on the page at a
    tilt, the way the photos do. Pressing a book lifts it off the page into
    a window of its own, where it swings open, so the home page never has
-   to hold a whole open book. With a mouse a book can be picked up and
-   dragged about; it springs back. */
-
-/** Whether the pointer is a mouse. A finger on a book has to scroll the
-    page, so only a mouse may drag it. */
-function useFinePointer() {
-  const [fine, setFine] = useState(false);
-  useEffect(() => {
-    const query = window.matchMedia("(hover: hover) and (pointer: fine)");
-    const read = () => setFine(query.matches);
-    read();
-    query.addEventListener("change", read);
-    return () => query.removeEventListener("change", read);
-  }, []);
-  return fine;
-}
+   to hold a whole open book. On the home page the books lie among the
+   ventures, and are picked up and moved like them: the venture deck's
+   hand (projects/drag-item.tsx) holds each book, so it stays where it is
+   let go and a drag never opens it. */
 
 export function HomeBookSpot({
   id,
@@ -62,9 +43,6 @@ export function HomeBookSpot({
   tilt?: "left" | "right";
   className?: string;
 }) {
-  const canDrag = useFinePointer();
-  // A drag ends in a click too; that one must not open the book
-  const dragged = useRef(false);
   return (
     <section
       aria-labelledby={`${id}-title`}
@@ -76,33 +54,15 @@ export function HomeBookSpot({
         {title}
       </h3>
       {/* The shut book: a block of pages under the cover */}
-      <motion.button
+      <button
         aria-label={openLabel}
         className="home-book-cover cursor-pointer outline-none"
-        drag={canDrag}
-        dragElastic={1}
-        dragSnapToOrigin
-        dragTransition={{ bounceStiffness: 260, bounceDamping: 22 }}
-        onClick={() => {
-          if (dragged.current) {
-            return;
-          }
-          onOpen();
-        }}
-        onDragEnd={() => {
-          window.setTimeout(() => {
-            dragged.current = false;
-          }, 80);
-        }}
-        onDragStart={() => {
-          dragged.current = true;
-        }}
+        onClick={onOpen}
         type="button"
-        whileDrag={{ scale: 1.08, zIndex: 40 }}
       >
         <span className="home-book-cover-pages" />
         <span className="home-book-cover-face">{cover}</span>
-      </motion.button>
+      </button>
     </section>
   );
 }

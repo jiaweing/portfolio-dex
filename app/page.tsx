@@ -46,33 +46,45 @@ export default async function Home() {
       <div className="relative">
         <div className="relative z-10">
           {/* Temporarily hidden. Restore import when bringing this banner back. */}
-          {/* The ventures share the bio's row on a wide screen, scattered
-              down its left and right edges. Below that they are a pile
-              under the photos (see venture-scatter.css). */}
+          {/* On a wide screen the bio is a hero as tall as the screen, and
+              the ventures and books lie scattered all around it. Below
+              that they are a pile under the photos (see
+              venture-scatter.css). */}
           <div className="vs-stage">
             <div className="vs-bio">
               <ProfileBio />
             </div>
             <SponsorsSection className="mt-12" />
-            <FadeIn delay={0.2}>
+            <FadeIn className="photo-zone" delay={0.2}>
               <div className="mt-16">
                 <PhotoGallery />
               </div>
             </FadeIn>
-            <AppDeck projects={projects} />
-          </div>
-          {/* The passport and the guestbook, lying shut on the page side
-              by side in the middle of the reading column: just the two
-              books, no card under them and no words beside them. A book
-              opens in a window. /passport and /guestbook send people
-              here, and land with the book open. */}
-          <div className="mt-16 flex items-start justify-center gap-2 sm:gap-10">
-            <LazyMount className="home-slot-book" id="passport">
-              <HomePassport />
-            </LazyMount>
-            <LazyMount className="home-slot-book" id="guestbook">
-              <GuestbookBook id="guestbook" />
-            </LazyMount>
+            {/* The passport and the guestbook lie shut in among the
+                ventures, loose like them. A book opens in a window.
+                /passport and /guestbook send people here, and land with
+                the book open. */}
+            <AppDeck
+              books={[
+                {
+                  key: "passport",
+                  node: (
+                    <LazyMount className="home-slot-book" id="passport">
+                      <HomePassport />
+                    </LazyMount>
+                  ),
+                },
+                {
+                  key: "guestbook",
+                  node: (
+                    <LazyMount className="home-slot-book" id="guestbook">
+                      <GuestbookBook id="guestbook" />
+                    </LazyMount>
+                  ),
+                },
+              ]}
+              projects={projects}
+            />
           </div>
           {recentPosts.length > 0 && (
             <FadeIn delay={0.3}>

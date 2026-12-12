@@ -291,7 +291,12 @@ export function InteractiveBook({
                 transition={{
                   rotateY: { duration: OPEN_S, ease: OPEN_EASE },
                   z: { duration: OPEN_S },
-                  opacity: { delay: OPEN_S * 0.45, duration: 0.2 },
+                  // One page at a time, the open cover swings off the side
+                  // of a phone, so it is gone before it gets edge on, and
+                  // shows again, shutting, only once it is back past it
+                  opacity: open
+                    ? { delay: 0.05, duration: 0.17 }
+                    : { delay: 0.28, duration: 0.15 },
                 }}
               >
                 <div
@@ -340,7 +345,11 @@ export function InteractiveBook({
                     transition={{
                       rotateY: { duration: TURN_S, ease: TURN_EASE },
                       z: { duration: TURN_S },
-                      opacity: { delay: TURN_S * 0.4, duration: 0.15 },
+                      // As with the cover: gone before it gets edge on, and
+                      // back only once it has come round past it
+                      opacity: turned
+                        ? { delay: TURN_S * 0.2, duration: TURN_S * 0.26 }
+                        : { delay: TURN_S * 0.5, duration: TURN_S * 0.2 },
                     }}
                   >
                     <div

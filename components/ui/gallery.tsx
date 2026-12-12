@@ -10,6 +10,7 @@ import {
   SiteLightbox,
 } from "@/components/lightbox/site-lightbox";
 import { cn } from "@/lib/utils";
+import "./gallery.css";
 
 // Separate layout data from content
 const layout = [
@@ -69,6 +70,10 @@ const layout = [
 const FAN_WIDTH = 970;
 const FAN_MARGIN = 64;
 const FAN_HEIGHT = 350;
+/** Where the page wheel shows (Tailwind lg), and how much of the left edge
+    its labels take */
+const NAV_FROM = 1024;
+const NAV_CLEAR = 150;
 
 // Each photo opens full screen, so the viewer needs its real size
 const PHOTO_SIZES: Record<string, { width: number; height: number }> = {
@@ -100,8 +105,11 @@ export const PhotoGallery = ({
 
   useEffect(() => {
     const fit = () => {
-      const room = document.documentElement.clientWidth - FAN_MARGIN;
-      setFanScale(Math.min(1, room / FAN_WIDTH));
+      const width = document.documentElement.clientWidth;
+      // From lg up the page wheel sits on the left edge, so the fan keeps
+      // clear of it on both sides (it is centred) and no photo lies under it
+      const side = width >= NAV_FROM ? NAV_CLEAR : FAN_MARGIN / 2;
+      setFanScale(Math.min(1, (width - side * 2) / FAN_WIDTH));
     };
     fit();
     window.addEventListener("resize", fit);
@@ -194,7 +202,7 @@ export const PhotoGallery = ({
             <motion.div
               animate={{ opacity: 1, y: 0 }}
               className={cn(
-                "relative -mb-12",
+                "photo-slot relative -mb-12",
                 index % 2 === 0
                   ? "translate-x-2 rotate-[-4deg]"
                   : "-translate-x-2 translate-y-8 rotate-[4deg]"
@@ -247,7 +255,7 @@ export const PhotoGallery = ({
                   {/* Render photos in reverse order so that higher z-index photos are rendered later in the DOM */}
                   {photos.toReversed().map((photo) => (
                     <motion.div
-                      className="absolute top-0 left-0"
+                      className="photo-slot absolute top-0 left-0"
                       custom={{
                         x: photo.x,
                         y: photo.y,
@@ -328,6 +336,15 @@ export const Photo = ({
   const pressedAt = useRef<{ x: number; y: number; travel: number } | null>(
     null
   );
+  // In the hand, from the press until it has slid to a stop: gallery.css
+  // brings it, and its whole zone, up over the rest of the page meanwhile
+  const [isHeld, setHeld] = useState(false);
+  const isDragging = useRef(false);
+  const letGo = () => {
+    if (!isDragging.current) {
+      setHeld(false);
+    }
+  };
 
   useEffect(() => {
     // Only apply rotation on desktop or if specifically requested (checking strictly if direction is present to imply desktop context might be enough, but media query is safer for rotation behavior if desired)
@@ -364,6 +381,7 @@ export const Photo = ({
         // Only show grab cursor if it's meant to be interactive?
         "cursor-grab active:cursor-grabbing"
       )}
+      data-photo-held={isHeld ? "" : undefined}
       drag={!!direction}
       // REMOVED constraints to allow free drag on desktop (when direction is present)
       dragConstraints={
@@ -379,8 +397,24 @@ export const Photo = ({
           event.stopPropagation();
         }
       }}
+      onDragEnd={() => {
+        // Should the slide never report its end, it still lets go
+        window.setTimeout(() => {
+          isDragging.current = false;
+          setHeld(false);
+        }, 1500);
+      }}
+      onDragStart={() => {
+        isDragging.current = true;
+      }}
+      onDragTransitionEnd={() => {
+        isDragging.current = false;
+        setHeld(false);
+      }}
+      onPointerCancel={letGo}
       onPointerDownCapture={(event) => {
         pressedAt.current = { x: event.clientX, y: event.clientY, travel: 0 };
+        setHeld(true);
       }}
       // The furthest the pointer got, so a drag that comes back still counts
       onPointerMoveCapture={(event) => {
@@ -392,6 +426,7 @@ export const Photo = ({
           );
         }
       }}
+      onPointerUp={letGo}
       style={{
         width,
         height,
