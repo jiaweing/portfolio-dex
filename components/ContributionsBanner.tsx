@@ -80,7 +80,7 @@ export function ContributionsBanner({
             position: "relative",
             width: "100vw",
             marginLeft: "calc(-50vw + 50%)",
-            marginTop: "-6.5rem",
+            marginTop: 0,
             marginBottom: "-4.5rem",
             zIndex: 0,
             maskImage: sweepMask,
