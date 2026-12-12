@@ -417,3 +417,21 @@ html.u26-share-locked {
 .dark .u26 .u26-sheet .u26-share-chip {
   box-shadow: 3px 3px 0 var(--ink);
 }
+
+/* On a touch screen the small share chip, the tokscale link and the item links
+   are hard to hit: the tap area grows to 44px, the look stays the same. */
+@media (pointer: coarse) {
+  .u26-share-chip,
+  .u26-total-link,
+  .u26-item-go {
+    position: relative;
+  }
+
+  .u26-share-chip::after,
+  .u26-total-link::after,
+  .u26-item-go::after {
+    position: absolute;
+    inset: -9px -6px;
+    content: "";
+  }
+}
