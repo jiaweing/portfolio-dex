@@ -4,7 +4,11 @@ import {
   projects as projectsCollection,
 } from "collections/server";
 import stackData from "@/content/stack.json";
-import { type Block, calculateReadingTime } from "@/lib/blocks";
+import {
+  type Block,
+  calculateReadingTime,
+  extractDescriptionFromBlocks,
+} from "@/lib/blocks";
 import { markdownToBlocks } from "@/lib/blocks-markdown";
 import { absoluteUrl, decodeSlug, isSiteGone } from "@/lib/content-values";
 
@@ -153,6 +157,37 @@ export async function getBlogPost(
     post: { ...toPost(entry), readingTime: calculateReadingTime(blocks) },
     blocks,
   };
+}
+
+// No post sets a description in its front matter, so lists that show one
+// (feed, /markdown, MCP) take it from the post's opening text, as the post
+// page does. Worked out once per post per server.
+const summaries = new Map<string, string>();
+let entriesBySlug: Map<string, BlogEntry> | undefined;
+
+async function summaryOf(slug: string): Promise<string> {
+  const known = summaries.get(slug);
+  if (known !== undefined) {
+    return known;
+  }
+  entriesBySlug ??= new Map(blogCollection.map((e) => [slugOf(e), e]));
+  const entry = entriesBySlug.get(slug);
+  const summary = entry
+    ? extractDescriptionFromBlocks(await loadBlocks(entry))
+    : "";
+  summaries.set(slug, summary);
+  return summary;
+}
+
+/** The posts, each with its summary filled in */
+export function withSummaries(posts: BlogPost[]): Promise<BlogPost[]> {
+  return Promise.all(
+    posts.map(async (post) =>
+      post.description
+        ? post
+        : { ...post, description: await summaryOf(post.slug) }
+    )
+  );
 }
 
 // --- Generic Pages ---
