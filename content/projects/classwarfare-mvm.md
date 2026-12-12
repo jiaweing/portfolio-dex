@@ -20,9 +20,9 @@ A new class is selected at random when:
 - A wave is completed
 ---
 ## Features
-- **Per-Wave Classes** — New class after each wave
-- **MvM Compatible** — Designed specifically for MvM
-- **Team Coordination** — Everyone works with the same class
+- **Per-Wave Classes**: New class after each wave
+- **MvM Compatible**: Designed specifically for MvM
+- **Team Coordination**: Everyone works with the same class
 ---
 ## Tech Stack
 - SourceMod

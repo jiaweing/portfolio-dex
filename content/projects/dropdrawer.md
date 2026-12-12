@@ -15,7 +15,7 @@ lastEdited: "2026-01-03T17:02:00.000Z"
 ## Overview
 A responsive component that automatically switches between a dropdown menu on desktop and a drawer on mobile devices for shadcn/ui. A drop-in replacement for shadcn/ui's DropdownMenu component.
 ## Why DropDrawer?
-Traditional dropdown menus don't feel native on mobile devices — they can be difficult to interact with on small screens. DropDrawer solves this by:
+Traditional dropdown menus don't feel native on mobile devices: they can be difficult to interact with on small screens. DropDrawer solves this by:
 - Automatically switching between dropdown menus on desktop
 - Using a native-feeling drawer interface on mobile devices
 - Providing consistent interaction patterns across all screen sizes

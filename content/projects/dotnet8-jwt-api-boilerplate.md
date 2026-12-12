@@ -12,7 +12,7 @@ lastEdited: "2026-01-04T10:45:00.000Z"
 ---
 
 ## Overview
-A simple barebones API boilerplate with JWT authentication and MySQL database setup. No framework lock-ins, zero abstractions, full control over all the code — only dotnet.
+A simple barebones API boilerplate with JWT authentication and MySQL database setup. No framework lock-ins, zero abstractions, full control over all the code, only dotnet.
 ---
 ## Features
 - **MySQL Database** with Entity Framework Core

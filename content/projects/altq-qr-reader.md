@@ -16,12 +16,12 @@ lastEdited: "2026-04-26T10:47:00.000Z"
 ## Overview
 A powerful browser extension that allows you to read QR codes directly from web pages without requiring an internet connection. Supports both Firefox and Chromium-based browsers (Chrome, Edge, Brave).
 ## Features
-- 🔍 **Region Selection** — Click and drag to select any area containing a QR code
-- 🌐 **Offline Functionality** — Works completely offline using local QR code processing
-- ⌨️ **Keyboard Shortcuts** — Quick activation using Alt+Q
-- 📋 **Clipboard Integration** — Automatically copies decoded content to clipboard
-- 🔔 **Visual Feedback** — Toast notifications for all operations
-- 🛡️ **Privacy-Focused** — No data transmission, all processing happens locally
+- 🔍 **Region Selection**: Click and drag to select any area containing a QR code
+- 🌐 **Offline Functionality**: Works completely offline using local QR code processing
+- ⌨️ **Keyboard Shortcuts**: Quick activation using Alt+Q
+- 📋 **Clipboard Integration**: Automatically copies decoded content to clipboard
+- 🔔 **Visual Feedback**: Toast notifications for all operations
+- 🛡️ **Privacy-Focused**: No data transmission, all processing happens locally
 ## Usage
 1. Navigate to any webpage containing a QR code
 2. Press `Alt+Q` or activate the extension from the toolbar

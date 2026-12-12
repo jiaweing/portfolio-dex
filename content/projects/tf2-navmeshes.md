@@ -15,10 +15,10 @@ lastEdited: "2026-01-04T10:45:00.000Z"
 A complete collection of navigation meshes (navmeshes) for all stock Team Fortress 2 maps. These navmeshes enable bots to navigate and play on maps that may not have proper nav files or have broken navigation.
 ---
 ## Features
-- **Full Coverage** — Navmeshes for all official TF2 maps
-- **Multiple Game Modes** — CP, CTF, KOTH, Payload, MvM, Arena, and more
-- **Overhauled Versions** — Improved navmeshes in the `overhauled/` folder
-- **Drop-in Ready** — Just copy to your TF2 maps folder
+- **Full Coverage**: Navmeshes for all official TF2 maps
+- **Multiple Game Modes**: CP, CTF, KOTH, Payload, MvM, Arena, and more
+- **Overhauled Versions**: Improved navmeshes in the `overhauled/` folder
+- **Drop-in Ready**: Just copy to your TF2 maps folder
 ---
 ## Included Map Types
 <table header-row="true">

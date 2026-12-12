@@ -15,11 +15,11 @@ lastEdited: "2026-01-07T13:20:00.000Z"
 All-inclusive server restart features in one SourceMod plugin. Ensures your Source game server is always refreshed and prepared for the next load. Originally developed for [Titan.TF](http://Titan.TF).
 ---
 ## Features
-- **Scheduled Restarts** — Hourly, daily, and weekly restart options
-- **Empty Server Detection** — Auto-restart when server empties
-- **Custom Messages** — Configurable restart notifications
-- **Flexible Timing** — Set exact times for scheduled restarts
-- **Player Awareness** — Optional wait time before restarting
+- **Scheduled Restarts**: Hourly, daily, and weekly restart options
+- **Empty Server Detection**: Auto-restart when server empties
+- **Custom Messages**: Configurable restart notifications
+- **Flexible Timing**: Set exact times for scheduled restarts
+- **Player Awareness**: Optional wait time before restarting
 ---
 ## Restart Types
 <table header-row="true">

@@ -15,10 +15,10 @@ lastEdited: "2026-01-07T14:01:00.000Z"
 Adds a respawn feature to 1-vs-all boss gamemodes like Deathrun, VSH (Versus Saxton Hale), and Freak Fortress. Gives players a second chance after dying.
 ---
 ## Features
-- **Scaled Respawn Timer** — Base time + additional time per player
-- **HUD Display** — Shows respawn countdown and next respawns leaderboard
-- **Customizable** — Fully configurable via ConVars
-- **Compatible** — Works with Deathrun, VSH, Freak Fortress
+- **Scaled Respawn Timer**: Base time + additional time per player
+- **HUD Display**: Shows respawn countdown and next respawns leaderboard
+- **Customizable**: Fully configurable via ConVars
+- **Compatible**: Works with Deathrun, VSH, Freak Fortress
 ---
 ## Key ConVars
 <table header-row="true">

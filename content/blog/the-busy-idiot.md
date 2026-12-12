@@ -48,10 +48,10 @@ Don't abandon AI. Stop confusing motion with progress. A few principles help:
 AI will reshape how we work, and in some domains it already has. But for most knowledge workers right now, the main effect is the *feeling* of productivity, a pleasant hum of activity that papers over the absence of real progress.
 The busy idiot is seduced by the same thing that seduces all of us: the comfort of doing something, anything, instead of sitting with the harder question of whether it matters.
 ## References
-1. METR, "Measuring the Impact of Early-2025 AI on Experienced Open-Source Developer Productivity" (2025) — [metr.org](http://metr.org)
-2. Casey Newton, "The AI productivity paradox," *Platformer* — [platformer.news](http://platformer.news)
-3. Aruna Ranganathan and Xingqi Maggie Ye, "AI Doesn't Reduce Work, It Intensifies It," *Harvard Business Review* (February 2026) — [hbr.org](http://hbr.org)
-4. Hamilton Mann, "The AI productivity illusion," *I by IMD* — [imd.org](http://imd.org)
-5. Faros AI, "The AI Productivity Paradox Research Report" — [faros.ai](http://faros.ai)
-6. Upwork Research Institute, 2024 Work Innovation Survey — referenced via [waywedo.com](http://waywedo.com)
-7. Kosmyna et al. (2025), research on AI's impact on critical thinking — referenced via [cepr.org](http://cepr.org)
+1. METR, "Measuring the Impact of Early-2025 AI on Experienced Open-Source Developer Productivity" (2025), [metr.org](http://metr.org)
+2. Casey Newton, "The AI productivity paradox," *Platformer*, [platformer.news](http://platformer.news)
+3. Aruna Ranganathan and Xingqi Maggie Ye, "AI Doesn't Reduce Work, It Intensifies It," *Harvard Business Review* (February 2026), [hbr.org](http://hbr.org)
+4. Hamilton Mann, "The AI productivity illusion," *I by IMD*, [imd.org](http://imd.org)
+5. Faros AI, "The AI Productivity Paradox Research Report", [faros.ai](http://faros.ai)
+6. Upwork Research Institute, 2024 Work Innovation Survey, referenced via [waywedo.com](http://waywedo.com)
+7. Kosmyna et al. (2025), research on AI's impact on critical thinking, referenced via [cepr.org](http://cepr.org)

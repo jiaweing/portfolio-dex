@@ -14,11 +14,11 @@ lastEdited: "2026-01-03T17:22:00.000Z"
 ## Overview
 Simple HTTP API to interface with GitHub Copilot, including native GitHub authentication. Provides OpenAI-compatible endpoints for chat completions and code completion. Forked from [Copilot API](https://github.com/B00TK1D/copilot-api) to include chat endpoint.
 ## Features
-- **OpenAI Compatible** — Drop-in replacement for OpenAI API
-- **Cline Support** — Works with Cline by setting provider to OpenAI Compatible
-- **Native GitHub Auth** — Uses GitHub authentication for Copilot access
-- **Streaming Support** — Both streaming and non-streaming responses
-- **Multiple Models** — Supports claude-3.5-sonnet and other Copilot-supported models
+- **OpenAI Compatible**: Drop-in replacement for OpenAI API
+- **Cline Support**: Works with Cline by setting provider to OpenAI Compatible
+- **Native GitHub Auth**: Uses GitHub authentication for Copilot access
+- **Streaming Support**: Both streaming and non-streaming responses
+- **Multiple Models**: Supports claude-3.5-sonnet and other Copilot-supported models
 ## Endpoints
 ### Chat Completions
 `POST /v1/chat/completions`

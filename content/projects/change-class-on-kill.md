@@ -15,9 +15,9 @@ lastEdited: "2026-01-07T14:01:00.000Z"
 A SourceMod plugin that automatically changes your class to match your victim's class when you kill them. Creates a unique "class stealing" gameplay mechanic.
 ---
 ## Features
-- **Instant Class Switch** — Change class immediately on kill
-- **Keep Momentum** — Stay in the fight with your new class
-- **Chaotic Fun** — Great for custom servers and events
+- **Instant Class Switch**: Change class immediately on kill
+- **Keep Momentum**: Stay in the fight with your new class
+- **Chaotic Fun**: Great for custom servers and events
 ---
 ## Tech Stack
 - SourceMod

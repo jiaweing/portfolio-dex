@@ -15,9 +15,9 @@ lastEdited: "2026-01-07T14:01:00.000Z"
 A SourceMod plugin that properly enables friendly fire in TF2. The code was extracted from Slender Fortress 2 to work as a standalone plugin for any free-for-all or deathmatch gamemode.
 ---
 ## Features
-- **Proper Friendly Fire** — Fixes TF2's broken friendly fire mechanics
-- **Standalone** — Works independently without SF2
-- **Lightweight** — Simple drop-in plugin
+- **Proper Friendly Fire**: Fixes TF2's broken friendly fire mechanics
+- **Standalone**: Works independently without SF2
+- **Lightweight**: Simple drop-in plugin
 ---
 ## Tech Stack
 - SourceMod

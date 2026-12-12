@@ -23,8 +23,8 @@ You can still use chat normally by pressing your default chat key (Y or U).
 1. Add the script to your `autoexec.cfg`
 2. Replace `KEY` with your desired toggle key
 ### Version History
-- **v3** — Added voice chat toggle with 3-state cycle
-- **v2** — Consolidated to single toggle key
-- **v1** — Two separate keys for on/off
+- **v3**: Added voice chat toggle with 3-state cycle
+- **v2**: Consolidated to single toggle key
+- **v1**: Two separate keys for on/off
 ### Links
 - [GameBanana Page](https://gamebanana.com/scripts/8449)

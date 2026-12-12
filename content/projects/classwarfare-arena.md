@@ -15,9 +15,9 @@ lastEdited: "2026-01-07T14:36:00.000Z"
 Class Warfare adapted for Arena-style gamemodes. Forces all players to play as the same randomly selected class each round. Built for Deathrun, Versus Saxton Hale, Freak Fortress, and Prop Hunt.
 ---
 ## Features
-- **Random Class Selection** — New class chosen each round
-- **Arena Compatible** — Works with VSH, FF, Deathrun, Prop Hunt
-- **Fair Play** — Everyone plays the same class
+- **Random Class Selection**: New class chosen each round
+- **Arena Compatible**: Works with VSH, FF, Deathrun, Prop Hunt
+- **Fair Play**: Everyone plays the same class
 ---
 ## Tech Stack
 - SourceMod
