@@ -7,7 +7,7 @@ tagColors: {"Dev":"blue"}
 postTags: ["Notion","Agents","MCP","RAG","Models","Open Source","Pricing","Local-first","CLI","Privacy","GPU","Cloud","Memory","Productivity","Economics","LLMs","Claude","OpenAI","ChatGPT"]
 ---
 
-A few weeks ago I wrote about how [nobody uses Notion Custom Agents like me](/blog/nobody-uses-notion-custom-agents-like-me). I had eight agents running, 50,000 credits burned in under a month, and I really believed this was the future of personal productivity. I meant every word.
+A few weeks ago I wrote about how [nobody uses Notion Custom Agents like me](https://jiaweing.com/blog/nobody-uses-notion-custom-agents-like-me). I had eight agents running, 50,000 credits burned in under a month, and I really believed this was the future of personal productivity. I meant every word.
 Now I've stopped using them completely.
 I didn't rage quit. I still think the tech is impressive. But the economics pushed me to look for alternatives, and what I found was better in almost every way.
 ## The cost that broke me
