@@ -151,11 +151,11 @@
   }
 }
 
-/* ---- Scattered around the hero ----------------------------------------
+/* ---- Framing the hero -------------------------------------------------
    The bio is a hero as tall as the screen, and the ventures and the books
-   lie loose all around it, edge to edge. scatter-placer.tsx gives each one
-   its spot as left and top; until it has, they stay out of sight, and then
-   they are dealt out. */
+   frame it in loose columns, the same weight on both sides.
+   scatter-placer.tsx gives each one its spot as left and top; until it
+   has, they stay out of sight, and then they are dealt out. */
 @media (min-width: 80rem) {
   /* The wheel nav's box is wider than its words. Its empty right edge
      would lie over the ventures beside it and take every click and drag
@@ -164,16 +164,11 @@
     clip-path: inset(0 2.75rem 0 0);
   }
 
-  /* The bio sits in the middle of the hero, or at its top when the hero
-     has grown to hold every venture */
+  /* The bio's words sit in the very middle of the screen; the placer
+     gives the room above them as padding */
   .vs-bio {
     display: flex;
     flex-direction: column;
-    justify-content: center;
-  }
-
-  .vs-bio[data-tall] {
-    justify-content: flex-start;
   }
 
   .vs {
