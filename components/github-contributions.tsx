@@ -2,6 +2,7 @@
 
 import { format } from "date-fns";
 import { LoaderIcon } from "lucide-react";
+import Link from "next/link";
 import { use } from "react";
 import {
   ContributionGraph,
@@ -23,6 +24,7 @@ import { cn } from "@/lib/utils";
 export function GitHubContributions({
   contributions,
   githubProfileUrl,
+  allYearsHref,
   hideLabels = false,
   blockSize = 11,
   blockMargin = 3,
@@ -30,6 +32,8 @@ export function GitHubContributions({
 }: {
   contributions: Promise<Activity[]>;
   githubProfileUrl: string;
+  /** The page with every year of the calendar, linked after the count */
+  allYearsHref?: string;
   hideLabels?: boolean;
   blockSize?: number;
   blockMargin?: number;
@@ -85,9 +89,11 @@ export function GitHubContributions({
       {!hideLabels && (
         <ContributionGraphFooter className="px-2">
           <ContributionGraphTotalCount>
-            {({ totalCount, year }) => (
+            {({ totalCount }) => (
               <div className="text-muted-foreground">
-                {totalCount.toLocaleString("en")} contributions in {year} on{" "}
+                {/* The calendar is the last twelve months, not one calendar year */}
+                {totalCount.toLocaleString("en")} contributions in the last year
+                on{" "}
                 <a
                   className="link-underline text-foreground"
                   href={githubProfileUrl}
@@ -97,6 +103,17 @@ export function GitHubContributions({
                   GitHub
                 </a>
                 .
+                {allYearsHref ? (
+                  <>
+                    {" "}
+                    <Link
+                      className="link-underline text-foreground"
+                      href={allYearsHref}
+                    >
+                      See every year
+                    </Link>
+                  </>
+                ) : null}
               </div>
             )}
           </ContributionGraphTotalCount>

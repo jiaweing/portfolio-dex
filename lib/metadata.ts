@@ -15,7 +15,7 @@ interface SiteConfig {
 export const siteConfig: SiteConfig = {
   name: "Jia Wei Ng",
   description:
-    "Jia Wei Ng — founder, designer & engineer in Singapore. CEO at amajor.ai (AI agents), co-founder of ryu. Google APAC Top 1 Singapore 2025.",
+    "Jia Wei Ng: founder, designer & engineer in Singapore. CEO at amajor.ai (AI agents), co-founder of ryu. Google APAC Top 1 Singapore 2025.",
   url: process.env.NEXT_PUBLIC_SITE_URL || "https://jiaweing.com",
   // Drawn by app/api/og, so it never goes stale like a saved screenshot
   ogImage: "https://jiaweing.com/api/og",

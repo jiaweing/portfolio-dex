@@ -16,7 +16,7 @@ export default function JsonLd() {
     "@type": "ProfilePage",
     "@id": "https://jiaweing.com/#profilepage",
     url: "https://jiaweing.com",
-    name: "Jia Wei Ng — Portfolio",
+    name: "Jia Wei Ng: Portfolio",
     mainEntity: {
       ...PERSON_REF,
       alternateName: "Jay",
