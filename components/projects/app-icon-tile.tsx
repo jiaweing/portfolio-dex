@@ -13,12 +13,16 @@ const tileStyle = {
 // A venture as a plain app icon with its name under it, for ventures that
 // have no photo of their landing page. The Y2K style prints it with a hard
 // shadow (see venture-card.css).
+// scroll={false}: the project opens as a popup over this page, so the page
+// stays where it was. Next would otherwise scroll to the popup, which it
+// skips for being fixed, and land on whatever follows it: the footer.
 export function AppIconTile({ project }: { project: Project }) {
   return (
     <Link
       className="ait relative block w-full transition-transform duration-150 hover:scale-105 active:scale-95 motion-reduce:transition-none"
       draggable={false}
       href={`/projects/${project.slug}`}
+      scroll={false}
     >
       <div
         className="ait-icon relative aspect-square w-full select-none overflow-hidden rounded-[22%]"
