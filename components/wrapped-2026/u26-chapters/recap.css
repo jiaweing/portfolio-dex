@@ -40,9 +40,8 @@
 .u26-sheet-head {
   display: grid;
   gap: 8px;
-  padding-bottom: 22px;
+  padding-bottom: 6px;
   margin-bottom: 8px;
-  border-bottom: 3px solid var(--ink);
 }
 
 .u26-sheet-title {
@@ -98,10 +97,8 @@
 .u26-sheet-sign {
   display: grid;
   gap: 4px;
-  padding-top: 22px;
   margin-top: 34px;
   font-size: 1.45rem;
-  border-top: 2px dashed color-mix(in oklch, var(--ink) 45%, transparent);
 }
 
 .u26-sheet-sign span {

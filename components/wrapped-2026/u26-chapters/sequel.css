@@ -163,7 +163,6 @@
       transparent 0 27px,
       color-mix(in oklch, var(--indigo) 22%, transparent) 27px 28px
     ), var(--paper-2);
-  border-bottom: 2.5px dashed var(--ink);
 }
 
 .u26-promise-then .u26-kicker {
