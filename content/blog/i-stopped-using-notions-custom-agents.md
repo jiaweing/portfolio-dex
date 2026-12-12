@@ -7,7 +7,7 @@ tagColors: {"Dev":"blue"}
 postTags: ["Notion","Agents","MCP","RAG","Models","Open Source","Pricing","Local-first","CLI","Privacy","GPU","Cloud","Memory","Productivity","Economics","LLMs","Claude","OpenAI","ChatGPT"]
 ---
 
-A few weeks ago I wrote about how [nobody uses Notion Custom Agents like me](https://www.notion.so/31c0023f0e8380b0b090faf1e0dfc682). I had eight agents running, 50,000 credits burned in under a month, and I really believed this was the future of personal productivity. I meant every word.
+A few weeks ago I wrote about how [nobody uses Notion Custom Agents like me](/blog/nobody-uses-notion-custom-agents-like-me). I had eight agents running, 50,000 credits burned in under a month, and I really believed this was the future of personal productivity. I meant every word.
 Now I've stopped using them completely.
 I didn't rage quit. I still think the tech is impressive. But the economics pushed me to look for alternatives, and what I found was better in almost every way.
 ## The cost that broke me
@@ -19,7 +19,7 @@ Every time someone complains about credit costs, the reply is the same: optimise
 I did all of that. I trimmed instructions, reduced trigger frequency, consolidated workflows. The bill went down, but not enough. Efficiency was never the problem. The pricing model charges premium rates for something that should be table stakes.
 When the AI chat underneath is unlimited, charging separately for the orchestration layer feels like double-dipping. No amount of optimisation fixes the mismatch between what you get and what you pay.
 ## What I'm using instead
-I built [Ryu](https://www.notion.so/4512c7d1a50b4cc8bd0f4d9005867653), a local-first AI runtime. It's a single Rust binary that runs agents on my own machine, manages models, connects tools via MCP, and remembers context across sessions. Everything stays private and local. And it runs my agents for free.
+I built [Ryu](https://ryuhq.com), a local-first AI runtime. It's a single Rust binary that runs agents on my own machine, manages models, connects tools via MCP, and remembers context across sessions. Everything stays private and local. And it runs my agents for free.
 Ryu doesn't replace Notion. It's the orchestration layer Notion charges \$10 per 1,000 credits for, except it runs on my hardware with my own API keys or local models.
 What makes it work:
 **Local and cloud models.** Ryu runs local inference through llama.cpp for tasks that don't need frontier-level intelligence, and routes to cloud models like Claude or GPT-4o via OpenRouter when they do. I bring my own API keys, so I pay the model provider directly at standard rates. No markup, no credit system.
