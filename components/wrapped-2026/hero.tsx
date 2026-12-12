@@ -5,13 +5,13 @@ import { HeroScene } from "./hero-scene";
 import { EnterRoom, type Vars } from "./parts";
 
 /* The top of the page: the key art, the title lockup with its
-   year seal, and four stubs for what is in this Wrapped. */
+   year seal, and a stub for each chapter of this Wrapped. */
 
 const STUBS = [
   {
     href: "#queue",
     day: "01",
-    title: "The queue",
+    title: "Matchmaking failed",
     what: "Not one interview",
     ink: "var(--pink)",
   },
@@ -36,6 +36,20 @@ const STUBS = [
     title: "Item drops",
     what: "Ryu, and 72 apps inside it",
     ink: "var(--cyan)",
+  },
+  {
+    href: "#broadcast",
+    day: "05",
+    title: "Now live",
+    what: "Streaming and posting every day",
+    ink: "var(--magenta)",
+  },
+  {
+    href: "#sequel",
+    day: "06",
+    title: "The sequel",
+    what: "2026 held up against 2025",
+    ink: "var(--green)",
   },
 ] as const;
 

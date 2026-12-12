@@ -231,7 +231,8 @@
   margin-top: 10px;
 }
 
-/* "In this Wrapped": four stubs along the foot of the poster */
+/* "In this Wrapped": a stub per chapter, the first row along the foot of
+   the poster */
 .u26-stubs {
   position: relative;
   z-index: 2;
@@ -248,7 +249,7 @@
 
 .u26-stub-grid {
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 14px;
 }
 
