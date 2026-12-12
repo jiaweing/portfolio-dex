@@ -15,12 +15,15 @@ const WIDE = "(min-width: 80rem)";
 const GAP = 22;
 const AROUND_BIO = 36;
 const EDGE = 24;
-// The hero starts this far above the bio, clear of the avatar and the header
-const ABOVE_BIO = 100;
+// The page's left edge fades under a blur as wide as this (SiteHeader.tsx)
+const LEFT_BLUR = 188;
+// The hero starts this far above the bio, just under the avatar and the
+// buttons along the top of the page
+const ABOVE_BIO = 16;
 // The hero stops this far above the foot of the screen
 const BELOW = 24;
 // The notes that sit in the screen's bottom right corner on a first visit
-const CORNER_NOTE = { w: 330, h: 150 };
+const CORNER_NOTE = { w: 372, h: 184 };
 
 const PIECES =
   '.vs-item[data-kind="card"], .vs-item[data-kind="icon"], .vs-item[data-kind="book"]';
@@ -77,9 +80,9 @@ function lay(
   const column = bio.getBoundingClientRect();
   const heroBottom = Math.max(column.bottom + sy, words.bottom + sy);
   const field: Box = {
-    x: EDGE,
+    x: LEFT_BLUR,
     y: heroTop,
-    w: width - EDGE * 2,
+    w: width - LEFT_BLUR - EDGE,
     h: heroBottom - heroTop,
   };
 
@@ -98,12 +101,17 @@ function lay(
       h: CORNER_NOTE.h,
     },
   ];
-  // The page wheel is fixed to the screen; keep clear of where it sits
-  // with the page at the top
+  // The page wheel and the banner over the top of the page are fixed to
+  // the screen; keep clear of where they sit with the page at the top
   const wheel = document.querySelector('nav[aria-label="Main"]');
   if (wheel) {
     const at = wheel.getBoundingClientRect();
     keepOut.push({ x: 0, y: at.top, w: at.right - 28, h: at.height });
+  }
+  const banner = document.querySelector("div.fixed.top-6");
+  if (banner) {
+    const at = banner.getBoundingClientRect();
+    keepOut.push({ x: at.left, y: 0, w: at.width, h: at.bottom + 8 });
   }
 
   // The link to every venture sits just right of the bio, at its foot
