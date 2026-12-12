@@ -1,4 +1,5 @@
-import { cleanHost, isOwned } from "./owned";
+import { unstable_cache } from "next/cache";
+import { cleanHost, isOwned, isShown } from "./owned";
 import { mapLimit, type SiteSeries } from "./pool";
 import { addDays, chunk, type DayRange, todaySgt } from "./range";
 import type { CloudflareNumbers, ZoneRow } from "./types";
@@ -54,10 +55,20 @@ interface Zone {
   account: { id: string };
 }
 
-async function ownedZones() {
-  const data = await call<{ result: Zone[] }>("/zones?per_page=50");
-  return data.result.filter((z) => isOwned(z.name));
-}
+const ZONES_KEPT_SECONDS = 86_400;
+
+/** The owned zones, asked for once a day: they change only when a domain
+    is added, and every read needs them */
+const ownedZones = unstable_cache(
+  async (): Promise<Zone[]> => {
+    const data = await call<{ result: Zone[] }>("/zones?per_page=50");
+    return data.result
+      .filter((z) => isOwned(z.name))
+      .map((z) => ({ id: z.id, name: z.name, account: { id: z.account.id } }));
+  },
+  ["all-sites-cloudflare-zones", "v1"],
+  { revalidate: ZONES_KEPT_SECONDS }
+);
 
 /** The later of `from` and the oldest day a dataset keeps */
 function clampFrom(range: DayRange, keepsDays: number): DayRange | null {
@@ -106,7 +117,7 @@ async function readWebAnalytics(account: string, range: DayRange) {
     for (const row of piece?.viewer.accounts[0]
       ?.rumPageloadEventsAdaptiveGroups ?? []) {
       const host = cleanHost(row.dimensions.requestHost);
-      if (!(host && isOwned(host))) {
+      if (!(host && isShown(host))) {
         continue;
       }
       const site = sites.get(host) ?? {

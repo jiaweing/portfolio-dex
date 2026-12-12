@@ -75,8 +75,18 @@ export function presetRange(id: PresetId, now = new Date()): DayRange {
 const validDay = (s: string) =>
   ISO_DAY.test(s) && iso(new Date(`${s}T00:00:00Z`)) === s;
 
+/** The oldest day a custom range may start on: MAX_DAYS before yesterday */
+export function earliestDay(now = new Date()) {
+  return addDays(todaySgt(now), -MAX_DAYS);
+}
+
+/** True for a preset id, whose read is shared by every visitor */
+export const isPreset = (value: string | null | undefined) =>
+  !value || PRESETS.some((p) => p.id === value);
+
 /** Reads `?range=` as a preset id or "YYYY-MM-DD..YYYY-MM-DD". Anything else,
-    a range in the future or one wider than the sources keep gets null. */
+    a range in the future, one older than the sources keep or one wider than
+    that gets null. */
 export function parseRange(
   value: string | null | undefined,
   now = new Date()
@@ -92,7 +102,12 @@ export function parseRange(
     return null;
   }
   const latest = addDays(todaySgt(now), -1);
-  if (from > to || to > latest || daysBetween(from, to) > MAX_DAYS) {
+  if (
+    from > to ||
+    to > latest ||
+    from < earliestDay(now) ||
+    daysBetween(from, to) > MAX_DAYS
+  ) {
     return null;
   }
   return { from, to };

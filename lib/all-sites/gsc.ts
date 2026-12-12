@@ -1,5 +1,5 @@
 import { createSign } from "node:crypto";
-import { cleanHost, isOwned } from "./owned";
+import { cleanHost, isOwned, isShown } from "./owned";
 import { mapLimit, type SiteSeries } from "./pool";
 import type { DayRange } from "./range";
 import {
@@ -146,19 +146,19 @@ export function ownedProperties(siteUrls: string[]): Property[] {
   return kept.filter((p, i) => kept.findIndex((q) => q.url === p.url) === i);
 }
 
-/** The host of a page URL, when it belongs to the property */
-function pageHost(page: string, property: Property) {
+/** A page URL's host and its address without query string or fragment,
+    when it belongs to the property. Null for anything else. */
+export function pagePlace(page: string, property: Property) {
   try {
-    const host = cleanHost(new URL(page).hostname);
+    const url = new URL(page);
+    const host = cleanHost(url.hostname);
     if (!host) {
       return null;
     }
-    if (property.domain) {
-      return host === property.host || host.endsWith(`.${property.host}`)
-        ? host
-        : null;
-    }
-    return host === property.host ? host : null;
+    const inside = property.domain
+      ? host === property.host || host.endsWith(`.${property.host}`)
+      : host === property.host;
+    return inside ? { host, key: `${url.origin}${url.pathname}` } : null;
   } catch {
     return null;
   }
@@ -193,21 +193,29 @@ async function readProperty(token: string, p: Property, range: DayRange) {
     ask({ dimensions: ["query"], rowLimit: 25 }),
     ask({ dimensions: ["page"], rowLimit: PAGE_ROWS }),
   ]);
-  // Hosts in this property, each with its own page tally
+  // Shown hosts in this property, each with its own page tally. Pages are
+  // kept without their query string, and only on shown hosts.
   const hosts = new Map<string, SearchTally>();
+  const shownPages: Row[] = [];
+  const seen = new Set<string>();
   for (const row of pages) {
-    const host = pageHost(row.keys?.[0] ?? "", p);
-    if (!host) {
+    const place = pagePlace(row.keys?.[0] ?? "", p);
+    if (!place) {
       continue;
     }
-    const tally = hosts.get(host) ?? emptyTop();
-    addTop(tally, row.keys?.[0] ?? "", row);
-    hosts.set(host, tally);
+    seen.add(place.host);
+    if (!isShown(place.host)) {
+      continue;
+    }
+    const tally = hosts.get(place.host) ?? emptyTop();
+    addTop(tally, place.key, row);
+    hosts.set(place.host, tally);
+    shownPages.push({ ...row, keys: [place.key] });
   }
   // A property with more than one host asks again per host for that host's
   // own trend and queries; with one host the property's answers are its own
   const perHost = new Map<string, { daily: Row[]; queries: Row[] }>();
-  if (hosts.size > 1) {
+  if (seen.size > 1) {
     const names = [...hosts.keys()];
     const answers = await mapLimit(names, 4, (host) => {
       const filter = {
@@ -238,7 +246,14 @@ async function readProperty(token: string, p: Property, range: DayRange) {
       perHost.set(host, { daily, queries });
     }
   }
-  return { totals: totals[0], daily, queries, pages, hosts, perHost };
+  return {
+    totals: totals[0],
+    daily,
+    queries,
+    pages: shownPages,
+    hosts,
+    perHost,
+  };
 }
 
 const dayMap = (rows: Row[]) =>

@@ -1,21 +1,70 @@
 import { unstable_cache } from "next/cache";
+import { allowWithin, getDb } from "@/lib/guestbook";
 import { creds } from "@/lib/plausible";
 import { aggregate, type FullRead, type SourceReads } from "./aggregate";
 import { readCloudflare } from "./cloudflare";
 import { readGsc } from "./gsc";
-import { PLAUSIBLE_SITES } from "./owned";
+import { countWithin, type Limit, ReadKeeper } from "./keep";
+import { isShown, PLAUSIBLE_SITES } from "./owned";
 import { readPlausible } from "./plausible";
 import type { DayRange } from "./range";
 
-/* Reads all three sources for a range and keeps the result for an hour.
-   Server only: the keys live in the server's env and never reach the page. A
-   source without keys is left out. A read where a source with keys failed
-   is not kept, so the next visit asks again instead of hiding that source
-   for an hour. */
+/* Reads all three sources for a range. Server only: the keys live in the
+   server's env and never reach the page. A source without keys is left out.
+   - A good read is kept for an hour. Preset ranges sit in the shared Next
+     cache; custom ranges only in this server's memory, a few at a time, so
+     visitors cannot grow the shared cache.
+   - A read where a source failed or came back empty is kept for 5 minutes,
+     so a broken key or an empty range does not send every visit upstream.
+   - Callers asking for the same range at once share one read.
+   - Reads that go upstream are capped for everyone together per hour, and
+     custom ranges also per visitor. Over the cap, the last kept read for the
+     range is shown, or the caller is told to come back later. */
 
-const REVALIDATE_SECONDS = 3600;
+const GOOD_MS = 3_600_000;
+const FAILED_MS = 300_000;
+/** A preset read in memory is checked against the shared cache this often */
+const PRESET_MEMORY_MS = 300_000;
+const KEPT_RANGES = 32;
+
+/** Upstream reads per hour, all visitors together. One read is about 8
+    Cloudflare calls and two Plausible queries per shown site. */
+const UPSTREAM_BUDGET: Limit = { max: 20, windowSeconds: 3600 };
+/** Custom ranges one visitor may have read upstream per hour */
+const CUSTOM_PER_VISITOR: Limit = { max: 6, windowSeconds: 3600 };
+
+/** Thrown when a read would go over a cap and nothing is kept to show */
+export class StatsBusyError extends Error {
+  constructor() {
+    super("All-sites stats are over their read budget");
+  }
+}
+
+const keeper = new ReadKeeper<FullRead>(KEPT_RANGES);
+const budgetCounters = new Map<string, { count: number; until: number }>();
+const visitorCounters = new Map<string, { count: number; until: number }>();
+
+/** The shared counter in Postgres, or this server's own without a database */
+async function within(
+  key: string,
+  limit: Limit,
+  counters: Map<string, { count: number; until: number }>
+) {
+  try {
+    const db = await getDb();
+    if (db) {
+      return await allowWithin(db, key, limit);
+    }
+  } catch {
+    console.error("All-sites budget: database unavailable, counting here");
+  }
+  return countWithin(counters, key, limit);
+}
 
 async function readAll(range: DayRange): Promise<FullRead> {
+  if (!(await within("all-sites:upstream", UPSTREAM_BUDGET, budgetCounters))) {
+    throw new StatsBusyError();
+  }
   let failed = false;
   const guard = <T>(p: Promise<T | null>) =>
     p.catch(() => {
@@ -26,14 +75,16 @@ async function readAll(range: DayRange): Promise<FullRead> {
     guard(readCloudflare(range)),
     guard(readGsc(range)),
   ]);
-  // Plausible has no site list, so it is asked about every site it tags
-  // plus every site the other two sources know
-  const names = new Set<string>([
-    ...PLAUSIBLE_SITES,
-    ...(cloudflare?.sites.keys() ?? []),
-    ...(cloudflare?.zones.map((z) => z.zone) ?? []),
-    ...(gsc?.sites.keys() ?? []),
-  ]);
+  // Plausible has no site list, so it is asked about every shown site it
+  // tags plus every shown site the other two sources know
+  const names = new Set<string>(
+    [
+      ...PLAUSIBLE_SITES,
+      ...(cloudflare?.sites.keys() ?? []),
+      ...(cloudflare?.zones.map((z) => z.zone) ?? []),
+      ...(gsc?.sites.keys() ?? []),
+    ].filter(isShown)
+  );
   const plausible = await guard(readPlausible([...names], range));
   if ((creds() && !plausible?.size) || cloudflare?.partial) {
     failed = true;
@@ -46,20 +97,65 @@ async function readAll(range: DayRange): Promise<FullRead> {
   return full;
 }
 
-const cachedRead = unstable_cache(
+const presetRead = unstable_cache(
   (from: string, to: string) => readAll({ from, to }),
-  ["all-sites-stats", "v1"],
-  { revalidate: REVALIDATE_SECONDS, tags: ["all-sites-stats"] }
+  ["all-sites-stats", "v2"],
+  { revalidate: GOOD_MS / 1000, tags: ["all-sites-stats"] }
 );
 
-/** All sites' numbers for the range, from the hourly cache when it can */
-export async function getAllSitesStats(range: DayRange): Promise<FullRead> {
+async function readAndKeep(
+  key: string,
+  range: DayRange,
+  preset: boolean,
+  visitor: string
+) {
+  if (
+    !(
+      preset ||
+      (await within(
+        `all-sites:custom:${visitor}`,
+        CUSTOM_PER_VISITOR,
+        visitorCounters
+      ))
+    )
+  ) {
+    throw new StatsBusyError();
+  }
   try {
-    return await cachedRead(range.from, range.to);
+    const full = preset
+      ? await presetRead(range.from, range.to)
+      : await readAll(range);
+    keeper.keep(key, full, preset ? PRESET_MEMORY_MS : GOOD_MS);
+    return full;
   } catch (error) {
     const full = (error as { full?: FullRead }).full;
     if (full) {
+      keeper.keep(key, full, FAILED_MS);
       return full;
+    }
+    throw error;
+  }
+}
+
+/** All sites' numbers for the range. `preset` says the range is one of the
+    picker's presets; `visitor` is who asked, for the per-visitor cap. */
+export async function getAllSitesStats(
+  range: DayRange,
+  { preset, visitor }: { preset: boolean; visitor: string }
+): Promise<FullRead> {
+  const key = `${range.from}..${range.to}`;
+  const kept = keeper.fresh(key);
+  if (kept) {
+    return kept;
+  }
+  try {
+    return await keeper.share(key, () =>
+      readAndKeep(key, range, preset, visitor)
+    );
+  } catch (error) {
+    const last = keeper.last(key);
+    if (last) {
+      return last;
     }
     throw error;
   }
