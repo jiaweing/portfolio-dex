@@ -110,9 +110,12 @@ function isAuthScreen(page: Page): Promise<boolean> {
     const email = document.querySelector(
       "input[type=email], input[autocomplete*=username], input[name*=email i]"
     );
-    const named = /log ?in|sign ?in|sign ?up|register|auth|create (an )?account/i;
+    const named =
+      /log ?in|sign ?in|sign ?up|register|auth|create (an )?account/i;
     const heading = document.querySelector("h1, h2")?.textContent ?? "";
-    return Boolean(email) && (named.test(location.pathname) || named.test(heading));
+    return (
+      Boolean(email) && (named.test(location.pathname) || named.test(heading))
+    );
   });
 }
 
@@ -158,8 +161,7 @@ export function tourCandidates(landed: URL, links: TourLink[]) {
       link.auth && baseDomain(url.hostname) === baseDomain(landed.hostname);
     const depth = url.pathname.split("/").filter(Boolean).length;
     if (
-      !url.protocol.startsWith("http") ||
-      !(sameSite || appSite) ||
+      !(url.protocol.startsWith("http") && (sameSite || appSite)) ||
       DULL_PATH.test(url.pathname) ||
       (!link.auth && DULL_STEP.test(url.pathname)) ||
       depth > MAX_PATH_DEPTH ||
@@ -287,7 +289,10 @@ export async function shootTour(
       keys.add(key);
       seenWords.push(words);
       const title = await opened.page.title();
-      await saveWide(opened.page, path.join(root, "public", tourFile(slug, index, false)));
+      await saveWide(
+        opened.page,
+        path.join(root, "public", tourFile(slug, index, false))
+      );
       entry = {
         src: tourFile(slug, index, false),
         url: opened.landed.href,
@@ -324,7 +329,9 @@ export async function shootTour(
     }
     if (entry) {
       pages.push(entry);
-      console.log(`  page ${slug}: ${entry.url}${entry.auth ? " (sign-in)" : ""}`);
+      console.log(
+        `  page ${slug}: ${entry.url}${entry.auth ? " (sign-in)" : ""}`
+      );
     }
   }
   return pages;

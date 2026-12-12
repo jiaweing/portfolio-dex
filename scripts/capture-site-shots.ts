@@ -17,7 +17,13 @@ import {
   siteShotPath,
 } from "@/lib/site-shots";
 import { clearOverlays, looksDark, photoProblem } from "./site-shot-page";
-import { clearTour, fingerprint, shootTour, type TourLink, tourLinks } from "./site-shot-tour";
+import {
+  clearTour,
+  fingerprint,
+  shootTour,
+  type TourLink,
+  tourLinks,
+} from "./site-shot-tour";
 
 /* Photographs the landing page of every project, for the photo cards on the
    home page and the covers on /projects. Each page is shot in its light and
@@ -120,7 +126,10 @@ function pageToShoot(project: Project): { url: URL | null; skip?: string } {
     return { url: new URL(repo) };
   }
   if (!site) {
-    return { url: null, skip: project.url ? "address is not a URL" : "no site" };
+    return {
+      url: null,
+      skip: project.url ? "address is not a URL" : "no site",
+    };
   }
   return {
     url: null,
