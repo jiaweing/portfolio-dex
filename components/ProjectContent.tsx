@@ -32,8 +32,8 @@ export function ProjectContent({
         <div className="space-y-4">
           <FadeIn delay={0.1}>
             <div className="space-y-4">
-              <div className="flex items-center justify-between">
-                <div className="flex items-center gap-4">
+              <div className="flex items-center justify-between gap-4">
+                <div className="flex min-w-0 flex-wrap items-center gap-x-4 gap-y-2">
                   <h1 className="font-medium text-3xl tracking-tight md:text-4xl">
                     {project.title}
                   </h1>
@@ -64,7 +64,7 @@ export function ProjectContent({
                     </Avatar>
                   )}
                 </div>
-                <span className="text-muted-foreground">{project.year}</span>
+                <span className="shrink-0 text-muted-foreground">{project.year}</span>
               </div>
             </div>
           </FadeIn>
