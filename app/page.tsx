@@ -89,22 +89,28 @@ export default async function Home() {
               projects={projects}
             />
           </div>
-          {recentPosts.length > 0 && (
-            <FadeIn delay={0.3}>
-              <div className="mt-16">
-                <HomeWriting posts={recentPosts} total={allPosts.length} />
-              </div>
+          {/* On a very wide screen the At a glance tiles lie down both
+              sides of these lists (components/glance-sides.tsx). Below
+              that they are a block under them. The tiles hang off this
+              box, so they are not inside a FadeIn of their own. */}
+          <div className="glance-sides">
+            {recentPosts.length > 0 && (
+              <FadeIn delay={0.3}>
+                <div className="mt-16">
+                  <HomeWriting posts={recentPosts} total={allPosts.length} />
+                </div>
+              </FadeIn>
+            )}
+            <FadeIn delay={0.4}>
+              <ExperienceSection projects={projects} />
             </FadeIn>
-          )}
-          <FadeIn delay={0.4}>
-            <ExperienceSection projects={projects} />
-          </FadeIn>
-          <FadeIn delay={0.3}>
-            <div className="home-wide mt-16 lg:mt-24">
-              <h3 className="mb-4 font-semibold">at a glance</h3>
+            <div className="glance-block home-wide mt-16 lg:mt-24">
+              <FadeIn delay={0.3}>
+                <h3 className="glance-head mb-4 font-semibold">at a glance</h3>
+              </FadeIn>
               <StatsBento ventures={ventureCount(projects)} />
             </div>
-          </FadeIn>
+          </div>
         </div>
       </div>
     </>
