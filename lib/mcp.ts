@@ -1,4 +1,4 @@
-import { getBlogPosts, getProjects } from "@/lib/content";
+import { getBlogPosts, getProjects, withSummaries } from "@/lib/content";
 import { blogPostUrl } from "@/lib/metadata";
 
 // What the portfolio MCP server (/mcp, its server card and the /api/mcp
@@ -25,7 +25,9 @@ export async function projectSummaries() {
 }
 
 export async function postSummaries() {
-  const posts = await getBlogPosts().catch(() => []);
+  const posts = await getBlogPosts()
+    .then(withSummaries)
+    .catch(() => []);
   return posts.map((p) => ({
     title: p.title,
     slug: p.slug,

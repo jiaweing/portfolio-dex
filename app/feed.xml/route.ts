@@ -1,10 +1,10 @@
-import { getBlogPosts } from "@/lib/content";
+import { getBlogPosts, withSummaries } from "@/lib/content";
 import { publicBaseUrl } from "@/lib/metadata";
 
 export const revalidate = 3600;
 
 export async function GET() {
-  const posts = await getBlogPosts();
+  const posts = await withSummaries(await getBlogPosts());
 
   const items = posts
     .map((post) => {
