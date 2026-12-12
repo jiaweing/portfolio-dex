@@ -5,7 +5,7 @@ import { GoogleAnalytics } from "@/components/google-analytics";
 import { LayoutWidthWrapper } from "@/components/LayoutWidthWrapper";
 import { MobileBottomNav } from "@/components/MobileBottomNav";
 import { PlausibleWrapper } from "@/components/PlausibleWrapper";
-import { SiteFooter } from "@/components/SiteFooter";
+import { SiteFooter, SiteFooterCompact } from "@/components/SiteFooter";
 import { SiteHeader } from "@/components/SiteHeader";
 import { SeasonalSeparator } from "@/components/seasonal-separator";
 import { ThemeProvider } from "@/components/ThemeProvider";
@@ -238,6 +238,8 @@ export default function RootLayout({
                           useThemeBackground
                         />
                       </LayoutWidthWrapper>
+                      {/* Under 1024px the big footer is hidden, so the page ends with this one */}
+                      <SiteFooterCompact />
                       <SeasonalSeparator />
                     </section>
                   </div>

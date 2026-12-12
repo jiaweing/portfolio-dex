@@ -1,5 +1,14 @@
 import { TextLoop } from "@/components/motion-primitives/text-loop";
 
+/** Who said it: upright and a step quieter than the quote, no dash needed */
+function QuoteBy({ children }: { children: React.ReactNode }) {
+  return (
+    <span className="whitespace-nowrap text-base text-muted-foreground/60 not-italic">
+      {children}
+    </span>
+  );
+}
+
 export function Quotes() {
   return (
     <div className="group mt-12 flex flex-col items-start">
@@ -14,14 +23,15 @@ export function Quotes() {
         <TextLoop className="whitespace-normal text-lg text-muted-foreground/80 italic leading-relaxed md:text-xl">
           <span>
             "The people who are crazy enough to think they can change the world
-            are the ones who do." — Steve Jobs
+            are the ones who do." <QuoteBy>Steve Jobs</QuoteBy>
           </span>
           <span>
             "We all die. The goal isn't to live forever, the goal is to create
-            something that will." — Chuck Palahniuk
+            something that will." <QuoteBy>Chuck Palahniuk</QuoteBy>
           </span>
           <span>
-            "Focus on the journey, not the destination." — Joy Anderson
+            "Focus on the journey, not the destination."{" "}
+            <QuoteBy>Joy Anderson</QuoteBy>
           </span>
         </TextLoop>
       </div>

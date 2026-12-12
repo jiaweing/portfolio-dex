@@ -349,7 +349,10 @@ function pileUp(box: HTMLElement) {
       const { left, top, width, height } = item.getBoundingClientRect();
       return { x: left, y: top, w: width, h: height };
     }),
-    { x: at.left + at.width / 2, y: at.top + Math.min(at.height / 2, PILE_DOWN) }
+    {
+      x: at.left + at.width / 2,
+      y: at.top + Math.min(at.height / 2, PILE_DOWN),
+    }
   );
   for (const [index, item] of items.entries()) {
     const way = ways[index];

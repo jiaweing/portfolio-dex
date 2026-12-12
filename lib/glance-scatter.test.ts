@@ -89,9 +89,9 @@ describe("huddlesOf", () => {
 
   test("leaves out the spots of tiles that are not there", () => {
     const few = huddlesOf(SIZES.slice(0, 2));
-    expect(few.flatMap((huddle) => huddle.spots.map((spot) => spot.tile))).toEqual(
-      [0, 1]
-    );
+    expect(
+      few.flatMap((huddle) => huddle.spots.map((spot) => spot.tile))
+    ).toEqual([0, 1]);
   });
 });
 
@@ -108,8 +108,12 @@ describe("waysIn", () => {
   test("brings every tile back to the pile, give or take its spread", () => {
     for (const [index, way] of ways.entries()) {
       const box = boxes[index];
-      expect(Math.abs(box.x + box.w / 2 + way.dx - pile.x)).toBeLessThanOrEqual(30);
-      expect(Math.abs(box.y + box.h / 2 + way.dy - pile.y)).toBeLessThanOrEqual(18);
+      expect(Math.abs(box.x + box.w / 2 + way.dx - pile.x)).toBeLessThanOrEqual(
+        30
+      );
+      expect(Math.abs(box.y + box.h / 2 + way.dy - pile.y)).toBeLessThanOrEqual(
+        18
+      );
       expect(Math.abs(way.lean)).toBeLessThanOrEqual(12);
     }
   });

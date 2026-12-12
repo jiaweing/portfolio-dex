@@ -276,8 +276,7 @@ function lay(deck: HTMLElement, bio: HTMLElement, content: HTMLElement) {
     for (const part of unit.parts) {
       const item = items[part.index];
       // A name wider than its icon hangs out evenly on both sides
-      const x =
-        spot.x + part.x + (sizes[part.index].w - item.offsetWidth) / 2;
+      const x = spot.x + part.x + (sizes[part.index].w - item.offsetWidth) / 2;
       const y = spot.y + part.y;
       putAt(item, x, y);
       item.style.setProperty("--z", String(result.layers[u] ?? 1));

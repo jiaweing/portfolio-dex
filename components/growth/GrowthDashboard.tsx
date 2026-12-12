@@ -137,7 +137,7 @@ export function GrowthDashboard({ projects }: Props) {
 
               return p.url ? (
                 <Link
-                  className="flex-1"
+                  className="min-w-0 flex-1"
                   href={p.url}
                   key={p.id}
                   rel="noopener noreferrer"
@@ -146,7 +146,7 @@ export function GrowthDashboard({ projects }: Props) {
                   {inner}
                 </Link>
               ) : (
-                <div className="flex-1 opacity-60" key={p.id}>
+                <div className="min-w-0 flex-1 opacity-60" key={p.id}>
                   {inner}
                 </div>
               );

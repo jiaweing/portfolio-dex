@@ -141,9 +141,7 @@
     animation:
       gs-pile 0.34s cubic-bezier(0.3, 1.5, 0.5, 1) backwards,
       gs-fly 0.85s cubic-bezier(0.2, 1.16, 0.32, 1) backwards;
-    animation-delay:
-      calc(var(--d, 0) * 12ms),
-      calc(0.5s + var(--d, 0) * 42ms);
+    animation-delay: calc(var(--d, 0) * 12ms), calc(0.5s + var(--d, 0) * 42ms);
   }
 }
 

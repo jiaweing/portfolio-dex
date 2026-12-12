@@ -229,9 +229,7 @@
     animation:
       vs-pile 0.34s cubic-bezier(0.3, 1.5, 0.5, 1) backwards,
       vs-fly 0.9s cubic-bezier(0.2, 1.16, 0.32, 1) backwards;
-    animation-delay:
-      calc(var(--d, 0) * 7ms),
-      calc(0.55s + var(--d, 0) * 32ms);
+    animation-delay: calc(var(--d, 0) * 7ms), calc(0.55s + var(--d, 0) * 32ms);
   }
 
   /* The link to every venture comes up once the pieces are on their way */

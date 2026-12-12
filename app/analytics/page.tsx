@@ -9,7 +9,7 @@ import { generateMetadata } from "@/lib/metadata";
 export const metadata = generateMetadata({
   title: "Analytics",
   description:
-    "Building in public from zero — daily follower growth across YouTube, Twitch, TikTok, Instagram, Threads, and X.",
+    "Building in public from zero: daily follower growth across YouTube, Twitch, TikTok, Instagram, Threads, and X.",
   url: "/analytics",
 });
 
