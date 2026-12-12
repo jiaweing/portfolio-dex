@@ -1,6 +1,6 @@
 "use client";
 
-import { PenLine } from "lucide-react";
+import { PenLine, RotateCcw } from "lucide-react";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type { InkStroke } from "@/components/arc/signature-pad/ink";
 import { inkBounds } from "@/components/arc/signature-pad/signature-export";
@@ -61,6 +61,12 @@ function usePageHeight() {
   return height;
 }
 
+const SAVE_FAILED =
+  "Couldn't save your signature. Check your connection and try again.";
+
+/** A reason the server gave for not keeping a signature */
+class SaveError extends Error {}
+
 /** The line under the heading, for where the visitor is in signing */
 function hint({ signed, placing }: { signed: boolean; placing: boolean }) {
   if (signed) {
@@ -95,8 +101,10 @@ export function GuestbookBook({
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  useEffect(() => {
-    setOwned(readOwned());
+  /** The signatures, from the server. Also the "Try again" when they
+      did not come the first time. */
+  const load = useCallback(() => {
+    setStatus("loading");
     fetch("/api/guestbook")
       .then(async (res) => {
         if (!res.ok) {
@@ -109,27 +117,41 @@ export function GuestbookBook({
       .catch(() => setStatus("offline"));
   }, []);
 
+  useEffect(() => {
+    setOwned(readOwned());
+    load();
+  }, [load]);
+
   const onDelete = useCallback(
     (id: string) => {
       const token = owned[id];
-      if (!token) {
+      const before = entries.find((e) => e.id === id);
+      if (!(token && before)) {
         return;
       }
       setEntries((list) => list.filter((e) => e.id !== id));
+      // Not removed on the server: it goes back where it was
+      const putBack = () =>
+        setEntries((list) =>
+          list.some((e) => e.id === id) ? list : [...list, before]
+        );
       fetch(`/api/guestbook/${id}`, {
         method: "DELETE",
         headers: { "x-guestbook-token": token },
-      }).then((res) => {
-        if (!res.ok) {
-          return;
-        }
-        const next = { ...owned };
-        delete next[id];
-        setOwned(next);
-        writeOwned(next);
-      });
+      })
+        .then((res) => {
+          if (!res.ok) {
+            putBack();
+            return;
+          }
+          const next = { ...owned };
+          delete next[id];
+          setOwned(next);
+          writeOwned(next);
+        })
+        .catch(putBack);
     },
-    [owned]
+    [owned, entries]
   );
 
   const onMove = useCallback(
@@ -184,13 +206,14 @@ export function GuestbookBook({
           ...spot,
         }),
       });
-      const data = (await res.json()) as {
+      // A server error page is not JSON: it gets the plain message below
+      const data = (await res.json().catch(() => ({}))) as {
         entry?: GuestbookEntry;
         token?: string;
         error?: string;
       };
       if (!(res.ok && data.entry && data.token)) {
-        throw new Error(data.error ?? "Could not save your signature");
+        throw new SaveError(data.error ?? SAVE_FAILED);
       }
       const next = { ...owned, [data.entry.id]: data.token };
       setOwned(next);
@@ -203,9 +226,9 @@ export function GuestbookBook({
       setName("");
       book.current?.showPage(data.entry.page ?? spot.page);
     } catch (e) {
-      setError(
-        e instanceof Error ? e.message : "Could not save your signature"
-      );
+      // The server's own words when it gave some; never a browser's
+      // "Failed to fetch"
+      setError(e instanceof SaveError ? e.message : SAVE_FAILED);
     } finally {
       setSaving(false);
     }
@@ -252,6 +275,14 @@ export function GuestbookBook({
       stop();
     }
   };
+
+  // The signatures did not load: the way on is to ask for them again
+  const retryButton = status === "offline" && (
+    <Button onClick={load} size="sm" variant="secondary">
+      <RotateCcw />
+      Try again
+    </Button>
+  );
 
   const signButtons = canSign && (
     <>
@@ -309,7 +340,7 @@ export function GuestbookBook({
       />
 
       <HomeBookDialog
-        actions={signButtons || null}
+        actions={signButtons || retryButton || null}
         className={cn(...FONT_CLASSES)}
         description={hint({ signed, placing: placing && canSign })}
         onOpenChange={onShown}

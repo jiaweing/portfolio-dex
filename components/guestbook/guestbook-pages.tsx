@@ -160,7 +160,7 @@ export function TitlePage({
         style={{ color: C.ink3 }}
       >
         {status === "offline" ? (
-          "The guestbook isn't open yet. Check back soon."
+          "The signatures didn't load. Try again below."
         ) : (
           <>
             Sign on any page, anywhere you like.
