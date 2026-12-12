@@ -19,6 +19,8 @@ import { HoverTooltip } from "./contributions-banner/hover-tooltip";
 import { BannerContent } from "./contributions-banner/wallpaper";
 
 // Fades the cells out at the left and right edges of the screen
+// From 1024 wide the wheel nav sits in the left 10rem, so the full page grid
+// starts to its right (see the className on the full page wrapper)
 const SIDE_FADE_MASK =
   "linear-gradient(to right, transparent 0%, black 5%, black 95%, transparent 100%)";
 const SIDE_FADE = {
@@ -76,10 +78,9 @@ export function ContributionsBanner({
     return (
       <>
         <motion.div
+          className="w-screen ml-[calc(-50vw+50%)] lg:w-[calc(100vw-10rem)] lg:ml-[calc(-50vw+50%+10rem)]"
           style={{
             position: "relative",
-            width: "100vw",
-            marginLeft: "calc(-50vw + 50%)",
             marginTop: 0,
             marginBottom: "-4.5rem",
             zIndex: 0,
