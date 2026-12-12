@@ -18,8 +18,8 @@ A VBA script that launches Spotify and plays a specified playlist. Used to autom
 - Automatically launches Spotify on system startup
 - Plays a specified playlist
 - Supports time-based playlist selection:
-	- **Morning playlist** — Before 10 AM
-	- **After morning playlist** — After 10 AM
+	- **Morning playlist**: Before 10 AM
+	- **After morning playlist**: After 10 AM
 ## Usage
 1. Customize the script with your playlist URIs
 2. Add the script to your Windows startup folder

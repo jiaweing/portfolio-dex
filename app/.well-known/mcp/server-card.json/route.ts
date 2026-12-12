@@ -5,7 +5,7 @@ export function GET() {
     serverInfo: {
       ...MCP_SERVER,
       description:
-        "MCP server for Jia Wei Ng's portfolio — profile, projects, and blog posts",
+        "MCP server for Jia Wei Ng's portfolio: profile, projects, and blog posts",
     },
     transport: {
       type: "http-streamable",

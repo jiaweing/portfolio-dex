@@ -15,9 +15,9 @@ lastEdited: "2026-01-07T14:01:00.000Z"
 A SourceMod plugin that allows any weapon in TF2 to deal critical damage headshots, not just sniper rifles. Great for custom gamemodes or fun servers.
 ---
 ## Features
-- **Universal Headshots** — Any weapon can headshot
-- **Critical Damage** — Headshots deal critical damage
-- **Simple** — No configuration required
+- **Universal Headshots**: Any weapon can headshot
+- **Critical Damage**: Headshots deal critical damage
+- **Simple**: No configuration required
 ---
 ## Tech Stack
 - SourceMod

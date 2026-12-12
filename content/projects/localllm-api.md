@@ -25,12 +25,12 @@ An API server that provides OpenAI-compatible endpoints for running GGUF models 
 - 🔄 Auto-loading and unloading of models for memory efficiency
 - 📁 Organized model management by type (chat/embedding/reranking)
 ## API Endpoints
-- `POST /v1/chat/completions` — Chat completions
-- `POST /v1/embeddings` — Generate embeddings
-- `POST /v1/rerank` — Rerank documents
-- `POST /v1/models/load` — Pre-load a model
-- `POST /v1/models/unload` — Unload a model
-- `GET /v1/models` — List available models
+- `POST /v1/chat/completions`: Chat completions
+- `POST /v1/embeddings`: Generate embeddings
+- `POST /v1/rerank`: Rerank documents
+- `POST /v1/models/load`: Pre-load a model
+- `POST /v1/models/unload`: Unload a model
+- `GET /v1/models`: List available models
 ## Tech Stack
 - TypeScript + Node.js
 - pnpm, runs on port 23673

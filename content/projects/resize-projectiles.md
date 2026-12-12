@@ -20,9 +20,9 @@ sm_resizeprojectile_size <0.1 - 100.0>
 ```
 ---
 ## Features
-- **All Projectiles** — Affects rockets, pills, arrows, etc.
-- **Adjustable Range** — Scale from 0.1x to 100x size
-- **Visual Only** — Changes model size, not hitboxes
+- **All Projectiles**: Affects rockets, pills, arrows, etc.
+- **Adjustable Range**: Scale from 0.1x to 100x size
+- **Visual Only**: Changes model size, not hitboxes
 ---
 ## Tech Stack
 - SourceMod

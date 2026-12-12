@@ -21,14 +21,14 @@ An automated system for generating the Update Night newsletter using AI agents. 
 - AI-powered content summarization with writing style matching
 - Markdown output with properly formatted sections and images
 ## Link Categories
-- **The Big Picture** — Major announcements, launches, breaking news
-- **Under the Radar** — Experimental features, insights, analyses
-- **TrAIn of Thought** — AI/ML developments, models, research
-- **The Grid** — Design systems, UI/UX, component libraries
-- **The Spotlight** — Open source projects, tools, resources
+- **The Big Picture**: Major announcements, launches, breaking news
+- **Under the Radar**: Experimental features, insights, analyses
+- **TrAIn of Thought**: AI/ML developments, models, research
+- **The Grid**: Design systems, UI/UX, component libraries
+- **The Spotlight**: Open source projects, tools, resources
 ## AI Model Support
-- **OpenAI** — GPT-4o-mini (default)
-- **Gemini** — gemini-2.5-flash-preview
+- **OpenAI**: GPT-4o-mini (default)
+- **Gemini**: gemini-2.5-flash-preview
 ## Tech Stack
 - Python 3.11+, crewAI
 - Discord bot integration
