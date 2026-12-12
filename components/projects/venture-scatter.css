@@ -259,8 +259,8 @@
   }
 
   /* Small prints, so their names shrink to fit */
-  html .vs .vc-name {
-    font-size: clamp(0.64rem, 0.6vw + 0.05rem, 0.85rem);
+  html .vs .vs-item .vc-name {
+    font-size: clamp(0.66rem, 0.6vw + 0.1rem, 0.85rem);
   }
 }
 
