@@ -273,6 +273,20 @@
   border-radius: 50%;
 }
 
+.u26-first-art {
+  display: grid;
+  place-items: center;
+}
+
+.u26-first-badge svg {
+  width: 26px;
+  height: 26px;
+}
+
+.u26-first-badge .u26-pin-word {
+  font-size: 1.05rem;
+}
+
 .u26-first-gem {
   width: 16px;
   height: 16px;
