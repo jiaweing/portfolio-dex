@@ -43,15 +43,18 @@ const ROUNDS = 16;
 // Scatters tried at one height before the field grows
 const SEEDS = 4;
 
-/** The same run of numbers from 0 to 1 for the same seed */
+/** The same run of numbers from 0 to 1 for the same seed (Park and
+    Miller's generator) */
 export function seeded(seed: number) {
-  let s = seed >>> 0;
+  const M = 2_147_483_647;
+  let s = Math.abs(Math.floor(seed)) % M || 1;
+  // A few turns first, so near seeds do not start out alike
+  for (let i = 0; i < 4; i++) {
+    s = (s * 48_271) % M;
+  }
   return () => {
-    s = (s + 0x6d_2b_79_f5) >>> 0;
-    let t = s;
-    t = Math.imul(t ^ (t >>> 15), t | 1);
-    t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
-    return ((t ^ (t >>> 14)) >>> 0) / 4_294_967_296;
+    s = (s * 48_271) % M;
+    return (s - 1) / (M - 1);
   };
 }
 
@@ -76,69 +79,97 @@ const grown = (box: Box, by: number): Box => ({
   h: box.h + by * 2,
 });
 
+/** How much a spot covers what it must not, 0 when it is clear */
+function covering(ring: Box, keepOut: Box[], placed: Box[]) {
+  let covered = 0;
+  for (const other of keepOut) {
+    covered += overlapArea(ring, other) * 4;
+  }
+  for (const other of placed) {
+    covered += overlapArea(ring, other);
+  }
+  return covered;
+}
+
+/** How far a spot is from the nearest thing down, up to `enough` */
+function nearestGap(box: Box, placed: Box[], enough: number) {
+  let nearest = enough;
+  for (const other of placed) {
+    nearest = Math.min(nearest, gapBetween(box, other));
+  }
+  return nearest;
+}
+
+interface Round {
+  options: PackOptions;
+  height: number;
+  allowOverlap: boolean;
+  random: () => number;
+  placed: Box[];
+}
+
+/** The best of a number of random spots for one thing, or null */
+function bestSpot(
+  { options, height, allowOverlap, random, placed }: Round,
+  size: Size
+) {
+  const { field, keepOut = [], gap = 20, tries = 90 } = options;
+  const { w, h } = size;
+  const roomX = Math.max(field.w - w, 0);
+  const roomY = Math.max(height - h, 0);
+  // Far enough from everything already down: past this, any spot will do,
+  // so things do not all run off to the corners
+  const enough = Math.max(w, h) * 0.9;
+  let best: { box: Box; score: number } | null = null;
+
+  for (let attempt = 0; attempt < tries; attempt++) {
+    const box = {
+      x: field.x + random() * roomX,
+      y: field.y + random() * roomY,
+      w,
+      h,
+    };
+    const covered = covering(grown(box, gap), keepOut, placed);
+    if (covered > 0 && !allowOverlap) {
+      continue;
+    }
+    const score = covered > 0 ? -covered : nearestGap(box, placed, enough);
+    if (!best || score > best.score) {
+      best = { box, score };
+    }
+    if (score >= enough) {
+      break;
+    }
+  }
+  return best;
+}
+
 function round(
   options: PackOptions,
   height: number,
   order: number[],
   allowOverlap: boolean
 ) {
-  const { field, sizes, keepOut = [], gap = 20, seed = 7, tries = 90 } =
-    options;
-  const random = seeded(seed);
-  const placed: Box[] = [];
-  const spots = new Array<{ x: number; y: number }>(sizes.length);
+  const state: Round = {
+    options,
+    height,
+    allowOverlap,
+    random: seeded(options.seed ?? 7),
+    placed: [],
+  };
+  const spots = new Array<{ x: number; y: number }>(options.sizes.length);
   let overlaps = 0;
 
   for (const index of order) {
-    const { w, h } = sizes[index];
-    const roomX = Math.max(field.w - w, 0);
-    const roomY = Math.max(height - h, 0);
-    // Far enough from everything already down: past this, any spot will do,
-    // so things do not all run off to the corners
-    const enough = Math.max(w, h) * 0.9;
-    let best: Box | null = null;
-    let bestScore = Number.NEGATIVE_INFINITY;
-
-    for (let attempt = 0; attempt < tries; attempt++) {
-      const box = {
-        x: field.x + random() * roomX,
-        y: field.y + random() * roomY,
-        w,
-        h,
-      };
-      const ring = grown(box, gap);
-      let covered = 0;
-      for (const other of keepOut) {
-        covered += overlapArea(ring, other) * 4;
-      }
-      for (const other of placed) {
-        covered += overlapArea(ring, other);
-      }
-      if (covered > 0 && !allowOverlap) {
-        continue;
-      }
-      let nearest = enough;
-      for (const other of placed) {
-        nearest = Math.min(nearest, gapBetween(box, other));
-      }
-      const score = covered > 0 ? -covered : nearest;
-      if (score > bestScore) {
-        best = box;
-        bestScore = score;
-      }
-      if (covered === 0 && nearest >= enough) {
-        break;
-      }
-    }
-
+    const best = bestSpot(state, options.sizes[index]);
     if (!best) {
       return null;
     }
-    if (bestScore < 0) {
+    if (best.score < 0) {
       overlaps++;
     }
-    placed.push(best);
-    spots[index] = { x: best.x, y: best.y };
+    state.placed.push(best.box);
+    spots[index] = { x: best.box.x, y: best.box.y };
   }
   return { spots, overlaps };
 }
