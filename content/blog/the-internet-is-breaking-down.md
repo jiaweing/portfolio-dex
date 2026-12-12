@@ -7,7 +7,7 @@ tagColors: {"Tech":"orange"}
 postTags: ["Cloud","Security","Open Source","JavaScript","TypeScript","CLI","IDE","DevTools","Coding","Apple","Google","Microsoft","OpenAI","Data Centers"]
 ---
 
-Just a couple of days ago, I wrote <mention-page url="https://app.notion.com/p/3360023f0e8380e28985e0e07b74bf51"/> and <mention-page url="https://app.notion.com/p/34c0023f0e83809a8355fb469b60ecdd"/>. I thought I had captured the full picture. I was wrong.
+Just a couple of days ago, I wrote two posts. I thought I had captured the full picture. I was wrong.
 Today GitHub had a critical merge PR bug ([status incident](https://www.githubstatus.com/incidents/zsg1lk7w13cf), [Elliott Williams on X](https://x.com/theotherelliott/status/2047467609486954623)). Yesterday it was something else. Last week it was something else. The list keeps growing faster than I can write about it.
 So this post is the receipt: every hack, breach, outage, and bug I can remember from this year, in one place. If it feels like the entire stack is falling apart at once, this is why.
 ## The cloud keeps catching fire
