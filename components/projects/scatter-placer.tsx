@@ -42,8 +42,9 @@ const PIECES = [
 const RANK: Record<string, number> = { book: 0, card: 1, photo: 1.5, icon: 2 };
 // When not everything fits beside the bio on one screen, the pieces try
 // these smaller sizes first. If even the smallest leaves some over, they
-// keep their full size and the rest lie in the band under the bio.
-const SHRINK = [0.92, 0.85, 0.78];
+// keep their full size and the rest lie in the band under the bio. The
+// room between them shrinks faster than they do.
+const SHRINK = [0.92, 0.85, 0.8, 0.75];
 
 function sizeOf(item: HTMLElement): Piece {
   // An icon's name may be wider than the icon
@@ -142,7 +143,7 @@ function lay(deck: HTMLElement, bio: HTMLElement, content: HTMLElement) {
         pieces: sizes,
         keepOut,
         gapX: GAP_X,
-        gapY: Math.round(GAP_Y * fit),
+        gapY: Math.round(GAP_Y * fit * fit),
         stray: STRAY,
       }),
     };
@@ -219,6 +220,8 @@ export function ScatterPlacer() {
     ask();
     const watch = new ResizeObserver(ask);
     watch.observe(content);
+    // The names under the icons are as wide as their font, once it is in
+    document.fonts?.ready.then(ask);
     window.addEventListener("resize", onResize);
     wide.addEventListener("change", ask);
     return () => {
