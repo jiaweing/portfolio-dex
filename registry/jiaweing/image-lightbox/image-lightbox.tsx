@@ -1,21 +1,16 @@
 "use client";
 
-import { Minus, Plus, RotateCcw, X } from "lucide-react";
+// biome-ignore lint/performance/noNamespaceImport: ramka ships its parts as one namespace (Lightbox.Root, Lightbox.Trigger and so on)
+import * as Lightbox from "@ramka/react/lightbox";
+import { X, ZoomIn, ZoomOut } from "lucide-react";
 import {
   type ReactNode,
+  type SyntheticEvent,
   useCallback,
-  useEffect,
-  useRef,
   useState,
 } from "react";
 
-import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog";
 import { cn } from "@/lib/utils";
-
-interface Point {
-  x: number;
-  y: number;
-}
 
 interface ImageLightboxProps {
   src: string;
@@ -33,26 +28,45 @@ interface ImageLightboxProps {
   caption?: ReactNode;
   /** Largest zoom, where 1 is the fitted size */
   maxZoom?: number;
-  /** How much each button press or wheel tick zooms */
+  /** How much each button press or + and - key multiplies the zoom */
   zoomStep?: number;
   /** Labels for the controls, for other languages */
-  labels?: Partial<Record<"zoomIn" | "zoomOut" | "reset" | "close", string>>;
+  labels?: Partial<
+    Record<"open" | "viewer" | "zoomIn" | "zoomOut" | "close", string>
+  >;
 }
 
 const DEFAULT_LABELS = {
+  open: "View full screen",
+  viewer: "Image viewer",
   zoomIn: "Zoom in",
   zoomOut: "Zoom out",
-  reset: "Reset zoom",
-  close: "Close image preview",
+  close: "Close",
 };
 
-const controlClass =
-  "inline-flex size-9 items-center justify-center rounded-full text-muted-foreground transition-colors hover:bg-muted hover:text-foreground focus-visible:outline-2 focus-visible:outline-ring";
+const controlClass = cn(
+  "inline-flex size-10 shrink-0 cursor-pointer items-center justify-center rounded-full",
+  "border border-border bg-background/70 text-foreground shadow-sm backdrop-blur-xl",
+  "outline-none transition-[background-color,opacity,scale] duration-150 ease-out",
+  "hover:bg-muted active:scale-95",
+  "focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background",
+  "disabled:pointer-events-none disabled:opacity-30 [&_svg]:size-4"
+);
+
+// Chrome fades in on open and steps aside while the image is pulled to close
+const gestureHideClass = cn(
+  "visible opacity-100 starting:opacity-0 [transition:opacity_200ms,visibility_0s_linear_0s]",
+  "group-data-pulling/lb:invisible group-data-pulling/lb:opacity-0",
+  "group-data-pulling/lb:[transition:opacity_200ms,visibility_0s_linear_200ms]",
+  "group-data-pull-dismissing/lb:invisible group-data-pull-dismissing/lb:opacity-0 group-data-pull-dismissing/lb:transition-none"
+);
+
+const ITEM_ID = "image";
 
 /**
- * A thumbnail that opens the full image over the page. Zoom with the
- * buttons or the mouse wheel, then drag to look around. Escape or a click
- * on the backdrop closes it.
+ * A thumbnail that grows into a full screen view, built on ramka. Pinch,
+ * scroll, double click or press + and - to zoom, then drag to look around.
+ * Escape, the close button or pulling the image down closes it.
  */
 function ImageLightbox({
   src,
@@ -64,218 +78,150 @@ function ImageLightbox({
   width,
   height,
   maxZoom = 4,
-  zoomStep = 0.25,
+  zoomStep = 2,
   labels: labelsProp,
 }: ImageLightboxProps) {
   const labels = { ...DEFAULT_LABELS, ...labelsProp };
-  const [open, setOpen] = useState(false);
-  const [zoom, setZoom] = useState(1);
-  const [offset, setOffset] = useState<Point>({ x: 0, y: 0 });
-  const [dragging, setDragging] = useState(false);
-  const [stage, setStage] = useState<HTMLDivElement | null>(null);
-  const dragStart = useRef<Point>({ x: 0, y: 0 });
-
-  const reset = useCallback(() => {
-    setZoom(1);
-    setOffset({ x: 0, y: 0 });
+  // Without a width and height, the thumbnail's own size sets the shape
+  const [measured, setMeasured] = useState<{ width: number; height: number }>();
+  const measure = useCallback((image: HTMLImageElement | null) => {
+    if (!(image?.complete && image.naturalWidth)) {
+      return;
+    }
+    const next = { width: image.naturalWidth, height: image.naturalHeight };
+    // Keep the old object when nothing changed, so measuring never re-renders
+    setMeasured((prev) =>
+      prev?.width === next.width && prev?.height === next.height ? prev : next
+    );
   }, []);
-
-  const zoomBy = useCallback(
-    (delta: number) => {
-      setZoom((current) => {
-        const next = Math.min(maxZoom, Math.max(1, current + delta));
-        if (next === 1) {
-          setOffset({ x: 0, y: 0 });
-        }
-        return next;
-      });
-    },
-    [maxZoom]
-  );
-
-  // The wheel needs a non-passive listener so the page does not scroll
-  useEffect(() => {
-    if (!stage) {
-      return;
-    }
-    const onWheel = (event: WheelEvent) => {
-      event.preventDefault();
-      zoomBy(event.deltaY > 0 ? -zoomStep : zoomStep);
-    };
-    stage.addEventListener("wheel", onWheel, { passive: false });
-    return () => stage.removeEventListener("wheel", onWheel);
-  }, [stage, zoomBy, zoomStep]);
-
-  // Every close starts the next open at the fitted size
-  const changeOpen = (next: boolean) => {
-    setOpen(next);
-    if (!next) {
-      reset();
-      setDragging(false);
-    }
-  };
-
-  const startDrag = (point: Point) => {
-    if (zoom <= 1) {
-      return;
-    }
-    setDragging(true);
-    dragStart.current = { x: point.x - offset.x, y: point.y - offset.y };
-  };
-
-  const moveDrag = (point: Point) => {
-    if (!dragging || zoom <= 1) {
-      return;
-    }
-    setOffset({
-      x: point.x - dragStart.current.x,
-      y: point.y - dragStart.current.y,
-    });
-  };
-
-  const stopDrag = () => setDragging(false);
+  const fullWidth = width ?? measured?.width;
+  const fullHeight = height ?? measured?.height;
 
   return (
-    <>
-      <button
+    <Lightbox.Root>
+      <Lightbox.Trigger
+        aria-label={`${labels.open}: ${alt}`}
         className={cn(
-          "group relative block w-full cursor-zoom-in overflow-hidden rounded-lg focus-visible:outline-2 focus-visible:outline-ring focus-visible:outline-offset-2",
+          "group relative block w-full cursor-zoom-in overflow-hidden rounded-lg outline-none focus-visible:outline-2 focus-visible:outline-ring focus-visible:outline-offset-2",
           triggerClassName
         )}
         data-slot="image-lightbox-trigger"
-        onClick={() => setOpen(true)}
-        type="button"
+        itemId={ITEM_ID}
       >
-        {/* biome-ignore lint/performance/noImgElement: works outside Next.js too */}
-        <img
-          alt={alt}
+        {({ imageRef }) => (
+          // biome-ignore lint/performance/noImgElement: works outside Next.js too
+          // biome-ignore lint/a11y/noNoninteractiveElementInteractions: onLoad only measures the image
+          <img
+            alt={alt}
+            className={cn(
+              "h-auto w-full rounded-lg transition-transform duration-300 group-hover:scale-[1.01]",
+              className
+            )}
+            height={height}
+            onLoad={(event: SyntheticEvent<HTMLImageElement>) =>
+              measure(event.currentTarget)
+            }
+            ref={(node) => {
+              imageRef(node);
+              measure(node);
+            }}
+            src={thumbnailSrc ?? src}
+            width={width}
+          />
+        )}
+      </Lightbox.Trigger>
+
+      <Lightbox.Portal className="[--lb-ease:cubic-bezier(0.16,1,0.3,1)]">
+        <Lightbox.Backdrop
           className={cn(
-            "h-auto w-full rounded-lg transition-transform duration-300 group-hover:scale-[1.01]",
-            className
+            "pointer-events-auto fixed inset-0 z-50 bg-background opacity-0",
+            "transition-opacity duration-[var(--lightbox-pull-snap-duration,var(--lightbox-vt-duration,360ms))]",
+            "ease-[var(--lightbox-pull-snap-easing,var(--lb-ease))]",
+            "data-open:opacity-[calc(1_-_var(--lightbox-pull-progress,0)*0.6)] data-open:starting:opacity-0",
+            "data-pulling:transition-none"
           )}
-          height={height}
-          src={thumbnailSrc ?? src}
-          width={width}
         />
-      </button>
-
-      <Dialog onOpenChange={changeOpen} open={open}>
-        <DialogContent
-          className="inset-0 top-0 left-0 block h-dvh max-h-dvh w-screen max-w-none translate-x-0 translate-y-0 rounded-none border-none bg-background/95 p-0 shadow-none ring-0 backdrop-blur-xs sm:max-w-none"
+        <Lightbox.Content
+          aria-label={labels.viewer}
+          className={cn(
+            "group/lb pointer-events-auto fixed inset-0 z-50 flex flex-col overscroll-contain text-foreground opacity-0 outline-none",
+            "transition-opacity duration-[var(--lightbox-vt-duration,360ms)] ease-(--lb-ease)",
+            "data-open:opacity-100 data-open:starting:opacity-0",
+            "[--lb-inset-bottom:calc(4.5rem_+_env(safe-area-inset-bottom,0px))] [--lb-inset-top:calc(4rem_+_env(safe-area-inset-top,0px))]",
+            "md:[--lb-inset-bottom:5rem] md:[--lb-inset-top:4.5rem]"
+          )}
           data-slot="image-lightbox"
-          showCloseButton={false}
         >
-          <DialogTitle className="sr-only">
-            {alt || "Image preview"}
-          </DialogTitle>
-
-          <div className="absolute top-3 right-3 z-30 flex items-center gap-2 sm:top-4 sm:right-4">
-            <div className="flex items-center gap-1 rounded-full bg-background/80 p-1 shadow-md backdrop-blur-sm">
-              <button
-                aria-label={labels.zoomOut}
-                className={controlClass}
-                disabled={zoom <= 1}
-                onClick={() => zoomBy(-zoomStep)}
-                type="button"
-              >
-                <Minus className="size-4" />
-              </button>
-              <span className="min-w-12 text-center font-medium text-xs tabular-nums">
-                {Math.round(zoom * 100)}%
-              </span>
-              <button
-                aria-label={labels.zoomIn}
-                className={controlClass}
-                disabled={zoom >= maxZoom}
-                onClick={() => zoomBy(zoomStep)}
-                type="button"
-              >
-                <Plus className="size-4" />
-              </button>
-              <button
-                aria-label={labels.reset}
-                className={controlClass}
-                onClick={reset}
-                type="button"
-              >
-                <RotateCcw className="size-4" />
-              </button>
-            </div>
-            <button
-              aria-label={labels.close}
-              className={cn(
-                controlClass,
-                "size-10 bg-background/80 shadow-md backdrop-blur-sm"
-              )}
-              onClick={() => changeOpen(false)}
-              type="button"
-            >
-              <X className="size-4" />
-            </button>
-          </div>
-
-          {/* biome-ignore lint/a11y/noNoninteractiveElementInteractions: pointer only; Escape and the close button cover keyboards */}
-          {/* biome-ignore lint/a11y/noStaticElementInteractions: pointer only; Escape and the close button cover keyboards */}
-          {/* biome-ignore lint/a11y/useKeyWithClickEvents: Escape closes the dialog */}
           <div
             className={cn(
-              "flex h-full w-full flex-col items-center justify-center gap-3 overflow-hidden p-4 pt-20 sm:p-8 sm:pt-24",
-              zoom > 1 && "touch-none"
+              "absolute end-3 top-[calc(0.75rem_+_env(safe-area-inset-top,0px))] z-[3] flex gap-2",
+              gestureHideClass
             )}
-            onClick={(event) => {
-              // Only a click on the backdrop itself closes it
-              if (event.target === event.currentTarget) {
-                changeOpen(false);
-              }
-            }}
-            onMouseDown={(event) =>
-              startDrag({ x: event.clientX, y: event.clientY })
-            }
-            onMouseLeave={stopDrag}
-            onMouseMove={(event) =>
-              moveDrag({ x: event.clientX, y: event.clientY })
-            }
-            onMouseUp={stopDrag}
-            onTouchEnd={stopDrag}
-            onTouchMove={(event) => {
-              const touch = event.touches[0];
-              if (touch) {
-                moveDrag({ x: touch.clientX, y: touch.clientY });
-              }
-            }}
-            onTouchStart={(event) => {
-              const touch = event.touches[0];
-              if (touch) {
-                startDrag({ x: touch.clientX, y: touch.clientY });
-              }
-            }}
-            ref={setStage}
           >
-            {/* biome-ignore lint/performance/noImgElement: works outside Next.js too */}
-            <img
-              alt={alt}
-              className={cn(
-                "h-auto max-h-full w-auto max-w-full select-none object-contain transition-transform duration-150",
-                zoom > 1 && "cursor-grab",
-                dragging && "cursor-grabbing transition-none"
-              )}
-              draggable={false}
-              height={height}
-              src={src}
-              style={{
-                transform: `translate(${offset.x}px, ${offset.y}px) scale(${zoom})`,
-              }}
-              width={width}
-            />
-            {caption ? (
-              <div className="max-w-prose text-center text-muted-foreground text-sm">
-                {caption}
-              </div>
-            ) : null}
+            <Lightbox.ZoomOut
+              aria-label={labels.zoomOut}
+              className={cn(controlClass, "max-md:hidden")}
+            >
+              <ZoomOut />
+            </Lightbox.ZoomOut>
+            <Lightbox.ZoomIn
+              aria-label={labels.zoomIn}
+              className={cn(controlClass, "max-md:hidden")}
+            >
+              <ZoomIn />
+            </Lightbox.ZoomIn>
+            <Lightbox.Close aria-label={labels.close} className={controlClass}>
+              <X />
+            </Lightbox.Close>
           </div>
-        </DialogContent>
-      </Dialog>
-    </>
+
+          <Lightbox.Slides
+            aria-label={alt}
+            aria-roledescription="carousel"
+            className="flex-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+          >
+            <Lightbox.Slide className="h-full min-w-full flex-[0_0_100%] px-4 pt-(--lb-inset-top) pb-(--lb-inset-bottom) md:px-12">
+              <Lightbox.Item
+                aria-roledescription="slide"
+                caption={caption}
+                index={0}
+                itemId={ITEM_ID}
+              >
+                <Lightbox.Zoom maxZoom={maxZoom} zoomStep={zoomStep}>
+                  <Lightbox.Media
+                    className="overflow-hidden md:rounded-lg [&_img]:select-none"
+                    height={fullHeight}
+                    width={fullWidth}
+                  >
+                    {/* biome-ignore lint/performance/noImgElement: works outside Next.js too */}
+                    <img
+                      alt={alt}
+                      draggable={false}
+                      height={fullHeight}
+                      loading="eager"
+                      src={src}
+                      width={fullWidth}
+                    />
+                  </Lightbox.Media>
+                </Lightbox.Zoom>
+              </Lightbox.Item>
+            </Lightbox.Slide>
+          </Lightbox.Slides>
+
+          {caption ? (
+            <div
+              className={cn(
+                "pointer-events-none absolute inset-x-0 bottom-0 z-[1] flex min-h-(--lb-inset-bottom) items-center justify-center px-4 pb-[env(safe-area-inset-bottom,0px)] text-center",
+                gestureHideClass,
+                "group-data-zoomed/lb:invisible group-data-zoomed/lb:opacity-0"
+              )}
+            >
+              <Lightbox.Caption className="pointer-events-auto max-w-prose select-text text-muted-foreground text-sm" />
+            </div>
+          ) : null}
+        </Lightbox.Content>
+      </Lightbox.Portal>
+    </Lightbox.Root>
   );
 }
 

@@ -1,6 +1,7 @@
 "use client";
 
 import React from "react";
+import { LightboxTrigger } from "@/components/lightbox/site-lightbox";
 import { Frame } from "@/components/ui/frame";
 import {
   Table,
@@ -15,8 +16,8 @@ import { BlockHeading } from "./block-heading";
 import { getBlockTextLength, useBlockCharOffset } from "./block-text-length";
 import { CALLOUT_COLORS } from "./callout-colors";
 import { CodeBlock } from "./code-block";
+import { imageCaptionOf, imageUrlOf } from "./content-images";
 import { type HighlightTracker, renderRichText } from "./content-rich-text";
-import { ImageLightbox } from "./ImageLightbox";
 import { useSpeechHighlight } from "./SpeechHighlightContext";
 
 export function ContentBlock({
@@ -151,19 +152,29 @@ export function ContentBlock({
     }
 
     case "image": {
-      const imageUrl =
-        block.image.type === "external"
-          ? block.image.external.url
-          : block.image.type === "file"
-            ? block.image.file.url
-            : "";
-      const caption = block.image.caption?.[0]?.plain_text || "";
+      const imageUrl = imageUrlOf(block);
+      const caption = imageCaptionOf(block);
 
       if (!imageUrl) return null;
 
       return (
         <figure className="my-6">
-          <ImageLightbox alt={caption || "Image"} src={imageUrl} />
+          <LightboxTrigger
+            className="group relative w-full overflow-hidden rounded-lg"
+            itemId={block.id}
+            label={caption ? `View image: ${caption}` : "View image"}
+          >
+            {(thumb) => (
+              // biome-ignore lint/performance/noImgElement: Notion images come from many hosts
+              // biome-ignore lint/correctness/useImageSize: Notion does not give the size; the lightbox measures it on load
+              <img
+                {...thumb}
+                alt={caption || "Image"}
+                className="my-0 h-auto w-full rounded-lg transition-transform duration-300 group-hover:scale-[1.01]"
+                src={imageUrl}
+              />
+            )}
+          </LightboxTrigger>
           {caption && (
             <figcaption className="mt-2 text-center text-muted-foreground text-sm">
               {caption}

@@ -3,6 +3,10 @@
 import { XIcon } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useRef, useState } from "react";
+import {
+  closeOpenLightbox,
+  LightboxHostContext,
+} from "@/components/lightbox/site-lightbox";
 import { ProjectContent } from "@/components/ProjectContent";
 import { focusDrawer } from "@/components/ui/credenza";
 import { Drawer, DrawerContent, DrawerTitle } from "@/components/ui/drawer";
@@ -27,14 +31,21 @@ export function ProjectModal({ project, blocks }: ProjectModalProps) {
   );
   const isMobile = useIsMobile();
   const showDrawer = isMobileAtOpen || isMobile;
+  // Image viewers opened in the drawer mount inside it, within its focus trap
+  const [drawerElement, setDrawerElement] = useState<HTMLDivElement | null>(
+    null
+  );
 
-  // Close on escape key (the phone drawer handles its own)
+  // Close on escape key (the phone drawer handles its own). An image viewer
+  // open over the modal takes the key first and closes on its own
   useEffect(() => {
     if (showDrawer) {
       return;
     }
     function onKeyDown(e: KeyboardEvent) {
-      if (e.key === "Escape") {
+      const inViewer =
+        e.target instanceof Element && e.target.closest("[data-ramka-content]");
+      if (e.key === "Escape" && !e.defaultPrevented && !inViewer) {
         router.back();
       }
     }
@@ -65,18 +76,29 @@ export function ProjectModal({ project, blocks }: ProjectModalProps) {
         open
       >
         <DrawerContent
-          className="z-[240] max-h-[85vh] outline-none"
+          // While a viewer is open the card drops its transform, so the
+          // viewer inside it lays out against the screen, not the card
+          className="data-lightbox-open:transform-none! data-lightbox-open:touch-auto! z-[240] max-h-[85vh] outline-none data-lightbox-open:will-change-auto!"
+          onEscapeKeyDown={(event) => {
+            // Escape closes an image viewer opened from the drawer first
+            if (closeOpenLightbox()) {
+              event.preventDefault();
+            }
+          }}
           onOpenAutoFocus={focusDrawer}
           overlayClassName="z-[240]"
+          ref={setDrawerElement}
         >
           <DrawerTitle className="sr-only">{project.title}</DrawerTitle>
           <div className="scroll-fade-effect-y min-h-0 flex-1 overflow-y-auto px-4 pb-4">
-            <ProjectContent
-              blocks={blocks}
-              project={project}
-              showHeader={true}
-              showLink={true}
-            />
+            <LightboxHostContext.Provider value={drawerElement}>
+              <ProjectContent
+                blocks={blocks}
+                project={project}
+                showHeader={true}
+                showLink={true}
+              />
+            </LightboxHostContext.Provider>
           </div>
         </DrawerContent>
       </Drawer>
