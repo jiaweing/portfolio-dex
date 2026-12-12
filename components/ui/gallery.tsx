@@ -84,7 +84,7 @@ const imageSources = Object.keys(PHOTO_SIZES);
 
 const photoId = (src: string) => `gallery-${imageSources.indexOf(src)}`;
 
-// A pointer that travels further than this between press and release was
+// A pointer that travels further than this at any point during a press was
 // dragging the photo, not clicking it
 const DRAG_SLOP = 6;
 
@@ -325,7 +325,9 @@ export const Photo = ({
   const [rotation, setRotation] = useState<number>(0);
   const x = useMotionValue(0); // Set initial to 0 since we control layout differently
   const y = useMotionValue(0);
-  const pressedAt = useRef<{ x: number; y: number } | null>(null);
+  const pressedAt = useRef<{ x: number; y: number; travel: number } | null>(
+    null
+  );
 
   useEffect(() => {
     // Only apply rotation on desktop or if specifically requested (checking strictly if direction is present to imply desktop context might be enough, but media query is safer for rotation behavior if desired)
@@ -369,21 +371,26 @@ export const Photo = ({
       }
       initial={{ rotate: 0 }}
       onClickCapture={(event) => {
-        const start = pressedAt.current;
+        const press = pressedAt.current;
         pressedAt.current = null;
         // detail is 0 for a click from the keyboard, which never drags
-        if (
-          start &&
-          event.detail > 0 &&
-          Math.hypot(event.clientX - start.x, event.clientY - start.y) >
-            DRAG_SLOP
-        ) {
+        if (press && event.detail > 0 && press.travel > DRAG_SLOP) {
           event.preventDefault();
           event.stopPropagation();
         }
       }}
       onPointerDownCapture={(event) => {
-        pressedAt.current = { x: event.clientX, y: event.clientY };
+        pressedAt.current = { x: event.clientX, y: event.clientY, travel: 0 };
+      }}
+      // The furthest the pointer got, so a drag that comes back still counts
+      onPointerMoveCapture={(event) => {
+        const press = pressedAt.current;
+        if (press) {
+          press.travel = Math.max(
+            press.travel,
+            Math.hypot(event.clientX - press.x, event.clientY - press.y)
+          );
+        }
       }}
       style={{
         width,
