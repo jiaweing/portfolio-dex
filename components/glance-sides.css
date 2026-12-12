@@ -1,0 +1,70 @@
+/* At a glance on a very wide screen: the tiles leave their block under the
+   lists and lie down both sides of them (components/glance-sides.tsx puts
+   each one at its spot, lib/glance-sides.ts picks the spots). Narrower
+   screens, and a browser without scripts, keep the block under the lists
+   (glance-scatter.css). */
+
+@media (min-width: 105rem) and (scripting: enabled) {
+  /* The lists' own box: every tile hangs off it */
+  .glance-sides {
+    position: relative;
+  }
+
+  /* The block, the huddles and the grid are no boxes here, so a tile's
+     spot is measured from the lists and it rises over the whole page when
+     it is carried */
+  .glance-sides .glance-block,
+  .glance-sides .gs,
+  .glance-sides .gs-unit {
+    display: contents;
+  }
+
+  /* The tiles are not a section of their own any more. The heading stays
+     for a screen reader, which meets them after the lists. */
+  .glance-sides .glance-head {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  /* --sx and --sy are a tile's spot from the lists' top left corner,
+     --sw and --sh its size here in rem, --gs-fit how much smaller every
+     tile is on this screen */
+  .glance-sides .gs .gs-item {
+    position: absolute;
+    top: var(--sy, 0);
+    left: var(--sx, 0);
+    width: calc(var(--sw) * var(--gs-fit, 1) * 1rem);
+    height: calc(var(--sh) * var(--gs-fit, 1) * 1rem);
+  }
+
+  /* A smaller tile is smaller all through: its words, its number, its
+     corners */
+  .glance-sides .gs .glance-tile {
+    zoom: var(--gs-fit, 1);
+  }
+
+  .glance-sides .gs .vs-drag {
+    z-index: var(--sz, 1);
+  }
+
+  /* The way in: a tile shows when it scrolls into view. It pops up at the
+     edge of the lists and slides out to its spot (--px, --py and --pr are
+     the way back to the edge, --d its turn among those that come in
+     together). */
+  .glance-sides .gs .gs-item:not([data-seen]) {
+    visibility: hidden;
+    animation: none;
+  }
+
+  .glance-sides .gs .gs-item[data-seen] {
+    visibility: visible;
+    animation:
+      gs-pile 0.34s cubic-bezier(0.3, 1.5, 0.5, 1) backwards,
+      gs-fly 0.8s cubic-bezier(0.2, 1.16, 0.32, 1) backwards;
+    animation-delay: calc(var(--d, 0) * 90ms), calc(0.24s + var(--d, 0) * 90ms);
+  }
+}

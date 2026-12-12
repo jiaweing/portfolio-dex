@@ -11,6 +11,7 @@ import {
   useState,
 } from "react";
 import "./glance-scatter.css";
+import { useGlanceSides } from "@/components/glance-sides";
 import { DragItem } from "@/components/projects/drag-item";
 import { SeasonalCardAccent } from "@/components/SeasonalCardAccent";
 import type { SnowLook } from "@/components/SeasonalSnow";
@@ -22,6 +23,7 @@ import {
   type TileSize,
   waysIn,
 } from "@/lib/glance-scatter";
+import { SIDE_SIZE } from "@/lib/glance-sides";
 import { cn } from "@/lib/utils";
 import { HOOK } from "@/lib/wrapped-2026-data";
 
@@ -250,17 +252,21 @@ const spotStyle = (spot: Spot, size: TileSize) =>
     "--y": spot.y,
     "--w": TILE_SIZE[size].w,
     "--h": TILE_SIZE[size].h,
+    // Its size beside the lists on a very wide screen (glance-sides.css)
+    "--sw": SIDE_SIZE[size].w,
+    "--sh": SIDE_SIZE[size].h,
     "--r": `${spot.lean}deg`,
     "--z": spot.layer,
   }) as CSSProperties;
 
 function StatCard({
   stat,
-  value,
+  seen,
   spot,
 }: {
   stat: StatDef;
-  value: number;
+  /** It has come in, so its number counts up from nought */
+  seen: boolean;
   spot: Spot;
 }) {
   const { wide, tall } = stat;
@@ -290,7 +296,7 @@ function StatCard({
           <SpringNumber
             decimals={stat.decimals}
             stiffness={hero ? 12 : wide || tall ? 15 : 20}
-            value={value}
+            value={seen ? stat.target : 0}
           />
           {stat.suffix && (
             <span className="ml-0.5 text-[0.6em]">{stat.suffix}</span>
@@ -313,6 +319,8 @@ function StatCard({
   return (
     <div
       className={cn("gs-item", wide && "col-span-2", tall && "row-span-2")}
+      data-seen={seen ? "" : undefined}
+      data-tile={spot.tile}
       style={spotStyle(spot, stat.size ?? "small")}
     >
       <DragItem touchScrolls>
@@ -367,13 +375,16 @@ export function StatsBento({ ventures }: { ventures: number }) {
   const ref = useRef<HTMLDivElement>(null);
   const isInView = useInView(ref, { once: true, margin: "-20% 0px" });
   const stats = useMemo(() => statsFor(ventures), [ventures]);
-  const huddles = useMemo(
-    () => huddlesOf(stats.map((stat) => stat.size ?? "small")),
+  const sizes = useMemo(
+    () => stats.map((stat): TileSize => stat.size ?? "small"),
     [stats]
   );
-  const [values, setValues] = useState<number[]>(stats.map(() => 0));
+  const huddles = useMemo(() => huddlesOf(sizes), [sizes]);
   // "in" while the tiles come in, "done" once they lie still
   const [shown, setShown] = useState<"in" | "done">();
+  // On a very wide screen the tiles lie beside the lists and come in one
+  // by one; everywhere else they come in together, as a block
+  const seenBeside = useGlanceSides(ref, sizes);
 
   useEffect(() => {
     if (!isInView) {
@@ -382,11 +393,10 @@ export function StatsBento({ ventures }: { ventures: number }) {
     if (ref.current) {
       pileUp(ref.current);
     }
-    setValues(stats.map((s) => s.target));
     setShown("in");
     const timer = window.setTimeout(() => setShown("done"), WAY_IN_MS);
     return () => window.clearTimeout(timer);
-  }, [isInView, stats]);
+  }, [isInView]);
 
   return (
     <div
@@ -409,9 +419,9 @@ export function StatsBento({ ventures }: { ventures: number }) {
           {huddle.spots.map((spot) => (
             <StatCard
               key={spot.tile}
+              seen={shown !== undefined || seenBeside[spot.tile]}
               spot={spot}
               stat={stats[spot.tile]}
-              value={values[spot.tile]}
             />
           ))}
         </div>
