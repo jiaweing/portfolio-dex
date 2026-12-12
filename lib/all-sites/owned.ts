@@ -27,6 +27,19 @@ export const PLAUSIBLE_SITES = [
   "hype.titan.tf",
 ] as const;
 
+/** The only hosts the public view shows. Sources report every host under
+    the owned domains, staging and test hosts too, so a new host stays hidden
+    until it is added here. This also caps how many names Plausible is asked
+    about on each read. */
+export const SHOWN_HOSTS: ReadonlySet<string> = new Set([
+  ...OWNED_DOMAINS,
+  ...PLAUSIBLE_SITES,
+  "mc.jiaweing.com",
+  "ui.jiaweing.com",
+  "dropdrawer.jiaweing.com",
+  "docs.renown.tf",
+]);
+
 const HOST =
   /^[a-z0-9]([a-z0-9-]*[a-z0-9])?(\.[a-z0-9]([a-z0-9-]*[a-z0-9])?)+$/;
 
@@ -46,3 +59,6 @@ export function cleanHost(raw: string) {
 export function isOwned(host: string) {
   return OWNED_DOMAINS.some((d) => host === d || host.endsWith(`.${d}`));
 }
+
+/** True for a host on the public list */
+export const isShown = (host: string) => SHOWN_HOSTS.has(host);

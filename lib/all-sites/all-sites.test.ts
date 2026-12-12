@@ -1,9 +1,17 @@
 import { describe, expect, test } from "bun:test";
 import { aggregate, answered, type SourceReads, select } from "./aggregate";
 import { count } from "./format";
-import { ownedProperties } from "./gsc";
-import { cleanHost, isOwned } from "./owned";
-import { chunk, daysBetween, parseRange, presetRange } from "./range";
+import { ownedProperties, pagePlace } from "./gsc";
+import { countWithin, ReadKeeper } from "./keep";
+import { cleanHost, isOwned, isShown } from "./owned";
+import {
+  chunk,
+  daysBetween,
+  earliestDay,
+  isPreset,
+  parseRange,
+  presetRange,
+} from "./range";
 import { addTop, emptyTop, tallyNumbers, topRows } from "./search-tally";
 
 const NOW = new Date("2026-12-12T02:00:00+08:00");
@@ -33,6 +41,24 @@ describe("ranges", () => {
     expect(parseRange("1y", NOW)).toBeNull();
   });
 
+  test("a range may not start before the oldest day the sources keep", () => {
+    expect(earliestDay(NOW)).toBe("2025-08-13");
+    expect(daysBetween("2025-08-13", "2026-12-11")).toBe(486);
+    expect(parseRange("2025-08-13..2025-08-19", NOW)).toEqual({
+      from: "2025-08-13",
+      to: "2025-08-19",
+    });
+    expect(parseRange("2025-08-12..2025-08-19", NOW)).toBeNull();
+    expect(parseRange("2019-01-01..2019-01-07", NOW)).toBeNull();
+    expect(parseRange("0001-01-01..0001-01-02", NOW)).toBeNull();
+  });
+
+  test("presets are told apart from custom ranges", () => {
+    expect(isPreset(null)).toBe(true);
+    expect(isPreset("90d")).toBe(true);
+    expect(isPreset("2026-10-01..2026-10-31")).toBe(false);
+  });
+
   test("chunks cover the range without overlap", () => {
     const parts = chunk({ from: "2026-01-01", to: "2026-06-30" }, 90);
     expect(parts).toEqual([
@@ -50,6 +76,35 @@ describe("owned sites", () => {
     expect(isOwned("ce.jiaweing.com")).toBe(true);
     expect(isOwned("ryuhq.com")).toBe(false);
     expect(isOwned("notjiaweing.com")).toBe(false);
+  });
+
+  test("only hosts on the list are shown", () => {
+    expect(isShown("jiaweing.com")).toBe(true);
+    expect(isShown("mc.jiaweing.com")).toBe(true);
+    expect(isShown("lioutchengen.com")).toBe(true);
+    expect(isShown("staging.decosmic.com")).toBe(false);
+    expect(isShown("maintenance.decosmic.com")).toBe(false);
+    expect(isShown("admin.jiaweing.com")).toBe(false);
+    expect(isShown("__proto__")).toBe(false);
+  });
+
+  test("search pages lose their query string and stay in the property", () => {
+    const domain = {
+      url: "sc-domain:jiaweing.com",
+      host: "jiaweing.com",
+      domain: true,
+    };
+    expect(
+      pagePlace("https://ce.jiaweing.com/a/b?token=x#top", domain)
+    ).toEqual({ host: "ce.jiaweing.com", key: "https://ce.jiaweing.com/a/b" });
+    expect(pagePlace("https://evil.example/a", domain)).toBeNull();
+    const prefix = {
+      url: "https://hype.titan.tf/",
+      host: "hype.titan.tf",
+      domain: false,
+    };
+    expect(pagePlace("https://titan.tf/", prefix)).toBeNull();
+    expect(pagePlace("not a url", prefix)).toBeNull();
   });
 
   test("a URL-prefix property inside a domain property is dropped", () => {
@@ -205,12 +260,28 @@ describe("aggregate", () => {
     expect(full.days[0]).toEqual({ date: "2026-12-10", plausible: 400 });
   });
 
+  test("hosts off the list never reach the view", () => {
+    const r = reads();
+    r.cloudflare?.sites.set("staging.decosmic.com", {
+      totals: { visits: 10, pageviews: 10 },
+      days: days([["2026-12-11", 10]]),
+    });
+    const full = aggregate(RANGE, r, "x");
+    expect(full.base.sites.map((s) => s.host)).not.toContain(
+      "staging.decosmic.com"
+    );
+    expect(Object.hasOwn(full.siteDays, "staging.decosmic.com")).toBe(false);
+  });
+
   test("select picks one site, and ignores unknown names", () => {
     const full = aggregate(RANGE, reads(), "x");
     const one = select(full, "jiaweing.com");
     expect(one.site).toBe("jiaweing.com");
     expect(one.search?.queries[0]?.key).toBe("jia wei");
     expect(select(full, "evil.example").site).toBeUndefined();
+    const proto = select(full, "__proto__");
+    expect(proto.site).toBeUndefined();
+    expect(Array.isArray(proto.days)).toBe(true);
     expect(select(full, null).days).toBe(full.days);
   });
 });
@@ -221,4 +292,52 @@ test("counts in thousands and millions", () => {
   expect(count(999_960)).toBe("1M");
   expect(count(7_075_635)).toBe("7.1M");
   expect(count(42_090_130)).toBe("42.1M");
+});
+
+describe("kept reads", () => {
+  test("a kept read is served until its time, then only as a fallback", () => {
+    const keeper = new ReadKeeper<string>(4);
+    keeper.keep("a", "failed read", 300_000, 0);
+    expect(keeper.fresh("a", 299_999)).toBe("failed read");
+    expect(keeper.fresh("a", 300_000)).toBeUndefined();
+    expect(keeper.last("a")).toBe("failed read");
+  });
+
+  test("the keeper holds a bounded number of ranges", () => {
+    const keeper = new ReadKeeper<number>(3);
+    for (let i = 0; i < 100; i++) {
+      keeper.keep(`r${i}`, i, 60_000, 0);
+    }
+    expect(keeper.size).toBe(3);
+    expect(keeper.last("r0")).toBeUndefined();
+    expect(keeper.last("r99")).toBe(99);
+  });
+
+  test("callers asking for the same range at once share one read", async () => {
+    const keeper = new ReadKeeper<number>(4);
+    let reads = 0;
+    const read = async () => {
+      reads++;
+      await new Promise((done) => setTimeout(done, 5));
+      return 7;
+    };
+    const answers = await Promise.all([
+      keeper.share("a", read),
+      keeper.share("a", read),
+      keeper.share("a", read),
+    ]);
+    expect(answers).toEqual([7, 7, 7]);
+    expect(reads).toBe(1);
+    await keeper.share("a", read);
+    expect(reads).toBe(2);
+  });
+
+  test("the fallback counter stops at its limit until the window ends", () => {
+    const counters = new Map<string, { count: number; until: number }>();
+    const limit = { max: 2, windowSeconds: 60 };
+    expect(countWithin(counters, "k", limit, 0)).toBe(true);
+    expect(countWithin(counters, "k", limit, 1)).toBe(true);
+    expect(countWithin(counters, "k", limit, 2)).toBe(false);
+    expect(countWithin(counters, "k", limit, 60_000)).toBe(true);
+  });
 });

@@ -12,7 +12,7 @@ import { toggleVariants } from "@/components/ui/toggle";
 import { daySpan } from "@/lib/all-sites/format";
 import {
   addDays,
-  MAX_DAYS,
+  earliestDay,
   PRESETS,
   parseRange,
   presetRange,
@@ -41,7 +41,7 @@ export function RangePicker({
   const id = useId();
   const [open, setOpen] = useState(false);
   const latest = addDays(todaySgt(), -1);
-  const earliest = addDays(latest, -(MAX_DAYS - 1));
+  const earliest = earliestDay();
   const custom = value.includes("..");
   const current = parseRange(value) ?? presetRange("28d");
   const [from, setFrom] = useState(current.from);

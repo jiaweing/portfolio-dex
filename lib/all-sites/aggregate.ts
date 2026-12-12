@@ -1,5 +1,6 @@
 import type { CloudflareRead } from "./cloudflare";
 import type { GscRead } from "./gsc";
+import { isShown } from "./owned";
 import type { SiteSeries } from "./pool";
 import { type DayRange, eachDay } from "./range";
 import type {
@@ -197,18 +198,20 @@ export function aggregate(
   const lines = (values: Parameters<typeof trend>[2]) =>
     trend(range, sources, values, coverage.cloudflareFrom, gsc?.to);
 
-  const hosts = new Set<string>([
-    ...(plausible?.keys() ?? []),
-    ...(cloudflare?.sites.keys() ?? []),
-    ...(gsc?.sites.keys() ?? []),
-  ]);
+  const hosts = new Set<string>(
+    [
+      ...(plausible?.keys() ?? []),
+      ...(cloudflare?.sites.keys() ?? []),
+      ...(gsc?.sites.keys() ?? []),
+    ].filter(isShown)
+  );
   const siteDays: Record<string, DayPoint[]> = {};
   for (const host of hosts) {
     siteDays[host] = lines(hostSeries(reads, host));
   }
   const siteSearch: Record<string, Search> = {};
   for (const [host, g] of gsc?.sites ?? []) {
-    if (hasSearch(g)) {
+    if (hosts.has(host) && hasSearch(g)) {
       siteSearch[host] = { queries: g.queries, pages: g.pages };
     }
   }
@@ -237,10 +240,14 @@ export function aggregate(
     siteSearch,
   };
 }
+
 /** The view for one site, or for all sites when `site` is not one of them */
 export function select(full: FullRead, site?: string | null): AllSitesStats {
-  if (site && full.siteDays[site]) {
-    const search = full.siteSearch[site];
+  // Own keys only, so a name like "__proto__" is not mistaken for a site
+  if (site && Object.hasOwn(full.siteDays, site)) {
+    const search = Object.hasOwn(full.siteSearch, site)
+      ? full.siteSearch[site]
+      : undefined;
     return {
       ...full.base,
       site,

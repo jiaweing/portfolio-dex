@@ -20,12 +20,18 @@ import { TrendChart } from "./trend-chart";
 
 const HOUR = 3_600_000;
 
+/** The server turned the range away: too many new ranges this hour */
+class BusyError extends Error {}
+
 async function fetchStats(range: string, site: string | null): Promise<Stats> {
   const params = new URLSearchParams({ range });
   if (site) {
     params.set("site", site);
   }
   const res = await fetch(`/api/site-stats/sites?${params}`);
+  if (res.status === 429) {
+    throw new BusyError("All-sites stats are busy");
+  }
   if (!res.ok) {
     throw new Error(`All-sites stats answered ${res.status}`);
   }
@@ -43,13 +49,40 @@ function readTime(iso: string) {
 export function AllSitesStats() {
   const [range, setRange] = useState<string>(DEFAULT_PRESET);
   const [site, setSite] = useState<string | null>(null);
-  const { data: stats, isFetching } = useQuery({
+  const [busy, setBusy] = useState(false);
+  const {
+    data: stats,
+    error,
+    errorUpdatedAt,
+    isFetching,
+    isPlaceholderData,
+  } = useQuery({
     queryKey: ["all-sites-stats", range, site],
     queryFn: () => fetchStats(range, site),
     staleTime: HOUR,
     placeholderData: keepPreviousData,
-    retry: 1,
+    retry: (count, e) => !(e instanceof BusyError) && count < 1,
   });
+
+  // A range the server turned away goes back to the last one that loaded,
+  // with a line saying why
+  const shown = useRef<{ range: string; site: string | null } | null>(null);
+  useEffect(() => {
+    if (stats && !isPlaceholderData) {
+      shown.current = { range, site };
+    }
+  }, [stats, isPlaceholderData, range, site]);
+  useEffect(() => {
+    if (errorUpdatedAt && error instanceof BusyError && shown.current) {
+      setBusy(true);
+      setRange(shown.current.range);
+      setSite(shown.current.site);
+    }
+  }, [error, errorUpdatedAt]);
+  const pickRange = (value: string) => {
+    setBusy(false);
+    setRange(value);
+  };
 
   // The section only appears once numbers arrive, so a link to #sites
   // scrolls here then, not on page load
@@ -99,8 +132,14 @@ export function AllSitesStats() {
               {readTime(stats.readAt)} SGT
             </p>
           </div>
-          <RangePicker onChange={setRange} value={range} />
+          <RangePicker onChange={pickRange} value={range} />
         </div>
+        {busy && (
+          <output className="block text-muted-foreground text-xs">
+            Too many new ranges were asked for this hour, so that one wasn't
+            read. Try it again later.
+          </output>
+        )}
         {stats.site && (
           <button
             className="text-muted-foreground text-xs underline underline-offset-4 hover:text-foreground"
