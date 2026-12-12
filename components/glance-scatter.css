@@ -1,0 +1,193 @@
+/* At a glance. Every tile can be picked up and carried anywhere on the
+   page, and stays where it is let go, like the ventures in the hero. On a
+   wide screen the tiles lie loose in small huddles that wrap like words in
+   a line (lib/glance-scatter.ts); below that they keep to their grid and
+   only lean a little. */
+
+.gs {
+  --gs-lean: 0.35;
+  --gs-fill: color-mix(in oklab, var(--muted) 30%, var(--background));
+  --gs-fill-lit: color-mix(in oklab, var(--muted) 50%, var(--background));
+}
+
+/* Below a wide screen a huddle is not a box: its tiles are the grid's own */
+.gs-unit {
+  display: contents;
+}
+
+/* --n is a tile's place in the grid, whichever huddle holds it */
+.gs-item {
+  order: var(--n);
+}
+
+/* What the hand holds. Up and down swipes still scroll the page on a
+   phone; a sideways pull picks the tile up. */
+.gs .vs-drag {
+  position: relative;
+  z-index: var(--z, 1);
+  height: 100%;
+  cursor: grab;
+  touch-action: pan-y !important;
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+/* Reached with the keyboard, a tile comes to the top of its huddle */
+.gs .vs-drag:has(:focus-visible) {
+  z-index: 30 !important;
+}
+
+.gs .vs-drag a {
+  cursor: grab;
+  -webkit-user-drag: none;
+}
+
+.gs .vs-drag:active,
+.gs .vs-drag:active a {
+  cursor: grabbing;
+}
+
+/* A logo is never what gets dragged; the tile is */
+.gs .vs-drag img {
+  pointer-events: none;
+}
+
+/* A tile is solid, so one carried over another, or over the page's words,
+   still reads */
+.gs .glance-tile {
+  rotate: calc(var(--r, 0deg) * var(--gs-lean));
+  transition:
+    background-color 0.15s ease,
+    box-shadow 0.2s ease,
+    translate 0.25s ease;
+}
+
+.gs .glance-tile:not([data-tone]) {
+  background: var(--gs-fill);
+}
+
+.gs .glance-tile:not([data-tone]):hover {
+  background: var(--gs-fill-lit);
+}
+
+/* In the hand a tile casts a longer shadow */
+.gs .vs-drag[data-held] .glance-tile {
+  box-shadow:
+    0 2px 4px rgb(0 0 0 / 0.14),
+    0 26px 44px -18px rgb(0 0 0 / 0.55);
+}
+
+/* The way in: nothing shows until the tiles scroll into view, then they
+   rise one after the other */
+@media (scripting: enabled) {
+  .gs:not([data-shown]) .gs-item {
+    visibility: hidden;
+  }
+}
+
+.gs[data-shown="in"] .gs-item {
+  animation: gs-rise 0.5s cubic-bezier(0.21, 0.47, 0.32, 0.98) backwards;
+  animation-delay: calc(50ms + var(--n, 0) * 40ms);
+}
+
+@media (min-width: 80rem) {
+  /* Wider than the rest of the page's wide blocks, and centred on it. The
+     huddles are words in a centred line; the browser evens the lines out. */
+  .gs {
+    --gs-lean: 1;
+    --gs-fill: color-mix(in oklab, var(--muted) 75%, var(--background));
+    --gs-fill-lit: var(--muted);
+    --gs-wide: min(100vw - 23.5rem, 92rem);
+    display: block;
+    width: var(--gs-wide);
+    margin-inline: calc((100% - var(--gs-wide)) / 2);
+    text-align: center;
+    text-wrap: balance;
+  }
+
+  /* No stacking order of its own, so a tile in the hand rises over every
+     other huddle and the rest of the page */
+  .gs-unit {
+    position: relative;
+    top: calc(var(--ud, 0) * 1rem);
+    display: inline-block;
+    width: calc(var(--uw) * 1rem);
+    height: calc(var(--uh) * 1rem);
+    margin: 1.25rem;
+    vertical-align: middle;
+    text-align: start;
+    text-wrap: wrap;
+  }
+
+  .gs-item {
+    position: absolute;
+    top: calc(var(--y) * 1rem);
+    left: calc(var(--x) * 1rem);
+    width: calc(var(--w) * 1rem);
+    height: calc(var(--h) * 1rem);
+  }
+
+  .gs .glance-tile {
+    box-shadow:
+      0 1px 2px rgb(0 0 0 / 0.1),
+      0 14px 28px -16px rgb(0 0 0 / 0.4);
+  }
+
+  /* The way in here: the tiles pop up as one pile, wait a beat, then fly
+     out to their spots in a sweep round the pile. StatsBento hands each
+     one the way back to the pile (--px, --py), its lean there (--pr) and
+     its turn (--d). */
+  .gs[data-shown="in"] .gs-item {
+    animation:
+      gs-pile 0.34s cubic-bezier(0.3, 1.5, 0.5, 1) backwards,
+      gs-fly 0.85s cubic-bezier(0.2, 1.16, 0.32, 1) backwards;
+    animation-delay:
+      calc(var(--d, 0) * 12ms),
+      calc(0.5s + var(--d, 0) * 42ms);
+  }
+}
+
+/* A small laptop: the huddles sit closer and the block runs on to the
+   right of the page's column, so three still fit in a line */
+@media (min-width: 80rem) and (max-width: 89.99rem) {
+  .gs {
+    --gs-wide: calc(100vw - 19rem);
+    margin-inline: calc((100% - (100vw - 23.5rem)) / 2) 0;
+  }
+
+  .gs-unit {
+    margin: 0.75rem;
+  }
+}
+
+@keyframes gs-rise {
+  from {
+    opacity: 0;
+    translate: 0 10px;
+  }
+}
+
+@keyframes gs-pile {
+  from {
+    opacity: 0;
+    transform: scale(0.2);
+  }
+}
+
+@keyframes gs-fly {
+  from {
+    translate: var(--px, 0) var(--py, 1rem);
+    rotate: var(--pr, 0deg);
+    scale: 0.72;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .gs .gs-item {
+    animation: none !important;
+  }
+
+  .gs .glance-tile {
+    transition: none;
+  }
+}
