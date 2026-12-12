@@ -63,7 +63,12 @@ export function SeasonalSeparator({
   return (
     <div
       aria-hidden
-      className={cn("pointer-events-none absolute inset-x-0 z-20", className)}
+      // The scene's snow runs past both ends of the line. Cut off sideways,
+      // or the page grows wider than the screen and pans on an iPad.
+      className={cn(
+        "pointer-events-none absolute inset-x-0 z-20 overflow-x-clip",
+        className
+      )}
       ref={ref}
       style={
         edge === "bottom"

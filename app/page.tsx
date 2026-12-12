@@ -54,7 +54,7 @@ export default async function Home() {
               <ProfileBio />
             </div>
             <SponsorsSection className="mt-12" />
-            <FadeIn delay={0.2}>
+            <FadeIn className="photo-zone" delay={0.2}>
               <div className="mt-16">
                 <PhotoGallery />
               </div>

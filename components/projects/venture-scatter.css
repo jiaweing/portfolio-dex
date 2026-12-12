@@ -2,9 +2,11 @@
    left and right edges of the bio, loose like the photos, and can be picked
    up and dragged. Below that there is no room beside the bio, so they sit
    under the photos as a loose pile with their heading, and still drag.
-   Wide starts at 87rem: there the strip left of the bio, between the wheel
-   nav and the reading column, is 11rem, enough for a print with an icon
-   and its name beside it. */
+   Wide starts at 80rem, a 1280 screen: there the strip left of the bio,
+   between the wheel nav and the reading column, is 7.5rem, enough for a
+   small print with its icon under it. From 90rem the icon lies beside its
+   print. The strips run out to the edges of the screen, so on a big screen
+   the ventures spread across both sides instead of hugging the bio. */
 
 .vs-stage {
   display: grid;
@@ -54,7 +56,7 @@
 /* Every other print hangs a little lower, so the rows never line up. The
    shift is on what the hand holds: on the place itself it would keep a
    dragged print under its neighbours. */
-@media (width < 87rem) {
+@media (width < 80rem) {
   .vs-item[data-low] > .vs-drag {
     translate: 0 0.7rem;
   }
@@ -152,8 +154,8 @@
    The ventures share the bio's row. Two strips hang off the reading column,
    one each side, as tall as the bio; every print and icon has a place in
    its strip, given by --x and --y from 0 to 1. The left strip stops short
-   of the wheel nav. */
-@media (min-width: 87rem) {
+   of the wheel nav; the right one runs to the edge of the screen. */
+@media (min-width: 80rem) {
   /* The wheel nav's box is wider than its words. Its empty right edge
      would lie over the left strip and take every click and drag meant for
      a venture there, so on this page that edge is cut off. */
@@ -198,19 +200,25 @@
 
   /* --cw and --ch: a print's width in this strip, and about its height */
   .vs-side[data-side="left"] {
-    --cw: clamp(7.75rem, 66cqw, 10rem);
+    --cw: clamp(7.75rem, 66cqw, 12rem);
     right: calc(100% + 1.5rem);
-    width: min((100vw - 100%) / 2 - 13rem, 14rem);
+    width: min((100vw - 100%) / 2 - 13rem, 30rem);
   }
 
   .vs-side[data-side="right"] {
-    --cw: clamp(7.5rem, 47cqw, 11.5rem);
-    left: calc(100% + 1rem);
-    width: min((100vw - 100%) / 2 - 2.75rem, 26rem);
+    --cw: clamp(7.25rem, 47cqw, 13rem);
+    left: calc(100% + 1.25rem);
+    width: min((100vw - 100%) / 2 - 3rem, 40rem);
   }
 
   .vs-side {
     --ch: calc(var(--cw) * 0.625 + 2.6rem);
+  }
+
+  /* A print or icon in the hand brings its strip up with it, over the
+     other strip and the rest of the page */
+  .vs-side:has(.vs-drag[data-held]) {
+    z-index: 70;
   }
 
   .vs-item[data-kind="card"] {
@@ -272,6 +280,28 @@
 
   .vs-side[data-side="right"] .vs-item {
     --from: -3rem;
+  }
+}
+
+/* A 1280 to 1440 screen has no room beside a print on the left, so there
+   every icon lies under its print, on the other side of the strip, and the
+   strip runs a little past the foot of the bio to make room for them */
+@media (min-width: 80rem) and (width < 90rem) {
+  .vs-side[data-side="left"] {
+    --cw: 7.25rem;
+    --iw: 2.5rem;
+    /* An icon and its name under it */
+    --ib: calc(var(--iw) + 1.6rem);
+    bottom: -2.5rem;
+  }
+
+  .vs-side[data-side="left"] .vs-item[data-kind="card"] {
+    top: calc(var(--y) * (100% - var(--ch) - var(--ib)));
+  }
+
+  .vs-side[data-side="left"] .vs-item[data-kind="icon"] {
+    --w: var(--iw);
+    top: calc(var(--y) * (100% - var(--ch) - var(--ib)) + var(--ch) + 0.1rem);
   }
 }
 

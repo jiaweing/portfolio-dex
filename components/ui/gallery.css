@@ -1,0 +1,20 @@
+/* A photo in the hand comes up over everything on the page: over the other
+   photos, and with its whole zone over the ventures and the books, so it is
+   never cut off or slid under something while it is carried about. The
+   zone only rises while a photo is held, so the rest of the time it never
+   sits over a venture and takes its clicks. */
+.photo-slot:has([data-photo-held]) {
+  z-index: 9999 !important;
+}
+
+.photo-zone:has([data-photo-held]) {
+  position: relative;
+  z-index: 60;
+}
+
+/* Under the pointer, a photo comes to the top of the pile */
+@media (hover: hover) {
+  .photo-slot:hover {
+    z-index: 9999 !important;
+  }
+}
