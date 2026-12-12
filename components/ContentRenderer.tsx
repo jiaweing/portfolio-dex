@@ -1,6 +1,9 @@
 "use client";
 
 import { ContentBlock } from "@/components/content/ContentBlock";
+import { collectImages } from "@/components/content/content-images";
+import { LightboxViewer } from "@/components/lightbox/lightbox-viewer";
+import { SiteLightbox } from "@/components/lightbox/site-lightbox";
 import type { Block } from "@/lib/blocks";
 
 interface ContentRendererProps {
@@ -58,19 +61,27 @@ export function ContentRenderer({
     </div>
   );
 
+  // One viewer for the whole page, so you can move from image to image
+  const images = collectImages(blocks);
+
   return (
-    <div className="prose dark:prose-invert max-w-none">
-      {groupBlocks(blocks).map((group, i) => {
-        if (!group.list) {
-          return renderBlock(group.blocks[0]);
-        }
-        const { Tag, className } = LISTS[group.list];
-        return (
-          <Tag className={className} key={i}>
-            {group.blocks.map(renderBlock)}
-          </Tag>
-        );
-      })}
-    </div>
+    <SiteLightbox>
+      <div className="prose dark:prose-invert max-w-none">
+        {groupBlocks(blocks).map((group, i) => {
+          if (!group.list) {
+            return renderBlock(group.blocks[0]);
+          }
+          const { Tag, className } = LISTS[group.list];
+          return (
+            <Tag className={className} key={i}>
+              {group.blocks.map(renderBlock)}
+            </Tag>
+          );
+        })}
+      </div>
+      {images.length > 0 && (
+        <LightboxViewer images={images} label="Image viewer" />
+      )}
+    </SiteLightbox>
   );
 }

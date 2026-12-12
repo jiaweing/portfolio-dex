@@ -16,7 +16,7 @@ export const INTERFACE_DOCS: Record<string, ComponentDocExtra> = {
           {
             name: "alt",
             type: "string",
-            description: "Alt text, also the dialog title.",
+            description: "Alt text, also names the open button.",
           },
           {
             name: "thumbnailSrc",
@@ -42,12 +42,13 @@ export const INTERFACE_DOCS: Record<string, ComponentDocExtra> = {
           {
             name: "zoomStep",
             type: "number",
-            default: "0.25",
-            description: "Zoom per button press or wheel tick.",
+            default: "2",
+            description:
+              "How much each button press or + and - key multiplies the zoom.",
           },
           {
             name: "labels",
-            type: "{ zoomIn?, zoomOut?, reset?, close? }",
+            type: "{ open?, viewer?, zoomIn?, zoomOut?, close? }",
             description: "Control labels, for other languages.",
           },
           {

@@ -224,17 +224,16 @@
       "name": "image-lightbox",
       "type": "registry:component",
       "title": "Image Lightbox",
-      "description": "A thumbnail that opens the full image with zoom buttons, wheel zoom and drag to pan.",
+      "description": "A thumbnail that grows into a full screen view built on ramka, with pinch, wheel and button zoom, drag to pan and pull down to close.",
       "author": "jiaweing <https://jiaweing.com>",
-      "dependencies": ["lucide-react"],
-      "registryDependencies": ["dialog"],
+      "dependencies": ["@ramka/react", "lucide-react"],
       "files": [
         {
           "path": "registry/jiaweing/image-lightbox/image-lightbox.tsx",
           "type": "registry:component"
         }
       ],
-      "categories": ["image", "dialog"]
+      "categories": ["image", "lightbox"]
     },
     {
       "name": "theme-toggle",
