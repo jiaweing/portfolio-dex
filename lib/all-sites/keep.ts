@@ -64,6 +64,50 @@ export interface Limit {
   windowSeconds: number;
 }
 
+/** Upstream reads per hour, all visitors together. One read is about 8
+    Cloudflare calls and two Plausible queries per shown site. */
+export const UPSTREAM_BUDGET: Limit = { max: 20, windowSeconds: 3600 };
+/** The part of that budget custom ranges may use, so presets keep 8 */
+export const CUSTOM_UPSTREAM_BUDGET: Limit = { max: 12, windowSeconds: 3600 };
+
+export const UPSTREAM_KEY = "all-sites:upstream";
+export const CUSTOM_UPSTREAM_KEY = "all-sites:upstream:custom";
+
+/** Counts one use of `key` against `limit`; true while within it */
+export type Within = (key: string, limit: Limit) => Promise<boolean>;
+
+/** Takes one upstream read from the hourly budget. A custom range first
+    takes from its own smaller share, so custom ranges alone can never use
+    the reads kept for the presets. */
+export async function takeUpstreamRead(preset: boolean, within: Within) {
+  if (
+    !(preset || (await within(CUSTOM_UPSTREAM_KEY, CUSTOM_UPSTREAM_BUDGET)))
+  ) {
+    return false;
+  }
+  return within(UPSTREAM_KEY, UPSTREAM_BUDGET);
+}
+
+/** Thrown when a read would go over a cap and nothing is kept to show */
+export class StatsBusyError extends Error {
+  constructor() {
+    super("All-sites stats are over their read budget");
+  }
+}
+
+/** Runs `read` only after `take` grants one upstream read; otherwise throws
+    StatsBusyError without calling it. readAll goes through this. */
+export async function withUpstreamRead<T>(
+  preset: boolean,
+  take: (preset: boolean) => Promise<boolean>,
+  read: () => Promise<T>
+): Promise<T> {
+  if (!(await take(preset))) {
+    throw new StatsBusyError();
+  }
+  return read();
+}
+
 const MAX_COUNTERS = 5000;
 
 /** Counts one more use of `key` and says whether it is still within `limit` */

@@ -4,7 +4,15 @@ import { creds } from "@/lib/plausible";
 import { aggregate, type FullRead, type SourceReads } from "./aggregate";
 import { readCloudflare } from "./cloudflare";
 import { readGsc } from "./gsc";
-import { countWithin, type Limit, ReadKeeper } from "./keep";
+import {
+  countWithin,
+  type Limit,
+  ReadKeeper,
+  StatsBusyError,
+  takeUpstreamRead,
+  type Within,
+  withUpstreamRead,
+} from "./keep";
 import { isShown, PLAUSIBLE_SITES } from "./owned";
 import { readPlausible } from "./plausible";
 import type { DayRange } from "./range";
@@ -17,8 +25,9 @@ import type { DayRange } from "./range";
    - A read where a source failed or came back empty is kept for 5 minutes,
      so a broken key or an empty range does not send every visit upstream.
    - Callers asking for the same range at once share one read.
-   - Reads that go upstream are capped for everyone together per hour, and
-     custom ranges also per visitor. Over the cap, the last kept read for the
+   - Reads that go upstream are capped for everyone together per hour.
+     Custom ranges may use only 12 of the 20, so presets always have reads
+     left, and are also capped per visitor. Over the cap, the last kept read for the
      range is shown, or the caller is told to come back later. */
 
 const GOOD_MS = 3_600_000;
@@ -27,18 +36,8 @@ const FAILED_MS = 300_000;
 const PRESET_MEMORY_MS = 300_000;
 const KEPT_RANGES = 32;
 
-/** Upstream reads per hour, all visitors together. One read is about 8
-    Cloudflare calls and two Plausible queries per shown site. */
-const UPSTREAM_BUDGET: Limit = { max: 20, windowSeconds: 3600 };
 /** Custom ranges one visitor may have read upstream per hour */
 const CUSTOM_PER_VISITOR: Limit = { max: 6, windowSeconds: 3600 };
-
-/** Thrown when a read would go over a cap and nothing is kept to show */
-export class StatsBusyError extends Error {
-  constructor() {
-    super("All-sites stats are over their read budget");
-  }
-}
 
 const keeper = new ReadKeeper<FullRead>(KEPT_RANGES);
 const budgetCounters = new Map<string, { count: number; until: number }>();
@@ -61,10 +60,20 @@ async function within(
   return countWithin(counters, key, limit);
 }
 
-async function readAll(range: DayRange): Promise<FullRead> {
-  if (!(await within("all-sites:upstream", UPSTREAM_BUDGET, budgetCounters))) {
-    throw new StatsBusyError();
-  }
+const budgetWithin: Within = (key, limit) => within(key, limit, budgetCounters);
+
+/** Reads every source for the range, after taking one upstream read from
+    the hourly budget (custom ranges from their smaller share). Over budget
+    it throws StatsBusyError before any source is asked. */
+function readAll(range: DayRange, preset: boolean): Promise<FullRead> {
+  return withUpstreamRead(
+    preset,
+    (p) => takeUpstreamRead(p, budgetWithin),
+    () => readSources(range)
+  );
+}
+
+async function readSources(range: DayRange): Promise<FullRead> {
   let failed = false;
   const guard = <T>(p: Promise<T | null>) =>
     p.catch(() => {
@@ -98,7 +107,7 @@ async function readAll(range: DayRange): Promise<FullRead> {
 }
 
 const presetRead = unstable_cache(
-  (from: string, to: string) => readAll({ from, to }),
+  (from: string, to: string) => readAll({ from, to }, true),
   ["all-sites-stats", "v2"],
   { revalidate: GOOD_MS / 1000, tags: ["all-sites-stats"] }
 );
@@ -124,7 +133,7 @@ async function readAndKeep(
   try {
     const full = preset
       ? await presetRead(range.from, range.to)
-      : await readAll(range);
+      : await readAll(range, false);
     keeper.keep(key, full, preset ? PRESET_MEMORY_MS : GOOD_MS);
     return full;
   } catch (error) {
