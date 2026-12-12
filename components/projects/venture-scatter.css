@@ -255,9 +255,13 @@
     white-space: nowrap;
   }
 
-  /* Small prints, so their names shrink to fit */
+  /* Small prints, so their names shrink to fit, and a step more with the
+     prints themselves */
   html .vs .vs-item .vc-name {
-    font-size: clamp(0.66rem, 0.6vw + 0.1rem, 0.85rem);
+    font-size: max(
+      0.6rem,
+      calc(clamp(0.66rem, 0.6vw + 0.1rem, 0.85rem) * var(--vs-fit, 1))
+    );
   }
 }
 
