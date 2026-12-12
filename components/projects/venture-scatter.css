@@ -259,6 +259,40 @@
   }
 }
 
+/* The photos: below a wide screen they are the fan under the bio, so
+   they stay out of the pile. On a wide screen they lie in among the
+   ventures, each one leaning its own way, and the fan goes. */
+@media (width < 80rem) {
+  .vs-item[data-kind="photo"] {
+    display: none;
+  }
+}
+
+.sp {
+  rotate: var(--r, 0deg);
+  border-radius: 1.1rem;
+  box-shadow:
+    0 1px 2px rgb(0 0 0 / 0.12),
+    0 14px 28px -14px rgb(0 0 0 / 0.45);
+}
+
+@media (min-width: 80rem) {
+  /* A landscape photo as wide as a print, a portrait one narrower */
+  .vs-item[data-kind="photo"] {
+    width: clamp(7.5rem, 6.8vw, 10rem);
+  }
+
+  .vs-item[data-kind="photo"]:has(.sp[data-wide]) {
+    width: clamp(9.5rem, 8.5vw, 12.5rem);
+  }
+}
+
+@media (min-width: 80rem) and (scripting: enabled) {
+  .vs-stage .photo-zone {
+    display: none;
+  }
+}
+
 /* No script to place them: the ventures stay out of the hero */
 @media (min-width: 80rem) and (scripting: none) {
   .vs-item {

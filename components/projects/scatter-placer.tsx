@@ -32,10 +32,14 @@ const LINK_GAP = 28;
 // The notes that sit in the screen's bottom right corner on a first visit
 const CORNER_NOTE = { w: 372, h: 184 };
 
-const PIECES =
-  '.vs-item[data-kind="card"], .vs-item[data-kind="icon"], .vs-item[data-kind="book"]';
+const PIECES = [
+  '.vs-item[data-kind="card"]',
+  '.vs-item[data-kind="icon"]',
+  '.vs-item[data-kind="book"]',
+  '.vs-item[data-kind="photo"]',
+].join(", ");
 // Which go beside the bio first; the rest may end up in the band under it
-const RANK: Record<string, number> = { book: 0, card: 1, icon: 2 };
+const RANK: Record<string, number> = { book: 0, card: 1, photo: 1.5, icon: 2 };
 
 function sizeOf(item: HTMLElement): Piece {
   // An icon's name may be wider than the icon

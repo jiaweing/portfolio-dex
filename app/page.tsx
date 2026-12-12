@@ -11,6 +11,7 @@ import { FadeIn } from "@/components/ui/fade-in";
 import { PhotoGallery } from "@/components/ui/gallery";
 import { LazyMount } from "@/components/ui/lazy-mount";
 import { getBlogPosts, getProjects } from "@/lib/content";
+import { GALLERY_PHOTOS } from "@/lib/gallery-photos";
 import { generateMetadata } from "@/lib/metadata";
 import "@/components/home-wide.css";
 
@@ -49,7 +50,8 @@ export default async function Home() {
           {/* On a wide screen the bio is a hero as tall as the screen, and
               the ventures and books lie scattered all around it. Below
               that they are a pile under the photos (see
-              venture-scatter.css). */}
+              venture-scatter.css). On a wide screen the photos lie in
+              among them too, in place of the fan. */}
           <div className="vs-stage">
             <div className="vs-bio">
               <ProfileBio />
@@ -83,6 +85,7 @@ export default async function Home() {
                   ),
                 },
               ]}
+              photos={GALLERY_PHOTOS}
               projects={projects}
             />
           </div>
