@@ -35,6 +35,7 @@ import { FONT_CLASSES } from "./fonts";
 import { Founder } from "./founder";
 import { Grind } from "./grind";
 import { Hero } from "./hero";
+import { JumpHold } from "./jump-hold";
 import { Ticker } from "./parts";
 import { PatchNotes } from "./patch-notes";
 import { Queue } from "./queue";
@@ -77,6 +78,7 @@ export function Wrapped2026({
   return (
     <div className={`u26 ${fonts}`}>
       <NoEdgeBlur />
+      <JumpHold />
       <Hero contributions={contributions} />
       <Trail />
       <main>
