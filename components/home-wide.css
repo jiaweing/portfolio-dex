@@ -27,10 +27,10 @@
   filter: none;
 }
 
-/* The passport and the guestbook lie on the page side by side, as a pair
-   in the middle of the column, with no words beside them. The slot is a
-   book's size plus its room, and holds it before the book is put in, so
-   nothing around it moves. */
+/* The passport and the guestbook lie shut among the ventures, with no
+   words beside them (see venture-scatter.css). The slot is a book's size
+   plus its room, and holds it before the book is put in, so nothing around
+   it moves. */
 .home-slot-book {
   --home-book-width: min(8.75rem, 35vw);
   flex: none;

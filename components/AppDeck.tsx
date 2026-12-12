@@ -10,6 +10,7 @@ import {
   type ProjectListProps,
   ventureCount,
 } from "@/components/projects/project-list";
+import { ScatterPlacer } from "@/components/projects/scatter-placer";
 import { VentureCard } from "@/components/projects/venture-card";
 import {
   iconLean,
@@ -28,6 +29,8 @@ const EAGER_CARDS = 6;
 // Places in the pile below a wide screen: the icons come after every print,
 // and the link to all ventures comes last
 const ICONS_FROM = 600;
+// In the pile the books lie between the prints, after these many of them
+const BOOK_AFTER = [2, 5];
 const LINK_PLACE = 900;
 
 const SIDES: ScatterSide[] = ["left", "right"];
@@ -50,7 +53,7 @@ function splitByShot(projects: Project[]) {
 
 interface Piece {
   key: string;
-  kind: "card" | "icon";
+  kind: "card" | "icon" | "book";
   slot: ScatterSlot;
   /** Place in the pile below a wide screen */
   place: number;
@@ -74,9 +77,17 @@ const pieceStyle = (piece: Piece, deal: number) =>
 
 // The home page's ventures, loose on the page like the photos: photo prints
 // of their landing pages, and plain app icons for the ventures with no
-// photo. On a wide screen they lie scattered down both edges of the bio;
-// below that they are a pile under the photos. Each one can be dragged.
-export function AppDeck({ projects }: ProjectListProps) {
+// photo. The passport and the guestbook lie in among them. On a wide screen
+// they are spread across the whole hero around the bio (scatter-placer.tsx);
+// below that they are a pile under the photos. Each one can be dragged, and
+// stays where it is let go.
+export function AppDeck({
+  projects,
+  books = [],
+}: ProjectListProps & {
+  /** The shut books, each with its own key, dealt in among the prints */
+  books?: { key: string; node: ReactNode }[];
+}) {
   const ventures = projects.filter(isVenture);
   const { withShot, withoutShot } = splitByShot(
     ventures
@@ -91,7 +102,7 @@ export function AppDeck({ projects }: ProjectListProps) {
         key: project.id,
         kind: "card",
         slot: slots.prints[index],
-        place: index,
+        place: index * 2,
         isLow: index % 2 === 1,
         node: (
           <VentureCard
@@ -114,10 +125,21 @@ export function AppDeck({ projects }: ProjectListProps) {
         node: <AppIconTile project={project} />,
       })
     ),
+    ...books.map(
+      (book, index): Piece => ({
+        key: book.key,
+        kind: "book",
+        // Which strip holds it does not matter: the placer moves it
+        slot: { side: index % 2 === 0 ? "left" : "right", x: 0.5, y: 0.5 },
+        place: (BOOK_AFTER[index] ?? withShot.length) * 2 - 1,
+        node: book.node,
+      })
+    ),
   ];
 
   return (
     <section aria-labelledby="ventures-title" className="vs">
+      <ScatterPlacer />
       <div className="vs-head mb-6">
         <h3 className="font-semibold" id="ventures-title">
           my ventures
