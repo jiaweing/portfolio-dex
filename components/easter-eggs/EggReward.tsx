@@ -24,7 +24,7 @@ export function RewardCode() {
     <div className="flex items-center gap-2">
       <button
         aria-label={`Copy code ${code}`}
-        className="flex flex-1 items-center justify-between rounded-2xl bg-muted px-3 py-2 font-medium font-mono text-sm tracking-widest transition-colors hover:bg-accent"
+        className="flex flex-1 items-center justify-between rounded-2xl bg-muted px-3 py-2 font-medium text-sm tabular-nums tracking-widest transition-colors hover:bg-accent"
         onClick={copy}
         type="button"
       >

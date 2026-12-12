@@ -448,7 +448,7 @@ export function CommandPalette({ open, onOpenChange }: CommandPaletteProps) {
         data-site-chrome="command-footer"
       >
         <span className="flex items-center gap-1 text-muted-foreground text-xs">
-          <kbd className="rounded bg-popover px-1 py-0.5 font-mono text-[10px]">
+          <kbd className="rounded bg-popover px-1 py-0.5 font-sans text-[10px]">
             ⌃.
           </kbd>
           Send an Email
