@@ -16,8 +16,11 @@ import { SeasonalEmoji } from "@/components/SeasonalEmoji";
 import { Button } from "@/components/ui/button";
 import {
   Credenza,
+  CredenzaBody,
   CredenzaContent,
   CredenzaDescription,
+  CredenzaFooter,
+  CredenzaHeader,
   CredenzaTitle,
 } from "@/components/ui/credenza";
 import { Input } from "@/components/ui/input";
@@ -355,14 +358,18 @@ export function GuestbookBook({
         open={open}
       >
         <CredenzaContent className="sm:max-w-xl">
-          {/* The phone drawer has no grid of its own; on desktop this box steps aside */}
-          <div className="grid gap-4 pt-2 md:contents">
+          {/* On a phone the title and the button stay put while the pad and
+              name scroll between them; on desktop these boxes step aside
+              and the dialog's own grid lays the parts out */}
+          <CredenzaHeader className="md:contents">
             <CredenzaTitle>Sign the guestbook</CredenzaTitle>
             <CredenzaDescription>
               Your signature goes on the spot you picked
               {mark ? `, on page ${mark.page + 1}` : ""}, for everyone to see.
               You can drag it somewhere else after.
             </CredenzaDescription>
+          </CredenzaHeader>
+          <CredenzaBody className="grid gap-4 md:contents">
             {/* Drawing must not drag the phone drawer shut */}
             <div data-vaul-no-drag>
               <SignaturePad onChange={setStrokes} />
@@ -374,10 +381,12 @@ export function GuestbookBook({
               value={name}
             />
             {error && <p className="text-destructive text-sm">{error}</p>}
+          </CredenzaBody>
+          <CredenzaFooter className="md:contents">
             <Button disabled={!strokes.length || saving} onClick={submit}>
               {saving ? "Signing..." : "Sign the book"}
             </Button>
-          </div>
+          </CredenzaFooter>
         </CredenzaContent>
       </Credenza>
     </>

@@ -152,8 +152,9 @@
 }
 
 @media (max-width: 899px) {
+  /* Never more than half the screen, like every drawer on the site */
   .u26-room-card.u26-room-guest {
-    max-height: 56%;
+    max-height: min(56%, var(--drawer-max-height));
   }
 
   .u26-room-book {

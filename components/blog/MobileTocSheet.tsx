@@ -6,6 +6,7 @@ import type { TocHeading } from "@/components/blog/TableOfContents";
 import { TableOfContents } from "@/components/blog/TableOfContents";
 import {
   Drawer,
+  DrawerBody,
   DrawerContent,
   DrawerHeader,
   DrawerTitle,
@@ -41,15 +42,13 @@ export function MobileTocSheet({ headings }: { headings: TocHeading[] }) {
           </button>
         </DrawerTrigger>
         {/* Same layer as the site's other drawers, above the phone nav bar
-            (z-60), so the card's bottom corners are never covered */}
-        <DrawerContent
-          className="scroll-fade-effect-y z-[240] w-72 overflow-y-auto"
-          overlayClassName="z-[240]"
-        >
+            (z-60), so the card's bottom corners are never covered. The title
+            stays put while the list scrolls under it. */}
+        <DrawerContent className="z-[240] w-72" overlayClassName="z-[240]">
           <DrawerHeader>
             <DrawerTitle>Contents</DrawerTitle>
           </DrawerHeader>
-          <div className="px-4 pb-4">
+          <DrawerBody className="scroll-fade-effect-y px-4 pb-4">
             <TableOfContents
               alwaysExpanded
               headings={headings}
@@ -58,7 +57,7 @@ export function MobileTocSheet({ headings }: { headings: TocHeading[] }) {
                 setOpen(false);
               }}
             />
-          </div>
+          </DrawerBody>
         </DrawerContent>
       </Drawer>
     </div>
