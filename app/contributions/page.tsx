@@ -17,6 +17,25 @@ export default function ContributionsPage() {
 
   return (
     <div>
+      {/* Says what the wall of squares is, so the page does not open on a
+          drawing with no words */}
+      <header className="relative z-10 space-y-2 pb-8">
+        <h1 className="font-medium text-3xl tracking-tight">
+          GitHub contributions
+        </h1>
+        <p className="text-muted-foreground text-sm">
+          Every year of my activity on{" "}
+          <a
+            className="link-underline text-foreground"
+            href="https://github.com/jiaweing"
+            rel="noopener"
+            target="_blank"
+          >
+            GitHub
+          </a>
+          , newest first. Each square is one day.
+        </p>
+      </header>
       <ContributionsBanner contributions={contributions} fullPage />
     </div>
   );
