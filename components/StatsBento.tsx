@@ -1,18 +1,36 @@
 "use client";
 
-import { motion, useInView } from "framer-motion";
+import { useInView } from "framer-motion";
 import { Briefcase, Trophy } from "lucide-react";
 import Image from "next/image";
-import { useEffect, useMemo, useRef, useState } from "react";
+import {
+  type CSSProperties,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+} from "react";
+import "./glance-scatter.css";
+import { DragItem } from "@/components/projects/drag-item";
 import { SeasonalCardAccent } from "@/components/SeasonalCardAccent";
 import type { SnowLook } from "@/components/SeasonalSnow";
 import { SpringNumber } from "@/components/spring-number";
-import { fadeUpVariants, staggerVariants } from "@/lib/reveal-variants";
+import {
+  huddlesOf,
+  type Spot,
+  TILE_SIZE,
+  type TileSize,
+  waysIn,
+} from "@/lib/glance-scatter";
 import { cn } from "@/lib/utils";
 import { HOOK } from "@/lib/wrapped-2026-data";
 
-const containerVariants = staggerVariants(0.04, 0.05);
-const itemVariants = fadeUpVariants(10, 0.5);
+const WIDE = "(min-width: 80rem)";
+// On a wide screen the pile the tiles fly out of lies this far below the
+// top of the block, in the middle of its first row
+const PILE_DOWN = 190;
+// How long the way in takes, the last tile's flight included
+const WAY_IN_MS = 2400;
 
 type StatDef = {
   target: number;
@@ -25,23 +43,13 @@ type StatDef = {
   tall?: boolean;
   decimals?: number;
   href?: string;
-  /** Its size in the six-column grid from xl, columns by rows */
-  xl?: keyof typeof XL_SPAN;
+  /** Its size loose on a wide screen; a small tile unless it names one */
+  size?: TileSize;
   /** The lead tile, in the year's flat lime */
   tone?: "year";
   /** Its winter look, picked so no two neighbours match on the wide grid */
   snow: SnowLook;
 };
-
-// From xl the grid has six columns and every tile names its own size,
-// so the rows close up in a set rhythm (spelled out for Tailwind)
-const XL_SPAN = {
-  "1x1": "xl:col-span-1 xl:row-span-1",
-  "1x2": "xl:col-span-1 xl:row-span-2",
-  "2x1": "xl:col-span-2 xl:row-span-1",
-  "3x1": "xl:col-span-3 xl:row-span-1",
-  "3x2": "xl:col-span-3 xl:row-span-2",
-} as const;
 
 /** A 16px brand logo; `invert` flips dark marks for the dark theme */
 function logo(src: string, alt: string, invert = false) {
@@ -74,11 +82,8 @@ const UnsplashIcon = logo("/logos/unsplash.svg", "Unsplash", true);
 // Row 7: [320k Threads][600k Threads 2×2]
 // Row 8: [15k Instagram]
 //
-// From xl (6-col, 176px rows, the `xl` sizes):
-// Rows 1-2: [ventures 3×2] [2 companies][10 years][5 hackathons 1×2]
-//                              [0 interviews 2×1   ]
-// Row 3:    [2 wins][460k][100k][870][60k LinkedIn 2×1]
-// Row 4:    [185][1.4m Threads 3×1][837k][15k]
+// From xl there is no grid: the tiles lie loose in small huddles, each
+// at its `size` (lib/glance-scatter.ts names them by their place here)
 //
 // `ventures` is the number of ventures on the site, counted from the
 // projects themselves, so the tile never falls behind the list it links to
@@ -100,7 +105,7 @@ const statsFor = (ventures: number): StatDef[] => [
     wide: true,
     tall: true,
     href: "/projects",
-    xl: "3x2",
+    size: "lead",
     tone: "year",
     snow: "cap",
   },
@@ -135,7 +140,7 @@ const statsFor = (ventures: number): StatDef[] => [
     icon: <Briefcase className="h-4 w-4" />,
     wide: true,
     href: "https://www.linkedin.com/in/jiaweing",
-    xl: "2x1",
+    size: "wide",
     snow: "flurry",
   },
   // ── Hackathons ───────────────────────────────────────────
@@ -145,7 +150,7 @@ const statsFor = (ventures: number): StatDef[] => [
     sublabel: "Google, Dell, GovTech",
     icon: GoogleIcon,
     tall: true,
-    xl: "1x2",
+    size: "tall",
     snow: "frost",
   },
   {
@@ -191,7 +196,7 @@ const statsFor = (ventures: number): StatDef[] => [
     sublabel: "past year",
     icon: LinkedInIcon,
     href: "https://www.linkedin.com/in/jiaweing",
-    xl: "2x1",
+    size: "wide",
     snow: "frost",
   },
   {
@@ -214,7 +219,7 @@ const statsFor = (ventures: number): StatDef[] => [
     wide: true,
     tall: true,
     href: "https://www.threads.net/@jiaweihq",
-    xl: "3x1",
+    size: "big",
     snow: "flurry",
   },
   {
@@ -237,10 +242,27 @@ const statsFor = (ventures: number): StatDef[] => [
   },
 ];
 
-/** A tile's size from xl; one cell unless it names another */
-const xlSpan = (stat: StatDef) => XL_SPAN[stat.xl ?? "1x1"];
+/** Where a tile lies, handed to glance-scatter.css as custom properties */
+const spotStyle = (spot: Spot, size: TileSize) =>
+  ({
+    "--n": spot.tile,
+    "--x": spot.x,
+    "--y": spot.y,
+    "--w": TILE_SIZE[size].w,
+    "--h": TILE_SIZE[size].h,
+    "--r": `${spot.lean}deg`,
+    "--z": spot.layer,
+  }) as CSSProperties;
 
-function StatCard({ stat, value }: { stat: StatDef; value: number }) {
+function StatCard({
+  stat,
+  value,
+  spot,
+}: {
+  stat: StatDef;
+  value: number;
+  spot: Spot;
+}) {
   const { wide, tall } = stat;
   const hero = wide && tall;
 
@@ -282,63 +304,115 @@ function StatCard({ stat, value }: { stat: StatDef; value: number }) {
   );
 
   const className = cn(
-    "glance-tile group relative flex h-full flex-col justify-between gap-4 overflow-hidden rounded-2xl bg-muted/30 p-5 transition-colors hover:bg-muted/50",
+    "glance-tile group relative flex h-full flex-col justify-between gap-4 overflow-hidden rounded-2xl p-5",
     stat.href && "cursor-pointer"
   );
 
+  // A tile can be picked up and carried anywhere on the page. Letting go
+  // after a drag does not follow its link; a plain click or tap still does.
   return (
-    <motion.div
-      className={cn(
-        "h-full",
-        wide && "col-span-2",
-        tall && "row-span-2",
-        xlSpan(stat)
-      )}
-      variants={itemVariants}
+    <div
+      className={cn("gs-item", wide && "col-span-2", tall && "row-span-2")}
+      style={spotStyle(spot, stat.size ?? "small")}
     >
-      {stat.href ? (
-        <a
-          className={className}
-          data-tone={stat.tone}
-          href={stat.href}
-          rel={isExternal ? "noopener noreferrer" : undefined}
-          target={isExternal ? "_blank" : undefined}
-        >
-          {inner}
-        </a>
-      ) : (
-        <div className={className} data-tone={stat.tone}>
-          {inner}
-        </div>
-      )}
-    </motion.div>
+      <DragItem touchScrolls>
+        {stat.href ? (
+          <a
+            className={className}
+            data-tone={stat.tone}
+            draggable={false}
+            href={stat.href}
+            rel={isExternal ? "noopener noreferrer" : undefined}
+            target={isExternal ? "_blank" : undefined}
+          >
+            {inner}
+          </a>
+        ) : (
+          <div className={className} data-tone={stat.tone}>
+            {inner}
+          </div>
+        )}
+      </DragItem>
+    </div>
   );
 }
 
+/** On a wide screen, hands every tile its way in from the pile */
+function pileUp(box: HTMLElement) {
+  if (!window.matchMedia(WIDE).matches) {
+    return;
+  }
+  const items = [...box.querySelectorAll<HTMLElement>(".gs-item")];
+  const at = box.getBoundingClientRect();
+  const ways = waysIn(
+    items.map((item) => {
+      const { left, top, width, height } = item.getBoundingClientRect();
+      return { x: left, y: top, w: width, h: height };
+    }),
+    { x: at.left + at.width / 2, y: at.top + Math.min(at.height / 2, PILE_DOWN) }
+  );
+  for (const [index, item] of items.entries()) {
+    const way = ways[index];
+    item.style.setProperty("--px", `${Math.round(way.dx)}px`);
+    item.style.setProperty("--py", `${Math.round(way.dy)}px`);
+    item.style.setProperty("--pr", `${way.lean.toFixed(1)}deg`);
+    item.style.setProperty("--d", String(way.turn));
+  }
+}
+
 export function StatsBento({ ventures }: { ventures: number }) {
-  const ref = useRef(null);
-  const isInView = useInView(ref, { once: true, margin: "-10% 0px" });
+  const ref = useRef<HTMLDivElement>(null);
+  const isInView = useInView(ref, { once: true, margin: "-20% 0px" });
   const stats = useMemo(() => statsFor(ventures), [ventures]);
+  const huddles = useMemo(
+    () => huddlesOf(stats.map((stat) => stat.size ?? "small")),
+    [stats]
+  );
   const [values, setValues] = useState<number[]>(stats.map(() => 0));
+  // "in" while the tiles come in, "done" once they lie still
+  const [shown, setShown] = useState<"in" | "done">();
 
   useEffect(() => {
-    if (isInView) {
-      setValues(stats.map((s) => s.target));
+    if (!isInView) {
+      return;
     }
+    if (ref.current) {
+      pileUp(ref.current);
+    }
+    setValues(stats.map((s) => s.target));
+    setShown("in");
+    const timer = window.setTimeout(() => setShown("done"), WAY_IN_MS);
+    return () => window.clearTimeout(timer);
   }, [isInView, stats]);
 
   return (
-    <div ref={ref}>
-      <motion.div
-        animate={isInView ? "show" : "hidden"}
-        className="grid auto-rows-[160px] grid-cols-2 gap-3 [grid-auto-flow:dense] sm:grid-cols-3 xl:auto-rows-[176px] xl:grid-cols-6"
-        initial="hidden"
-        variants={containerVariants}
-      >
-        {stats.map((stat, i) => (
-          <StatCard key={stat.label + i} stat={stat} value={values[i]} />
-        ))}
-      </motion.div>
+    <div
+      className="gs grid auto-rows-[160px] grid-cols-2 gap-3 [grid-auto-flow:dense] sm:grid-cols-3"
+      data-shown={shown}
+      ref={ref}
+    >
+      {huddles.map((huddle) => (
+        <div
+          className="gs-unit"
+          key={huddle.spots[0].tile}
+          style={
+            {
+              "--uw": huddle.w,
+              "--uh": huddle.h,
+              "--ud": huddle.drop,
+            } as CSSProperties
+          }
+        >
+          {huddle.spots.map((spot) => (
+            <StatCard
+              key={spot.tile}
+              spot={spot}
+              stat={stats[spot.tile]}
+              value={values[spot.tile]}
+            />
+          ))}
+        </div>
+      ))}
     </div>
   );
 }
