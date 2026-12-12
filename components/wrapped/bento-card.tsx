@@ -42,7 +42,7 @@ export function BentoCard({ item, className, index }: BentoCardProps) {
       {item.stat && (
         <span
           className={cn(
-            "font-bold font-mono tracking-tighter opacity-20 transition-opacity duration-300 group-hover:opacity-100",
+            "font-bold tabular-nums tracking-tighter opacity-20 transition-opacity duration-300 group-hover:opacity-100",
             item.className?.includes("row-span-2") ? "text-5xl" : "text-4xl",
             styles.text,
             item.backgroundImage &&

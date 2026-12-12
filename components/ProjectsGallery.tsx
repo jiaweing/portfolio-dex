@@ -184,7 +184,7 @@ function ProjectCard({
                     {project.title}
                   </h3>
                   {project.year && (
-                    <p className="font-mono text-white/70 text-xs">
+                    <p className="text-white/70 text-xs tabular-nums">
                       {project.year}
                     </p>
                   )}
