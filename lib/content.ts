@@ -172,8 +172,9 @@ async function summaryOf(slug: string): Promise<string> {
   }
   entriesBySlug ??= new Map(blogCollection.map((e) => [slugOf(e), e]));
   const entry = entriesBySlug.get(slug);
+  // One line: a line break inside a paragraph would break a list item
   const summary = entry
-    ? extractDescriptionFromBlocks(await loadBlocks(entry))
+    ? extractDescriptionFromBlocks(await loadBlocks(entry)).replace(/\s+/g, " ")
     : "";
   summaries.set(slug, summary);
   return summary;
