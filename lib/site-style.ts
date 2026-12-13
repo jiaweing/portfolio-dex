@@ -66,6 +66,26 @@ export function syncChrome() {
   window.dispatchEvent(new CustomEvent(CHROME_EVENT, { detail: printed }));
 }
 
+/** For a page back from the back-forward cache: the style saved now, which
+    another page may have changed since this one was left. Puts it on and
+    tells the toggles when it differs; storage that refuses keeps the
+    page's own. */
+export function restoreSiteStyle() {
+  let saved: string | null;
+  try {
+    saved = localStorage.getItem(STYLE_KEY);
+  } catch {
+    return;
+  }
+  const style: SiteStyle = saved === "classic" ? "classic" : DEFAULT_STYLE;
+  if (style === readSiteStyle()) {
+    return;
+  }
+  document.documentElement.dataset.style = style;
+  syncChrome();
+  window.dispatchEvent(new CustomEvent(STYLE_EVENT, { detail: style }));
+}
+
 export function applySiteStyle(style: SiteStyle) {
   document.documentElement.dataset.style = style;
   try {

@@ -1,24 +1,39 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { onPageRestore } from "@/lib/page-restore";
+import { decodePick, encodePick, PICK_KEY } from "@/lib/seasonal-pick";
 import { currentSeason, SEASON_EFFECT, type SeasonEffect } from "@/lib/seasons";
+import { loadItem, saveItem } from "@/lib/storage";
 
 export const SEASONAL_EVENT = "seasonalEffectChange";
 
 export type SeasonalEffect = SeasonEffect | null;
 
-// The effect picked by hand this visit, so parts that mount later (like the
-// Wrapped room and its music) start with it instead of the date's
+// The effect picked by hand, kept for the season it was picked in
+// (lib/seasonal-pick.ts), so every page, Back, Forward and a reload start
+// with it instead of the date's. Read from storage once, then kept here;
+// undefined while there is no pick.
 let picked: SeasonalEffect | undefined;
+let pickRead = false;
 
-/** The effect picked by hand this visit, or undefined when none was */
-export function pickedSeasonalEffect(): SeasonalEffect | undefined {
+function readPick(): SeasonalEffect | undefined {
+  if (!pickRead) {
+    pickRead = true;
+    picked = decodePick(loadItem(PICK_KEY), currentSeason());
+  }
   return picked;
 }
 
+/** The effect picked by hand this season, or undefined when none was */
+export function pickedSeasonalEffect(): SeasonalEffect | undefined {
+  return readPick();
+}
+
 function getDateEffect(): SeasonalEffect {
-  if (picked !== undefined) {
-    return picked;
+  const pick = readPick();
+  if (pick !== undefined) {
+    return pick;
   }
   const season = currentSeason();
   return season ? SEASON_EFFECT[season] : null;
@@ -46,6 +61,8 @@ const show = (effect: SeasonalEffect) =>
 /** The visitor picked an effect by hand */
 export function triggerSeasonalEffect(effect: SeasonalEffect) {
   picked = effect;
+  pickRead = true;
+  saveItem(PICK_KEY, encodePick(effect, currentSeason()));
   show(effect);
 }
 
@@ -54,4 +71,17 @@ export function triggerSeasonalEffect(effect: SeasonalEffect) {
     visitor's pick, or else the date's effect, comes back. */
 export function previewSeasonalEffect(effect: SeasonalEffect | undefined) {
   show(effect === undefined ? getDateEffect() : effect);
+}
+
+// A page restored by Back or Forward reads the pick again: it may have been
+// changed on another page meanwhile
+if (typeof window !== "undefined") {
+  onPageRestore(() => {
+    const before = getDateEffect();
+    pickRead = false;
+    const now = getDateEffect();
+    if (now !== before) {
+      show(now);
+    }
+  });
 }

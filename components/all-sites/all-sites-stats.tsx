@@ -3,8 +3,9 @@
 import { keepPreviousData, useQuery } from "@tanstack/react-query";
 import { useEffect, useRef, useState } from "react";
 import { daySpan, longDay } from "@/lib/all-sites/format";
-import { DEFAULT_PRESET } from "@/lib/all-sites/range";
+import { DEFAULT_PRESET, parseRange } from "@/lib/all-sites/range";
 import type { AllSitesStats as Stats } from "@/lib/all-sites/types";
+import { replaceQueryParam } from "@/lib/url-query";
 import { cn } from "@/lib/utils";
 import { RangePicker } from "./range-picker";
 import { SearchLists } from "./search-lists";
@@ -46,9 +47,34 @@ function readTime(iso: string) {
   });
 }
 
+/** `?range=` and `?site=` from the address, so back, forward and reload
+    open the range and site that were picked. Read on the first render: the
+    section draws nothing until numbers arrive, so the server's HTML is the
+    same either way. */
+function fromUrl(key: "range" | "site") {
+  if (typeof window === "undefined") {
+    return null;
+  }
+  const value = new URLSearchParams(window.location.search).get(key);
+  if (key === "range" && !parseRange(value)) {
+    return null;
+  }
+  return value || null;
+}
+
 export function AllSitesStats() {
-  const [range, setRange] = useState<string>(DEFAULT_PRESET);
-  const [site, setSite] = useState<string | null>(null);
+  const [range, setRangeState] = useState<string>(
+    () => fromUrl("range") ?? DEFAULT_PRESET
+  );
+  const [site, setSiteState] = useState<string | null>(() => fromUrl("site"));
+  const setRange = (value: string) => {
+    setRangeState(value);
+    replaceQueryParam("range", value === DEFAULT_PRESET ? null : value);
+  };
+  const setSite = (value: string | null) => {
+    setSiteState(value);
+    replaceQueryParam("site", value);
+  };
   const [busy, setBusy] = useState(false);
   const {
     data: stats,
@@ -74,9 +100,15 @@ export function AllSitesStats() {
   }, [stats, isPlaceholderData, range, site]);
   useEffect(() => {
     if (errorUpdatedAt && error instanceof BusyError && shown.current) {
+      const { range: lastRange, site: lastSite } = shown.current;
       setBusy(true);
-      setRange(shown.current.range);
-      setSite(shown.current.site);
+      setRangeState(lastRange);
+      setSiteState(lastSite);
+      replaceQueryParam(
+        "range",
+        lastRange === DEFAULT_PRESET ? null : lastRange
+      );
+      replaceQueryParam("site", lastSite);
     }
   }, [error, errorUpdatedAt]);
   const pickRange = (value: string) => {

@@ -1,10 +1,11 @@
 "use client";
 
 import { SearchIcon } from "lucide-react";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { SetupCard } from "@/components/setup/SetupCard";
 import type { StackItem } from "@/lib/content";
 import { sectionCategories, sortSection } from "@/lib/setup";
+import { replaceQueryParam } from "@/lib/url-query";
 import { cn } from "@/lib/utils";
 
 type Kind = StackItem["kind"];
@@ -48,24 +49,47 @@ export function SetupGrid({ items }: SetupGridProps) {
   );
 
   // /setup?category=Keyboard opens with that category picked, and
-  // /setup?search=dji with that search typed in
+  // /setup?search=dji with that search typed in. Picks and typing write the
+  // query back, so leaving for a card and pressing back keeps them.
   useEffect(() => {
     const params = new URLSearchParams(window.location.search);
     const search = params.get("search");
     if (search) setQuery(search);
-    const wanted = params.get("category")?.toLowerCase();
-    if (!wanted) return;
+    const wanted = (params.get("category") ?? "")
+      .toLowerCase()
+      .split(",")
+      .filter(Boolean);
+    if (wanted.length === 0) return;
     setFilters((current) => {
       const next = { ...current };
       for (const section of sections) {
-        const match = section.categories.find(
-          (category) => category.toLowerCase() === wanted
+        const match = section.categories.find((category) =>
+          wanted.includes(category.toLowerCase())
         );
         if (match) next[section.kind] = match;
       }
       return next;
     });
   }, [sections]);
+
+  const searchTimer = useRef<ReturnType<typeof setTimeout>>(undefined);
+  useEffect(() => () => clearTimeout(searchTimer.current), []);
+  const typeQuery = (value: string) => {
+    setQuery(value);
+    clearTimeout(searchTimer.current);
+    searchTimer.current = setTimeout(
+      () => replaceQueryParam("search", value.trim() || null),
+      300
+    );
+  };
+  const pickCategory = (kind: Kind, category: string | null) => {
+    const next = { ...filters, [kind]: category };
+    setFilters(next);
+    const picked = SECTIONS.map((section) => next[section.kind]).filter(
+      Boolean
+    );
+    replaceQueryParam("category", picked.join(",") || null);
+  };
 
   const needle = query.trim().toLowerCase();
   const matches = (item: StackItem) =>
@@ -94,7 +118,7 @@ export function SetupGrid({ items }: SetupGridProps) {
           />
           <input
             className="h-10 w-full rounded-full bg-[var(--setup-chip)] pr-4 pl-10 text-foreground text-sm outline-none placeholder:text-muted-foreground focus-visible:ring-2 focus-visible:ring-ring"
-            onChange={(event) => setQuery(event.target.value)}
+            onChange={(event) => typeQuery(event.target.value)}
             placeholder="search"
             type="search"
             value={query}
@@ -115,7 +139,7 @@ export function SetupGrid({ items }: SetupGridProps) {
         );
         if (needle && visible.length === 0) return null;
         const pick = (category: string | null) =>
-          setFilters((current) => ({ ...current, [section.kind]: category }));
+          pickCategory(section.kind, category);
 
         return (
           <section aria-labelledby={`setup-${section.kind}`} key={section.kind}>
