@@ -99,6 +99,7 @@ export function EggTracker() {
       </PopoverTrigger>
       <PopoverContent
         {...panel}
+        aria-label="Easter eggs"
         className="w-80 gap-0 p-1.5"
         data-site-chrome="eggs-menu"
       >
@@ -142,8 +143,9 @@ export function EggTracker() {
           data-site-chrome="eggs-rule"
         />
 
+        {/* On a phone the drawer's body scrolls the whole panel instead */}
         <div
-          className="scroll-fade-effect-y max-h-[min(50vh,360px)] overflow-y-auto"
+          className="md:scroll-fade-effect-y md:max-h-[min(50vh,360px)] md:overflow-y-auto"
           data-lenis-prevent
         >
           <ul>

@@ -12,10 +12,13 @@ import {
   DrawerTitle,
   DrawerTrigger,
 } from "@/components/ui/drawer";
+import { useDrawerMode } from "@/components/ui/drawer-switch";
 
 export function MobileTocSheet({ headings }: { headings: TocHeading[] }) {
   const [open, setOpen] = useState(false);
   const pendingId = useRef<string | null>(null);
+  // A bottom drawer on a phone, a side sheet on a tablet
+  const phone = useDrawerMode(open);
 
   useEffect(() => {
     if (!open && pendingId.current) {
@@ -24,7 +27,9 @@ export function MobileTocSheet({ headings }: { headings: TocHeading[] }) {
       window.history.replaceState(null, "", `#${id}`);
       const timer = setTimeout(() => {
         const el = document.getElementById(id);
-        if (!el) return;
+        if (!el) {
+          return;
+        }
         const top = el.getBoundingClientRect().top + window.scrollY - 96;
         window.scrollTo({ top, behavior: "smooth" });
       }, 350);
@@ -34,9 +39,16 @@ export function MobileTocSheet({ headings }: { headings: TocHeading[] }) {
 
   return (
     <div className="fixed right-4 bottom-20 z-[200] xl:hidden">
-      <Drawer direction="right" onOpenChange={setOpen} open={open}>
+      <Drawer
+        direction={phone ? "bottom" : "right"}
+        onOpenChange={setOpen}
+        open={open}
+      >
         <DrawerTrigger asChild>
-          <button className="rounded-full border border-border bg-background p-4 shadow-lg backdrop-blur-sm">
+          <button
+            className="rounded-full border border-border bg-background p-4 shadow-lg backdrop-blur-sm"
+            type="button"
+          >
             <List className="h-6 w-6" />
             <span className="sr-only">Table of contents</span>
           </button>
@@ -44,7 +56,10 @@ export function MobileTocSheet({ headings }: { headings: TocHeading[] }) {
         {/* Same layer as the site's other drawers, above the phone nav bar
             (z-60), so the card's bottom corners are never covered. The title
             stays put while the list scrolls under it. */}
-        <DrawerContent className="z-[240] w-72" overlayClassName="z-[240]">
+        <DrawerContent
+          className={phone ? "z-[240]" : "z-[240] w-72"}
+          overlayClassName="z-[240]"
+        >
           <DrawerHeader>
             <DrawerTitle>Contents</DrawerTitle>
           </DrawerHeader>

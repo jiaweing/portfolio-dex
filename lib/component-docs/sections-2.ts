@@ -245,12 +245,12 @@ useCommandPaletteHotkey(toggle);
       },
     ],
     notes: [
-      "CommandPalette is the panel on its own, so it can sit in a page. CommandPaletteDialog puts it in a dialog and closes on a pick, unless the row says keepOpen.",
+      "CommandPalette is the panel on its own, so it can sit in a page. CommandPaletteDialog puts it in a dialog, or a bottom drawer on phones, and closes on a pick, unless the row says keepOpen.",
       "The search reads the label, description, group heading and keywords. A straight match ranks first, then every word in any order, then the letters in order with gaps, so a skipped letter still finds the row.",
       "Arrow keys move through the rows and wrap round at the ends. Enter picks.",
       "A row with an href opens http links in a new tab and loads any other link as a new page. Pass onNavigate to hand it to your router. A row can have an onSelect too, which runs first.",
       "A shortcut is only shown, not listened for. Wire the keys yourself. useCommandPaletteHotkey does it for the palette itself, on Cmd or Ctrl plus K.",
-      "It installs the shadcn command and dialog parts, and takes its look and its open and close motion from them.",
+      "It installs the shadcn command part and Credenza, so the dialog becomes a bottom drawer on phones. It takes its look and its open and close motion from them.",
     ],
   },
 };

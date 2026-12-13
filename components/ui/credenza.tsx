@@ -1,7 +1,7 @@
 "use client";
 
 import type * as React from "react";
-import { createContext, useContext, useState } from "react";
+import { createContext, useContext } from "react";
 import {
   Dialog,
   DialogClose,
@@ -16,13 +16,18 @@ import {
   Drawer,
   DrawerBody,
   DrawerClose,
-  DrawerContent,
   DrawerDescription,
   DrawerFooter,
   DrawerHeader,
   DrawerTitle,
   DrawerTrigger,
 } from "@/components/ui/drawer";
+import {
+  DrawerSwitchContent,
+  focusDrawer,
+  useDrawerMode,
+  useOpenState,
+} from "@/components/ui/drawer-switch";
 import { useIsMobile } from "@/hooks/use-mobile";
 import { cn } from "@/lib/utils";
 
@@ -56,24 +61,14 @@ const Credenza = ({
   defaultOpen,
   onOpenChange,
 }: RootCredenzaProps) => {
-  const isMobile = useIsMobile();
-  const [uncontrolledOpen, setUncontrolledOpen] = useState(
-    defaultOpen ?? false
+  const [isOpen, handleOpenChange] = useOpenState(
+    open,
+    defaultOpen,
+    onOpenChange
   );
-  const isOpen = open ?? uncontrolledOpen;
   // Latched while open, so rotating a phone or resizing past the breakpoint
   // never remounts an open form and loses what was typed
-  const [latch, setLatch] = useState({ mobile: isMobile, open: isOpen });
-  const mobile = isOpen && latch.open ? latch.mobile : isMobile;
-  if (latch.open !== isOpen || latch.mobile !== mobile) {
-    setLatch({ mobile, open: isOpen });
-  }
-  const handleOpenChange = (next: boolean) => {
-    if (open === undefined) {
-      setUncontrolledOpen(next);
-    }
-    onOpenChange?.(next);
-  };
+  const mobile = useDrawerMode(isOpen);
   const Root = mobile ? Drawer : Dialog;
 
   return (
@@ -119,10 +114,6 @@ const CredenzaClose = ({ className, children, ...props }: CredenzaProps) => {
   );
 };
 
-const focusDrawer = (event: Event) => {
-  (event.target as HTMLElement | null)?.focus?.();
-};
-
 const CredenzaContent = ({
   className,
   children,
@@ -143,17 +134,9 @@ const CredenzaContent = ({
       {children}
     </DialogContent>
   ) : (
-    // Above the site's fixed header and docks, like the dialogs these replace.
     // A CredenzaHeader and CredenzaFooter stay put; the CredenzaBody between
     // them scrolls inside the drawer's half-screen cap.
-    <DrawerContent
-      className="z-[240] outline-none"
-      // Move focus into the drawer itself, not a field, so no keyboard pops up
-      onOpenAutoFocus={focusDrawer}
-      overlayClassName="z-[240]"
-    >
-      {children}
-    </DrawerContent>
+    <DrawerSwitchContent>{children}</DrawerSwitchContent>
   );
 };
 

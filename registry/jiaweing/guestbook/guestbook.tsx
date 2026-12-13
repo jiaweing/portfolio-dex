@@ -10,11 +10,14 @@ import {
 } from "@/components/arc/signature-pad/signature-pad";
 import { Button } from "@/components/ui/button";
 import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogTitle,
-} from "@/components/ui/dialog";
+  Credenza,
+  CredenzaBody,
+  CredenzaContent,
+  CredenzaDescription,
+  CredenzaFooter,
+  CredenzaHeader,
+  CredenzaTitle,
+} from "@/components/ui/credenza";
 import { Input } from "@/components/ui/input";
 import { cn } from "@/lib/utils";
 
@@ -212,7 +215,7 @@ function Signature({
         {editable && onRemove && (
           <button
             aria-label={removeLabel}
-            className="absolute -top-2 -right-2 hidden size-5 items-center justify-center rounded-full bg-foreground text-background group-hover:flex"
+            className="absolute -top-2 -right-2 hidden size-5 items-center justify-center rounded-full bg-foreground text-background focus-visible:flex group-hover:flex [@media(hover:none)]:flex"
             onClick={() => onRemove(entry.id)}
             onPointerDown={(event) => event.stopPropagation()}
             type="button"
@@ -335,23 +338,35 @@ export function Guestbook({
         </div>
       )}
 
-      <Dialog onOpenChange={setOpen} open={open}>
-        <DialogContent className="sm:max-w-xl">
-          <DialogTitle>{text.title}</DialogTitle>
-          <DialogDescription>{text.description}</DialogDescription>
-          <SignaturePad onChange={setStrokes} />
-          <Input
-            maxLength={40}
-            onChange={(event) => setName(event.target.value)}
-            placeholder={text.name}
-            value={name}
-          />
-          {error && <p className="text-destructive text-sm">{error}</p>}
-          <Button disabled={!strokes.length || saving} onClick={submit}>
-            {saving ? text.saving : text.submit}
-          </Button>
-        </DialogContent>
-      </Dialog>
+      <Credenza onOpenChange={setOpen} open={open}>
+        <CredenzaContent className="sm:max-w-xl">
+          {/* A drawer on phones: the title and the button stay put while
+              the pad and name scroll between them. On desktop these boxes
+              step aside and the dialog's own grid lays the parts out. */}
+          <CredenzaHeader className="md:contents">
+            <CredenzaTitle>{text.title}</CredenzaTitle>
+            <CredenzaDescription>{text.description}</CredenzaDescription>
+          </CredenzaHeader>
+          <CredenzaBody className="grid gap-4 md:contents">
+            {/* Drawing must not drag the phone drawer shut */}
+            <div data-vaul-no-drag>
+              <SignaturePad onChange={setStrokes} />
+            </div>
+            <Input
+              maxLength={40}
+              onChange={(event) => setName(event.target.value)}
+              placeholder={text.name}
+              value={name}
+            />
+            {error && <p className="text-destructive text-sm">{error}</p>}
+          </CredenzaBody>
+          <CredenzaFooter className="md:contents">
+            <Button disabled={!strokes.length || saving} onClick={submit}>
+              {saving ? text.saving : text.submit}
+            </Button>
+          </CredenzaFooter>
+        </CredenzaContent>
+      </Credenza>
     </div>
   );
 }

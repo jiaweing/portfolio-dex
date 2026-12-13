@@ -12,11 +12,11 @@ import {
   CommandShortcut,
 } from "@/components/ui/command";
 import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogTitle,
-} from "@/components/ui/dialog";
+  Credenza,
+  CredenzaContent,
+  CredenzaDescription,
+  CredenzaTitle,
+} from "@/components/ui/credenza";
 import { cn } from "@/lib/utils";
 
 interface CommandPaletteItem {
@@ -234,13 +234,19 @@ function CommandPaletteDialog({
   ...props
 }: CommandPaletteDialogProps) {
   return (
-    <Dialog onOpenChange={onOpenChange} open={open}>
-      <DialogContent
-        className={cn("gap-0 overflow-hidden rounded-4xl p-0", className)}
-        showCloseButton={false}
+    <Credenza onOpenChange={onOpenChange} open={open}>
+      {/* A drawer on phones. The search box is the way out on desktop, so
+          the dialog's corner close button is hidden. */}
+      <CredenzaContent
+        className={cn(
+          "gap-0 overflow-hidden rounded-4xl p-0 [&>[data-slot=dialog-close]]:hidden",
+          className
+        )}
       >
-        <DialogTitle className="sr-only">{title}</DialogTitle>
-        <DialogDescription className="sr-only">{description}</DialogDescription>
+        <CredenzaTitle className="sr-only">{title}</CredenzaTitle>
+        <CredenzaDescription className="sr-only">
+          {description}
+        </CredenzaDescription>
         <CommandPalette
           label={title}
           {...props}
@@ -251,8 +257,8 @@ function CommandPaletteDialog({
             }
           }}
         />
-      </DialogContent>
-    </Dialog>
+      </CredenzaContent>
+    </Credenza>
   );
 }
 
