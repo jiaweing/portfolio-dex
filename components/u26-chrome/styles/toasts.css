@@ -78,10 +78,13 @@ body.u26-chrome [data-os-toast="dismiss"] {
 
 /* On a phone the open-source toast opens by itself for about four seconds and
    covers the chapter cards under it. It stays hidden through that first
-   opening and then shows as its small pill; a tap on the pill opens it. */
+   opening and then shows as its small pill; a tap on the pill opens it.
+   Opacity goes with visibility: the hidden toast's gooey filter still painted
+   a black square at the bottom left. */
 @keyframes u26-toast-hold {
   from {
     visibility: hidden;
+    opacity: 0;
   }
   to {
     visibility: visible;
