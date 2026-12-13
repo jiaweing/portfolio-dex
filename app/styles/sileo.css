@@ -31,6 +31,34 @@ body:not(.u26-chrome) [data-sileo-body] {
 @media (max-width: 1023px) {
   :root {
     --sileo-mobile-bottom-offset: calc(6rem + env(safe-area-inset-bottom, 0px));
+    /* From the bottom of the screen to just over a toast pill: its offset,
+       Sileo's 0.75rem viewport padding, the 40px pill and a margin */
+    --toast-strip: calc(
+      var(--sileo-mobile-bottom-offset) +
+      0.75rem +
+      40px +
+      0.5rem
+    );
+  }
+
+  /* While a toast is up on a phone or iPad it sits on a strip of page that
+     reaches from the bottom bar to just over it, and the page ends that much
+     higher, so a toast never lies on text. With no toast both go. :where
+     keeps these weaker than the 2026 print of the strip (paper-strip.css). */
+  body:where(:has([data-sileo-toast]:not([data-exiting="true"]))) {
+    padding-bottom: var(--toast-strip);
+  }
+
+  body:where(:has([data-sileo-toast]:not([data-exiting="true"])))::after {
+    content: "";
+    position: fixed;
+    inset-inline: 0;
+    bottom: 0;
+    z-index: 45;
+    height: var(--toast-strip);
+    background-color: color-mix(in oklch, var(--background) 80%, transparent);
+    backdrop-filter: blur(12px);
+    pointer-events: none;
   }
 }
 

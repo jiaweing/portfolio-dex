@@ -1,10 +1,13 @@
 /* ---------- The dotted paper strip ---------- */
 
-/* The footer and the phone bottom bar are printed on the same strip as the
+/* The footer, the phone bottom bar, the strip behind the phone controls and
+   the toast strip above the bottom bar are printed on the same strip as the
    Wrapped bar at the top of the page: halftone dots on cream paper in the
    body face, ink paper with pale dots at night. */
 body.u26-chrome [data-site-chrome="footer"],
-body.u26-chrome [data-site-chrome="mobile-nav-row"] {
+body.u26-chrome [data-site-chrome="mobile-nav-row"],
+body.u26-chrome [data-site-chrome="controls-strip"],
+body.u26-chrome::after {
   color: var(--u26c-fg);
   font-family: var(--u26c-body);
   background-color: var(--u26c-paper);
@@ -16,7 +19,9 @@ body.u26-chrome [data-site-chrome="mobile-nav-row"] {
 }
 
 .dark body.u26-chrome [data-site-chrome="footer"],
-.dark body.u26-chrome [data-site-chrome="mobile-nav-row"] {
+.dark body.u26-chrome [data-site-chrome="mobile-nav-row"],
+.dark body.u26-chrome [data-site-chrome="controls-strip"],
+.dark body.u26-chrome::after {
   background-color: var(--u26c-ink);
   background-image: radial-gradient(
     color-mix(in oklch, var(--u26c-paper) 12%, transparent) 1.3px,

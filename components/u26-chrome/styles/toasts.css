@@ -78,10 +78,13 @@ body.u26-chrome [data-os-toast="dismiss"] {
 
 /* On a phone the open-source toast opens by itself for about four seconds and
    covers the chapter cards under it. It stays hidden through that first
-   opening and then shows as its small pill; a tap on the pill opens it. */
+   opening and then shows as its small pill; a tap on the pill opens it.
+   Opacity goes with visibility: the hidden toast's gooey filter still painted
+   a black square at the bottom left. */
 @keyframes u26-toast-hold {
   from {
     visibility: hidden;
+    opacity: 0;
   }
   to {
     visibility: visible;
@@ -91,5 +94,17 @@ body.u26-chrome [data-os-toast="dismiss"] {
 @media (max-width: 700px) {
   body.u26-chrome [data-sileo-toast] {
     animation: u26-toast-hold 5.5s step-end both;
+  }
+
+  /* The strip under the toast (sileo.css) comes in with the pill */
+  body.u26-chrome::after {
+    animation: u26-toast-hold 5.5s step-end both;
+  }
+}
+
+/* The toast strip gets the same ink rule as the top of the bottom bar */
+@media (max-width: 1023px) {
+  body.u26-chrome::after {
+    border-top: 3px solid var(--u26c-line);
   }
 }
