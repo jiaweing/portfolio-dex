@@ -1,9 +1,15 @@
 "use client";
 
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 import { lerp } from "@/lib/math";
 
-/* December's falling snow: one fixed canvas over the page.
+/* December's falling snow: one fixed canvas behind the page's text.
+
+   The canvas lives inside the page sheet (the section marked
+   data-site-sheet) one layer under everything in it, so flakes show on the
+   sheet's open paper and pass behind words, pictures and the bars instead
+   of drifting over them.
 
    Same flakes as react-snowfall's defaults (colour, sizes, speeds, wind and
    how often each flake picks a new drift), drawn the cheap way: the canvas
@@ -82,6 +88,11 @@ function whenIdle(start: () => void): () => void {
 
 export function SnowCanvas({ count = 50 }: { count?: number }) {
   const ref = useRef<HTMLCanvasElement>(null);
+  const [sheet, setSheet] = useState<HTMLElement | null>(null);
+
+  useEffect(() => {
+    setSheet(document.querySelector<HTMLElement>("[data-site-sheet]"));
+  }, []);
 
   useEffect(() => {
     const canvas = ref.current;
@@ -130,13 +141,17 @@ export function SnowCanvas({ count = 50 }: { count?: number }) {
       cancelAnimationFrame(frame);
       observer.disconnect();
     };
-  }, [count]);
+  }, [count, sheet]);
 
-  return (
+  if (!sheet) {
+    return null;
+  }
+  return createPortal(
     <canvas
-      className="pointer-events-none fixed inset-0 z-50 h-screen w-screen"
+      className="pointer-events-none fixed inset-0 -z-10 h-screen w-screen"
       data-snow=""
       ref={ref}
-    />
+    />,
+    sheet
   );
 }

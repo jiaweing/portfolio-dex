@@ -211,7 +211,10 @@ export default function RootLayout({
               <PlausibleWrapper>
                 <div className="relative flex min-h-screen flex-col">
                   <div>
-                    <section className="relative z-10 min-h-screen bg-background lg:mb-[560px]">
+                    <section
+                      className="relative z-10 min-h-screen bg-background lg:mb-[560px]"
+                      data-site-sheet=""
+                    >
                       {/* The Wrapped announcement bar sits in the flow and pushes the page down */}
                       <WrappedBanner placement="bar" />
                       <script
