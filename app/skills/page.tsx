@@ -26,7 +26,7 @@ const LINK = "text-foreground underline underline-offset-4";
 function Command({ value, label }: { value: string; label: string }) {
   return (
     <div className="flex min-w-0 items-center gap-2 rounded-2xl bg-muted/72 py-1 pr-1 pl-4">
-      <code className="min-w-0 flex-1 overflow-x-auto whitespace-nowrap py-2 font-mono text-[13px]">
+      <code className="min-w-0 flex-1 py-2 font-mono text-[13px] [overflow-wrap:anywhere] sm:overflow-x-auto sm:whitespace-nowrap">
         {value}
       </code>
       <CopyButton label={label} value={value} />
