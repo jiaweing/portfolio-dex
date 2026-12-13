@@ -25,6 +25,18 @@ export const metadata = generateMetadata({
 
 const LINK = "text-foreground underline underline-offset-4";
 
+const PER_ROW = 3;
+const THIRD = { span: "col-span-2", sizes: "(max-width: 640px) 33vw, 336px" };
+const HALF = { span: "col-span-3", sizes: "(max-width: 640px) 50vw, 506px" };
+
+/** Three examples a row. A last row of one or two would leave a hole, so the
+ * last two (or the last four, as two rows of two) take half the row each. */
+function exampleCell(index: number, count: number) {
+  const left = count % PER_ROW;
+  const halves = left === 0 ? 0 : (PER_ROW - left) * 2;
+  return index >= count - halves ? HALF : THIRD;
+}
+
 function Command({ value, label }: { value: string; label: string }) {
   return (
     <div className="flex min-w-0 items-center gap-2 rounded-2xl bg-muted/72 py-1 pr-1 pl-4">
@@ -101,9 +113,12 @@ export default function SkillsPage() {
             src={skill.banner.src}
             width={2400}
           />
-          <ul className="grid grid-cols-3 gap-2 sm:gap-3">
-            {skill.examples.map((example) => (
-              <li key={example.src}>
+          <ul className="grid grid-cols-6 gap-2 sm:gap-3">
+            {skill.examples.map((example, index) => (
+              <li
+                className={exampleCell(index, skill.examples.length).span}
+                key={example.src}
+              >
                 <a
                   className="group block space-y-1.5"
                   href={example.href}
@@ -114,7 +129,7 @@ export default function SkillsPage() {
                     alt={example.alt}
                     className="h-auto w-full rounded-xl bg-muted"
                     height={600}
-                    sizes="(max-width: 640px) 33vw, 336px"
+                    sizes={exampleCell(index, skill.examples.length).sizes}
                     src={example.src}
                     width={800}
                   />
