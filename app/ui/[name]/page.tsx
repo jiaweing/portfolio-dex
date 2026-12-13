@@ -194,7 +194,7 @@ function PropsTables({ doc }: { doc: ComponentDoc }) {
     <div className="space-y-6">
       {doc.props.map((table) => (
         <div className="space-y-2" key={table.of}>
-          <p className="font-medium font-mono text-sm">{table.of}</p>
+          <p className="font-medium text-sm">{table.of}</p>
           <div className="overflow-x-auto rounded-2xl bg-muted/40">
             <table className="w-full min-w-[560px] text-left text-sm">
               <thead className="bg-muted/70 text-muted-foreground text-xs">
