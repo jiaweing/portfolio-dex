@@ -1,7 +1,9 @@
 /* A value kept in localStorage that components follow with
    useSyncExternalStore: shared by every component on the page, remembered
-   between visits, and updated when another tab changes it. */
+   between visits, and updated when another tab changes it or the page
+   comes back from the back-forward cache. */
 
+import { onPageRestore } from "@/lib/page-restore";
 import { loadItem, saveItem } from "@/lib/storage";
 
 interface StoredValue<T> {
@@ -9,7 +11,8 @@ interface StoredValue<T> {
   read: () => T;
   /** Saves `value` and tells every subscriber on the page */
   write: (value: T) => void;
-  /** useSyncExternalStore subscribe: this tab's writes and other tabs' changes to the key */
+  /** useSyncExternalStore subscribe: this tab's writes, other tabs' changes
+      to the key, and the page coming back from the back-forward cache */
   subscribe: (onChange: () => void) => () => void;
 }
 
@@ -60,9 +63,16 @@ export function createStoredValue<T>({
       cache = null;
       onChange();
     };
+    // Back or Forward from the cache: the value may have changed on
+    // another page meanwhile, with no storage event to say so
+    const stopRestore = onPageRestore(() => {
+      cache = null;
+      onChange();
+    });
     window.addEventListener(changeEvent, onChange);
     window.addEventListener("storage", onStorage);
     return () => {
+      stopRestore();
       window.removeEventListener(changeEvent, onChange);
       window.removeEventListener("storage", onStorage);
     };

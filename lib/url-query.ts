@@ -74,6 +74,23 @@ export function useUrlQuery() {
   return { searchParams, updateQuery };
 }
 
+/**
+ * Sets `key` to `value`, or drops it when `value` is empty, in the address
+ * bar in place: no navigation and no server request. Next keeps its router
+ * in step with history.replaceState, so back, forward and reload come back
+ * to this query. Call it from the handler that changed the value, not from
+ * an effect, so a page opening with a query does not wipe it.
+ */
+export function replaceQueryParam(key: string, value: string | null) {
+  const url = new URL(window.location.href);
+  if (value) {
+    url.searchParams.set(key, value);
+  } else {
+    url.searchParams.delete(key);
+  }
+  window.history.replaceState(null, "", url);
+}
+
 /** A comma separated query param as a list, trimmed, with empty items dropped */
 export function useListParam(searchParams: URLSearchParams, key: string) {
   return useMemo(() => {

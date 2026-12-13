@@ -21,6 +21,18 @@ export function readSounds(): boolean {
   }
 }
 
+/** For a page back from the back-forward cache: read the saved setting
+    again, as another page may have changed it meanwhile. A choice storage
+    refused is kept. */
+export function rereadSounds() {
+  try {
+    localStorage.getItem(SOUNDS_KEY);
+  } catch {
+    return;
+  }
+  chosen = null;
+}
+
 export function saveSounds(on: boolean) {
   chosen = on;
   try {

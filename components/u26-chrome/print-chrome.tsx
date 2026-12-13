@@ -3,9 +3,11 @@
 import { useEffect, useRef, useSyncExternalStore } from "react";
 import { isFestive } from "@/components/wrapped-2026/room/season";
 import { useSeasonalEffect } from "@/hooks/use-seasonal-effect";
+import { onPageRestore } from "@/lib/page-restore";
 import {
   CHROME_EVENT,
   isChromePrinted,
+  restoreSiteStyle,
   STYLE_EVENT,
   syncChrome,
   XMAS_CLASS,
@@ -29,14 +31,18 @@ export function PrintChrome() {
   const printed = useSyncExternalStore(subscribe, isChromePrinted, () => false);
 
   // The body script has already set the class before paint; this covers a
-  // style changed in another tab's storage, a page restored from cache, or
-  // a style set by another toggle, such as the registry's StyleToggle
+  // style set by another toggle, such as the registry's StyleToggle, and a
+  // page restored from the back-forward cache, which reads the saved style
+  // again because another page may have changed it meanwhile
   useEffect(() => {
     syncChrome();
-    window.addEventListener("pageshow", syncChrome);
+    const stopRestore = onPageRestore(() => {
+      restoreSiteStyle();
+      syncChrome();
+    });
     window.addEventListener(STYLE_EVENT, syncChrome);
     return () => {
-      window.removeEventListener("pageshow", syncChrome);
+      stopRestore();
       window.removeEventListener(STYLE_EVENT, syncChrome);
     };
   }, []);
