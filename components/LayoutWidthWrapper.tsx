@@ -18,9 +18,10 @@ export function LayoutWidthWrapper({
   // The component docs need room for a sidebar. On large screens the left
   // padding is just enough for the content to clear the fixed wheel nav
   // (220px wide), less the margin the centred column already has.
-  // The brand kit and the About page take the same column, for their grids.
+  // The brand kit, the Skills page and the About page take the same column.
   const isDocsPage =
     pathname?.startsWith("/ui") ||
+    pathname === "/skills" ||
     pathname === "/brand" ||
     pathname === "/about";
 
