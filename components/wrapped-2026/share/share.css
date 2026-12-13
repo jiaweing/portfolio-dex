@@ -343,7 +343,7 @@ html.u26-share-locked {
    scrolls inside. The title and close button stay at the top, and the
    share and download buttons wait at the bottom until the list reaches
    them. */
-@media (max-width: 640px) {
+@media (max-width: 767px) {
   .u26-share-sheet {
     width: calc(100% - 2 * var(--drawer-gap));
     max-height: var(--drawer-max-height);

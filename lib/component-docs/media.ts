@@ -301,7 +301,7 @@ const [progress, setProgress] = useState(0);
             type: "boolean",
             default: "false",
             description:
-              "Pressing a book opens it in a dialog instead of following its link.",
+              "Pressing a book opens it in a dialog, or a bottom drawer on phones, instead of following its link.",
           },
           {
             name: "onSelect",
@@ -381,7 +381,7 @@ const [progress, setProgress] = useState(0);
       "Tab moves from book to book and brings each one to the middle.",
       "Pick a dark enough color for a cover without an image: its title is drawn in white.",
       "Reduced motion turns off the glide and the smooth scroll. The arc stays, since it only follows your own scrolling.",
-      "It needs the shadcn dialog part, and installs a small drag hook with it.",
+      "The peek installs Credenza: a dialog on larger screens and a bottom drawer on phones. It also installs a small drag hook.",
     ],
   },
 };

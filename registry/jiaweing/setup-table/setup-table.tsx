@@ -1,18 +1,17 @@
 "use client";
 
-import { ChevronDownIcon } from "lucide-react";
+import { CheckIcon, ChevronDownIcon } from "lucide-react";
 import { type ReactNode, useMemo, useState } from "react";
 import { Badge } from "@/components/ui/badge";
 import {
-  DropdownMenu,
-  DropdownMenuCheckboxItem,
-  DropdownMenuContent,
-  DropdownMenuGroup,
-  DropdownMenuItem,
-  DropdownMenuLabel,
-  DropdownMenuSeparator,
-  DropdownMenuTrigger,
-} from "@/components/ui/dropdown-menu";
+  DropDrawer,
+  DropDrawerContent,
+  DropDrawerGroup,
+  DropDrawerItem,
+  DropDrawerLabel,
+  DropDrawerSeparator,
+  DropDrawerTrigger,
+} from "@/components/ui/dropdrawer";
 import { Input } from "@/components/ui/input";
 import { cn } from "@/lib/utils";
 
@@ -150,8 +149,8 @@ function FilterMenu({
     return <span>{label}</span>;
   }
   return (
-    <DropdownMenu>
-      <DropdownMenuTrigger className="flex items-center gap-1.5 font-semibold leading-relaxed transition-colors hover:text-foreground">
+    <DropDrawer>
+      <DropDrawerTrigger className="flex items-center gap-1.5 font-semibold leading-relaxed transition-colors hover:text-foreground">
         {label}
         {selected.length > 0 && (
           <Badge
@@ -162,35 +161,47 @@ function FilterMenu({
           </Badge>
         )}
         <ChevronDownIcon className="size-3.5" />
-      </DropdownMenuTrigger>
-      <DropdownMenuContent className="max-h-[300px] w-56 overflow-y-auto">
-        <DropdownMenuGroup>
-          <DropdownMenuLabel>Filter by {label.toLowerCase()}</DropdownMenuLabel>
-          <DropdownMenuSeparator />
-          {options.map((option) => (
-            <DropdownMenuCheckboxItem
-              checked={selected.includes(option.name)}
-              key={option.name}
-              onCheckedChange={() => onToggle(option.name)}
-            >
-              <span
-                className={cn(
-                  "mr-2 size-2 rounded-full",
-                  colorClass(option.color)
-                )}
-              />
-              {option.name}
-            </DropdownMenuCheckboxItem>
-          ))}
-        </DropdownMenuGroup>
+      </DropDrawerTrigger>
+      <DropDrawerContent className="max-h-[300px] w-56 overflow-y-auto">
+        <DropDrawerGroup>
+          <DropDrawerLabel>Filter by {label.toLowerCase()}</DropDrawerLabel>
+          <DropDrawerSeparator />
+          {options.map((option) => {
+            const on = selected.includes(option.name);
+            return (
+              <DropDrawerItem
+                aria-checked={on}
+                key={option.name}
+                // Stays open, so several can be picked in a row
+                onSelect={(event) => {
+                  event.preventDefault();
+                  onToggle(option.name);
+                }}
+                role="menuitemcheckbox"
+              >
+                <span
+                  className={cn(
+                    "mr-2 size-2 rounded-full",
+                    colorClass(option.color)
+                  )}
+                />
+                {option.name}
+                <CheckIcon
+                  aria-hidden="true"
+                  className={cn("ml-auto size-4", on ? "" : "invisible")}
+                />
+              </DropDrawerItem>
+            );
+          })}
+        </DropDrawerGroup>
         {selected.length > 0 && (
           <>
-            <DropdownMenuSeparator />
-            <DropdownMenuItem onClick={onClear}>Clear filters</DropdownMenuItem>
+            <DropDrawerSeparator />
+            <DropDrawerItem onSelect={onClear}>Clear filters</DropDrawerItem>
           </>
         )}
-      </DropdownMenuContent>
-    </DropdownMenu>
+      </DropDrawerContent>
+    </DropDrawer>
   );
 }
 

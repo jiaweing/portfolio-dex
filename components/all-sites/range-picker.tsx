@@ -83,7 +83,11 @@ export function RangePicker({
         <PopoverTrigger aria-pressed={custom} className={item(custom)}>
           {custom ? daySpan(current.from, current.to) : "Custom"}
         </PopoverTrigger>
-        <PopoverContent align="end" className="w-64 gap-3 p-3">
+        <PopoverContent
+          align="end"
+          aria-label="Custom range"
+          className="w-64 gap-3 p-3"
+        >
           <form
             className="grid gap-3"
             onSubmit={(event) => {

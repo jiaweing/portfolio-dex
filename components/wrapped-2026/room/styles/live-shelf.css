@@ -240,8 +240,7 @@
   outline-offset: 2px;
 }
 
-/* On phones and tablets the wall hangs from the bar at full height and
-   scrolls inside, with the live tag, the count and the meter staying at
+/* On phones and tablets the wall scrolls inside, with the live tag, the count and the meter staying at
    the top while the posters scroll under them */
 @media (max-width: 899px) {
   .u26-room-list.u26-room-events-list {
@@ -258,20 +257,10 @@
   }
 }
 
-/* On a phone the sheet hangs from the bar across the whole width */
+/* On a phone the wall comes up from the bottom as a drawer (secrets.css),
+   with a little less room around the posters */
 @media (max-width: 759px) {
-  .u26-room-events {
-    position: static;
-  }
-
   .u26-room-list.u26-room-events-list {
-    top: calc(100% - 2px);
-    right: 12px;
-    left: 12px;
-    width: auto;
-    /* The bar can run to three lines of pills, and the wall ends on the
-       screen under all of them */
-    max-height: calc(100dvh - 176px);
     padding: 14px 12px 14px;
   }
 

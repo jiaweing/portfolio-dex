@@ -2,11 +2,12 @@
 
 import { type ReactNode, useLayoutEffect, useRef, useState } from "react";
 import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogTitle,
-} from "@/components/ui/dialog";
+  Credenza,
+  CredenzaBody,
+  CredenzaContent,
+  CredenzaDescription,
+  CredenzaTitle,
+} from "@/components/ui/credenza";
 import { cn } from "@/lib/utils";
 import { useDragScroll } from "@/registry/jiaweing/book-shelf/use-drag-scroll";
 
@@ -339,40 +340,42 @@ function BookShelf({
       </div>
 
       {peek ? (
-        <Dialog onOpenChange={setOpen} open={open}>
-          <DialogContent className="sm:max-w-sm">
+        <Credenza onOpenChange={setOpen} open={open}>
+          <CredenzaContent className="sm:max-w-sm">
             {peeked ? (
-              <div className="flex flex-col items-center gap-4 text-center">
-                <BookCover book={peeked} className="w-40" />
-                <div className="space-y-1">
-                  <DialogTitle>{peeked.title}</DialogTitle>
-                  <DialogDescription
-                    className={peeked.author ? undefined : "sr-only"}
-                  >
-                    {peeked.author ?? peeked.title}
-                  </DialogDescription>
-                </div>
-                {peeked.note ? (
-                  <div className="text-muted-foreground text-sm leading-relaxed">
-                    {peeked.note}
+              <CredenzaBody className="pt-4 md:pt-0">
+                <div className="flex flex-col items-center gap-4 text-center">
+                  <BookCover book={peeked} className="w-40" />
+                  <div className="space-y-1">
+                    <CredenzaTitle>{peeked.title}</CredenzaTitle>
+                    <CredenzaDescription
+                      className={peeked.author ? undefined : "sr-only"}
+                    >
+                      {peeked.author ?? peeked.title}
+                    </CredenzaDescription>
                   </div>
-                ) : null}
-                {peeked.href ? (
-                  <a
-                    className={cn(
-                      "rounded-full bg-foreground px-4 py-2 font-medium text-background text-sm",
-                      FOCUS_RING
-                    )}
-                    href={peeked.href}
-                    {...linkTarget(peeked.href)}
-                  >
-                    {linkLabel}
-                  </a>
-                ) : null}
-              </div>
+                  {peeked.note ? (
+                    <div className="text-muted-foreground text-sm leading-relaxed">
+                      {peeked.note}
+                    </div>
+                  ) : null}
+                  {peeked.href ? (
+                    <a
+                      className={cn(
+                        "rounded-full bg-foreground px-4 py-2 font-medium text-background text-sm",
+                        FOCUS_RING
+                      )}
+                      href={peeked.href}
+                      {...linkTarget(peeked.href)}
+                    >
+                      {linkLabel}
+                    </a>
+                  ) : null}
+                </div>
+              </CredenzaBody>
             ) : null}
-          </DialogContent>
-        </Dialog>
+          </CredenzaContent>
+        </Credenza>
       ) : null}
     </section>
   );

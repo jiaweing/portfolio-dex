@@ -1,22 +1,24 @@
 "use client";
 
-import { ArrowDownUp, CalendarRange } from "lucide-react";
+import { ArrowDownUp, CalendarRange, ChevronDownIcon } from "lucide-react";
 import { Fragment } from "react";
-import { FadeIn } from "@/components/ui/fade-in";
 import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectSeparator,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
+  DropDrawer,
+  DropDrawerContent,
+  DropDrawerRadioGroup,
+  DropDrawerRadioItem,
+  DropDrawerSeparator,
+  DropDrawerTrigger,
+  pickTriggerClass,
+} from "@/components/ui/dropdrawer";
+import { FadeIn } from "@/components/ui/fade-in";
 import {
   type PeriodYear,
   periodLabel,
   SORT_OPTIONS,
   type SortOrder,
 } from "@/lib/blog-list-order";
+import { cn } from "@/lib/utils";
 
 const ANY_TIME = "all";
 
@@ -66,78 +68,98 @@ export function BlogPostListOrder({
           {shownCount === 1 ? "post" : "posts"}
         </p>
 
-        <Select
-          onValueChange={(value) => {
-            if (value) {
-              onSortChange(value as SortOrder);
-            }
-          }}
-          value={sort}
-        >
-          <SelectTrigger aria-label="Sort posts" className={TRIGGER} size="sm">
+        <DropDrawer>
+          <DropDrawerTrigger
+            aria-label="Sort posts"
+            className={cn(pickTriggerClass, TRIGGER)}
+          >
             <ArrowDownUp aria-hidden="true" className="size-3.5" />
-            <SelectValue>{(value: string) => sortLabel(value)}</SelectValue>
-          </SelectTrigger>
-          <SelectContent align="end" alignItemWithTrigger={false}>
-            {sorts.map((option) => (
-              <SelectItem
-                className="text-xs"
-                key={option.value}
-                value={option.value}
-              >
-                {option.label}
-              </SelectItem>
-            ))}
-          </SelectContent>
-        </Select>
+            {sortLabel(sort)}
+            <ChevronDownIcon
+              aria-hidden="true"
+              className="size-4 text-muted-foreground"
+            />
+          </DropDrawerTrigger>
+          <DropDrawerContent
+            align="end"
+            className="w-auto min-w-36"
+            title="Sort posts"
+          >
+            <DropDrawerRadioGroup
+              onValueChange={(value) => onSortChange(value as SortOrder)}
+              value={sort}
+            >
+              {sorts.map((option) => (
+                <DropDrawerRadioItem
+                  className="text-xs"
+                  closeOnClick
+                  key={option.value}
+                  value={option.value}
+                >
+                  {option.label}
+                </DropDrawerRadioItem>
+              ))}
+            </DropDrawerRadioGroup>
+          </DropDrawerContent>
+        </DropDrawer>
 
-        <Select
-          onValueChange={(value) =>
-            onPeriodChange(!value || value === ANY_TIME ? null : value)
-          }
-          value={period ?? ANY_TIME}
-        >
-          <SelectTrigger
+        <DropDrawer>
+          <DropDrawerTrigger
             aria-label="Filter by date"
-            className={TRIGGER}
-            size="sm"
+            className={cn(pickTriggerClass, TRIGGER)}
           >
             <CalendarRange aria-hidden="true" className="size-3.5" />
-            <SelectValue>
-              {(value: string) =>
-                value === ANY_TIME ? "Any time" : periodLabel(value)
-              }
-            </SelectValue>
-          </SelectTrigger>
-          <SelectContent
+            {period ? periodLabel(period) : "Any time"}
+            <ChevronDownIcon
+              aria-hidden="true"
+              className="size-4 text-muted-foreground"
+            />
+          </DropDrawerTrigger>
+          <DropDrawerContent
             align="end"
-            alignItemWithTrigger={false}
             className="max-h-80 w-auto min-w-48"
+            title="Filter by date"
           >
-            <SelectItem className="text-xs" value={ANY_TIME}>
-              Any time
-            </SelectItem>
-            {periods.map((year) => (
-              <Fragment key={year.value}>
-                <SelectSeparator />
-                <SelectItem className="text-xs" value={year.value}>
-                  All of {year.value}
-                  <Count value={year.count} />
-                </SelectItem>
-                {year.months.map((month) => (
-                  <SelectItem
-                    className="pl-5 text-xs"
-                    key={month.value}
-                    value={month.value}
+            <DropDrawerRadioGroup
+              onValueChange={(value) =>
+                onPeriodChange(value === ANY_TIME ? null : (value as string))
+              }
+              value={period ?? ANY_TIME}
+            >
+              <DropDrawerRadioItem
+                className="text-xs"
+                closeOnClick
+                value={ANY_TIME}
+              >
+                Any time
+              </DropDrawerRadioItem>
+              {periods.map((year) => (
+                <Fragment key={year.value}>
+                  <DropDrawerSeparator />
+                  <DropDrawerRadioItem
+                    className="text-xs"
+                    closeOnClick
+                    value={year.value}
                   >
-                    {month.label}
-                    <Count value={month.count} />
-                  </SelectItem>
-                ))}
-              </Fragment>
-            ))}
-          </SelectContent>
-        </Select>
+                    All of {year.value}
+                    <Count value={year.count} />
+                  </DropDrawerRadioItem>
+                  {year.months.map((month) => (
+                    <DropDrawerRadioItem
+                      className="pl-5 text-xs"
+                      closeOnClick
+                      key={month.value}
+                      value={month.value}
+                    >
+                      {month.label}
+                      <Count value={month.count} />
+                    </DropDrawerRadioItem>
+                  ))}
+                </Fragment>
+              ))}
+            </DropDrawerRadioGroup>
+          </DropDrawerContent>
+        </DropDrawer>
       </div>
     </FadeIn>
   );

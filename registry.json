@@ -274,7 +274,11 @@
       "description": "A uses page table with favicons, coloured category and platform tags, column filters and search. Rows open their link in a new tab.",
       "author": "jiaweing <https://jiaweing.com>",
       "dependencies": ["lucide-react"],
-      "registryDependencies": ["badge", "dropdown-menu", "input"],
+      "registryDependencies": [
+        "badge",
+        "https://dropdrawer.jiaweing.com/r/dropdrawer.json",
+        "input"
+      ],
       "files": [
         {
           "path": "registry/jiaweing/setup-table/setup-table.tsx",
@@ -292,7 +296,7 @@
       "dependencies": ["lucide-react", "motion"],
       "registryDependencies": [
         "button",
-        "dialog",
+        "https://raw.githubusercontent.com/redpangilinan/credenza/main/public/r/credenza.json",
         "input",
         "https://uiarc.dev/r/signature-pad.json"
       ],
@@ -1661,7 +1665,10 @@
       "title": "Command Palette",
       "description": "A search field over grouped rows, each with an icon, a name and a muted line, with a search that forgives word order and skipped letters. Use the panel in a page or open it as a dialog on Cmd K.",
       "author": "jiaweing <https://jiaweing.com>",
-      "registryDependencies": ["command", "dialog"],
+      "registryDependencies": [
+        "command",
+        "https://raw.githubusercontent.com/redpangilinan/credenza/main/public/r/credenza.json"
+      ],
       "files": [
         {
           "path": "registry/jiaweing/command-palette/command-palette.tsx",
@@ -1710,7 +1717,9 @@
       "title": "Book Shelf",
       "description": "A row of book covers on a gentle arc that loops for ever. Drag it, swipe it or Tab through it, and press a book to follow its link or peek at it in a dialog.",
       "author": "jiaweing <https://jiaweing.com>",
-      "registryDependencies": ["dialog"],
+      "registryDependencies": [
+        "https://raw.githubusercontent.com/redpangilinan/credenza/main/public/r/credenza.json"
+      ],
       "files": [
         {
           "path": "registry/jiaweing/book-shelf/book-shelf.tsx",

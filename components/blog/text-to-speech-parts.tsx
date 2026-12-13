@@ -1,6 +1,7 @@
 "use client";
 
 import {
+  ChevronDownIcon,
   LoaderCircle,
   Minus,
   Pause,
@@ -15,15 +16,17 @@ import type * as React from "react";
 import ElasticSlider from "@/components/ElasticSlider";
 import { Button } from "@/components/ui/button";
 import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
+  DropDrawer,
+  DropDrawerContent,
+  DropDrawerRadioGroup,
+  DropDrawerRadioItem,
+  DropDrawerTrigger,
+  pickTriggerClass,
+} from "@/components/ui/dropdrawer";
 import { formatClock } from "@/lib/format";
 import type { TtsDevice } from "@/lib/tts/kokoro-protocol";
 import { sizeKnown } from "@/lib/tts/neural-audio";
+import { cn } from "@/lib/utils";
 
 // The pieces the inline speech player and the floating mobile player share.
 
@@ -87,7 +90,9 @@ export function PlayPauseIcon({
 }
 
 export function playLabel(transport: SpeechTransport) {
-  if (transport.playing) return "Pause";
+  if (transport.playing) {
+    return "Pause";
+  }
   return transport.isActive ? "Resume" : "Listen";
 }
 
@@ -181,27 +186,46 @@ export function SettingLabel({ children }: { children: React.ReactNode }) {
 
 export function VoiceSelect({ settings }: { settings: SpeechSettings }) {
   const { voiceOptions, voiceValue, onVoiceChange, voiceNote } = settings;
+  const voiceLabel = voiceOptions.find(
+    (option) => option.value === voiceValue
+  )?.label;
   return (
     <>
-      <Select
-        onValueChange={(value) => {
-          if (value) {
-            onVoiceChange(value);
-          }
-        }}
-        value={voiceValue}
-      >
-        <SelectTrigger className="w-full">
-          <SelectValue placeholder="Select voice" />
-        </SelectTrigger>
-        <SelectContent>
-          {voiceOptions.map((option) => (
-            <SelectItem key={option.value} value={option.value}>
-              {option.label}
-            </SelectItem>
-          ))}
-        </SelectContent>
-      </Select>
+      <DropDrawer>
+        <DropDrawerTrigger
+          aria-label="Voice"
+          className={cn(pickTriggerClass, "h-9 w-full")}
+        >
+          <span
+            className={cn(
+              "line-clamp-1 flex-1 text-left",
+              !voiceLabel && "text-muted-foreground"
+            )}
+          >
+            {voiceLabel ?? "Select voice"}
+          </span>
+          <ChevronDownIcon
+            aria-hidden="true"
+            className="size-4 text-muted-foreground"
+          />
+        </DropDrawerTrigger>
+        <DropDrawerContent className="min-w-36" title="Voice">
+          <DropDrawerRadioGroup
+            onValueChange={(value) => onVoiceChange(value as string)}
+            value={voiceValue}
+          >
+            {voiceOptions.map((option) => (
+              <DropDrawerRadioItem
+                closeOnClick
+                key={option.value}
+                value={option.value}
+              >
+                {option.label}
+              </DropDrawerRadioItem>
+            ))}
+          </DropDrawerRadioGroup>
+        </DropDrawerContent>
+      </DropDrawer>
       {voiceNote && (
         <p className="text-muted-foreground text-xs">{voiceNote}</p>
       )}
@@ -226,7 +250,9 @@ function loadText(load: ModelLoadView) {
       ? `Starting voice model on ${deviceName(load.device)}`
       : "Starting voice model";
   }
-  if (!sizeKnown(load.total)) return "Loading voice model";
+  if (!sizeKnown(load.total)) {
+    return "Loading voice model";
+  }
   const percent = Math.floor((load.loaded / load.total) * 100);
   return `Loading voice model ${percent}% of ${Math.round(load.total / 1_000_000)} MB`;
 }

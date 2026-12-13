@@ -118,6 +118,7 @@ function StatsCounter({ stats }: { stats: SiteStats }) {
       </PopoverTrigger>
       <PopoverContent
         {...panel}
+        aria-label="Site stats"
         className="w-[min(22rem,calc(100vw-2rem))] gap-0 p-1.5"
         data-site-chrome="stats-menu"
       >
