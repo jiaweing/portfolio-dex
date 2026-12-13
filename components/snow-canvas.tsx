@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useState } from "react";
 import { createPortal } from "react-dom";
 import { lerp } from "@/lib/math";
 
@@ -87,7 +87,7 @@ function whenIdle(start: () => void): () => void {
 }
 
 export function SnowCanvas({ count = 50 }: { count?: number }) {
-  const ref = useRef<HTMLCanvasElement>(null);
+  const [canvas, setCanvas] = useState<HTMLCanvasElement | null>(null);
   const [sheet, setSheet] = useState<HTMLElement | null>(null);
 
   useEffect(() => {
@@ -95,7 +95,6 @@ export function SnowCanvas({ count = 50 }: { count?: number }) {
   }, []);
 
   useEffect(() => {
-    const canvas = ref.current;
     const ctx = canvas?.getContext("2d");
     if (!(canvas && ctx)) {
       return;
@@ -141,7 +140,7 @@ export function SnowCanvas({ count = 50 }: { count?: number }) {
       cancelAnimationFrame(frame);
       observer.disconnect();
     };
-  }, [count, sheet]);
+  }, [canvas, count]);
 
   if (!sheet) {
     return null;
@@ -150,7 +149,7 @@ export function SnowCanvas({ count = 50 }: { count?: number }) {
     <canvas
       className="pointer-events-none fixed inset-0 -z-10 h-screen w-screen"
       data-snow=""
-      ref={ref}
+      ref={setCanvas}
     />,
     sheet
   );
