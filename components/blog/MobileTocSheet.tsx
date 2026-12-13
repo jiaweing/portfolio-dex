@@ -14,9 +14,71 @@ import {
 } from "@/components/ui/drawer";
 import { useDrawerMode } from "@/components/ui/drawer-switch";
 
+const TOAST = '[data-sileo-toast]:not([data-exiting="true"])';
+const GAP = 12;
+
+/* Toasts sit bottom right on phones and tablets, where this button is, and
+   the open-source toast stays until it is dismissed. While a toast is up the
+   button rides just above it, so a tap always reaches the button. Returns
+   the button's distance from the bottom of the screen, or undefined for its
+   own place. */
+function useAboveToasts(): number | undefined {
+  const [bottom, setBottom] = useState<number>();
+
+  useEffect(() => {
+    let frame = 0;
+    // Each toast is watched once, as it grows and shrinks
+    const watched = new Set<Element>();
+    const sizes = new ResizeObserver(() => measure());
+    function measure() {
+      cancelAnimationFrame(frame);
+      frame = requestAnimationFrame(() => {
+        const toasts = [...document.querySelectorAll<HTMLElement>(TOAST)];
+        for (const toast of watched) {
+          if (!toasts.includes(toast as HTMLElement)) {
+            sizes.unobserve(toast);
+            watched.delete(toast);
+          }
+        }
+        for (const toast of toasts) {
+          if (!watched.has(toast)) {
+            sizes.observe(toast);
+            watched.add(toast);
+          }
+        }
+        if (toasts.length === 0) {
+          setBottom(undefined);
+          return;
+        }
+        const top = Math.min(
+          ...toasts.map((toast) => toast.getBoundingClientRect().top)
+        );
+        setBottom(Math.round(window.innerHeight - top + GAP));
+      });
+    }
+    const changes = new MutationObserver(measure);
+    changes.observe(document.body, {
+      attributeFilter: ["data-exiting"],
+      childList: true,
+      subtree: true,
+    });
+    window.addEventListener("resize", measure);
+    measure();
+    return () => {
+      cancelAnimationFrame(frame);
+      sizes.disconnect();
+      changes.disconnect();
+      window.removeEventListener("resize", measure);
+    };
+  }, []);
+
+  return bottom;
+}
+
 export function MobileTocSheet({ headings }: { headings: TocHeading[] }) {
   const [open, setOpen] = useState(false);
   const pendingId = useRef<string | null>(null);
+  const aboveToasts = useAboveToasts();
   // A bottom drawer on a phone, a side sheet on a tablet
   const phone = useDrawerMode(open);
 
@@ -38,7 +100,14 @@ export function MobileTocSheet({ headings }: { headings: TocHeading[] }) {
   }, [open]);
 
   return (
-    <div className="fixed right-4 bottom-20 z-[200] xl:hidden">
+    <div
+      className="fixed right-4 bottom-20 z-[200] transition-[bottom] duration-200 motion-reduce:transition-none xl:hidden"
+      style={
+        aboveToasts === undefined
+          ? undefined
+          : { bottom: Math.max(80, aboveToasts) }
+      }
+    >
       <Drawer
         direction={phone ? "bottom" : "right"}
         onOpenChange={setOpen}
