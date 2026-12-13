@@ -4,6 +4,20 @@ body.u26-chrome [data-site-chrome="controls"] {
   gap: 10px;
 }
 
+/* The strip behind the phone controls ends on an ink rule, like the top of
+   the bottom bar */
+body.u26-chrome [data-site-chrome="controls-strip"] {
+  border-bottom: 3px solid var(--u26c-line);
+}
+
+/* On a phone the controls sit at the right of the strip, the avatar at the
+   left; on the narrowest phones they close up so the two never meet */
+@media (max-width: 379px) {
+  body.u26-chrome [data-site-chrome="controls"] {
+    gap: 6px;
+  }
+}
+
 body.u26-chrome [data-site-chrome="button"],
 body.u26-chrome [data-site-chrome="eggs"] {
   width: 40px;
@@ -202,6 +216,20 @@ body.u26-chrome [data-site-chrome="stats-bars"] {
   body.u26-chrome [data-site-chrome="stats"] {
     width: auto;
     padding: 0 12px 0 10px;
+  }
+}
+
+@media (max-width: 349px) {
+  body.u26-chrome [data-site-chrome="controls"] {
+    gap: 4px;
+  }
+
+  body.u26-chrome [data-site-chrome="button"],
+  body.u26-chrome [data-site-chrome="eggs"],
+  body.u26-chrome [data-site-chrome="stats"] {
+    width: 36px;
+    min-width: 36px;
+    height: 36px;
   }
 }
 

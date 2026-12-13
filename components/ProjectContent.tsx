@@ -64,7 +64,9 @@ export function ProjectContent({
                     </Avatar>
                   )}
                 </div>
-                <span className="shrink-0 text-muted-foreground">{project.year}</span>
+                <span className="shrink-0 text-muted-foreground">
+                  {project.year}
+                </span>
               </div>
             </div>
           </FadeIn>

@@ -78,7 +78,7 @@ export function ContributionsBanner({
     return (
       <>
         <motion.div
-          className="w-screen ml-[calc(-50vw+50%)] lg:w-[calc(100vw-10rem)] lg:ml-[calc(-50vw+50%+10rem)]"
+          className="ml-[calc(-50vw+50%)] w-screen lg:ml-[calc(-50vw+50%+10rem)] lg:w-[calc(100vw-10rem)]"
           style={{
             position: "relative",
             marginTop: 0,

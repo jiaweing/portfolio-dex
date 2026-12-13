@@ -40,8 +40,16 @@ export function ThemeToggle() {
     []
   );
 
+  // Under 1024px the controls get a strip of page behind them once the page
+  // has moved, so text scrolls under the strip, never under bare buttons
+  const [scrolled, setScrolled] = useState(false);
+
   useEffect(() => {
     setMounted(true);
+    const onScroll = () => setScrolled(window.scrollY > 4);
+    onScroll();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
   }, []);
 
   useEffect(() => {
@@ -120,8 +128,17 @@ export function ThemeToggle() {
       {searchUsed && (
         <CommandPalette onOpenChange={setIsSearchOpen} open={isSearchOpen} />
       )}
+      {/* Phones and iPads: the strip behind the controls and the avatar, as
+          tall as they are plus a margin, starting under the Wrapped bar */}
       <div
-        className="fixed inset-x-0 top-[calc(1.5rem+var(--site-bar,0px))] z-50 mx-auto flex w-fit items-center gap-1 lg:right-6 lg:left-auto lg:mx-0"
+        aria-hidden="true"
+        className="fixed inset-x-0 top-[var(--site-bar,0px)] z-[39] h-19 bg-background/80 backdrop-blur-md transition-opacity duration-200 data-[on=false]:pointer-events-none data-[on=false]:opacity-0 lg:hidden"
+        data-on={scrolled}
+        data-site-chrome="controls-strip"
+      />
+      {/* Right-aligned on phones, so the avatar has the left end of the strip */}
+      <div
+        className="fixed top-[calc(1.5rem+var(--site-bar,0px))] right-4 z-50 flex w-fit items-center gap-1 lg:right-6"
         data-site-chrome="controls"
       >
         <SiteStatsChip />
