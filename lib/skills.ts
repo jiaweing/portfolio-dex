@@ -45,6 +45,20 @@ export const SKILLS: Skill[] = [
     },
     examples: [
       {
+        src: "/images/skills/clean-ui-update-night.webp",
+        alt: "Filters and tools in the Update Night directory",
+        name: "Update Night",
+        href: "https://app.updatenight.com/directory",
+        note: "Filters with their counts",
+      },
+      {
+        src: "/images/skills/clean-ui-titan.webp",
+        alt: "Stat tiles on the Titan Statistics page",
+        name: "Titan",
+        href: "https://hype.titan.tf/stats",
+        note: "Borderless stat tiles",
+      },
+      {
         src: "/images/skills/clean-ui-orchard.webp",
         alt: "Feature cards on the Orchard site",
         name: "Orchard",
@@ -59,11 +73,11 @@ export const SKILLS: Skill[] = [
         note: "Lists with no cards",
       },
       {
-        src: "/images/skills/clean-ui-ryu.webp",
-        alt: "The Witching Hour launch page for Ryu",
-        name: "The Witching Hour",
-        href: "https://ryuhq.com/witching-hour",
-        note: "Launch page for Ryu",
+        src: "/images/skills/clean-ui-backstage.webp",
+        alt: "The price card on the Backstage site",
+        name: "Backstage",
+        href: "https://backstage.amajor.ai",
+        note: "A price larger than its label",
       },
     ],
     laws: [
