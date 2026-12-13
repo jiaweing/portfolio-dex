@@ -1,3 +1,4 @@
+import Image from "next/image";
 import { Fragment } from "react";
 import { CopyButton } from "@/components/component-docs/copy-button";
 import { dynamicOgImage, generateMetadata } from "@/lib/metadata";
@@ -92,6 +93,41 @@ export default function SkillsPage() {
             </h2>
             <p className="max-w-prose text-muted-foreground">{skill.summary}</p>
           </div>
+          <Image
+            alt={skill.banner.alt}
+            className="h-auto w-full rounded-2xl"
+            height={750}
+            sizes="(max-width: 768px) 100vw, 768px"
+            src={skill.banner.src}
+            width={2400}
+          />
+          <ul className="grid grid-cols-3 gap-2 sm:gap-3">
+            {skill.examples.map((example) => (
+              <li key={example.src}>
+                <a
+                  className="group block space-y-1.5"
+                  href={example.href}
+                  rel="noopener noreferrer"
+                  target="_blank"
+                >
+                  <Image
+                    alt={example.alt}
+                    className="h-auto w-full rounded-xl bg-muted"
+                    height={600}
+                    sizes="(max-width: 640px) 33vw, 256px"
+                    src={example.src}
+                    width={800}
+                  />
+                  <span className="block font-medium text-sm leading-tight underline-offset-4 group-hover:underline">
+                    {example.name}
+                  </span>
+                  <span className="block text-muted-foreground text-xs leading-snug">
+                    {example.note}
+                  </span>
+                </a>
+              </li>
+            ))}
+          </ul>
           <ol className="list-inside list-decimal gap-x-6 rounded-2xl bg-muted/50 p-4 text-sm sm:columns-2">
             {skill.laws.map((law) => (
               <li className="break-inside-avoid py-0.5" key={law}>
