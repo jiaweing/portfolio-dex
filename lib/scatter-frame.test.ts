@@ -54,6 +54,22 @@ const runs: FrameOptions = {
   air: 0.05,
 };
 
+// The same screen framed out to its edges: the wheel nav half way down the
+// left edge, the notes in the bottom right corner
+const nav: Box = { x: 0, y: 478, w: 176, h: 420 };
+const note: Box = { x: 2172, y: 1192, w: 372, h: 184 };
+const edge: FrameOptions = {
+  ...runs,
+  sides: [
+    { x: 24, y: 184, w: 738, h: 1168 },
+    { x: 1782, y: 184, w: 738, h: 1168 },
+  ],
+  keepOut: [note, nav],
+  loose: 0.08,
+  airy: 0.25,
+  hug: true,
+};
+
 const boxes = (spots: { x: number; y: number }[], list: Piece[]) =>
   spots.map((spot, index) => ({ ...spot, w: list[index].w, h: list[index].h }));
 
@@ -77,15 +93,17 @@ describe("frameScatter", () => {
     }
   });
 
-  test("weighs both sides the same", () => {
+  test("fills both sides as full as each other", () => {
     const placed = boxes(frameScatter(wide).spots, pieces);
     const left = placed.filter((box) => box.x < bio.x);
     const right = placed.filter((box) => box.x > bio.x);
-    expect(Math.abs(left.length - right.length)).toBeLessThanOrEqual(1);
+    expect(Math.abs(left.length - right.length)).toBeLessThanOrEqual(3);
     const area = (list: Box[]) => list.reduce((s, b) => s + b.w * b.h, 0);
-    const ratio = area(left) / area(right);
-    expect(ratio).toBeGreaterThan(0.85);
-    expect(ratio).toBeLessThan(1.15);
+    // The corner notes take 188 off the foot of one of the right's columns
+    const room = [3 * 1168, 2 * 1168 + 980];
+    const ratio = area(left) / room[0] / (area(right) / room[1]);
+    expect(ratio).toBeGreaterThan(0.9);
+    expect(ratio).toBeLessThan(1.1);
     // One book a side
     expect(placed[14].x < bio.x).not.toBe(placed[15].x < bio.x);
   });
@@ -180,6 +198,67 @@ describe("frameScatter", () => {
       }
     }
     expect(crossings).toBeGreaterThan(4);
+  });
+
+  test("reaches both edges of the screen, clear of the nav", () => {
+    const result = frameScatter(edge);
+    expect(result.band).toBe(0);
+    const placed = boxes(result.spots, lapped);
+    for (const box of placed) {
+      expect(overlapArea(box, bio)).toBe(0);
+      expect(overlapArea(box, nav)).toBe(0);
+      expect(overlapArea(box, note)).toBe(0);
+      // Never past the edge of its side: not into the page's margin, and
+      // not toward the bio
+      expect(box.x).toBeGreaterThanOrEqual(24);
+      expect(box.x + box.w).toBeLessThanOrEqual(2544 - 24);
+      expect(gapBetween(box, bio)).toBeGreaterThanOrEqual(200);
+    }
+    // Out to both edges, give or take a column's slack
+    expect(Math.min(...placed.map((box) => box.x))).toBeLessThan(24 + 80);
+    expect(Math.max(...placed.map((box) => box.x + box.w))).toBeGreaterThan(
+      2544 - 24 - 80
+    );
+    // The edge of the screen is used above the nav and below it
+    const atEdge = placed.filter((box) => box.x < nav.x + nav.w);
+    expect(atEdge.some((box) => box.y + box.h <= nav.y)).toBe(true);
+    expect(atEdge.some((box) => box.y >= nav.y + nav.h)).toBe(true);
+  });
+
+  test("shares the pieces by the room each side has", () => {
+    const list = Array.from({ length: 18 }, () => prints[0]);
+    const result = frameScatter({
+      ...wide,
+      sides: [
+        { x: 188, y: 184, w: side, h: 584 },
+        { x: 1646, y: 184, w: side, h: 1168 },
+      ],
+      keepOut: [],
+      pieces: list,
+    });
+    expect(result.band).toBe(0);
+    const placed = boxes(result.spots, list);
+    // Half the room on the left, so half as many pieces as on the right
+    expect(placed.filter((box) => box.x < bio.x).length).toBe(6);
+    expect(placed.filter((box) => box.x > bio.x).length).toBe(12);
+  });
+
+  test("lays a piece too wide for its side on the other side", () => {
+    const list = prints.slice(0, 4);
+    const result = frameScatter({
+      ...wide,
+      sides: [
+        { x: 188, y: 184, w: 150, h: 1168 },
+        { x: 1646, y: 184, w: side, h: 1168 },
+      ],
+      keepOut: [],
+      pieces: list,
+    });
+    expect(result.band).toBe(0);
+    expect(result.beside).toBe(4);
+    for (const box of boxes(result.spots, list)) {
+      expect(box.x).toBeGreaterThanOrEqual(1646 - 12);
+    }
   });
 
   test("leaves part of every column bare when asked", () => {

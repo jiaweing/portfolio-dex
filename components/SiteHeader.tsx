@@ -26,7 +26,7 @@ export function SiteHeader() {
 
       <ProgressiveBlur
         blurAmount="6px"
-        className="hidden lg:block"
+        className="site-left-fade hidden lg:block"
         position="left"
         useThemeBackground
         width="180px"

@@ -1,18 +1,23 @@
 "use client";
 
 import { useEffect, useRef } from "react";
+import { columnsAcross } from "@/lib/scatter-columns";
 import { type Box, frameScatter, type Piece } from "@/lib/scatter-frame";
 import { type Unit, unitsOf } from "@/lib/scatter-units";
 
 /* On a wide screen the bio sits in the very middle of the screen, and the
-   ventures, the two books and the photos frame it: the same weight on the
-   left and the right, the same room between them and the bio on both
-   sides. They lie in a few small runs that lie over each other's edge,
-   with bare table between the runs, and the app icons huddle together
-   (lib/scatter-frame.ts, lib/scatter-units.ts). What does not fit beside
-   the bio lies in a band under it. On the way in they start as one pile
-   over the bio's words and fly out to their spots (venture-scatter.css).
-   Below a wide screen they stay in their pile and this does nothing. */
+   ventures, the two books and the photos frame it from one edge of the
+   screen to the other, with the same room between them and the bio on
+   both sides. They keep clear of the wheel nav at the left edge and the
+   notes in the bottom right corner, and lie above and below both. They
+   lie in a few small runs that lie over each other's edge, with bare
+   table between the runs, and the app icons huddle together
+   (lib/scatter-frame.ts, lib/scatter-units.ts). The bigger the screen,
+   the more columns a side has, and then the bigger the pieces. What does
+   not fit beside the bio lies in a band under it. On the way in they
+   start as one pile over the bio's words and fly out to their spots
+   (venture-scatter.css). Below a wide screen they stay in their pile and
+   this does nothing. */
 
 const WIDE = "(min-width: 80rem)";
 // Least room between two pieces, across and down
@@ -21,24 +26,32 @@ const GAP_Y = 28;
 // How far a piece may stray out of its column, so the columns read loose
 const STRAY = 12;
 // Room between the bio's words and the nearest piece, on both sides. The
-// widest that still has a fair share of the pieces beside the bio wins, so
-// the middle of the hero breathes; the last is the least it ever gets.
-const AROUND_BIO = [200, 170, 140, 110, 80];
+// widest that still has most of the pieces beside the bio wins, so the
+// middle of the hero breathes; the last is the least it ever gets.
+const AROUND_BIO = [170, 140, 110, 80];
 // The share of the pieces that has to lie beside the bio for that room
-const LEAST_BESIDE = 1 / 3;
+const LEAST_BESIDE = 0.6;
 // How much emptier the column next to the bio is kept than the outer ones,
 // so the middle of the hero breathes and the pieces gather toward the edges
 const AIRY = 0.2;
 // Most pieces in one run, lying over each other's edge
 const RUN = 3;
-// A column is this much wider than its widest piece, so a run's pieces
-// step left and right and never read as a straight stack
-const LOOSE = 0.3;
+// A column is at least this much wider than its widest piece, so a run's
+// pieces step left and right. One more column comes before a looser one:
+// the columns are what take the frame out to the edges of the screen.
+const LOOSE = 0.08;
 // This much of every column beside the bio stays bare table
 const AIR = 0.18;
-// The page's left edge fades under a blur as wide as this (SiteHeader.tsx).
-// The right keeps the same margin, so the frame is even.
-const EDGE = 188;
+// Room between the frame and the left and right edges of the screen
+const MARGIN = 24;
+// The band under the bio keeps this far from both edges: on the way down
+// the page it passes the wheel nav, whose words reach this far in
+const BAND_EDGE = 188;
+// The wheel nav sits at the left edge, half way down the screen
+// (WheelSidebarNav.tsx). Its box is wider than its words; on this page
+// venture-scatter.css cuts this much off its right edge.
+const NAV = 'nav[aria-label="Main"]';
+const NAV_CUT = 44;
 // The hero starts this far above the bio, just under the avatar and the
 // buttons along the top of the page
 const ABOVE_BIO = 16;
@@ -60,10 +73,13 @@ const PIECES = [
   '.vs-item[data-kind="book"]',
   '.vs-item[data-kind="photo"]',
 ].join(", ");
-// The pieces try these sizes, the largest first. When no size fits them all
+// The pieces try these sizes, the largest first, so a very wide screen
+// gets bigger pieces and not more bare table. When no size fits them all
 // beside the bio, the size that fits the most wins and the rest lie in the
 // band under the bio. The room between them shrinks faster than they do.
-const FITS = [1, 0.92, 0.85, 0.8];
+const FITS = [1.25, 1.15, 1.08, 1, 0.92, 0.85, 0.8];
+// The room between two pieces grows with them up to here and no further
+const MOST_GAP = 1.2;
 
 function sizeOf(item: HTMLElement) {
   // An icon's name may be wider than the icon
@@ -97,6 +113,22 @@ function clear(deck: HTMLElement, bio: HTMLElement) {
       item.style.removeProperty(name);
     }
   }
+}
+
+/** The wheel nav's place on the screen, where it shows. Counted from how
+    it is pinned and not from where it is drawn, so its way in and its
+    turning never move the frame. */
+function navBox(screen: number): Box | null {
+  const nav = document.querySelector<HTMLElement>(NAV);
+  if (!nav || nav.offsetWidth <= NAV_CUT) {
+    return null;
+  }
+  return {
+    x: 0,
+    y: (screen - nav.offsetHeight) / 2,
+    w: nav.offsetWidth - NAV_CUT,
+    h: nav.offsetHeight,
+  };
 }
 
 interface Laid {
@@ -210,11 +242,15 @@ function lay(deck: HTMLElement, bio: HTMLElement, content: HTMLElement) {
   }
   const bottom = Math.max(heroBottom, wordsBottom + linkRoom);
 
-  // The same room on both sides, measured out from the bio's words
+  // The same room on both sides, measured out from the bio's words to the
+  // edges of the screen
   const sidesAt = (around: number): [Box, Box] => {
     const inLeft = words.left + sx - around;
     const inRight = words.right + sx + around;
-    const sideW = Math.max(0, Math.min(inLeft - EDGE, width - EDGE - inRight));
+    const sideW = Math.max(
+      0,
+      Math.min(inLeft - MARGIN, width - MARGIN - inRight)
+    );
     return [
       { x: inLeft - sideW, y: heroTop, w: sideW, h: bottom - heroTop },
       { x: inRight, y: heroTop, w: sideW, h: bottom - heroTop },
@@ -228,6 +264,10 @@ function lay(deck: HTMLElement, bio: HTMLElement, content: HTMLElement) {
       h: CORNER_NOTE.h,
     },
   ];
+  const nav = navBox(screen);
+  if (nav) {
+    keepOut.push(nav);
+  }
 
   const items = [...deck.querySelectorAll<HTMLElement>(PIECES)];
   const kinds = items.map((item) => item.dataset.kind ?? "");
@@ -243,24 +283,31 @@ function lay(deck: HTMLElement, bio: HTMLElement, content: HTMLElement) {
       measured.set(fit, sizes);
     }
     const sides = sidesAt(around);
-    const units = unitsOf(kinds, sizes, sides[0].w);
+    // The icons huddle only where a huddle fits a column of the prints
+    const print = Math.max(
+      0,
+      ...sizes.filter((_, index) => kinds[index] !== "icon").map((s) => s.w)
+    );
+    const column = columnsAcross(sides[0].w, print * (1 + LOOSE), GAP_X);
+    const units = unitsOf(kinds, sizes, column.w);
     return {
       fit,
       sizes,
       units,
       result: frameScatter({
         sides,
-        page: { x: EDGE, w: width - EDGE * 2 },
+        page: { x: BAND_EDGE, w: width - BAND_EDGE * 2 },
         bandTop,
         pieces: units.map((unit): Piece => unit.piece),
         keepOut,
         gapX: GAP_X,
-        gapY: Math.round(GAP_Y * fit * fit),
+        gapY: Math.round(GAP_Y * Math.min(fit * fit, MOST_GAP)),
         stray: STRAY,
         airy: AIRY,
         run: RUN,
         loose: LOOSE,
         air: AIR,
+        hug: true,
       }),
     };
   };
