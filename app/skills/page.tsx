@@ -1,0 +1,110 @@
+import { CopyButton } from "@/components/component-docs/copy-button";
+import { dynamicOgImage, generateMetadata } from "@/lib/metadata";
+import {
+  SKILLS,
+  SKILLS_INSTALL,
+  SKILLS_INSTALL_GLOBAL,
+  SKILLS_REPO,
+  skillUrl,
+} from "@/lib/skills";
+
+const DESCRIPTION =
+  "Two Claude skills for design work: clean interfaces and simple logos. Install them and Claude follows the rules whenever it designs or reviews.";
+
+export const metadata = generateMetadata({
+  title: "Skills",
+  description: DESCRIPTION,
+  url: "/skills",
+  image: dynamicOgImage({
+    title: "Skills",
+    subtitle: "Claude skills for clean UI and logo design",
+  }),
+});
+
+const LINK = "text-foreground underline underline-offset-4";
+
+function Command({ value, label }: { value: string; label: string }) {
+  return (
+    <div className="flex min-w-0 items-center gap-2 rounded-2xl bg-muted/72 py-1 pr-1 pl-4">
+      <code className="min-w-0 flex-1 overflow-x-auto whitespace-nowrap py-2 font-mono text-[13px]">
+        {value}
+      </code>
+      <CopyButton label={label} value={value} />
+    </div>
+  );
+}
+
+export default function SkillsPage() {
+  return (
+    <article className="space-y-10 pb-10">
+      <header className="space-y-3">
+        <h1 className="font-semibold text-3xl tracking-tight">Skills</h1>
+        <p className="max-w-prose text-muted-foreground">{DESCRIPTION}</p>
+        <p className="max-w-prose text-muted-foreground text-sm">
+          Free and open source on{" "}
+          <a
+            className={LINK}
+            href={SKILLS_REPO}
+            rel="noopener noreferrer"
+            target="_blank"
+          >
+            GitHub
+          </a>{" "}
+          under the MIT license.
+        </p>
+      </header>
+
+      <section className="space-y-4">
+        <h2 className="font-semibold text-xl tracking-tight">Install</h2>
+        <Command label="Copy install command" value={SKILLS_INSTALL} />
+        <p className="max-w-prose text-muted-foreground text-sm">
+          It asks where to install. To skip the questions and install for
+          every project, in{" "}
+          <code className="rounded bg-muted px-1 py-0.5 font-mono text-xs">
+            ~/.claude/skills
+          </code>
+          , run:
+        </p>
+        <Command label="Copy global install command" value={SKILLS_INSTALL_GLOBAL} />
+        <p className="max-w-prose text-muted-foreground text-sm">
+          Then start a new Claude Code session. Claude loads a skill by itself
+          when the work matches, or you can call one by name.
+        </p>
+      </section>
+
+      {SKILLS.map((skill) => (
+        <section className="space-y-4" id={skill.name} key={skill.name}>
+          <div className="space-y-1">
+            <h2 className="font-semibold text-xl tracking-tight">
+              {skill.title}{" "}
+              <span className="font-normal text-muted-foreground text-base">
+                {skill.laws.length} laws
+              </span>
+            </h2>
+            <p className="max-w-prose text-muted-foreground">
+              {skill.summary}
+            </p>
+          </div>
+          <ol className="list-inside list-decimal gap-x-6 rounded-2xl bg-muted/50 p-4 text-sm sm:columns-2">
+            {skill.laws.map((law) => (
+              <li className="break-inside-avoid py-0.5" key={law}>
+                {law}
+              </li>
+            ))}
+          </ol>
+          <Command label={`Copy the ${skill.name} prompt`} value={skill.example} />
+          <p className="text-sm">
+            <a
+              className={LINK}
+              href={skillUrl(skill.name)}
+              rel="noopener noreferrer"
+              target="_blank"
+            >
+              Read the {skill.name} skill on GitHub
+            </a>
+          </p>
+        </section>
+      ))}
+    </article>
+  );
+}

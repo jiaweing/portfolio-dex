@@ -47,6 +47,7 @@ const socialLinks = [
 const MORE_PAGES = [
   { href: "/setup", label: "Setup" },
   { href: "/ui", label: "UI" },
+  { href: "/skills", label: "Skills" },
   { href: "/#guestbook", label: "Guestbook" },
   { href: "/brand", label: "Brand kit" },
   { href: "/contributions", label: "Contributions" },
@@ -230,6 +231,12 @@ export function SiteFooter({
               href="/ui"
             >
               UI
+            </Link>
+            <Link
+              className="text-muted-foreground text-xs transition-colors hover:text-foreground"
+              href="/skills"
+            >
+              Skills
             </Link>
             {/* Only while checkout is on: the page is hidden otherwise */}
             {sponsors?.accepting ? (

@@ -19,6 +19,7 @@ import {
   Palette,
   PenLine,
   Puzzle,
+  ScrollText,
   Square,
   Sun,
   SwatchBook,
@@ -97,6 +98,12 @@ const PAGES = [
     href: "/ui",
     icon: Puzzle,
     description: "Install them with shadcn",
+  },
+  {
+    name: "Skills",
+    href: "/skills",
+    icon: ScrollText,
+    description: "Claude skills for clean UI and logos",
   },
   {
     name: "Guestbook",

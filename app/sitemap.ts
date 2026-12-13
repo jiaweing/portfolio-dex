@@ -69,6 +69,10 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       lastModified: new Date("2026-11-29"),
     })),
     {
+      url: `${publicBaseUrl}/skills`,
+      lastModified: new Date("2026-12-13"),
+    },
+    {
       url: `${publicBaseUrl}/contributions`,
       lastModified: new Date("2025-01-01"),
     },
