@@ -145,9 +145,8 @@ export function YouTubeLiveFloat() {
   );
   const status = useLiveStatus(simulateLive, openOnHome);
   const [panelWidth, setPanelWidth] = useState(() => clampWidth(DEFAULT_W));
-  const [direction, setDirection] = useState<"up" | "down">(() =>
-    typeof window !== "undefined" && window.innerWidth >= 1024 ? "down" : "up"
-  );
+  // The avatar is at the top on every width, so the player opens under it
+  const direction = "down" as const;
   const wrapperRef = useRef<HTMLDivElement>(null);
 
   const effectiveStatus: LiveStatus = simulateLive
@@ -164,10 +163,7 @@ export function YouTubeLiveFloat() {
   const durationLabel = useLiveDuration(effectiveStatus.startedAt);
 
   useEffect(() => {
-    const update = () => {
-      setDirection(window.innerWidth >= 1024 ? "down" : "up");
-      setPanelWidth((w) => clampWidth(w));
-    };
+    const update = () => setPanelWidth((w) => clampWidth(w));
     update();
     window.addEventListener("resize", update);
     return () => window.removeEventListener("resize", update);
@@ -214,11 +210,12 @@ export function YouTubeLiveFloat() {
 
   // Sits above the page but under every overlay (the lowest veil is z-50), so
   // a dimmed window dims the avatar too. It also steps out of the way while a
-  // phone drawer is up, so it never covers a form.
+  // phone drawer is up, so it never covers a form. On every width it sits at
+  // the top left, level with the controls: on phones and iPads that is the
+  // left end of the strip behind them, off the page text.
   const wrapperCls =
-    "fixed z-40 bottom-20 left-4 lg:bottom-auto lg:top-[calc(1.5rem+var(--site-bar,0px))] lg:left-9 [.drawer-open_&]:invisible";
-  const tooltipSide =
-    direction === "down" ? ("right" as const) : ("top" as const);
+    "fixed z-40 top-[calc(1.5rem+var(--site-bar,0px))] left-4 lg:left-9 [.drawer-open_&]:invisible";
+  const tooltipSide = "right" as const;
 
   // 2026 Wrapped: the avatar is the way home, with no stream popover
   if (isWrapped2026Path(pathname)) {
