@@ -1,3 +1,4 @@
+import { Fragment } from "react";
 import { CopyButton } from "@/components/component-docs/copy-button";
 import { dynamicOgImage, generateMetadata } from "@/lib/metadata";
 import {
@@ -29,9 +30,9 @@ function Command({ value, label }: { value: string; label: string }) {
       {/* Wraps between words on phones, never inside a flag like -a */}
       <code className="min-w-0 flex-1 py-2 font-mono text-[13px] sm:overflow-x-auto sm:whitespace-nowrap">
         {value.split(" ").map((word) => (
-          <span className="whitespace-nowrap" key={word}>
-            {word}{" "}
-          </span>
+          <Fragment key={word}>
+            <span className="whitespace-nowrap">{word}</span>{" "}
+          </Fragment>
         ))}
       </code>
       <CopyButton label={label} value={value} />
