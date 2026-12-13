@@ -17,6 +17,14 @@ import { useDrawerMode } from "@/components/ui/drawer-switch";
 const TOAST = '[data-sileo-toast]:not([data-exiting="true"])';
 const GAP = 12;
 
+function isShown(el: HTMLElement): boolean {
+  const box = el.getBoundingClientRect();
+  if (box.width === 0 || box.height === 0) return false;
+  return el.checkVisibility
+    ? el.checkVisibility({ opacityProperty: true, visibilityProperty: true })
+    : getComputedStyle(el).visibility !== "hidden";
+}
+
 /* Toasts sit bottom right on phones and tablets, where this button is, and
    the open-source toast stays until it is dismissed. While a toast is up the
    button rides just above it, so a tap always reaches the button. Returns
@@ -46,12 +54,14 @@ function useAboveToasts(): number | undefined {
             watched.add(toast);
           }
         }
-        if (toasts.length === 0) {
+        // Only toasts a visitor can see: phones hide some of them
+        const shown = toasts.filter(isShown);
+        if (shown.length === 0) {
           setBottom(undefined);
           return;
         }
         const top = Math.min(
-          ...toasts.map((toast) => toast.getBoundingClientRect().top)
+          ...shown.map((toast) => toast.getBoundingClientRect().top)
         );
         setBottom(Math.round(window.innerHeight - top + GAP));
       });
@@ -63,12 +73,17 @@ function useAboveToasts(): number | undefined {
       subtree: true,
     });
     window.addEventListener("resize", measure);
+    // A toast that fades in or out changes no size, so its end counts too
+    document.addEventListener("transitionend", measure, true);
+    document.addEventListener("animationend", measure, true);
     measure();
     return () => {
       cancelAnimationFrame(frame);
       sizes.disconnect();
       changes.disconnect();
       window.removeEventListener("resize", measure);
+      document.removeEventListener("transitionend", measure, true);
+      document.removeEventListener("animationend", measure, true);
     };
   }, []);
 
