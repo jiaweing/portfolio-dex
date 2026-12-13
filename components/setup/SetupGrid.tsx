@@ -54,19 +54,25 @@ export function SetupGrid({ items }: SetupGridProps) {
   useEffect(() => {
     const params = new URLSearchParams(window.location.search);
     const search = params.get("search");
-    if (search) setQuery(search);
+    if (search) {
+      setQuery(search);
+    }
     const wanted = (params.get("category") ?? "")
       .toLowerCase()
       .split(",")
       .filter(Boolean);
-    if (wanted.length === 0) return;
+    if (wanted.length === 0) {
+      return;
+    }
     setFilters((current) => {
       const next = { ...current };
       for (const section of sections) {
         const match = section.categories.find((category) =>
           wanted.includes(category.toLowerCase())
         );
-        if (match) next[section.kind] = match;
+        if (match) {
+          next[section.kind] = match;
+        }
       }
       return next;
     });
@@ -137,7 +143,9 @@ export function SetupGrid({ items }: SetupGridProps) {
         const visible = section.items.filter(
           (item) => (!active || item.category === active) && matches(item)
         );
-        if (needle && visible.length === 0) return null;
+        if (needle && visible.length === 0) {
+          return null;
+        }
         const pick = (category: string | null) =>
           pickCategory(section.kind, category);
 
