@@ -56,8 +56,8 @@ body:not(.u26-chrome) [data-sileo-body] {
     bottom: 0;
     z-index: 45;
     height: var(--toast-strip);
-    background-color: color-mix(in oklch, var(--background) 80%, transparent);
-    backdrop-filter: blur(12px);
+    /* Solid, so no text shows through behind a toast */
+    background-color: var(--background);
     pointer-events: none;
   }
 }

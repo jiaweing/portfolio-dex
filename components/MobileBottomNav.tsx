@@ -56,8 +56,9 @@ export function MobileBottomNav() {
         className="fixed bottom-0 z-[60] w-full"
         data-site-chrome="mobile-nav"
       >
+        {/* A solid bar, so the page never shows through under the links */}
         <div
-          className="relative grid items-center px-6 pt-3 pb-6"
+          className="relative grid items-center bg-background px-6 pt-3 pb-6"
           data-site-chrome="mobile-nav-row"
           style={{
             gridTemplateColumns: `repeat(${LEFT_ITEMS.length + RIGHT_ITEMS.length + 1}, minmax(0, 1fr))`,
