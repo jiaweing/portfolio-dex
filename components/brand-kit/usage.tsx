@@ -56,7 +56,7 @@ export function UsageAndWallpapers() {
     <>
       <Section
         id="usage"
-        index={6}
+        index={7}
         lede="Leave room around the wordmark, about the height of one letter on every side, and keep it at least 16 px tall on screen."
         title="Keep it loud and clean"
       >
@@ -153,7 +153,7 @@ export function UsageAndWallpapers() {
 
       <Section
         id="wallpapers"
-        index={7}
+        index={8}
         lede="Desktop at 3840 x 2160 and phone at 1290 x 2796."
         title="For your desk"
       >

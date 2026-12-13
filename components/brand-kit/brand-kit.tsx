@@ -20,6 +20,7 @@ import {
   TEXT_LINK,
   Tile,
 } from "@/components/brand-kit/layout";
+import { LogoSection } from "@/components/brand-kit/logo";
 import {
   BioCard,
   FileLink,
@@ -116,9 +117,11 @@ export function BrandKit({
         </div>
       </Section>
 
+      <LogoSection />
+
       <Section
         id="portraits"
-        index={2}
+        index={3}
         lede="Three photos, square, with a round cut of each for profile pictures. Crop them to fit your layout."
         title="Portraits"
       >
@@ -158,7 +161,7 @@ export function BrandKit({
 
       <Section
         id="colour"
-        index={3}
+        index={4}
         lede="Cream paper, warm ink and seven spot inks. The inks are bright, so they carry ink text, never white. Press a colour to copy it."
         title="Paper, ink and seven inks"
       >
@@ -211,7 +214,7 @@ export function BrandKit({
 
       <Section
         id="type"
-        index={4}
+        index={5}
         lede="Three faces, all free under the SIL Open Font License."
         title="Three voices"
       >
@@ -256,7 +259,7 @@ export function BrandKit({
 
       <Section
         id="bio"
-        index={5}
+        index={6}
         lede="Three lengths, ready to paste into a programme, a speaker page or show notes."
         title="Bio"
       >
