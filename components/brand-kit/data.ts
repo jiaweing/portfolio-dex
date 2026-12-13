@@ -156,6 +156,80 @@ export const WORDMARKS: KitWordmark[] = [
   },
 ];
 
+export interface KitLogo {
+  file: string;
+  name: string;
+  note: string;
+  /** The fill it is shown on */
+  on: "paper" | "ink";
+  /** Pixel size of the SVG */
+  width: number;
+  height: number;
+  /** How large it sits in its sample */
+  fit: string;
+}
+
+const LOGO_FIT = "h-auto w-[36%]";
+const ICON_FIT = "h-auto w-[41%]";
+const LOCKUP_FIT = "h-auto w-[78%]";
+
+export const LOGOS: KitLogo[] = [
+  {
+    file: "jia-wei-ng-logo-ink",
+    name: "Ink",
+    note: "On paper and light fills.",
+    on: "paper",
+    width: 336,
+    height: 362,
+    fit: LOGO_FIT,
+  },
+  {
+    file: "jia-wei-ng-logo-paper",
+    name: "Paper",
+    note: "On ink, dark photos and video.",
+    on: "ink",
+    width: 336,
+    height: 362,
+    fit: LOGO_FIT,
+  },
+  {
+    file: "jia-wei-ng-app-icon-ink",
+    name: "App icon, ink",
+    note: "For profile pictures and small squares.",
+    on: "paper",
+    width: 1024,
+    height: 1024,
+    fit: ICON_FIT,
+  },
+  {
+    file: "jia-wei-ng-lockup-ink",
+    name: "With the name, ink",
+    note: "The logo sits left of the wordmark.",
+    on: "paper",
+    width: 1761,
+    height: 204,
+    fit: LOCKUP_FIT,
+  },
+  {
+    file: "jia-wei-ng-lockup-paper",
+    name: "With the name, paper",
+    note: "The same pair for dark fills.",
+    on: "ink",
+    width: 1761,
+    height: 204,
+    fit: LOCKUP_FIT,
+  },
+  {
+    file: "jia-wei-ng-app-icon-paper",
+    name: "App icon, paper",
+    note: "When the fill behind it is dark.",
+    on: "ink",
+    width: 1024,
+    height: 1024,
+    fit: ICON_FIT,
+  },
+];
+
 export interface KitPortrait {
   id: string;
   name: string;
@@ -269,6 +343,7 @@ export const WALLPAPERS = [
 
 export const SECTIONS = [
   { id: "name", label: "Name" },
+  { id: "logo", label: "Logo" },
   { id: "portraits", label: "Portraits" },
   { id: "colour", label: "Colour" },
   { id: "type", label: "Type" },

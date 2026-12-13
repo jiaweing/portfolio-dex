@@ -1,3 +1,4 @@
+import { SiteMark } from "@/components/site-mark";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { useSeasonalEffect } from "@/hooks/use-seasonal-effect";
 import { findSeasonalEgg } from "@/lib/easter-eggs";
@@ -5,11 +6,14 @@ import { cn } from "@/lib/utils";
 
 type SantaAvatarProps = React.ComponentPropsWithoutRef<typeof Avatar> & {
   hatClassName?: string;
+  /** Draw the logo in place of the photo */
+  mark?: boolean;
 };
 
 export function SantaAvatar({
   className,
   hatClassName,
+  mark = false,
   ...props
 }: SantaAvatarProps) {
   const effect = useSeasonalEffect();
@@ -215,16 +219,28 @@ export function SantaAvatar({
           />
         </svg>
       )}
-      <Avatar
-        className={cn(
-          "rounded-full border border-white/10 transition-transform duration-300 group-hover:scale-110",
-          className
-        )}
-        {...props}
-      >
-        <AvatarImage alt="Jia Wei Ng" src="/images/avatars/jiawei2-192.webp" />
-        <AvatarFallback>JW</AvatarFallback>
-      </Avatar>
+      {mark ? (
+        <SiteMark
+          className={cn(
+            "text-foreground transition-transform duration-300 group-hover:scale-110",
+            className
+          )}
+        />
+      ) : (
+        <Avatar
+          className={cn(
+            "rounded-full border border-white/10 transition-transform duration-300 group-hover:scale-110",
+            className
+          )}
+          {...props}
+        >
+          <AvatarImage
+            alt="Jia Wei Ng"
+            src="/images/avatars/jiawei2-192.webp"
+          />
+          <AvatarFallback>JW</AvatarFallback>
+        </Avatar>
+      )}
     </span>
   );
 }

@@ -38,8 +38,8 @@ export function BrandHero({ zipSize }: { zipSize: string | null }) {
           kit
         </h1>
         <p className="mt-5 max-w-md font-medium text-lg leading-snug">
-          The name, the portraits, the colours and the type of jiaweing.com.
-          Free to use when you write or talk about Jia Wei.
+          The name, the logo, the portraits, the colours and the type of
+          jiaweing.com. Free to use when you write or talk about Jia Wei.
         </p>
         <div className="mt-6 flex flex-wrap items-center gap-x-4 gap-y-3">
           <a className="bk-cta" download href={KIT_ZIP}>

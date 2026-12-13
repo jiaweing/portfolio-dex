@@ -8,7 +8,7 @@ import { dynamicOgImage, generateMetadata } from "@/lib/metadata";
 export const metadata = generateMetadata({
   title: "Brand kit",
   description:
-    "The Jia Wei Ng brand kit: the wordmark, portraits, colours, typefaces and bios of jiaweing.com, free to download for articles, talks and podcasts.",
+    "The Jia Wei Ng brand kit: the wordmark, logo, portraits, colours, typefaces and bios of jiaweing.com, free to download for articles, talks and podcasts.",
   url: "/brand",
   image: dynamicOgImage({
     title: "Brand kit",

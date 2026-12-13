@@ -1,5 +1,11 @@
 import { ImageResponse } from "next/og";
 import type { NextRequest } from "next/server";
+import {
+  MARK_BRIDGE,
+  MARK_HAIR,
+  MARK_LENSES,
+  MARK_VIEWBOX,
+} from "@/lib/site-mark";
 
 export const runtime = "edge";
 
@@ -212,23 +218,23 @@ export async function GET(request: NextRequest) {
                 gap: 10,
               }}
             >
-              <div
-                style={{
-                  width: 28,
-                  height: 28,
-                  borderRadius: 6,
-                  background: "#ffffff",
-                  display: "flex",
-                  alignItems: "center",
-                  justifyContent: "center",
-                  fontSize: 14,
-                  fontWeight: 800,
-                  color: "#0a0a0a",
-                  letterSpacing: "-0.04em",
-                }}
+              <svg
+                height="34"
+                viewBox={MARK_VIEWBOX}
+                width="32"
+                xmlns="http://www.w3.org/2000/svg"
               >
-                JW
-              </div>
+                <title>Jia Wei Ng</title>
+                <path
+                  d={MARK_HAIR}
+                  fill="#ffffff"
+                  stroke="#ffffff"
+                  strokeLinejoin="round"
+                  strokeWidth="8"
+                />
+                <path d={MARK_LENSES} fill="#ffffff" fillRule="evenodd" />
+                <path d={MARK_BRIDGE} fill="#ffffff" />
+              </svg>
               <span
                 style={{
                   fontSize: 18,

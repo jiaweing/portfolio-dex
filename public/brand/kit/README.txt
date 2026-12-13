@@ -1,9 +1,9 @@
 JIA WEI NG: BRAND KIT
 jiaweing.com/brand
 
-The name, the portraits, the colours and the type of jiaweing.com.
-Free to use in articles, talks, podcasts, videos and event pages about
-Jia Wei or his work.
+The name, the logo, the portraits, the colours and the type of
+jiaweing.com. Free to use in articles, talks, podcasts, videos and event
+pages about Jia Wei or his work.
 
 
 THE NAME
@@ -20,6 +20,10 @@ WHAT IS INSIDE
   wordmark/    The name set in Dela Gothic One: plain in ink or paper, and
                as a printed sticker in lime, pink, cyan and night. SVG and
                PNG (2400 px wide, clear background).
+  logo/        A parted fringe over round glasses, drawn from the beach
+               portrait: on its own in ink or paper, as an app icon, and
+               beside the wordmark. SVG and PNG (clear background, the
+               app icons 1024 px).
   portrait/    Three square photos, JPG. Garden is the largest (2042 px).
   avatar/      The same photos cut round, PNG (512 px, clear background).
   colour/      The palette as CSS variables, JSON and a swatch sheet.
@@ -56,11 +60,13 @@ All three are free under the SIL Open Font License and are on Google Fonts.
 
 USING IT
 
-  Please do      Use the wordmark in one colour on a plain fill.
+  Please do      Use the wordmark and the logo in one colour on a
+                 plain fill.
                  Crop the photos to fit your layout.
                  Leave room around the wordmark, about the height of
                  one letter on every side.
-  Please do not  Stretch, squash, tilt or redraw the wordmark.
+  Please do not  Stretch, squash, tilt or redraw the wordmark or the
+                 logo.
                  Fill the wordmark with the gradient.
                  Edit the face in a photo, or generate new ones from it.
                  Use the name or photos in a way that suggests Jia Wei

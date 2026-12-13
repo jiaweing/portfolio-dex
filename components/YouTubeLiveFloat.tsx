@@ -222,7 +222,7 @@ export function YouTubeLiveFloat() {
     return (
       <div className={wrapperCls} data-site-chrome="avatar">
         <Link aria-label="Home" className="relative block" href="/">
-          <SantaAvatar className="size-10" />
+          <SantaAvatar className="size-10" mark />
         </Link>
       </div>
     );
@@ -256,7 +256,7 @@ export function YouTubeLiveFloat() {
                 onClick={() => setReplayOpen((v) => !v)}
                 type="button"
               >
-                <SantaAvatar className="size-10" />
+                <SantaAvatar className="size-10" mark />
               </button>
             </TooltipTrigger>
             <YouTubeOfflineTooltip
@@ -277,7 +277,7 @@ export function YouTubeLiveFloat() {
           <Tooltip>
             <TooltipTrigger asChild>
               <Link aria-label="Home" href="/">
-                <SantaAvatar className="size-10" />
+                <SantaAvatar className="size-10" mark />
               </Link>
             </TooltipTrigger>
             <TooltipContent className="px-2 py-1 text-xs" side={tooltipSide}>
@@ -316,7 +316,7 @@ export function YouTubeLiveFloat() {
               onClick={() => setLiveOpen((v) => !v)}
               type="button"
             >
-              <SantaAvatar className="size-10" />
+              <SantaAvatar className="size-10" mark />
               <LivePingDot
                 position="absolute -top-0.5 -right-0.5"
                 size="h-3 w-3"
