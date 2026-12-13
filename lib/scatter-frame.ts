@@ -8,6 +8,8 @@
    centred on the page. Used by the home page's ventures, books and
    photos. */
 
+import { type Column, columnOf, columnsOf, roomOf } from "./scatter-columns";
+
 export interface Box {
   x: number;
   y: number;
@@ -28,14 +30,15 @@ export interface Piece {
 }
 
 export interface FrameOptions {
-  /** The room left of the bio and the room right of it, the same size */
+  /** The room left of the bio and the room right of it */
   sides: [Box, Box];
   /** The page's own width to centre the band under the bio in */
   page: { x: number; w: number };
   /** Where the band starts, if anything is left over */
   bandTop: number;
   pieces: Piece[];
-  /** Places nothing may cover, such as the corner notes */
+  /** Places nothing may cover, such as the wheel nav and the corner notes.
+      A column is cut where one lies (lib/scatter-columns.ts). */
   keepOut?: Box[];
   /** Least room between two things, across and down */
   gapX?: number;
@@ -56,6 +59,9 @@ export interface FrameOptions {
   loose?: number;
   /** How much of each column beside the bio stays bare, from 0 to 1 */
   air?: number;
+  /** The column at the edge of the page keeps its pieces to its outer
+      side, so the frame reaches the edges of the screen */
+  hug?: boolean;
 }
 
 export interface FrameResult {
@@ -103,17 +109,6 @@ export function overlapArea(a: Box, b: Box) {
   return w > 0 && h > 0 ? w * h : 0;
 }
 
-interface Column {
-  x: number;
-  w: number;
-  top: number;
-  bottom: number;
-  /** Its pieces from the top down */
-  items: number[];
-  /** How long each of its runs may get, from the top down */
-  want: number[];
-}
-
 /** What a layout is made with, the same for every column */
 interface Table {
   pieces: Piece[];
@@ -124,56 +119,6 @@ interface Table {
   random: () => number;
   spots: { x: number; y: number }[];
   layers: number[];
-}
-
-const columnOf = (
-  x: number,
-  w: number,
-  top: number,
-  bottom: number,
-  run: number,
-  random: () => number
-): Column => ({
-  x,
-  w,
-  top,
-  bottom,
-  items: [],
-  want: Array.from({ length: 24 }, () =>
-    run > 1 ? 2 + Math.floor(random() * (run - 1)) : 1
-  ),
-});
-
-/** The columns a side has room for, cut short where a keep-out lies */
-function columnsOf(
-  side: Box,
-  widest: number,
-  options: FrameOptions,
-  random: () => number
-) {
-  const { keepOut = [], gapX = 40, gapY = 28, run = 1 } = options;
-  const count = Math.floor((side.w + gapX) / (widest + gapX));
-  // Too narrow for the widest thing: one column for whatever fits in it
-  const n = Math.max(count, side.w > 0 ? 1 : 0);
-  const w = n > 0 ? (side.w - (n - 1) * gapX) / n : 0;
-  const columns: Column[] = [];
-  for (let i = 0; i < n; i++) {
-    const x = side.x + i * (w + gapX);
-    let top = side.y;
-    let bottom = side.y + side.h;
-    for (const box of keepOut) {
-      if (box.x >= x + w || box.x + box.w <= x) {
-        continue;
-      }
-      if (box.y + box.h / 2 > (top + bottom) / 2) {
-        bottom = Math.min(bottom, box.y - gapY);
-      } else {
-        top = Math.max(top, box.y + box.h + gapY);
-      }
-    }
-    columns.push(columnOf(x, w, top, bottom, run, random));
-  }
-  return columns;
 }
 
 /** How far a piece lies under the one above it in its run */
@@ -224,13 +169,12 @@ function roomiest(
   columns: Column[],
   index: number,
   table: Table,
-  inner: Column | null,
   options: FrameOptions
 ) {
   const { airy = 0, air = 0 } = options;
   const piece = table.pieces[index];
   const score = (column: Column) =>
-    fullness(column, table) + (column === inner ? airy : 0);
+    fullness(column, table) + (column.inner ? airy : 0);
   let best: Column | null = null;
   for (const column of columns) {
     const fits =
@@ -244,6 +188,38 @@ function roomiest(
   return best;
 }
 
+/** How a run lies across its column: the side it floats to, from -1 to 1,
+    the side its next piece steps to (0 for a piece on its own), and the
+    side the column keeps to, if any */
+interface Way {
+  drift: number;
+  step: number;
+  away: number;
+}
+
+/** Where a piece lies across its column. It strays a little out of the
+    column either way. In a column that keeps to one side it only strays
+    the safe way: away from the bio next to the bio, and in from the edge
+    of the page at the edge. */
+function acrossOf(column: Column, piece: Piece, table: Table, way: Way) {
+  const { random } = table;
+  const room = Math.max(column.w - piece.w, 0) / 2;
+  const reach = way.step === 0 ? 0 : Math.min(room, piece.w * STEP);
+  const stepped = way.step * reach * (0.7 + random() * 0.3);
+  const stray = column.kept ? 0 : table.stray;
+  let strayed = (random() * 2 - 1) * stray;
+  if (way.away !== 0) {
+    strayed = Math.abs(strayed) * (column.outer ? -way.away : way.away);
+  }
+  return (
+    column.x +
+    (column.w - piece.w) / 2 +
+    way.drift * (room - reach) +
+    stepped +
+    strayed
+  );
+}
+
 /** Puts each piece of a column at its spot. The room left over is spread
     between the runs unevenly, so no two columns line up. A run floats to
     one side of its column and its pieces step left and right from there,
@@ -251,7 +227,7 @@ function roomiest(
     the column's left side (-1) or right side (1) instead of loose across
     it (0). */
 function settle(column: Column, table: Table, fill: boolean, away = 0) {
-  const { pieces, gapY, stray, random, spots, layers } = table;
+  const { pieces, gapY, random, spots, layers } = table;
   const { runs, height } = stack(column.items, column.want, table);
   const k = runs.length;
   const spare = fill ? Math.max(column.bottom - column.top - height, 0) : 0;
@@ -269,20 +245,9 @@ function settle(column: Column, table: Table, fill: boolean, away = 0) {
     let above: Piece | null = null;
     for (const [j, index] of run.entries()) {
       const piece = pieces[index];
-      if (above) {
-        y -= lapOf(above, piece);
-      }
-      const room = Math.max(column.w - piece.w, 0) / 2;
-      const reach = run.length > 1 ? Math.min(room, piece.w * STEP) : 0;
-      spots[index] = {
-        x:
-          column.x +
-          (column.w - piece.w) / 2 +
-          drift * (room - reach) +
-          step * reach * (0.7 + random() * 0.3) +
-          (random() * 2 - 1) * stray,
-        y,
-      };
+      y -= above ? lapOf(above, piece) : 0;
+      const way = { drift, step: run.length > 1 ? step : 0, away };
+      spots[index] = { x: acrossOf(column, piece, table, way), y };
       layers[index] = run.length - j;
       y += piece.h;
       step = -step;
@@ -292,17 +257,19 @@ function settle(column: Column, table: Table, fill: boolean, away = 0) {
   }
 }
 
-/** Splits the pieces between the two sides so both weigh about the same */
-function splitSides(pieces: Piece[]) {
+/** Splits the pieces between the two sides so both are about as full:
+    the same weight on both when they have the same room */
+function splitSides(pieces: Piece[], room: number[]) {
   const order = pieces
     .map((piece, index) => ({ index, piece }))
     .sort((a, b) => a.piece.rank - b.piece.rank || a.index - b.index);
   const sides: number[][] = [[], []];
   const weight = [0, 0];
   for (const { index, piece } of order) {
-    // The lighter side, or the one with fewer things when they weigh the same
-    let side = weight[0] < weight[1] ? 0 : 1;
-    if (weight[0] === weight[1]) {
+    // The emptier side, or the one with fewer things when they are as full
+    const full = [weight[0] * room[1], weight[1] * room[0]];
+    let side = full[0] < full[1] ? 0 : 1;
+    if (full[0] === full[1]) {
       side = sides[0].length <= sides[1].length ? 0 : 1;
     }
     sides[side].push(index);
@@ -350,32 +317,26 @@ function layBand(left: number[], options: FrameOptions, table: Table) {
   return band;
 }
 
-/** The column next to the bio: the left side's last, the right side's
-    first. None when the side has only one column. */
-function innerOf(columns: Column[], side: number) {
-  if (columns.length < 2) {
-    return null;
-  }
-  return columns[side === 0 ? columns.length - 1 : 0];
+/** Which way a column's runs keep: away from the bio in the column next
+    to it, and out to the edge of the page in the column at the edge */
+function awayOf(column: Column, side: number, options: FrameOptions) {
+  const { airy = 0, hug = false } = options;
+  const keeps = (column.inner && airy > 0) || (column.outer && hug);
+  // To the left on the left side, to the right on the right
+  const outward = side === 0 ? -1 : 1;
+  return keeps ? outward : 0;
 }
 
 /**
  * Lays every piece out around the bio. The pieces are shared between the
- * two sides by weight, in the order of their rank. Each side has as many
- * columns as fit; each piece goes to the column with the most room still
- * free, as long as it fits from the top of the hero to its foot. The rest
+ * two sides by how much room each has, in the order of their rank. Each
+ * side has as many columns as fit; each piece goes to the column with the
+ * most room still free, as long as it fits from the top of the hero to its
+ * foot. One that fits nowhere on its side tries the other side. The rest
  * go to the band under the bio.
  */
 export function frameScatter(options: FrameOptions): FrameResult {
-  const {
-    sides,
-    pieces,
-    gapY = 28,
-    stray = 12,
-    seed = 7,
-    airy = 0,
-    loose = 0,
-  } = options;
+  const { sides, pieces, gapY = 28, stray = 12, seed = 7, loose = 0 } = options;
   const random = seeded(seed);
   const table: Table = {
     pieces,
@@ -387,23 +348,34 @@ export function frameScatter(options: FrameOptions): FrameResult {
     layers: new Array<number>(pieces.length).fill(1),
   };
   const widest = Math.max(0, ...pieces.map((piece) => piece.w)) * (1 + loose);
-  const leftOver: number[] = [];
+  const columns = sides.map((side, s) =>
+    columnsOf(side, s, widest, options, random)
+  );
+  const room = columns.map((list) =>
+    list.reduce((sum, column) => sum + roomOf(column, pieces), 0)
+  );
+  const put = (index: number, s: number) => {
+    const best = roomiest(columns[s], index, table, options);
+    if (best) {
+      best.items = withOne(best, index, table);
+    }
+    return Boolean(best);
+  };
 
-  for (const [s, indexes] of splitSides(pieces).entries()) {
-    const columns = columnsOf(sides[s], widest, options, random);
-    const inner = innerOf(columns, s);
+  const elsewhere: [number, number][] = [];
+  for (const [s, indexes] of splitSides(pieces, room).entries()) {
     for (const index of indexes) {
-      const best = roomiest(columns, index, table, inner, options);
-      if (best) {
-        best.items = withOne(best, index, table);
-      } else {
-        leftOver.push(index);
+      if (!put(index, s)) {
+        elsewhere.push([index, 1 - s]);
       }
     }
-    // Away from the bio: to the left on the left side, the right on the right
-    const outward = s === 0 ? -1 : 1;
-    for (const column of columns) {
-      settle(column, table, true, column === inner && airy > 0 ? outward : 0);
+  }
+  const leftOver = elsewhere
+    .filter(([index, s]) => !put(index, s))
+    .map(([index]) => index);
+  for (const [s, list] of columns.entries()) {
+    for (const column of list) {
+      settle(column, table, true, awayOf(column, s, options));
     }
   }
 

@@ -165,6 +165,22 @@
     clip-path: inset(0 2.75rem 0 0);
   }
 
+  /* The page's left edge fades under the wheel nav all the way down the
+     screen (SiteHeader.tsx). Here the frame reaches that edge above and
+     below the nav, so the fade keeps to the nav's own height. */
+  body:has(.vs) .site-left-fade {
+    mask-image:
+      linear-gradient(to right, #000 50%, transparent),
+      linear-gradient(
+        to bottom,
+        transparent calc(50% - 14rem),
+        #000 calc(50% - 11rem),
+        #000 calc(50% + 11rem),
+        transparent calc(50% + 14rem)
+      ) !important;
+    mask-composite: intersect;
+  }
+
   /* The bio's words sit in the very middle of the screen; the placer
      gives the room above them as padding */
   .vs-bio {
