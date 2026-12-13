@@ -48,11 +48,7 @@ import {
 import { useSiteSounds } from "@/hooks/use-site-sounds";
 import { useSiteStyle } from "@/hooks/use-site-style";
 import { findEgg } from "@/lib/easter-eggs";
-import {
-  bestEntries,
-  matchScore,
-  type SearchEntry,
-} from "@/lib/search-match";
+import { bestEntries, matchScore, type SearchEntry } from "@/lib/search-match";
 
 interface CommandPaletteProps {
   open: boolean;
@@ -339,7 +335,9 @@ export function CommandPalette({ open, onOpenChange }: CommandPaletteProps) {
       <CommandInput
         onValueChange={(value) => {
           setSearch(value);
-          if (value.trim().toLowerCase().includes("ryu")) findEgg("search");
+          if (value.trim().toLowerCase().includes("ryu")) {
+            findEgg("search");
+          }
         }}
         placeholder="Search pages, projects, posts..."
         value={search}

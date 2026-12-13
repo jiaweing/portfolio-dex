@@ -56,15 +56,25 @@ export function searchEntry(
  */
 export function matchScore(value: string, search: string): number {
   const s = fold(search);
-  if (!s) return 1;
+  if (!s) {
+    return 1;
+  }
   const v = fold(value);
-  if (v.startsWith(s) || v.includes(` ${s}`)) return 1;
-  if (v.includes(s)) return 0.9;
+  if (v.startsWith(s) || v.includes(` ${s}`)) {
+    return 1;
+  }
+  if (v.includes(s)) {
+    return 0.9;
+  }
   const words = s.split(" ");
-  if (words.length > 1 && words.every((w) => v.includes(w))) return 0.8;
+  if (words.length > 1 && words.every((w) => v.includes(w))) {
+    return 0.8;
+  }
   let si = 0;
   for (let i = 0; i < v.length && si < s.length; i++) {
-    if (v[i] === s[si]) si++;
+    if (v[i] === s[si]) {
+      si++;
+    }
   }
   return si === s.length ? 0.5 : 0;
 }
