@@ -163,7 +163,27 @@ async function main() {
       ...blogPosts.map((p) => `/blog/${p.slug}`),
     ];
 
-    console.log(`Found ${routes.length} routes to screenshot.`);
+    console.log(`Found ${routes.length} routes.`);
+
+    // --only /setup,/projects remakes just those pages and the pages under
+    // them, for a change that moves only part of the site
+    const onlyFlag = process.argv.indexOf("--only");
+    const only =
+      onlyFlag === -1
+        ? []
+        : (process.argv[onlyFlag + 1] ?? "").split(",").filter(Boolean);
+    if (onlyFlag !== -1 && only.length === 0) {
+      throw new Error("--only needs routes, such as --only /setup,/projects");
+    }
+    const picked =
+      only.length === 0
+        ? routes
+        : routes.filter((route) =>
+            only.some((start) => route === start || route.startsWith(`${start}/`))
+          );
+    if (only.length > 0) {
+      console.log(`Only ${only.join(", ")}: ${picked.length} routes.`);
+    }
 
     // 2. Launch Puppeteer
     const browser = await puppeteer.launch({
@@ -191,7 +211,7 @@ async function main() {
 
     // 3. Screenshot
     const failed: string[] = [];
-    for (const route of routes) {
+    for (const route of picked) {
       const url = `${BASE_URL}${route}`;
       const fileName = ogImageName(route);
 
