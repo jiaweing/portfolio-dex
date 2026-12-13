@@ -58,14 +58,17 @@ export default function SkillsPage() {
         <h2 className="font-semibold text-xl tracking-tight">Install</h2>
         <Command label="Copy install command" value={SKILLS_INSTALL} />
         <p className="max-w-prose text-muted-foreground text-sm">
-          It asks where to install. To skip the questions and install for
-          every project, in{" "}
+          It asks where to install. To skip the questions and install for every
+          project, in{" "}
           <code className="rounded bg-muted px-1 py-0.5 font-mono text-xs">
             ~/.claude/skills
           </code>
           , run:
         </p>
-        <Command label="Copy global install command" value={SKILLS_INSTALL_GLOBAL} />
+        <Command
+          label="Copy global install command"
+          value={SKILLS_INSTALL_GLOBAL}
+        />
         <p className="max-w-prose text-muted-foreground text-sm">
           Then start a new Claude Code session. Claude loads a skill by itself
           when the work matches, or you can call one by name.
@@ -77,13 +80,11 @@ export default function SkillsPage() {
           <div className="space-y-1">
             <h2 className="font-semibold text-xl tracking-tight">
               {skill.title}{" "}
-              <span className="font-normal text-muted-foreground text-base">
+              <span className="font-normal text-base text-muted-foreground">
                 {skill.laws.length} laws
               </span>
             </h2>
-            <p className="max-w-prose text-muted-foreground">
-              {skill.summary}
-            </p>
+            <p className="max-w-prose text-muted-foreground">{skill.summary}</p>
           </div>
           <ol className="list-inside list-decimal gap-x-6 rounded-2xl bg-muted/50 p-4 text-sm sm:columns-2">
             {skill.laws.map((law) => (
@@ -92,7 +93,10 @@ export default function SkillsPage() {
               </li>
             ))}
           </ol>
-          <Command label={`Copy the ${skill.name} prompt`} value={skill.example} />
+          <Command
+            label={`Copy the ${skill.name} prompt`}
+            value={skill.example}
+          />
           <p className="text-sm">
             <a
               className={LINK}
