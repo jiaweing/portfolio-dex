@@ -29,11 +29,7 @@ import { useTheme } from "next-themes";
 import { type ReactNode, useCallback, useEffect, useState } from "react";
 import { useSweepPush } from "@/components/page-transition/use-sweep-push";
 import { ScrollFadeEffect } from "@/components/scroll-fade-effect";
-import {
-  bestHits,
-  type SearchHit,
-  useSearchContent,
-} from "@/components/search/search-content";
+import { useSearchContent } from "@/components/search/search-content";
 import {
   cue,
   hush,
@@ -52,6 +48,11 @@ import {
 import { useSiteSounds } from "@/hooks/use-site-sounds";
 import { useSiteStyle } from "@/hooks/use-site-style";
 import { findEgg } from "@/lib/easter-eggs";
+import {
+  bestEntries,
+  matchScore,
+  type SearchEntry,
+} from "@/lib/search-match";
 
 interface CommandPaletteProps {
   open: boolean;
@@ -252,7 +253,7 @@ function PaletteItem({
   );
 }
 
-// Projects, posts or setup items that match the search, under one heading
+// Index entries that match the search, under one heading
 function HitGroup({
   heading,
   hits,
@@ -260,7 +261,7 @@ function HitGroup({
   onPick,
 }: {
   heading: string;
-  hits: SearchHit[];
+  hits: SearchEntry[];
   icon: LucideIcon;
   onPick: (href: string) => void;
 }) {
@@ -280,20 +281,6 @@ function HitGroup({
       ))}
     </CommandGroup>
   );
-}
-
-function searchFilter(value: string, search: string): number {
-  if (!search.trim()) return 1;
-  const v = value.toLowerCase();
-  const s = search.toLowerCase().trim();
-  if (v.includes(s)) return 1;
-  const words = s.split(/\s+/);
-  if (words.length > 1 && words.every((w) => v.includes(w))) return 0.8;
-  let si = 0;
-  for (let i = 0; i < v.length && si < s.length; i++) {
-    if (v[i] === s[si]) si++;
-  }
-  return si === s.length ? 0.5 : 0;
 }
 
 export function CommandPalette({ open, onOpenChange }: CommandPaletteProps) {
@@ -342,8 +329,8 @@ export function CommandPalette({ open, onOpenChange }: CommandPaletteProps) {
     <CommandDialog
       className="site-command"
       commandClassName="p-0"
-      description="Search pages, projects, posts and setup"
-      filter={searchFilter}
+      description="Search pages, projects, posts, setup, UI and books"
+      filter={matchScore}
       onOpenAutoFocus={isMobile ? (e) => e.preventDefault() : undefined}
       onOpenChange={onOpenChange}
       open={open}
@@ -377,21 +364,33 @@ export function CommandPalette({ open, onOpenChange }: CommandPaletteProps) {
 
           <HitGroup
             heading="Projects"
-            hits={bestHits(content.projects, search, searchFilter, 5)}
+            hits={bestEntries(content.project, search, 5)}
             icon={LayoutGrid}
             onPick={navigate}
           />
           <HitGroup
             heading="Writing"
-            hits={bestHits(content.posts, search, searchFilter, 8)}
+            hits={bestEntries(content.post, search, 8)}
             icon={BookOpen}
             onPick={navigate}
           />
           <HitGroup
             heading="Setup"
-            hits={bestHits(content.setup, search, searchFilter, 5)}
+            hits={bestEntries(content.setup, search, 5)}
             icon={Laptop}
             onPick={navigate}
+          />
+          <HitGroup
+            heading="UI"
+            hits={bestEntries(content.ui, search, 5)}
+            icon={Puzzle}
+            onPick={navigate}
+          />
+          <HitGroup
+            heading="Books"
+            hits={bestEntries(content.book, search, 3)}
+            icon={BookText}
+            onPick={openExternal}
           />
 
           <CommandGroup heading="Actions">
