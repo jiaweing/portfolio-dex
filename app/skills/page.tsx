@@ -97,7 +97,7 @@ export default function SkillsPage() {
             alt={skill.banner.alt}
             className="h-auto w-full rounded-2xl"
             height={750}
-            sizes="(max-width: 768px) 100vw, 768px"
+            sizes="(max-width: 1024px) 100vw, 1024px"
             src={skill.banner.src}
             width={2400}
           />
@@ -114,7 +114,7 @@ export default function SkillsPage() {
                     alt={example.alt}
                     className="h-auto w-full rounded-xl bg-muted"
                     height={600}
-                    sizes="(max-width: 640px) 33vw, 256px"
+                    sizes="(max-width: 640px) 33vw, 336px"
                     src={example.src}
                     width={800}
                   />
