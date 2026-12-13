@@ -1,11 +1,12 @@
 import {
-  BookEditIcon,
   BookOpen02Icon as BookOpen,
   Bookmark02Icon as Computer,
   FolderLibraryIcon,
   Globe02Icon,
   Home01Icon as HomeIcon,
+  MagicWand01Icon,
   PuzzleIcon,
+  SwatchIcon,
   UserSquareIcon,
 } from "hugeicons-react";
 import { WrappedGiftIcon } from "@/components/wrapped/wrapped-gift-icon";
@@ -20,7 +21,8 @@ export const NAV_ITEMS = [
   { href: "/books", icon: FolderLibraryIcon, label: "Books" },
   { href: "/setup", icon: Computer, label: "Setup" },
   { href: "/ui", icon: PuzzleIcon, label: "UI" },
-  { href: "/#guestbook", icon: BookEditIcon, label: "Guestbook" },
+  { href: "/skills", icon: MagicWand01Icon, label: "Skills" },
+  { href: "/brand", icon: SwatchIcon, label: "Brand kit" },
 ];
 
 // Home matches only itself; every other page also owns the paths under it
