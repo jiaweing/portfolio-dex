@@ -30,7 +30,7 @@ export function CommandBlock({
             <button
               aria-selected={pm === name}
               className={cn(
-                "rounded-md px-2 py-0.5 font-mono text-xs transition-colors",
+                "rounded-md px-2 py-0.5 text-xs transition-colors",
                 pm === name
                   ? "bg-background text-foreground shadow-xs"
                   : "text-muted-foreground hover:text-foreground"

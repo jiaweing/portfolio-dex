@@ -22,7 +22,7 @@ export function CodeBlock({
   return (
     <Frame className={cn("min-w-0", className)}>
       <div className="flex items-center justify-between gap-2 py-1 pr-1 pl-4">
-        <span className="truncate font-mono text-muted-foreground text-xs">
+        <span className="truncate text-muted-foreground text-xs">
           {title}
         </span>
         <CopyButton value={code} />
