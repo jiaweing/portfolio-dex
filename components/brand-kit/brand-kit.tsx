@@ -14,13 +14,13 @@ import {
   WORDMARKS,
 } from "@/components/brand-kit/data";
 import { BrandHero } from "@/components/brand-kit/hero";
-import { LogoSection } from "@/components/brand-kit/logo";
 import {
   SAMPLE,
   Section,
   TEXT_LINK,
   Tile,
 } from "@/components/brand-kit/layout";
+import { LogoSection } from "@/components/brand-kit/logo";
 import {
   BioCard,
   FileLink,

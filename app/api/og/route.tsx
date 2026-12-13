@@ -218,13 +218,15 @@ export async function GET(request: NextRequest) {
                 gap: 10,
               }}
             >
+              {/* No title element here: the image renderer would draw its text */}
               <svg
+                aria-label="Jia Wei Ng"
                 height="34"
+                role="img"
                 viewBox={MARK_VIEWBOX}
                 width="32"
                 xmlns="http://www.w3.org/2000/svg"
               >
-                <title>Jia Wei Ng</title>
                 <path
                   d={MARK_HAIR}
                   fill="#ffffff"
