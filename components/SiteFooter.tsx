@@ -43,12 +43,12 @@ const socialLinks = [
   },
 ];
 
-// The pages the phone bottom bar has no room for
+// The pages the phone bottom bar has no room for. Phones have no sidebar,
+// so UI, Skills and the brand kit stay here. The guestbook is on the home page.
 const MORE_PAGES = [
   { href: "/setup", label: "Setup" },
   { href: "/ui", label: "UI" },
   { href: "/skills", label: "Skills" },
-  { href: "/#guestbook", label: "Guestbook" },
   { href: "/brand", label: "Brand kit" },
   { href: "/contributions", label: "Contributions" },
 ];
@@ -226,18 +226,6 @@ export function SiteFooter({
             © {new Date().getFullYear()} Jia Wei Ng. All rights reserved.
           </p>
           <div className="flex items-center gap-3">
-            <Link
-              className="text-muted-foreground text-xs transition-colors hover:text-foreground"
-              href="/ui"
-            >
-              UI
-            </Link>
-            <Link
-              className="text-muted-foreground text-xs transition-colors hover:text-foreground"
-              href="/skills"
-            >
-              Skills
-            </Link>
             {/* Only while checkout is on: the page is hidden otherwise */}
             {sponsors?.accepting ? (
               <Link
@@ -247,12 +235,7 @@ export function SiteFooter({
                 Sponsor
               </Link>
             ) : null}
-            <Link
-              className="whitespace-nowrap text-muted-foreground text-xs transition-colors hover:text-foreground"
-              href="/brand"
-            >
-              Brand kit
-            </Link>
+            {/* UI, Skills and the brand kit are in the sidebar */}
             <EffectPicker />
             <p className="text-muted-foreground text-xs">
               Designed &amp; built with{" "}
