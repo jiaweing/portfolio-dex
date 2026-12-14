@@ -281,7 +281,6 @@ async function main() {
       "/2026",
       "/blog",
       "/projects",
-      "/oss",
       "/books",
       "/setup",
       "/analytics",

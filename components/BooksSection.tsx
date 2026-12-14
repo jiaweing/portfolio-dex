@@ -156,6 +156,10 @@ export function BooksSection({ books }: BooksSectionProps) {
 
   return (
     <div
+      // On large screens the books slide out at the edge of the fixed wheel
+      // nav (236px, see components/LayoutWidthWrapper.tsx) instead of passing
+      // under its menu words
+      className="lg:[clip-path:inset(0_0_0_236px)]"
       data-lenis-prevent
       ref={scrollRef}
       style={{
