@@ -56,8 +56,8 @@ export default function GlobalError({
           <div className="space-y-2">
             <h1 className="font-semibold text-xl">The site hit a problem</h1>
             <p className="text-muted-foreground text-sm">
-              Try again. If it keeps happening, copy the details below and
-              email them to{" "}
+              Try again. If it keeps happening, copy the details below and email
+              them to{" "}
               <a
                 className="underline underline-offset-4"
                 href="mailto:hey@jiaweing.com"
