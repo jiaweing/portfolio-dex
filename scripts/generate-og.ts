@@ -205,6 +205,11 @@ function navOverlaps() {
       continue;
     }
     const style = getComputedStyle(el);
+    // Fixed layers nobody can click are the backdrop, not the page: the fade
+    // behind the menu (.site-left-fade) and the full screen canvas
+    if (style.position === "fixed" && style.pointerEvents === "none") {
+      continue;
+    }
     const picture = ["IMG", "VIDEO", "CANVAS", "svg"].includes(el.tagName);
     const tile =
       box.width < window.innerWidth * 0.9 &&

@@ -7,7 +7,9 @@ import { savedOgCard } from "./og-cards";
 const ROOT = process.cwd();
 const OG_DIR = path.join(ROOT, "public", "og");
 const MARKDOWN = /\.mdx?$/;
-const DRAFT = /^draft:\s*true\s*$/m;
+/* Drafts have no page; neither do hidden projects (lib/content.ts answers
+   404 for them), so neither needs a card */
+const NO_PAGE = /^(draft|hidden):\s*true\s*$/m;
 const FRONT_MATTER = /^---\r?\n([\s\S]*?)\r?\n---/;
 
 const savedFiles = () =>
@@ -25,7 +27,7 @@ function publishedSlugs(folder: string) {
     .filter((file) => MARKDOWN.test(file))
     .filter((file) => {
       const raw = fs.readFileSync(path.join(dir, file), "utf8");
-      return !DRAFT.test(raw.match(FRONT_MATTER)?.[1] ?? "");
+      return !NO_PAGE.test(raw.match(FRONT_MATTER)?.[1] ?? "");
     })
     .map((file) => file.replace(MARKDOWN, ""));
 }
