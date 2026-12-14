@@ -29,9 +29,12 @@ export default function SetupLayout({
 }: {
   children: React.ReactNode;
 }) {
+  // On large screens the left padding is just enough for the content to
+  // clear the fixed wheel nav (components/LayoutWidthWrapper.tsx explains
+  // the 236px), less the margin the centred column already has
   return (
     <div
-      className="mx-auto w-full max-w-[1400px] px-4 sm:px-6 lg:px-10"
+      className="mx-auto w-full max-w-[1400px] px-4 sm:px-6 lg:px-10 lg:pl-[max(2.5rem,calc(236px_-_max(0px,calc((100vw_-_1400px)_/_2))))]"
       data-setup
     >
       <style>{SETUP_PAGE_CSS}</style>

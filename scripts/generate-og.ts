@@ -1,7 +1,7 @@
 import { type ChildProcess, spawn } from "child_process";
 import fs from "fs";
 import path from "path";
-import puppeteer, { type Page } from "puppeteer";
+import puppeteer, { type Browser, type Page } from "puppeteer";
 import { getBlogPosts, getPages, getProjects } from "@/lib/content";
 import { ogImageName } from "@/lib/metadata";
 import { currentSeason } from "@/lib/seasons";
@@ -126,6 +126,133 @@ async function startServer(): Promise<ChildProcess> {
   throw new Error("Server failed to start in time.");
 }
 
+/** Where the list of saved cards goes (lib/og-cards.ts reads it) */
+const CARD_LIST = path.join(process.cwd(), "data", "og-cards.json");
+
+/** A 1200 x 630 tab that shows the plain page in dark */
+async function cardPage(browser: Browser) {
+  const page = await browser.newPage();
+  await page.setViewport({ width: 1200, height: 630 });
+  // Dark on every machine, like the cards before these and the drawn card
+  // (app/api/og/route.tsx). Left alone, the look follows the machine.
+  await page.emulateMediaFeatures([
+    { name: "prefers-color-scheme", value: "dark" },
+  ]);
+  await showPlainPages(page);
+  return page;
+}
+
+/** Words of the side menu (components/WheelSidebarNav.tsx) that sit on the
+    page's text, pictures or tiles. Empty when the menu keeps clear, as it
+    must on a card. */
+function navOverlaps() {
+  const nav = document.querySelector('nav[aria-label="Main"]');
+  if (!nav || getComputedStyle(nav).display === "none") {
+    return [];
+  }
+  const seen = (el: Element | null) => {
+    let opacity = 1;
+    for (let e = el; e; e = e.parentElement) {
+      const style = getComputedStyle(e);
+      if (style.display === "none" || style.visibility === "hidden") {
+        return 0;
+      }
+      opacity *= Number.parseFloat(style.opacity);
+    }
+    return opacity;
+  };
+  const onScreen = (b: DOMRect) =>
+    b.width > 0 &&
+    b.height > 0 &&
+    b.bottom > 0 &&
+    b.right > 0 &&
+    b.top < window.innerHeight &&
+    b.left < window.innerWidth;
+  const textBoxes = (root: Node, minOpacity: number) => {
+    const found: { text: string; box: DOMRect }[] = [];
+    const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+    while (walker.nextNode()) {
+      const node = walker.currentNode;
+      const text = node.textContent?.trim();
+      const inNav = root !== nav && nav.contains(node);
+      if (!text || inNav || seen(node.parentElement) < minOpacity) {
+        continue;
+      }
+      const range = document.createRange();
+      range.selectNodeContents(node);
+      for (const box of Array.from(range.getClientRects())) {
+        if (onScreen(box)) {
+          found.push({ text, box });
+        }
+      }
+    }
+    return found;
+  };
+  const CLEAR = /^(transparent|rgba\(.*,\s*0\)|.*\/\s*0\))$/;
+  const words = textBoxes(nav, 0.15);
+  if (words.length === 0) {
+    return [];
+  }
+  // The page: its text, its pictures and its tiles (boxes with a colour or
+  // picture behind them that are narrower than the window)
+  const page = textBoxes(document.body, 0.05).map((t) => t.box);
+  for (const el of Array.from(document.body.querySelectorAll("*"))) {
+    if (nav.contains(el) || el.contains(nav) || seen(el) < 0.05) {
+      continue;
+    }
+    const box = el.getBoundingClientRect();
+    if (!onScreen(box)) {
+      continue;
+    }
+    const style = getComputedStyle(el);
+    // Fixed layers nobody can click are the backdrop, not the page: the fade
+    // behind the menu (.site-left-fade) and the full screen canvas
+    if (style.position === "fixed" && style.pointerEvents === "none") {
+      continue;
+    }
+    const picture = ["IMG", "VIDEO", "CANVAS", "svg"].includes(el.tagName);
+    const tile =
+      box.width < window.innerWidth * 0.9 &&
+      (style.backgroundImage !== "none" || !CLEAR.test(style.backgroundColor));
+    if (picture || tile) {
+      page.push(box);
+    }
+  }
+  const meet = (a: DOMRect, b: DOMRect) =>
+    a.left < b.right &&
+    b.left < a.right &&
+    a.top < b.bottom &&
+    b.top < a.bottom;
+  return words
+    .filter((word) => page.some((box) => meet(word.box, box)))
+    .map((word) => word.text);
+}
+
+/** Saves one route's card. An error page is not a card: the old file stays. */
+async function shoot(page: Page, route: string, filePath: string) {
+  const url = `${BASE_URL}${route}`;
+  for (const waitUntil of ["networkidle2", "domcontentloaded"] as const) {
+    try {
+      const response = await page.goto(url, { waitUntil, timeout: 60_000 });
+      if (!response?.ok()) {
+        console.error(`Skipping ${route}: HTTP ${response?.status()}`);
+        return { result: "failed", navOver: [] };
+      }
+      await settle(page);
+      const navOver = await page.evaluate(navOverlaps);
+      await page.screenshot({ path: filePath });
+      return { result: "saved", navOver };
+    } catch (e) {
+      if (waitUntil === "domcontentloaded") {
+        console.error(`Failed to screenshot ${route}:`, e);
+      } else {
+        console.warn(`Retrying ${route} with looser wait strategy...`);
+      }
+    }
+  }
+  return { result: "failed", navOver: [] };
+}
+
 async function main() {
   console.log("Starting OG generation...");
 
@@ -163,21 +290,29 @@ async function main() {
       ...blogPosts.map((p) => `/blog/${p.slug}`),
     ];
 
-    console.log(`Found ${routes.length} routes to screenshot.`);
+    console.log(`Found ${routes.length} routes.`);
 
-    // 2. Launch Puppeteer
-    const browser = await puppeteer.launch({
-      headless: true,
-      args: ["--no-sandbox", "--disable-setuid-sandbox"],
-    });
-    const page = await browser.newPage();
-    await page.setViewport({ width: 1200, height: 630 });
-    // Dark on every machine, like the cards before these and the drawn card
-    // (app/api/og/route.tsx). Left alone, the look follows the machine.
-    await page.emulateMediaFeatures([
-      { name: "prefers-color-scheme", value: "dark" },
-    ]);
-    await showPlainPages(page);
+    // --only /setup,/projects remakes just those pages and the pages under
+    // them, for a change that moves only part of the site
+    const onlyFlag = process.argv.indexOf("--only");
+    const only =
+      onlyFlag === -1
+        ? []
+        : (process.argv[onlyFlag + 1] ?? "").split(",").filter(Boolean);
+    if (onlyFlag !== -1 && only.length === 0) {
+      throw new Error("--only needs routes, such as --only /setup,/projects");
+    }
+    const picked =
+      only.length === 0
+        ? routes
+        : routes.filter((route) =>
+            only.some(
+              (start) => route === start || route.startsWith(`${start}/`)
+            )
+          );
+    if (only.length > 0) {
+      console.log(`Only ${only.join(", ")}: ${picked.length} routes.`);
+    }
 
     const ogDir = path.join(process.cwd(), "public", "og");
     if (!fs.existsSync(ogDir)) {
@@ -188,49 +323,66 @@ async function main() {
       process.argv.includes("--skip-existing") ||
       process.argv.includes("--skip");
     if (skipExisting) console.log("Skipping routes with existing OG images.");
+    const todo = skipExisting
+      ? picked.filter(
+          (route) =>
+            !fs.existsSync(path.join(ogDir, `${ogImageName(route)}.png`))
+        )
+      : picked;
 
-    // 3. Screenshot
+    // 2. Screenshot, --jobs N pages at a time (default 1). Each job has its
+    // own browser, so no page waits in a background tab.
+    const jobsFlag = process.argv.indexOf("--jobs");
+    const jobs =
+      jobsFlag === -1
+        ? 1
+        : Math.max(
+            1,
+            Number.parseInt(process.argv[jobsFlag + 1] ?? "", 10) || 1
+          );
+    console.log(`Shooting ${todo.length} routes, ${jobs} at a time.`);
+
     const failed: string[] = [];
-    for (const route of routes) {
-      const url = `${BASE_URL}${route}`;
-      const fileName = ogImageName(route);
-
-      const filePath = path.join(ogDir, `${fileName}.png`);
-
-      if (skipExisting && fs.existsSync(filePath)) {
-        console.log(`Skipping ${route} (already exists)`);
-        continue;
-      }
-
-      console.log(`Screenshotting ${route} -> ${fileName}.png`);
-      let success = false;
-      for (const waitUntil of ["networkidle2", "domcontentloaded"] as const) {
-        try {
-          const response = await page.goto(url, { waitUntil, timeout: 60_000 });
-          // An error page is not a card: the old file stays
-          if (!response?.ok()) {
-            console.error(`Skipping ${route}: HTTP ${response?.status()}`);
-            break;
-          }
-          await settle(page);
-          await page.screenshot({ path: filePath });
-          success = true;
-          break;
-        } catch (e) {
-          if (waitUntil === "domcontentloaded") {
-            console.error(`Failed to screenshot ${route}:`, e);
-          } else {
-            console.warn(`Retrying ${route} with looser wait strategy...`);
-          }
+    const navOver: string[] = [];
+    let next = 0;
+    let done = 0;
+    const job = async () => {
+      const browser = await puppeteer.launch({
+        headless: true,
+        args: ["--no-sandbox", "--disable-setuid-sandbox"],
+      });
+      const page = await cardPage(browser);
+      while (next < todo.length) {
+        const route = todo[next++];
+        const filePath = path.join(ogDir, `${ogImageName(route)}.png`);
+        const shot = await shoot(page, route, filePath);
+        done++;
+        console.log(`[${done}/${todo.length}] ${route}: ${shot.result}`);
+        if (shot.result === "failed") {
+          failed.push(route);
+        }
+        if (shot.navOver.length > 0) {
+          navOver.push(`${route} (${shot.navOver.join(", ")})`);
         }
       }
-      if (!success) {
-        failed.push(route);
-      }
-    }
+      await browser.close();
+    };
+    await Promise.all(Array.from({ length: jobs }, job));
 
-    await browser.close();
-    console.log("OG generation complete.");
+    // 3. The list of saved cards the site reads (lib/og-cards.ts)
+    const saved = fs
+      .readdirSync(ogDir)
+      .filter((file) => file.endsWith(".png"))
+      .map((file) => file.slice(0, -".png".length))
+      .sort();
+    fs.writeFileSync(CARD_LIST, `${JSON.stringify(saved, null, 2)}\n`);
+    console.log(`OG generation complete. ${saved.length} cards in public/og.`);
+    if (navOver.length > 0) {
+      console.error(
+        `The side menu sits on the page in ${navOver.length} cards:`,
+        navOver
+      );
+    }
     if (failed.length > 0) {
       console.error(`No new image for ${failed.length} routes:`, failed);
     }

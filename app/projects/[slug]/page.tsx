@@ -9,6 +9,7 @@ import { extractDescriptionFromBlocks } from "@/lib/blocks";
 import { getProject, getProjects } from "@/lib/content";
 import { AUTHOR_JSON_LD, breadcrumbJsonLd } from "@/lib/json-ld";
 import { generateProjectMetadata, projectPageUrl } from "@/lib/metadata";
+import { savedOgCard } from "@/lib/og-cards";
 import { type RouteProps, slugParams } from "@/lib/route-props";
 
 export const revalidate = 60; // Revalidate every minute
@@ -31,7 +32,10 @@ export async function generateMetadata({
 
   const description =
     project.description || extractDescriptionFromBlocks(blocks);
-  return generateProjectMetadata({ ...project, description });
+  return generateProjectMetadata(
+    { ...project, description },
+    savedOgCard(`/projects/${project.slug}`)
+  );
 }
 
 export default async function ProjectPage({ params }: RouteProps) {

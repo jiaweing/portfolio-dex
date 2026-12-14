@@ -32,6 +32,7 @@ import { getBlogPost, getBlogPosts } from "@/lib/content";
 import { postDay } from "@/lib/content-values";
 import { AUTHOR_JSON_LD, breadcrumbJsonLd } from "@/lib/json-ld";
 import { blogPostUrl, generateBlogMetadata, siteUrl } from "@/lib/metadata";
+import { savedOgCard } from "@/lib/og-cards";
 import { type RouteProps, slugParams } from "@/lib/route-props";
 import { highlightCodeBlocks } from "@/lib/shiki";
 
@@ -54,7 +55,10 @@ export async function generateMetadata({
   }
 
   const description = post.description || extractDescriptionFromBlocks(blocks);
-  return generateBlogMetadata({ ...post, description });
+  return generateBlogMetadata(
+    { ...post, description },
+    savedOgCard(`/blog/${post.slug}`)
+  );
 }
 
 export default async function BlogPostPage({ params }: RouteProps) {
