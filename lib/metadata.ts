@@ -173,11 +173,16 @@ export const blogPostUrl = (slug: string) => siteUrl(`/blog/${slug}`);
 
 export const projectPageUrl = (slug: string) => siteUrl(`/projects/${slug}`);
 
-/** A post or project's cover, else its generated OG card */
+/** A post or project's saved share card (lib/og-cards.ts), else its cover,
+    else its drawn OG card */
 function articleImage(
   item: Pick<BlogPost, "cover" | "title" | "description">,
-  type: "blog" | "project"
+  type: "blog" | "project",
+  card: string | undefined
 ) {
+  if (card) {
+    return card;
+  }
   return item.cover
     ? siteUrl(item.cover)
     : dynamicOgImage({
@@ -187,13 +192,14 @@ function articleImage(
       });
 }
 
-export function generateBlogMetadata(post: BlogPost): Metadata {
+/** `card` is the post's saved share card, from savedOgCard in lib/og-cards.ts */
+export function generateBlogMetadata(post: BlogPost, card?: string): Metadata {
   const authorNames = [siteConfig.name];
 
   return generateMetadata({
     title: post.title,
     description: post.description,
-    image: articleImage(post, "blog"),
+    image: articleImage(post, "blog", card),
     url: `/blog/${post.slug}`,
     type: "article",
     publishedTime: post.date,
@@ -204,11 +210,16 @@ export function generateBlogMetadata(post: BlogPost): Metadata {
   });
 }
 
-export function generateProjectMetadata(project: Project): Metadata {
+/** `card` is the project's saved share card, from savedOgCard in
+    lib/og-cards.ts */
+export function generateProjectMetadata(
+  project: Project,
+  card?: string
+): Metadata {
   return generateMetadata({
     title: project.title,
     description: project.description,
-    image: articleImage(project, "project"),
+    image: articleImage(project, "project", card),
     url: `/projects/${project.slug}`,
     type: "article",
     category: "project",
