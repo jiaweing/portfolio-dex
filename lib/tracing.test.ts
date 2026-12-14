@@ -11,6 +11,8 @@ import {
   stripUrlQuery,
 } from "./tracing";
 
+const HEX_ID = /^[0-9a-f]{8}$/;
+
 describe("request and error ids", () => {
   test("keeps a well formed request id and replaces anything else", () => {
     expect(resolveRequestId("abc12345-run")).toBe("abc12345-run");
@@ -22,7 +24,7 @@ describe("request and error ids", () => {
   });
 
   test("an error id is 8 hex characters", () => {
-    expect(newErrorId()).toMatch(/^[0-9a-f]{8}$/);
+    expect(newErrorId()).toMatch(HEX_ID);
   });
 
   test("the copied text lists id, version, page and time", () => {
@@ -106,10 +108,7 @@ describe("isForeignError", () => {
   test("leaves out other sites, extensions and browser noise", () => {
     expect(isForeignError({ message: "Script error." }, origin)).toBe(true);
     expect(
-      isForeignError(
-        { message: "ResizeObserver loop limit exceeded" },
-        origin
-      )
+      isForeignError({ message: "ResizeObserver loop limit exceeded" }, origin)
     ).toBe(true);
     expect(
       isForeignError(
