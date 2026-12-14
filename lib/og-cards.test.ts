@@ -30,7 +30,8 @@ function publishedSlugs(folder: string) {
     .map((file) => file.replace(MARKDOWN, ""));
 }
 
-const fix = "run `bun run build:og -- --skip-existing` to make the missing cards";
+const fix =
+  "run `bun run build:og -- --skip-existing` to make the missing cards";
 
 describe("saved share cards", () => {
   test("data/og-cards.json lists exactly the cards in public/og", () => {

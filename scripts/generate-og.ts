@@ -208,14 +208,16 @@ function navOverlaps() {
     const picture = ["IMG", "VIDEO", "CANVAS", "svg"].includes(el.tagName);
     const tile =
       box.width < window.innerWidth * 0.9 &&
-      (style.backgroundImage !== "none" ||
-        !CLEAR.test(style.backgroundColor));
+      (style.backgroundImage !== "none" || !CLEAR.test(style.backgroundColor));
     if (picture || tile) {
       page.push(box);
     }
   }
   const meet = (a: DOMRect, b: DOMRect) =>
-    a.left < b.right && b.left < a.right && a.top < b.bottom && b.top < a.bottom;
+    a.left < b.right &&
+    b.left < a.right &&
+    a.top < b.bottom &&
+    b.top < a.bottom;
   return words
     .filter((word) => page.some((box) => meet(word.box, box)))
     .map((word) => word.text);
@@ -299,7 +301,9 @@ async function main() {
       only.length === 0
         ? routes
         : routes.filter((route) =>
-            only.some((start) => route === start || route.startsWith(`${start}/`))
+            only.some(
+              (start) => route === start || route.startsWith(`${start}/`)
+            )
           );
     if (only.length > 0) {
       console.log(`Only ${only.join(", ")}: ${picked.length} routes.`);
@@ -316,7 +320,8 @@ async function main() {
     if (skipExisting) console.log("Skipping routes with existing OG images.");
     const todo = skipExisting
       ? picked.filter(
-          (route) => !fs.existsSync(path.join(ogDir, `${ogImageName(route)}.png`))
+          (route) =>
+            !fs.existsSync(path.join(ogDir, `${ogImageName(route)}.png`))
         )
       : picked;
 
@@ -326,7 +331,10 @@ async function main() {
     const jobs =
       jobsFlag === -1
         ? 1
-        : Math.max(1, Number.parseInt(process.argv[jobsFlag + 1] ?? "", 10) || 1);
+        : Math.max(
+            1,
+            Number.parseInt(process.argv[jobsFlag + 1] ?? "", 10) || 1
+          );
     console.log(`Shooting ${todo.length} routes, ${jobs} at a time.`);
 
     const failed: string[] = [];
