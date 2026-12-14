@@ -2,9 +2,11 @@
 
 import Link from "next/link";
 import { useEffect } from "react";
+import { ErrorReference, useErrorId } from "@/components/error-reference";
 import { Glitchy404 } from "@/components/glitchy-404-1";
 import { Button } from "@/components/ui/button";
 import { findEgg } from "@/lib/easter-eggs";
+import { reportClientError } from "@/lib/error-report";
 
 // Where a lost visitor most likely wants to go next
 const WAYS_ON = [
@@ -13,9 +15,22 @@ const WAYS_ON = [
 ];
 
 export default function NotFound() {
+  const errorId = useErrorId();
+
   useEffect(() => {
     findEgg("lost");
   }, []);
+
+  // Logged as a missing page (not an error), with the page that linked here
+  useEffect(() => {
+    if (errorId) {
+      reportClientError({
+        errorId,
+        kind: "not_found",
+        message: `Page not found: ${window.location.pathname}`,
+      });
+    }
+  }, [errorId]);
 
   return (
     <div className="flex min-h-[60svh] flex-col items-center justify-center gap-6 bg-background text-center">
@@ -45,6 +60,7 @@ export default function NotFound() {
           </Button>
         ))}
       </div>
+      <ErrorReference errorId={errorId} />
     </div>
   );
 }

@@ -38,6 +38,7 @@ const geistMono = Geist_Mono({
 import { AgentationProvider } from "@/components/agentation-provider";
 import { BackToTop } from "@/components/BackToTop";
 import { DeferredExtras } from "@/components/deferred-extras";
+import { ErrorCapture } from "@/components/error-capture";
 import { FreshBuild } from "@/components/fresh-build";
 import { PageTransition } from "@/components/page-transition/page-transition";
 import { QueryProvider } from "@/components/QueryProvider";
@@ -259,6 +260,8 @@ export default function RootLayout({
               <BackToTop />
               {/* Keeps an open tab on the deployed build, quietly */}
               <FreshBuild />
+              {/* Reports uncaught errors, so an error id finds the log line */}
+              <ErrorCapture />
               {/* Toasts, sounds, snow, eggs, the live float: after the page settles */}
               <DeferredExtras />
               <GoogleAnalytics gaId="G-MJ0F694R8J" />
