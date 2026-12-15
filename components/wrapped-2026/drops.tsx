@@ -3,6 +3,7 @@
 import Image from "next/image";
 import type { ReactNode } from "react";
 import { BouncyAccordion } from "@/components/motion/bouncy-accordion";
+import { isThirdParty, linkTarget } from "@/lib/links";
 import {
   BACKSTAGE,
   CODE_STATS,
@@ -152,10 +153,10 @@ function Card({
               <a
                 className="u26-item-go"
                 href={href}
-                rel="noopener noreferrer"
-                target="_blank"
+                {...linkTarget(href)}
               >
-                {go} <span aria-hidden="true">↗</span>
+                {go}{" "}
+                <span aria-hidden="true">{isThirdParty(href) ? "↗" : "→"}</span>
               </a>
             ) : null}
           </div>

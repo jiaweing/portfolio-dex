@@ -1,4 +1,4 @@
-import { ArrowUpRight } from "lucide-react";
+import { ArrowRight, ArrowUpRight } from "lucide-react";
 import Image from "next/image";
 import {
   bios,
@@ -28,6 +28,7 @@ import {
   Swatch,
 } from "@/components/brand-kit/parts";
 import { UsageAndWallpapers } from "@/components/brand-kit/usage";
+import { isThirdParty, linkTarget } from "@/lib/links";
 import "./brand-kit.css";
 
 /** `posts` is the number of blog posts; `zipSize` the size of the zip */
@@ -305,11 +306,14 @@ export function BrandKit({
                 className="inline-flex items-center gap-1 rounded-full bg-background px-3 py-1.5 font-semibold text-foreground text-xs transition-colors hover:bg-foreground hover:text-background"
                 href={link.href}
                 key={link.name}
-                rel="noopener noreferrer"
-                target="_blank"
+                {...linkTarget(link.href)}
               >
                 {link.name}
-                <ArrowUpRight aria-hidden="true" className="size-3" />
+                {isThirdParty(link.href) ? (
+                  <ArrowUpRight aria-hidden="true" className="size-3" />
+                ) : (
+                  <ArrowRight aria-hidden="true" className="size-3" />
+                )}
               </a>
             ))}
           </div>

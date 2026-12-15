@@ -88,10 +88,8 @@ export function Finale() {
           <a
             className="u26-btn u26-btn--foil"
             href="https://ryuhq.com"
-            rel="noopener noreferrer"
-            target="_blank"
           >
-            Check out Ryu <span aria-hidden="true">↗</span>
+            Check out Ryu <span aria-hidden="true">→</span>
           </a>
           <EnterRoom />
           <ShareButton variant="button" />

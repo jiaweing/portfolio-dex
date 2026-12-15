@@ -2,6 +2,7 @@
 
 import Image from "next/image";
 import { nf } from "@/lib/format";
+import { linkTarget } from "@/lib/links";
 import {
   CODE_STATS,
   FIRSTS,
@@ -124,9 +125,7 @@ function Promises() {
                 <a
                   className="u26-promise-link"
                   href={p.href}
-                  {...(p.href.startsWith("http")
-                    ? { rel: "noopener noreferrer", target: "_blank" }
-                    : {})}
+                  {...linkTarget(p.href)}
                 >
                   {body}
                 </a>

@@ -8,6 +8,7 @@ import {
   TooltipProvider,
   TooltipTrigger,
 } from "@/components/ui/tooltip";
+import { linkTarget } from "@/lib/links";
 import { cn } from "@/lib/utils";
 import { Favicon } from "../ui/Favicon";
 
@@ -58,8 +59,7 @@ export function StackedFavicons({
               <motion.a
                 className="relative"
                 href={item.url}
-                rel="noopener noreferrer"
-                target="_blank"
+                {...linkTarget(item.url)}
                 variants={{
                   rest: {
                     rotate:

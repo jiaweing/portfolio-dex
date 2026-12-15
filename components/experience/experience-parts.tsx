@@ -1,6 +1,7 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { Favicon, type FaviconInvert } from "@/components/ui/Favicon";
+import { isThirdParty } from "@/lib/links";
 import { cn } from "@/lib/utils";
 
 // The pieces every entry on the experience lists and achievement cards shares.
@@ -69,7 +70,7 @@ export function ExperienceDescription({
   ) : null;
 }
 
-/** Links to the entry's site, in a new tab when it is external */
+/** Links to the entry's site, in a new tab only when it is third party */
 export function ExperienceLink({
   url,
   className,
@@ -83,7 +84,7 @@ export function ExperienceLink({
     <Link
       className={className}
       href={url}
-      target={url.startsWith("http") ? "_blank" : "_self"}
+      target={isThirdParty(url) ? "_blank" : "_self"}
     >
       {children}
     </Link>

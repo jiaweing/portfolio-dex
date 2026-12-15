@@ -3,6 +3,7 @@
 import { motion } from "framer-motion";
 import { Plus } from "lucide-react";
 import Link from "next/link";
+import { isThirdParty } from "@/lib/links";
 import { cn } from "@/lib/utils";
 import type { WrappedItem } from "@/lib/wrapped-data";
 import {
@@ -167,7 +168,7 @@ export function BentoCard({ item, className, index }: BentoCardProps) {
       className={containerClasses}
       href={item.href}
       initial={{ opacity: 0, y: 20 }}
-      target="_blank"
+      target={isThirdParty(item.href) ? "_blank" : undefined}
       transition={{ duration: 0.5, delay: index * 0.05 }}
     >
       {CardBody}

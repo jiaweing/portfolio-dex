@@ -12,6 +12,7 @@ import {
 } from "react";
 import profileData from "@/data/profile.json";
 import { useSeasonalEffect } from "@/hooks/use-seasonal-effect";
+import { linkTarget } from "@/lib/links";
 import { SEASONAL_EMOJI } from "@/lib/seasonal-assets";
 import { AnimatedEmoji } from "./animated-emoji";
 import { Quotes } from "./core/quotes";
@@ -30,14 +31,14 @@ import "./profile-bio/bio-rise.css";
 const rise = (index: number) =>
   ({ "--bio-rise-index": index }) as CSSProperties;
 
-// An external link in the bio, underlined with a dashed line
+// A link in the bio, underlined with a dashed line. Our own sites open in
+// the same tab; only third-party sites open a new one.
 function BioLink({ href, children }: { href: string; children: ReactNode }) {
   return (
     <Link
       className="border-muted-foreground/40 border-b border-dashed text-black text-foreground transition-colors duration-300 hover:border-foreground dark:text-white"
       href={href}
-      rel="noopener noreferrer"
-      target="_blank"
+      {...linkTarget(href)}
     >
       {children}
     </Link>

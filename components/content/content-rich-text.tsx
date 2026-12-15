@@ -1,6 +1,7 @@
 "use client";
 
 import React from "react";
+import { linkTarget } from "@/lib/links";
 import { buildSpeechTextMapping } from "@/lib/speech-text";
 import { cn } from "@/lib/utils";
 import { externalLinkHost, LinkFavicon } from "./link-favicon";
@@ -194,8 +195,7 @@ export function renderRichText(
         <a
           className="wrap-anywhere underline underline-offset-2 transition-opacity hover:opacity-70"
           href={t.href}
-          rel="noopener noreferrer"
-          target="_blank"
+          {...linkTarget(t.href)}
         >
           {content}
         </a>

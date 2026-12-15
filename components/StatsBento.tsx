@@ -24,6 +24,7 @@ import {
   waysIn,
 } from "@/lib/glance-scatter";
 import { SIDE_SIZE } from "@/lib/glance-sides";
+import { isThirdParty } from "@/lib/links";
 import { cn } from "@/lib/utils";
 
 const WIDE = "(min-width: 80rem)";
@@ -291,7 +292,7 @@ function TileFace({
       </div>
     );
   }
-  const isExternal = stat.href.startsWith("http");
+  const isExternal = isThirdParty(stat.href);
   return (
     <a
       className={className}
