@@ -4,17 +4,17 @@ const OWN_SITE =
   /^https?:\/\/([a-z0-9-]+\.)*(amajor\.ai|titan\.tf|jiaweing\.com|ryuhq\.com|updatenight\.com)([/?#:]|$)/i;
 
 /** True for a full URL on one of our own sites. */
-export function isOwnSite(href: string): boolean {
-  return OWN_SITE.test(href);
+export function isOwnSite(href: string | null | undefined): boolean {
+  return Boolean(href && OWN_SITE.test(href));
 }
 
 /** True for a full URL that leaves our sites: it opens in a new tab. */
-export function isThirdParty(href: string): boolean {
-  return /^https?:\/\//i.test(href) && !isOwnSite(href);
+export function isThirdParty(href: string | null | undefined): boolean {
+  return Boolean(href && /^https?:\/\//i.test(href) && !isOwnSite(href));
 }
 
 /** `rel` and `target` for an `<a>`: a new tab only for third-party links. */
-export function linkTarget(href: string) {
+export function linkTarget(href: string | null | undefined) {
   return isThirdParty(href)
     ? { rel: "noopener noreferrer", target: "_blank" }
     : {};

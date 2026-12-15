@@ -198,7 +198,9 @@ function ProjectCard({
                   onClick={(e) => {
                     e.preventDefault();
                     e.stopPropagation();
-                    openLink(project.url);
+                    if (project.url) {
+                      openLink(project.url);
+                    }
                   }}
                   type="button"
                 >
