@@ -69,7 +69,7 @@ const HUDDLES: Huddle[] = [
     drop: 1.2,
     spots: [{ tile: 4, x: 0, y: 0, lean: 2.5, layer: 1 }],
   },
-  // interviews over first place wins
+  // the Google result over first place wins
   {
     w: 19.5,
     h: UNDER + small.h,

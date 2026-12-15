@@ -1,7 +1,7 @@
 "use client";
 
 import { useInView } from "framer-motion";
-import { Briefcase, Trophy } from "lucide-react";
+import { Trophy } from "lucide-react";
 import Image from "next/image";
 import {
   type CSSProperties,
@@ -25,7 +25,6 @@ import {
 } from "@/lib/glance-scatter";
 import { SIDE_SIZE } from "@/lib/glance-sides";
 import { cn } from "@/lib/utils";
-import { HOOK } from "@/lib/wrapped-2026-data";
 
 const WIDE = "(min-width: 80rem)";
 // On a wide screen the pile the tiles fly out of lies this far below the
@@ -34,7 +33,7 @@ const PILE_DOWN = 190;
 // How long the way in takes, the last tile's flight included
 const WAY_IN_MS = 2400;
 
-type StatDef = {
+interface StatDef {
   target: number;
   suffix?: string;
   prefix?: string;
@@ -51,7 +50,7 @@ type StatDef = {
   tone?: "year";
   /** Its winter look, picked so no two neighbours match on the wide grid */
   snow: SnowLook;
-};
+}
 
 /** A 16px brand logo; `invert` flips dark marks for the dark theme */
 function logo(src: string, alt: string, invert = false) {
@@ -77,7 +76,7 @@ const UnsplashIcon = logo("/logos/unsplash.svg", "Unsplash", true);
 // Layout (3-col, grid-flow-dense):
 // Row 1: [ventures 2×2] [2 companies]
 // Row 2: [ventures 2×2] [10 years]
-// Row 3: [0 interviews wide] [5 hackathons tall]
+// Row 3: [#1 Google wide] [5 hackathons tall]
 // Row 4: [2 wins][460k   ] [5 hackathons tall]
 // Row 5: [100k YT][870sub] [60k LinkedIn     ]
 // Row 6: [150sub][600k Threads 2×2]
@@ -132,16 +131,16 @@ const statsFor = (ventures: number): StatDef[] => [
     href: "https://titan.tf",
     snow: "drift",
   },
-  // ── Career ───────────────────────────────────────────────
-  // How many jobs were applied to is never printed (as on Wrapped): the
-  // tile leads with the interviews, from the same data Wrapped reads
+  // ── Recognition ──────────────────────────────────────────
+  // The best result of the hackathons below, in place of any job count
   {
-    target: HOOK.interviews,
-    label: "job interviews",
-    sublabel: "lots of applications",
-    icon: <Briefcase className="h-4 w-4" />,
+    prefix: "#",
+    target: 1,
+    label: "in Singapore, top 10 in APAC",
+    sublabel: "Google Solution Challenge 2025",
+    icon: GoogleIcon,
     wide: true,
-    href: "https://www.linkedin.com/in/jiaweing",
+    href: "https://vision.hack2skill.com/event/apacsolutionchallenge",
     size: "wide",
     snow: "flurry",
   },
@@ -259,6 +258,54 @@ const spotStyle = (spot: Spot, size: TileSize) =>
     "--z": spot.layer,
   }) as CSSProperties;
 
+/** The number's type size: the lead tile biggest, then wide tiles */
+function numberSize(stat: StatDef) {
+  if (stat.wide && stat.tall) {
+    return "text-6xl md:text-7xl";
+  }
+  return stat.wide ? "text-5xl md:text-6xl" : "text-3xl md:text-4xl";
+}
+
+/** Bigger tiles count up more slowly */
+function countStiffness(stat: StatDef) {
+  if (stat.wide && stat.tall) {
+    return 12;
+  }
+  return stat.wide || stat.tall ? 15 : 20;
+}
+
+/** The tile itself: a link when it has one, else a plain box */
+function TileFace({
+  stat,
+  className,
+  children,
+}: {
+  stat: StatDef;
+  className: string;
+  children: React.ReactNode;
+}) {
+  if (!stat.href) {
+    return (
+      <div className={className} data-tone={stat.tone}>
+        {children}
+      </div>
+    );
+  }
+  const isExternal = stat.href.startsWith("http");
+  return (
+    <a
+      className={className}
+      data-tone={stat.tone}
+      draggable={false}
+      href={stat.href}
+      rel={isExternal ? "noopener noreferrer" : undefined}
+      target={isExternal ? "_blank" : undefined}
+    >
+      {children}
+    </a>
+  );
+}
+
 function StatCard({
   stat,
   seen,
@@ -270,9 +317,6 @@ function StatCard({
   spot: Spot;
 }) {
   const { wide, tall } = stat;
-  const hero = wide && tall;
-
-  const isExternal = stat.href?.startsWith("http");
 
   const inner = (
     <>
@@ -285,17 +329,13 @@ function StatCard({
         <p
           className={cn(
             "glance-loud font-semibold text-foreground leading-none",
-            hero
-              ? "text-6xl md:text-7xl"
-              : wide
-                ? "text-5xl md:text-6xl"
-                : "text-3xl md:text-4xl"
+            numberSize(stat)
           )}
         >
           {stat.prefix && <span>{stat.prefix}</span>}
           <SpringNumber
             decimals={stat.decimals}
-            stiffness={hero ? 12 : wide || tall ? 15 : 20}
+            stiffness={countStiffness(stat)}
             value={seen ? stat.target : 0}
           />
           {stat.suffix && (
@@ -324,22 +364,9 @@ function StatCard({
       style={spotStyle(spot, stat.size ?? "small")}
     >
       <DragItem touchScrolls>
-        {stat.href ? (
-          <a
-            className={className}
-            data-tone={stat.tone}
-            draggable={false}
-            href={stat.href}
-            rel={isExternal ? "noopener noreferrer" : undefined}
-            target={isExternal ? "_blank" : undefined}
-          >
-            {inner}
-          </a>
-        ) : (
-          <div className={className} data-tone={stat.tone}>
-            {inner}
-          </div>
-        )}
+        <TileFace className={className} stat={stat}>
+          {inner}
+        </TileFace>
       </DragItem>
     </div>
   );

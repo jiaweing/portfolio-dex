@@ -10,6 +10,33 @@
   }
 }
 
+/* The lists: one column, a list under the next. From 1280px they sit in
+   two columns at the same width as At a glance, writing, present and
+   achievements on the left and past on the right, so the page has no wide
+   empty margins beside them. On a very wide screen the tiles lie down both
+   sides of the lists (glance-sides.css), so they go back to one column. */
+.home-lists,
+.home-lists-col {
+  display: flex;
+  flex-direction: column;
+  gap: 4rem;
+}
+
+@media (min-width: 80rem) and (max-width: 104.99rem) {
+  .home-lists {
+    --home-wide: clamp(100%, 100vw - 24rem, 70rem);
+    flex-direction: row;
+    align-items: flex-start;
+    width: var(--home-wide);
+    margin-inline: calc((100% - var(--home-wide)) / 2);
+  }
+
+  .home-lists-col {
+    flex: 1 1 0;
+    min-width: 0;
+  }
+}
+
 /* In its window the passport keeps to the window, not the page, and needs
    less room above and below. The stage's drop shadow filter paints a pale
    box over the window's fill, so it goes; the cover and pages keep shadows

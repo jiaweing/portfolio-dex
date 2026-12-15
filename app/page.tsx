@@ -1,6 +1,10 @@
 import { AppDeck } from "@/components/AppDeck";
 import { HomeWriting } from "@/components/blog/home-writing";
-import { ExperienceSection } from "@/components/ExperienceSection";
+import { AchievementsSection } from "@/components/experience/AchievementsSection";
+import {
+  PastSection,
+  PresentSection,
+} from "@/components/experience/experience-list";
 import { GuestbookBook } from "@/components/guestbook/guestbook-book";
 import { ProfileBio } from "@/components/ProfileBio";
 import { HomePassport } from "@/components/passport/home-passport";
@@ -94,16 +98,30 @@ export default async function Home() {
               that they are a block under them. The tiles hang off this
               box, so they are not inside a FadeIn of their own. */}
           <div className="glance-sides">
-            {recentPosts.length > 0 && (
-              <FadeIn delay={0.3}>
-                <div className="mt-16">
-                  <HomeWriting posts={recentPosts} total={allPosts.length} />
-                </div>
-              </FadeIn>
-            )}
-            <FadeIn delay={0.4}>
-              <ExperienceSection projects={projects} />
-            </FadeIn>
+            {/* From 1280px to a very wide screen the lists sit in two
+                columns as wide as At a glance, so they reach out to the
+                same edges. Narrower, and with the tiles down both sides,
+                they are one column. */}
+            <div className="home-lists mt-16 mb-8">
+              <div className="home-lists-col">
+                {recentPosts.length > 0 && (
+                  <FadeIn delay={0.3}>
+                    <HomeWriting posts={recentPosts} total={allPosts.length} />
+                  </FadeIn>
+                )}
+                <FadeIn delay={0.4}>
+                  <PresentSection />
+                </FadeIn>
+                <FadeIn delay={0.4}>
+                  <AchievementsSection />
+                </FadeIn>
+              </div>
+              <div className="home-lists-col">
+                <FadeIn delay={0.4}>
+                  <PastSection />
+                </FadeIn>
+              </div>
+            </div>
             <div className="glance-block home-wide mt-16 lg:mt-24">
               <FadeIn delay={0.3}>
                 <h3 className="glance-head mb-4 font-semibold">at a glance</h3>
