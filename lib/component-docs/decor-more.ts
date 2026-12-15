@@ -152,7 +152,15 @@ export const DECOR_MORE_DOCS: Record<string, ComponentDocExtra> = {
           {
             name: "href",
             type: "string",
-            description: "Where the icon links to. It opens in a new tab.",
+            description:
+              "Where the icon links to. It opens in a new tab unless external is false.",
+          },
+          {
+            name: "external",
+            type: "boolean",
+            default: "true",
+            description:
+              "Set to false for a link to one of your own sites, so it opens in the same tab.",
           },
           {
             name: "invertDark",

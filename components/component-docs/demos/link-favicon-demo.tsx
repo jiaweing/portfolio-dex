@@ -1,3 +1,4 @@
+import { linkTarget } from "@/lib/links";
 import {
   externalLinkHost,
   LinkFavicon,
@@ -57,8 +58,7 @@ export default function LinkFaviconDemo() {
             <a
               className="flex items-baseline gap-3 rounded-lg px-3 py-2 text-sm transition-colors hover:bg-muted"
               href={source.href}
-              rel="noreferrer"
-              target="_blank"
+              {...linkTarget(source.href)}
             >
               <span className="min-w-0 flex-1 truncate font-medium">
                 <LinkFavicon href={source.href} ownHosts={OWN_HOSTS} />

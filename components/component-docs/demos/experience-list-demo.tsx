@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { linkTarget } from "@/lib/links";
 import { cn } from "@/lib/utils";
 import {
   type ExperienceItem,
@@ -79,6 +80,11 @@ export default function ExperienceListDemo() {
           items={PRESENT}
           // A new key per mode, so the folding list starts from its defaults
           key={mode}
+          renderLink={({ href, className, children }) => (
+            <a className={className} href={href} {...linkTarget(href)}>
+              {children}
+            </a>
+          )}
           title="present"
         />
       </div>

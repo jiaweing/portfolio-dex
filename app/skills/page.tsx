@@ -1,6 +1,7 @@
 import Image from "next/image";
 import { Fragment } from "react";
 import { CopyButton } from "@/components/component-docs/copy-button";
+import { linkTarget } from "@/lib/links";
 import { dynamicOgImage, generateMetadata } from "@/lib/metadata";
 import {
   SKILLS,
@@ -122,8 +123,7 @@ export default function SkillsPage() {
                 <a
                   className="group block space-y-1.5"
                   href={example.href}
-                  rel="noopener noreferrer"
-                  target="_blank"
+                  {...linkTarget(example.href)}
                 >
                   <Image
                     alt={example.alt}

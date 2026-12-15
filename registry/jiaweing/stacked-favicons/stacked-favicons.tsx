@@ -16,8 +16,10 @@ interface StackedFaviconItem {
   name: string;
   /** The icon image. Left out, the favicon of href is used instead. */
   src?: string;
-  /** Where the icon links to. It opens in a new tab. */
+  /** Where the icon links to. It opens in a new tab unless external is false. */
   href?: string;
+  /** False when the link is one of your own sites: it opens in the same tab */
+  external?: boolean;
   /** Turns a dark mark white in the dark theme */
   invertDark?: boolean;
   /** Turns a light mark dark in the light theme */
@@ -185,8 +187,12 @@ function StackedFavicons({
                     <a
                       className="rounded-sm focus-visible:outline-2 focus-visible:outline-ring focus-visible:outline-offset-2"
                       href={item.href}
-                      rel="noopener noreferrer"
-                      target="_blank"
+                      rel={
+                        item.external === false
+                          ? undefined
+                          : "noopener noreferrer"
+                      }
+                      target={item.external === false ? undefined : "_blank"}
                     >
                       {icon}
                     </a>

@@ -6,18 +6,21 @@ import {
 const UPDATE_NIGHT: StackedFaviconItem = {
   name: "Update Night",
   href: "https://updatenight.com",
+  external: false,
   src: "/logos/updatenight.png",
 };
 
 const RYU: StackedFaviconItem = {
   name: "Ryu",
   href: "https://ryuhq.com",
+  external: false,
   src: "/logos/ryu-ghost.png",
 };
 
 const TITAN: StackedFaviconItem = {
   name: "titan.tf",
   href: "https://titan.tf",
+  external: false,
   src: "/logos/titan.png",
   invertLight: true,
 };
@@ -27,6 +30,7 @@ const PROJECTS: StackedFaviconItem[] = [
   {
     name: "amajor.ai",
     href: "https://amajor.ai",
+    external: false,
     src: "/logos/amajor.svg",
     invertDark: true,
   },

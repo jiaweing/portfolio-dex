@@ -10,6 +10,7 @@ import {
   socialGrowthData,
 } from "@/data/social-growth";
 import type { Project } from "@/lib/content";
+import { linkTarget } from "@/lib/links";
 import { cn } from "@/lib/utils";
 
 interface Props {
@@ -140,8 +141,7 @@ export function GrowthDashboard({ projects }: Props) {
                   className="min-w-0 flex-1"
                   href={p.url}
                   key={p.id}
-                  rel="noopener noreferrer"
-                  target="_blank"
+                  {...linkTarget(p.url)}
                 >
                   {inner}
                 </Link>
