@@ -1,7 +1,7 @@
 "use client";
 
 import { useInView } from "framer-motion";
-import { Briefcase, Trophy } from "lucide-react";
+import { Trophy } from "lucide-react";
 import Image from "next/image";
 import {
   type CSSProperties,
@@ -25,7 +25,6 @@ import {
 } from "@/lib/glance-scatter";
 import { SIDE_SIZE } from "@/lib/glance-sides";
 import { cn } from "@/lib/utils";
-import { HOOK } from "@/lib/wrapped-2026-data";
 
 const WIDE = "(min-width: 80rem)";
 // On a wide screen the pile the tiles fly out of lies this far below the
@@ -77,7 +76,7 @@ const UnsplashIcon = logo("/logos/unsplash.svg", "Unsplash", true);
 // Layout (3-col, grid-flow-dense):
 // Row 1: [ventures 2×2] [2 companies]
 // Row 2: [ventures 2×2] [10 years]
-// Row 3: [0 interviews wide] [5 hackathons tall]
+// Row 3: [#1 Google wide] [5 hackathons tall]
 // Row 4: [2 wins][460k   ] [5 hackathons tall]
 // Row 5: [100k YT][870sub] [60k LinkedIn     ]
 // Row 6: [150sub][600k Threads 2×2]
@@ -132,16 +131,16 @@ const statsFor = (ventures: number): StatDef[] => [
     href: "https://titan.tf",
     snow: "drift",
   },
-  // ── Career ───────────────────────────────────────────────
-  // How many jobs were applied to is never printed (as on Wrapped): the
-  // tile leads with the interviews, from the same data Wrapped reads
+  // ── Recognition ──────────────────────────────────────────
+  // The best result of the hackathons below, in place of any job count
   {
-    target: HOOK.interviews,
-    label: "job interviews",
-    sublabel: "lots of applications",
-    icon: <Briefcase className="h-4 w-4" />,
+    prefix: "#",
+    target: 1,
+    label: "in Singapore, top 10 in APAC",
+    sublabel: "Google Solution Challenge 2025",
+    icon: GoogleIcon,
     wide: true,
-    href: "https://www.linkedin.com/in/jiaweing",
+    href: "https://vision.hack2skill.com/event/apacsolutionchallenge",
     size: "wide",
     snow: "flurry",
   },
