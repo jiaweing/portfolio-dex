@@ -33,7 +33,7 @@ const PILE_DOWN = 190;
 // How long the way in takes, the last tile's flight included
 const WAY_IN_MS = 2400;
 
-type StatDef = {
+interface StatDef {
   target: number;
   suffix?: string;
   prefix?: string;
@@ -50,7 +50,7 @@ type StatDef = {
   tone?: "year";
   /** Its winter look, picked so no two neighbours match on the wide grid */
   snow: SnowLook;
-};
+}
 
 /** A 16px brand logo; `invert` flips dark marks for the dark theme */
 function logo(src: string, alt: string, invert = false) {
@@ -258,6 +258,54 @@ const spotStyle = (spot: Spot, size: TileSize) =>
     "--z": spot.layer,
   }) as CSSProperties;
 
+/** The number's type size: the lead tile biggest, then wide tiles */
+function numberSize(stat: StatDef) {
+  if (stat.wide && stat.tall) {
+    return "text-6xl md:text-7xl";
+  }
+  return stat.wide ? "text-5xl md:text-6xl" : "text-3xl md:text-4xl";
+}
+
+/** Bigger tiles count up more slowly */
+function countStiffness(stat: StatDef) {
+  if (stat.wide && stat.tall) {
+    return 12;
+  }
+  return stat.wide || stat.tall ? 15 : 20;
+}
+
+/** The tile itself: a link when it has one, else a plain box */
+function TileFace({
+  stat,
+  className,
+  children,
+}: {
+  stat: StatDef;
+  className: string;
+  children: React.ReactNode;
+}) {
+  if (!stat.href) {
+    return (
+      <div className={className} data-tone={stat.tone}>
+        {children}
+      </div>
+    );
+  }
+  const isExternal = stat.href.startsWith("http");
+  return (
+    <a
+      className={className}
+      data-tone={stat.tone}
+      draggable={false}
+      href={stat.href}
+      rel={isExternal ? "noopener noreferrer" : undefined}
+      target={isExternal ? "_blank" : undefined}
+    >
+      {children}
+    </a>
+  );
+}
+
 function StatCard({
   stat,
   seen,
@@ -269,9 +317,6 @@ function StatCard({
   spot: Spot;
 }) {
   const { wide, tall } = stat;
-  const hero = wide && tall;
-
-  const isExternal = stat.href?.startsWith("http");
 
   const inner = (
     <>
@@ -284,17 +329,13 @@ function StatCard({
         <p
           className={cn(
             "glance-loud font-semibold text-foreground leading-none",
-            hero
-              ? "text-6xl md:text-7xl"
-              : wide
-                ? "text-5xl md:text-6xl"
-                : "text-3xl md:text-4xl"
+            numberSize(stat)
           )}
         >
           {stat.prefix && <span>{stat.prefix}</span>}
           <SpringNumber
             decimals={stat.decimals}
-            stiffness={hero ? 12 : wide || tall ? 15 : 20}
+            stiffness={countStiffness(stat)}
             value={seen ? stat.target : 0}
           />
           {stat.suffix && (
@@ -323,22 +364,9 @@ function StatCard({
       style={spotStyle(spot, stat.size ?? "small")}
     >
       <DragItem touchScrolls>
-        {stat.href ? (
-          <a
-            className={className}
-            data-tone={stat.tone}
-            draggable={false}
-            href={stat.href}
-            rel={isExternal ? "noopener noreferrer" : undefined}
-            target={isExternal ? "_blank" : undefined}
-          >
-            {inner}
-          </a>
-        ) : (
-          <div className={className} data-tone={stat.tone}>
-            {inner}
-          </div>
-        )}
+        <TileFace className={className} stat={stat}>
+          {inner}
+        </TileFace>
       </DragItem>
     </div>
   );
