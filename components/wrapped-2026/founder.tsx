@@ -1,5 +1,6 @@
 import Image from "next/image";
 import type { ReactNode } from "react";
+import { linkTarget } from "@/lib/links";
 import { MILESTONES, type Milestone } from "@/lib/wrapped-2026-data";
 import { ChapterHead, Rise, Tilt, type Vars } from "./parts";
 
@@ -167,9 +168,8 @@ function Achievement({ item, index }: { item: Milestone; index: number }) {
         <a
           className="u26-ach"
           href={item.href}
-          rel="noopener noreferrer"
           style={vars}
-          target="_blank"
+          {...linkTarget(item.href)}
         >
           {body}
         </a>

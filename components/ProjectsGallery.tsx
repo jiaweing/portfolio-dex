@@ -13,6 +13,7 @@ import {
 import { SeasonalCardAccent } from "@/components/SeasonalCardAccent";
 import { snowLook } from "@/components/SeasonalSnow";
 import { FadeIn } from "@/components/ui/fade-in";
+import { openLink } from "@/lib/links";
 import { cn } from "@/lib/utils";
 
 // Sections in display order; projects with any other status go under "Other"
@@ -197,7 +198,9 @@ function ProjectCard({
                   onClick={(e) => {
                     e.preventDefault();
                     e.stopPropagation();
-                    window.open(project.url, "_blank", "noopener,noreferrer");
+                    if (project.url) {
+                      openLink(project.url);
+                    }
                   }}
                   type="button"
                 >

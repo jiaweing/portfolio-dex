@@ -10,6 +10,7 @@ import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { FadeIn } from "@/components/ui/fade-in";
 import type { Block } from "@/lib/blocks";
 import type { Project } from "@/lib/content";
+import { isThirdParty, linkTarget } from "@/lib/links";
 import { cn } from "@/lib/utils";
 
 interface ProjectContentProps {
@@ -88,10 +89,13 @@ export function ProjectContent({
               <a
                 className="inline-flex items-center gap-2 font-medium text-primary text-sm hover:underline"
                 href={project.url}
-                rel="noopener noreferrer"
-                target="_blank"
+                {...linkTarget(project.url)}
               >
-                <ExternalLink className="h-4 w-4" />
+                {isThirdParty(project.url) ? (
+                  <ExternalLink className="h-4 w-4" />
+                ) : (
+                  <ArrowRight className="h-4 w-4" />
+                )}
                 Website
               </a>
             )}

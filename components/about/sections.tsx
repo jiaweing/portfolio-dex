@@ -1,7 +1,8 @@
-import { ArrowUpRight } from "lucide-react";
+import { ArrowRight, ArrowUpRight } from "lucide-react";
 import { CHAPTERS } from "@/components/about/data";
 import { NorthStar } from "@/components/about/interactive";
 import { Section, TEXT_LINK } from "@/components/about/parts";
+import { isThirdParty, linkTarget } from "@/lib/links";
 import { cn } from "@/lib/utils";
 
 /** How it started: one line from 13 years old to now */
@@ -47,11 +48,14 @@ export function Story() {
                     "mt-3 inline-flex items-center gap-1"
                   )}
                   href={chapter.link.href}
-                  rel="noopener"
-                  target="_blank"
+                  {...linkTarget(chapter.link.href)}
                 >
                   {chapter.link.label}
-                  <ArrowUpRight aria-hidden="true" className="size-4" />
+                  {isThirdParty(chapter.link.href) ? (
+                    <ArrowUpRight aria-hidden="true" className="size-4" />
+                  ) : (
+                    <ArrowRight aria-hidden="true" className="size-4" />
+                  )}
                 </a>
               )}
             </div>

@@ -1,6 +1,7 @@
 "use client";
 
 import type { RefObject } from "react";
+import { isThirdParty } from "@/lib/links";
 import type { Vars } from "../../parts";
 import type { RoomItem } from "../items";
 import { GLYPH_STROKE, GlyphPin } from "./glyphs";
@@ -21,7 +22,7 @@ export function Card({
   cardRef: RefObject<HTMLElement | null>;
 }) {
   const vars: Vars = { "--accent": item.ink };
-  const outside = item.href?.startsWith("http");
+  const outside = item.href ? isThirdParty(item.href) : false;
   return (
     <aside
       aria-labelledby="u26-room-card-title"

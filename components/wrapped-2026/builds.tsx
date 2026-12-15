@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import { linkTarget } from "@/lib/links";
 import { BUILDS, type Build } from "@/lib/wrapped-2026-builds";
 import { Rise, type Vars } from "./parts";
 
@@ -204,8 +205,7 @@ function BuildCard({ build, index }: { build: Build; index: number }) {
       <a
         className="u26-card u26-build-card"
         href={build.href}
-        rel="noopener noreferrer"
-        target="_blank"
+        {...linkTarget(build.href)}
       >
         <span aria-hidden="true" className="u26-build-art">
           <svg aria-hidden="true" viewBox="0 0 120 84">
