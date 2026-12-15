@@ -10,6 +10,11 @@ test("our own sites open in the same tab", () => {
     "https://jiaweing.com",
     "https://ryuhq.com#pricing",
     "https://app.updatenight.com/brand",
+    "https://renown.tf/play",
+    "https://supply.tf",
+    "http://Supply.tf",
+    "https://decosmic.com",
+    "http://base07.com",
   ]) {
     expect(isOwnSite(href)).toBe(true);
     expect(linkTarget(href)).toEqual({});

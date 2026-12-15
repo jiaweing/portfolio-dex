@@ -38,8 +38,6 @@ export function RewardCode() {
       <a
         className="rounded-2xl bg-foreground px-3 py-2 font-medium text-background text-sm transition-opacity hover:opacity-80"
         href={REWARD_URL}
-        rel="noopener noreferrer"
-        target="_blank"
       >
         ryuhq.com
       </a>

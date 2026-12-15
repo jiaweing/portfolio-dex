@@ -39,6 +39,7 @@ const PROJECTS: StackedFaviconItem[] = [
   {
     name: "supply.tf",
     href: "https://supply.tf",
+    external: false,
     src: "/logos/supply.png",
   },
   TITAN,

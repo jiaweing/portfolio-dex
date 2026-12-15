@@ -60,7 +60,7 @@ export function ThemeToggle() {
         setIsSearchOpen((prev) => !prev);
       } else if (ctrl && !e.shiftKey && e.key === ".") {
         e.preventDefault();
-        window.open("mailto:hey@jiaweing.com", "_blank", "noopener,noreferrer");
+        window.location.assign("mailto:hey@jiaweing.com");
       }
     };
     window.addEventListener("keydown", handleKeyDown);

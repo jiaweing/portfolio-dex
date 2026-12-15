@@ -49,6 +49,7 @@ import {
 import { useSiteSounds } from "@/hooks/use-site-sounds";
 import { useSiteStyle } from "@/hooks/use-site-style";
 import { findEgg } from "@/lib/easter-eggs";
+import { openLink } from "@/lib/links";
 import { bestEntries, matchScore, type SearchEntry } from "@/lib/search-match";
 
 interface CommandPaletteProps {
@@ -316,7 +317,7 @@ export function CommandPalette({ open, onOpenChange }: CommandPaletteProps) {
   const openExternal = useCallback(
     (href: string) => {
       onOpenChange(false);
-      window.open(href, "_blank", "noopener,noreferrer");
+      openLink(href);
     },
     [onOpenChange]
   );
