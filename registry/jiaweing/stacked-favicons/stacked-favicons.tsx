@@ -60,6 +60,11 @@ function faviconOf(href: string | undefined) {
   }
 }
 
+/** A new tab, unless the link is marked as one of your own sites */
+function newTabProps(external = true) {
+  return external ? { rel: "noopener noreferrer", target: "_blank" } : {};
+}
+
 function FaviconImage({
   item,
   size,
@@ -187,12 +192,7 @@ function StackedFavicons({
                     <a
                       className="rounded-sm focus-visible:outline-2 focus-visible:outline-ring focus-visible:outline-offset-2"
                       href={item.href}
-                      rel={
-                        item.external === false
-                          ? undefined
-                          : "noopener noreferrer"
-                      }
-                      target={item.external === false ? undefined : "_blank"}
+                      {...newTabProps(item.external)}
                     >
                       {icon}
                     </a>
