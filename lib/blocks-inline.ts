@@ -6,13 +6,20 @@ export function makeRichText(text: string) {
     : [];
 }
 
+const HTML_ENTITIES: Record<string, string> = {
+  "&amp;": "&",
+  "&lt;": "<",
+  "&gt;": ">",
+  "&quot;": '"',
+  "&#39;": "'",
+};
+
+// One pass, so "&amp;lt;" stays the text "&lt;" instead of becoming "<"
 function decodeHtmlEntities(value: string): string {
-  return value
-    .replace(/&amp;/g, "&")
-    .replace(/&lt;/g, "<")
-    .replace(/&gt;/g, ">")
-    .replace(/&quot;/g, '"')
-    .replace(/&#39;/g, "'");
+  return value.replace(
+    /&(?:amp|lt|gt|quot|#39);/g,
+    (entity) => HTML_ENTITIES[entity] ?? entity
+  );
 }
 
 function unescapeMarkdownPunctuation(value: string): string {

@@ -1,0 +1,16 @@
+# Security updates only. The repo uses Bun (bun.lock), which the default
+# npm updater cannot change, so Dependabot needs the bun ecosystem named here.
+# open-pull-requests-limit 0 turns off routine version bumps; security fix
+# PRs still open.
+version: 2
+updates:
+  - package-ecosystem: "bun"
+    directory: "/"
+    schedule:
+      interval: "weekly"
+    open-pull-requests-limit: 0
+  - package-ecosystem: "github-actions"
+    directory: "/"
+    schedule:
+      interval: "weekly"
+    open-pull-requests-limit: 0

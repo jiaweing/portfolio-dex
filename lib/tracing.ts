@@ -22,7 +22,6 @@ export const ERROR_ID_LENGTH = 8;
 export const UNKNOWN_VERSION = "dev";
 
 const REQUEST_ID_PATTERN = /^[A-Za-z0-9][A-Za-z0-9._:-]{7,63}$/;
-const HEX = "0123456789abcdef";
 
 /** Whether `value` may be kept as a request id (bounded, no spaces). */
 export function isValidRequestId(value: unknown): value is string {
@@ -36,12 +35,11 @@ export function resolveRequestId(incoming: string | null | undefined): string {
 
 /** A new random error id, 8 hex characters. */
 export function newErrorId(): string {
-  const bytes = crypto.getRandomValues(new Uint8Array(ERROR_ID_LENGTH));
-  let id = "";
-  for (const byte of bytes) {
-    id += HEX[byte % HEX.length];
-  }
-  return id;
+  // Each byte gives two hex characters, so half as many bytes as characters
+  const bytes = crypto.getRandomValues(new Uint8Array(ERROR_ID_LENGTH / 2));
+  return Array.from(bytes, (byte) => byte.toString(16).padStart(2, "0")).join(
+    ""
+  );
 }
 
 /** The version text shown next to an error id. */
