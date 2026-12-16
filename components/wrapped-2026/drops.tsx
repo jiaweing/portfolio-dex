@@ -150,11 +150,7 @@ function Card({
               ))}
             </ul>
             {href ? (
-              <a
-                className="u26-item-go"
-                href={href}
-                {...linkTarget(href)}
-              >
+              <a className="u26-item-go" href={href} {...linkTarget(href)}>
                 {go}{" "}
                 <span aria-hidden="true">{isThirdParty(href) ? "↗" : "→"}</span>
               </a>

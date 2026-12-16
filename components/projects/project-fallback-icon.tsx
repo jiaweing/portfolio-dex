@@ -50,6 +50,8 @@ export function ProjectFallbackIcon({
             onError={() => setFaviconError(true)}
             sizes={`${px}px`}
             src={unavatarIcon(new URL(project.url).hostname)}
+            // Outside images never go through our optimizer
+            unoptimized
           />
         </div>
       </div>

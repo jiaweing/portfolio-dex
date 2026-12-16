@@ -153,38 +153,8 @@ const nextConfig: NextConfig = {
         pathname: "/api/og",
       },
     ],
-    remotePatterns: [
-      {
-        protocol: "https",
-        hostname: "images.unsplash.com",
-        pathname: "/**",
-      },
-      {
-        protocol: "https",
-        hostname: "s3-*.amazonaws.com",
-        pathname: "**",
-      },
-      {
-        protocol: "https",
-        hostname: "*.s3.amazonaws.com",
-        pathname: "**",
-      },
-      {
-        protocol: "https",
-        hostname: "*.s3.*.amazonaws.com",
-        pathname: "**",
-      },
-      {
-        protocol: "https",
-        hostname: "www.google.com",
-        pathname: "/s2/favicons",
-      },
-      {
-        protocol: "https",
-        hostname: "unavatar.io",
-        pathname: "/**",
-      },
-    ],
+    // No outside hosts: images from other sites load directly (unoptimized)
+    remotePatterns: [],
   },
   turbopack: {},
 };

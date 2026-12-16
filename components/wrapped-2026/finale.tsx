@@ -85,10 +85,7 @@ export function Finale() {
           </DistortionWave>
         </div>
         <div className="u26-finale-ctas">
-          <a
-            className="u26-btn u26-btn--foil"
-            href="https://ryuhq.com"
-          >
+          <a className="u26-btn u26-btn--foil" href="https://ryuhq.com">
             Check out Ryu <span aria-hidden="true">→</span>
           </a>
           <EnterRoom />

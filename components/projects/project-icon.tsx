@@ -80,6 +80,8 @@ export function ProjectIcon({ project, sizes, isEager }: ProjectIconProps) {
             onError={() => setFaviconError(true)}
             sizes={sizes}
             src={unavatarIcon(host)}
+            // Outside images never go through our optimizer
+            unoptimized
           />
         </div>
       </div>

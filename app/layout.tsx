@@ -176,7 +176,6 @@ export default function RootLayout({
         )}
         {/* Performance optimizations */}
         <link href="https://github.com" rel="dns-prefetch" />
-        <link href="https://images.unsplash.com" rel="dns-prefetch" />
         <link href="https://stats.jiaweing.com" rel="dns-prefetch" />
         <JsonLd />
 
