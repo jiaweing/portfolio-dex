@@ -2,7 +2,7 @@
 order: 18
 title: "Update Night"
 description: "The social network for builders: show what you are building, see what others ship and stay up to date on AI"
-url: "https://app.updatenight.com"
+url: "https://updatenight.com"
 techStack: []
 badges: []
 status: "Active"

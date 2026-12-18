@@ -77,6 +77,33 @@ const nextConfig: NextConfig = {
       },
     ];
   },
+  async rewrites() {
+    // Images that were renamed or replaced. Old pages and crawlers still ask
+    // for the old names, and the image optimizer cannot follow a redirect, so
+    // each old name serves the current file instead (#366)
+    const moved: [string, string][] = [
+      ["/images/icons/Snowman.png", "/images/icons/Snowman.webp"],
+      [
+        "/images/icons/Sun%20Behind%20Small%20Cloud.png",
+        "/images/icons/Sun%20Behind%20Small%20Cloud.webp",
+      ],
+      [
+        "/content/projects/youtube-pub/site.webp",
+        "/content/projects/backstage/site.webp",
+      ],
+      [
+        "/images/skills/clean-ui-ryu.webp",
+        "/images/skills/clean-ui-banner.webp",
+      ],
+      ["/images/projects/titantf.png", "/logos/titan.png"],
+    ];
+    return {
+      beforeFiles: moved.map(([source, destination]) => ({
+        source,
+        destination,
+      })),
+    };
+  },
   async headers() {
     return [
       {

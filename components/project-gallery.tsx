@@ -2,11 +2,13 @@
 
 import { ZoomInAreaIcon as ZoomIn } from "hugeicons-react";
 import Image from "next/image";
+import { useTheme } from "next-themes";
 import { useEffect, useState } from "react";
 import { LightboxViewer } from "@/components/lightbox/lightbox-viewer";
 import {
   LightboxTrigger,
   SiteLightbox,
+  type ThumbProps,
 } from "@/components/lightbox/site-lightbox";
 import {
   Carousel,
@@ -16,13 +18,74 @@ import {
   CarouselNext,
   CarouselPrevious,
 } from "@/components/ui/carousel";
+import type { ProjectPhoto } from "@/lib/site-shots";
 import { cn } from "@/lib/utils";
 
 interface ProjectGalleryProps {
-  images: string[];
+  photos: ProjectPhoto[];
 }
 
-export default function ProjectGallery({ images }: ProjectGalleryProps) {
+interface GalleryItem {
+  id: string;
+  alt: string;
+  light: string;
+  dark?: string;
+}
+
+// One picture. A site photo with dark colours comes as two, swapped with the
+// theme through CSS so nothing flashes on load; the viewer grows out of the
+// one on show, so that one gets its measuring props.
+function GalleryPicture({
+  item,
+  isDark,
+  isFirst,
+  thumb,
+}: {
+  item: GalleryItem;
+  isDark: boolean;
+  isFirst: boolean;
+  thumb: ThumbProps;
+}) {
+  const className =
+    "object-cover transition-transform duration-700 ease-in-out group-hover/image:scale-105";
+  if (!item.dark) {
+    return (
+      <Image
+        {...thumb}
+        alt={item.alt}
+        className={className}
+        fill
+        priority={isFirst}
+        src={item.light}
+        unoptimized
+      />
+    );
+  }
+  // Both load lazily: the browser then fetches only the one on show
+  return (
+    <>
+      <Image
+        {...(isDark ? {} : thumb)}
+        alt={item.alt}
+        className={cn(className, "dark:hidden")}
+        fill
+        src={item.light}
+        unoptimized
+      />
+      <Image
+        {...(isDark ? thumb : {})}
+        alt={item.alt}
+        className={cn(className, "hidden dark:block")}
+        fill
+        src={item.dark}
+        unoptimized
+      />
+    </>
+  );
+}
+
+export default function ProjectGallery({ photos }: ProjectGalleryProps) {
+  const isDark = useTheme().resolvedTheme === "dark";
   const [api, setApi] = useState<CarouselApi>();
   const [current, setCurrent] = useState(0);
 
@@ -38,14 +101,17 @@ export default function ProjectGallery({ images }: ProjectGalleryProps) {
     };
   }, [api]);
 
-  if (!images || images.length === 0) {
+  if (photos.length === 0) {
     return null;
   }
 
-  const items = images.map((src, index) => ({
+  const items = photos.map((photo, index) => ({
     id: `project-image-${index}`,
-    src,
-    alt: `Project image ${index + 1}`,
+    light: photo.light,
+    dark: photo.dark,
+    alt: photo.label ?? `Project image ${index + 1}`,
+    // The viewer shows the same picture as the carousel
+    src: (isDark && photo.dark) || photo.light,
   }));
 
   return (
@@ -72,14 +138,11 @@ export default function ProjectGallery({ images }: ProjectGalleryProps) {
                   >
                     {(thumb) => (
                       <>
-                        <Image
-                          {...thumb}
-                          alt={item.alt}
-                          className="object-cover transition-transform duration-700 ease-in-out group-hover/image:scale-105"
-                          fill
-                          priority={index === 0}
-                          src={item.src}
-                          unoptimized
+                        <GalleryPicture
+                          isDark={isDark}
+                          isFirst={index === 0}
+                          item={item}
+                          thumb={thumb}
                         />
                         <span className="absolute inset-0 flex items-center justify-center bg-black/0 opacity-0 transition-colors group-hover/image:bg-black/10 group-hover/image:opacity-100">
                           <ZoomIn className="h-12 w-12 text-white drop-shadow-md" />
@@ -90,7 +153,7 @@ export default function ProjectGallery({ images }: ProjectGalleryProps) {
                 </CarouselItem>
               ))}
             </CarouselContent>
-            {images.length > 1 && (
+            {items.length > 1 && (
               <>
                 <CarouselPrevious className="left-4 opacity-0 transition-opacity group-hover:opacity-100" />
                 <CarouselNext className="right-4 opacity-0 transition-opacity group-hover:opacity-100" />
@@ -98,7 +161,7 @@ export default function ProjectGallery({ images }: ProjectGalleryProps) {
             )}
           </Carousel>
 
-          {images.length > 1 && (
+          {items.length > 1 && (
             <div className="mt-4 flex justify-center gap-2">
               {items.map((item, index) => (
                 <button

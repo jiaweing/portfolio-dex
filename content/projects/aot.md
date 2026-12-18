@@ -1,17 +1,18 @@
 ---
-order: 39
+order: 4.2
 title: "Attack on Teufort"
-description: "Custom Team Fortress 2 game mode bringing PvE mechanics to PvP maps"
-techStack: ["sourcemod","cpp"]
+description: "Mann vs. Machine robot waves on the TF2 maps you know"
+url: "https://aot.titan.tf"
+github: "https://github.com/AttackonTeufort/AOT"
+techStack: ["sourcemod","cpp","open source"]
 badges: []
-status: "Past"
-year: "2020"
+status: "Active"
+year: "2026"
 logo: "/content/projects/aot/logo.webp"
-cover: "/content/projects/aot/cover.webp"
-screenshots: ["/content/projects/aot/screenshot-1.webp","/content/projects/aot/screenshot-2.webp","/content/projects/aot/screenshot-3.webp","/content/projects/aot/screenshot-4.webp","/content/projects/aot/screenshot-5.webp","/content/projects/aot/screenshot-6.webp"]
-lastEdited: "2026-01-02T13:38:00.000Z"
+screenshots: []
+lastEdited: "2026-12-18T00:00:00.000Z"
 ---
 
-## About
-A custom game mode for Team Fortress 2 bringing 'Versus AI' mechanics into Player vs Player maps.
-Operated from Jun 2020 - Present.
+A Team Fortress 2 game mode that sends Mann vs. Machine robot waves onto regular maps. It started on Titan.TF servers in June 2020 and is now presented by renown.tf.
+
+The current tour has five stops: 2Fort, Badlands, Foundry, Viaduct and Upward, each with its own mission and between 450 and 650 robots. Server owners install it in one step, and the docs cover missions, maps and the plugin API.

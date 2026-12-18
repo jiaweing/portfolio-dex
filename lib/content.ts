@@ -11,6 +11,13 @@ import {
 } from "@/lib/blocks";
 import { markdownToBlocks } from "@/lib/blocks-markdown";
 import { absoluteUrl, decodeSlug, isSiteGone } from "@/lib/content-values";
+import {
+  galleryPhotos,
+  type ProjectPhoto,
+  type SiteShotSources,
+  siteCoverOf,
+  sitePhotosOf,
+} from "@/lib/site-shots";
 
 // All content lives in /content as markdown, collected by Fumadocs at build
 // time. This module holds the content types and their loaders.
@@ -52,12 +59,18 @@ export interface Project {
   techStack: string[];
   badges: { name: string; color: string }[];
   status: string;
+  /** The project's own cover art */
   cover?: string;
+  /** Photo of its own site for the /projects card. Comes before
+      the cover art there. */
+  siteCover?: SiteShotSources;
   logo?: string;
   /** Dark mode logo for marks that flip with the theme */
   logoDark?: string;
   year: string;
   screenshots: string[];
+  /** The gallery on its own page: its site, its cover art, its screenshots */
+  photos: ProjectPhoto[];
   lastEdited?: string;
 }
 
@@ -240,7 +253,13 @@ function toProject(entry: ProjectEntry): Project {
     logo: entry.logo,
     logoDark: entry.logoDark,
     cover: entry.cover,
+    siteCover: siteCoverOf(slug),
     screenshots: entry.screenshots,
+    photos: galleryPhotos({
+      sitePhotos: sitePhotosOf(slug),
+      cover: entry.cover,
+      screenshots: entry.screenshots,
+    }),
     lastEdited: entry.lastEdited,
   };
 }

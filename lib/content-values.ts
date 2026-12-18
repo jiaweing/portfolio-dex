@@ -36,8 +36,7 @@ const GONE_SITES = new Set([
   "loot",
   "winner",
   "verify-supply-tf",
-  // Their servers answer 503 since 10 Dec 2026. Remove once they are back
-  "base-7",
+  // Its server answers 503 since 10 Dec 2026. Remove once it is back
   "vephius",
 ]);
 

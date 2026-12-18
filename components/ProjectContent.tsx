@@ -144,17 +144,9 @@ export function ProjectContent({
       </div>
 
       {/* Header Image & Gallery */}
-      {(project.cover ||
-        (project.screenshots && project.screenshots.length > 0)) && (
+      {project.photos.length > 0 && (
         <FadeIn delay={0.3}>
-          <ProjectGallery
-            images={[
-              project.cover ? project.cover : null,
-              ...(project.screenshots || []).map(
-                (_, i) => project.screenshots[i]
-              ),
-            ].filter((img): img is string => !!img)}
-          />
+          <ProjectGallery photos={project.photos} />
         </FadeIn>
       )}
 

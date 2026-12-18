@@ -2,7 +2,6 @@
 order: 13
 title: "verify.supply.tf"
 description: "Blockchain product verification with NFC for SUPPLY: THE FUTURE"
-url: "https://verify.supply.tf"
 github: "https://github.com/jiaweing/verify.supply.tf"
 techStack: ["nextjs","open source"]
 badges: []

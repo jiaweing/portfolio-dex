@@ -65,7 +65,6 @@ html[data-style="wrapped"] .vc:focus-visible .vc-card {
 html[data-style="wrapped"] .vc-shot {
   background: var(--muted);
   border-radius: 8px;
-  box-shadow: none;
 }
 
 html[data-style="wrapped"] .vc-strip {

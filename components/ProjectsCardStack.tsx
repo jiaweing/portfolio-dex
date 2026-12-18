@@ -1,10 +1,9 @@
 "use client";
 
 import { AnimatePresence, motion } from "framer-motion";
-import Image from "next/image";
 import { useEffect, useState } from "react";
-import { GenerativeGradient } from "@/components/GenerativeGradient";
 import { ProjectContent } from "@/components/ProjectContent";
+import { ProjectCover } from "@/components/projects/project-cover";
 import { ProjectFallbackIcon } from "@/components/projects/project-fallback-icon";
 import {
   type ProjectListProps,
@@ -158,18 +157,11 @@ function CardSwiper({
           key={project.id}
         >
           <div className="relative h-full w-full">
-            {project.cover ? (
-              <Image
-                alt={project.title}
-                className="object-cover"
-                fill
-                priority={index === 0}
-                src={project.cover}
-                unoptimized
-              />
-            ) : (
-              <GenerativeGradient title={project.title} />
-            )}
+            <ProjectCover
+              isFirst={index === 0}
+              project={project}
+              sizes="320px"
+            />
             <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/40 to-transparent" />
           </div>
         </SwiperSlide>

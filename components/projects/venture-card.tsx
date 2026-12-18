@@ -91,7 +91,7 @@ export function VentureCard({
       style={lean}
     >
       <div className="vc-card rounded-[16px] bg-white p-1.5 pb-2 shadow-[0_1px_2px_rgba(0,0,0,0.06),0_10px_24px_-8px_rgba(0,0,0,0.22)] transition-[transform,box-shadow] duration-300 ease-out [transform:translate(var(--dx),var(--dy))_rotate(var(--tilt))] group-hover:shadow-[0_2px_4px_rgba(0,0,0,0.08),0_18px_36px_-10px_rgba(0,0,0,0.32)] group-focus-visible:ring-2 group-focus-visible:ring-ring motion-reduce:transition-none sm:rounded-[20px] sm:p-2 sm:pb-2.5 dark:bg-zinc-900 dark:shadow-[0_1px_2px_rgba(0,0,0,0.4),0_10px_24px_-8px_rgba(0,0,0,0.7)] group-hover:[transform:translateY(-6px)_rotate(0deg)_scale(1.04)]">
-        <div className="vc-shot relative aspect-[8/5] select-none overflow-hidden rounded-[10px] bg-zinc-100 ring-1 ring-black/5 ring-inset sm:rounded-[12px] dark:bg-zinc-800 dark:ring-white/10">
+        <div className="vc-shot relative aspect-[8/5] select-none overflow-hidden rounded-[10px] bg-zinc-100 sm:rounded-[12px] dark:bg-zinc-800">
           <Image
             alt={`${project.title} landing page`}
             className={cn(

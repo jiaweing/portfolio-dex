@@ -1,23 +1,21 @@
-import fs from "node:fs";
-import os from "node:os";
-import path from "node:path";
 import puppeteer, { type Browser } from "puppeteer";
 import { isVenture } from "@/components/projects/project-list";
 import { getProjects, type Project } from "@/lib/content";
 import {
-  SITE_SHOT_SIZE,
-  SITE_SHOT_VIEWPORT,
   type SiteShot,
   type SiteShotManifest,
-  type SiteShotScheme,
   siteShotPath,
 } from "@/lib/site-shots";
 import {
-  clearOverlays,
-  photoProblem,
-  photosApart,
-  untilCalm,
-} from "./site-shot-page";
+  bareHost,
+  LOAD_TIMEOUT_MS,
+  message,
+  photographSchemes,
+  readManifest,
+  saveManifest,
+  today,
+  wait,
+} from "./site-shot-photo";
 
 /* Photographs the landing page of every venture for the photo cards on the
    home page, in its light and in its dark colours. The photos go to
@@ -38,37 +36,18 @@ import {
    gone is photographed from the good Wayback Machine copy nearest the
    project's year. When there is no copy either, the project
    keeps the photo it already has, or goes without one: its card then shows
-   the project's icon in the frame. Puppeteer uses its own Chrome, or the one in
-   PUPPETEER_EXECUTABLE_PATH. */
+   the project's icon in the frame. The covers on /projects and the photos of
+   a site's other pages come from scripts/site-shot-covers.ts. Puppeteer uses
+   its own Chrome, or the one in PUPPETEER_EXECUTABLE_PATH. */
 
-const ROOT = process.cwd();
-const MANIFEST = path.join(ROOT, "data", "site-shots.json");
-const WEBP_QUALITY = 80;
-const LOAD_TIMEOUT_MS = 45_000;
 // The Wayback Machine is slow, and its pages pull every asset through it
 const ARCHIVE_TIMEOUT_MS = 120_000;
-// Time for fonts, entrance animations and lazy images after load. The page
-// is then watched until it comes to rest (untilCalm).
-const SETTLE_MS = 2500;
-// Time for a banner or pop-up to finish closing once dismissed
-const OVERLAY_SETTLE_MS = 800;
 // A project's year is when it launched or last mattered, so its site can be
 // a little older. A copy from long before is of the domain's earlier owner.
 const ARCHIVE_YEARS_BEFORE = 2;
 const ARCHIVE_LOOKUP_TRIES = 3;
 // Archived copies tried, newest first, before a site goes without a photo
 const ARCHIVE_COPIES_TRIED = 8;
-// Photos of one page closer than this (see photosApart) show the same
-// colours. A light and a dark scheme come out several times further apart;
-// a hero or a game lobby that moved between two photos stays well under.
-const SAME_COLOURS = 0.2;
-// Where a toggle built on next-themes, and most hand-made ones, keep the
-// visitor's choice
-const STORED_THEME_KEY = "theme";
-const NOT_MODIFIED = 304;
-// Some sites turn away a browser that says it is headless
-const USER_AGENT =
-  "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36";
 
 // Addresses on these hosts are an invite, a form or a repo, not the
 // project's own landing page
@@ -84,19 +63,12 @@ const NOT_A_LANDING_PAGE = [
 // checked by eye after a run. They are never photographed.
 const NOT_THE_PROJECT: Record<string, string> = {};
 
-const WWW = /^www\./;
 const HAS_SCHEME = /^https?:\/\//;
 const YEAR = /^\d{4}$/;
 const WAYBACK_TIME = /^\d{14}$/;
 // Bun can quit mid-run once the browser's socket is all that is left to wait
 // on, so a timer holds the run open until it is done
 const KEEP_ALIVE_MS = 10_000;
-
-const wait = (ms: number) => new Promise((r) => setTimeout(r, ms));
-const bareHost = (hostname: string) => hostname.replace(WWW, "");
-const today = () => new Date().toISOString().slice(0, 10);
-const message = (error: unknown) =>
-  (error instanceof Error ? error.message : String(error)).split("\n")[0];
 
 /** The project's address as a full URL: some are saved without a scheme */
 function siteUrl(project: Project): URL | null {
@@ -124,92 +96,6 @@ function skipReason(project: Project, url: URL | null): string | null {
     return `${url.hostname} is not the project's own landing page`;
   }
   return null;
-}
-
-interface PhotoOptions {
-  timeout: number;
-  /** Guards against a dead domain that forwards to somebody else's page */
-  sameHostAs?: URL;
-  scheme: SiteShotScheme;
-  /** Also ask for the scheme through the theme the site's own toggle
-      stores, for a site that does not follow the system setting */
-  viaToggle?: boolean;
-  /** The words the page's other photo shows, to rest on the same ones */
-  sameWordsAs?: string;
-}
-
-/** Opens an address in one colour scheme and saves a photo of the top of
-    the page. Returns where the page landed and the words in the photo. */
-async function photograph(
-  browser: Browser,
-  href: string,
-  file: string,
-  { timeout, sameHostAs, scheme, viaToggle, sameWordsAs }: PhotoOptions
-) {
-  const page = await browser.newPage();
-  try {
-    await page.setUserAgent(USER_AGENT);
-    await page.setViewport({ ...SITE_SHOT_VIEWPORT, deviceScaleFactor: 1 });
-    await page.emulateMediaFeatures([
-      { name: "prefers-color-scheme", value: scheme },
-      { name: "prefers-reduced-motion", value: "reduce" },
-    ]);
-    if (viaToggle) {
-      await page.evaluateOnNewDocument(
-        (key, theme) => {
-          try {
-            localStorage.setItem(key, theme);
-          } catch {
-            // Storage is closed to this page: it keeps its own colours
-          }
-        },
-        STORED_THEME_KEY,
-        scheme
-      );
-    }
-    const response = await page.goto(href, {
-      waitUntil: "networkidle2",
-      timeout,
-    });
-    // The second photo of a page can be answered from the browser's cache
-    if (!(response?.ok() || response?.status() === NOT_MODIFIED)) {
-      throw new Error(`answered ${response?.status() ?? "nothing"}`);
-    }
-    const landed = new URL(page.url());
-    if (
-      sameHostAs &&
-      bareHost(landed.hostname) !== bareHost(sameHostAs.hostname)
-    ) {
-      throw new Error(`redirects to ${landed.hostname}`);
-    }
-    await wait(SETTLE_MS);
-    await clearOverlays(page);
-    await wait(OVERLAY_SETTLE_MS);
-    const problem = await photoProblem(page);
-    if (problem) {
-      throw new Error(problem);
-    }
-    // Last, so the photo is taken the moment the page holds still
-    const { isCalm, words } = await untilCalm(page, sameWordsAs);
-    if (!isCalm) {
-      console.warn(`      ${href} never came to rest (${scheme})`);
-    }
-    fs.mkdirSync(path.dirname(file), { recursive: true });
-    await page.screenshot({
-      path: file as `${string}.webp`,
-      type: "webp",
-      quality: WEBP_QUALITY,
-      clip: {
-        x: 0,
-        y: 0,
-        ...SITE_SHOT_VIEWPORT,
-        scale: SITE_SHOT_SIZE.width / SITE_SHOT_VIEWPORT.width,
-      },
-    });
-    return { landed: landed.href, words };
-  } finally {
-    await page.close();
-  }
 }
 
 /** Asks the Wayback Machine for the times it has a good copy of an address,
@@ -263,82 +149,6 @@ async function archivedCopies(project: Project, url: URL) {
   }));
 }
 
-const publicFile = (src: string) => path.join(ROOT, "public", src);
-
-/** Photographs an address in its light and its dark colours, to the given
-    files. Returns where the page landed and whether the dark photo differs
-    from the light one. Throws when the light photo cannot be taken. */
-async function photographPair(
-  browser: Browser,
-  href: string,
-  files: Record<SiteShotScheme, string>,
-  options: Omit<PhotoOptions, "scheme">
-) {
-  const { landed, words } = await photograph(browser, href, files.light, {
-    ...options,
-    scheme: "light",
-  });
-  try {
-    await photograph(browser, href, files.dark, {
-      ...options,
-      scheme: "dark",
-      sameWordsAs: words,
-    });
-  } catch (error) {
-    console.warn(`      no dark photo: ${message(error)}`);
-    return { landed, hasDark: false };
-  }
-  const apart = await photosApart(browser, files.light, files.dark);
-  console.log(`      light and dark photos are ${apart.toFixed(3)} apart`);
-  return { landed, hasDark: apart > SAME_COLOURS };
-}
-
-/** Photographs an address in both colour schemes into the project's
-    folder, and says where the page landed and whether it has dark colours
-    of its own. A site that ignores the system setting is asked once more
-    through its own toggle; the photos of that second try are kept only when
-    they do come out in two schemes. */
-async function photographSchemes(
-  browser: Browser,
-  slug: string,
-  href: string,
-  options: Omit<PhotoOptions, "scheme" | "viaToggle"> & { askToggle: boolean }
-) {
-  const { askToggle, ...photo } = options;
-  const files = {
-    light: publicFile(siteShotPath(slug, "light")),
-    dark: publicFile(siteShotPath(slug, "dark")),
-  };
-  const first = await photographPair(browser, href, files, photo);
-  if (first.hasDark) {
-    return first;
-  }
-  if (askToggle) {
-    const scratch = fs.mkdtempSync(path.join(os.tmpdir(), "site-shots-"));
-    const tries = {
-      light: path.join(scratch, "light.webp"),
-      dark: path.join(scratch, "dark.webp"),
-    };
-    try {
-      const second = await photographPair(browser, href, tries, {
-        ...photo,
-        viaToggle: true,
-      });
-      if (second.hasDark) {
-        fs.copyFileSync(tries.light, files.light);
-        fs.copyFileSync(tries.dark, files.dark);
-        return second;
-      }
-    } catch (error) {
-      console.warn(`      asking the site's toggle failed: ${message(error)}`);
-    } finally {
-      fs.rmSync(scratch, { recursive: true, force: true });
-    }
-  }
-  fs.rmSync(files.dark, { force: true });
-  return { landed: first.landed, hasDark: false };
-}
-
 /** Photographs a project's landing page: the live site, else its archived
     copy. Throws with both reasons when neither can be photographed. */
 async function capture(
@@ -348,14 +158,14 @@ async function capture(
 ): Promise<SiteShot> {
   const { slug } = project;
   const src = siteShotPath(slug, "light");
-  const dark = (hasDark: boolean) =>
-    hasDark ? { dark: siteShotPath(slug, "dark") } : {};
+  const paths = { light: src, dark: siteShotPath(slug, "dark") };
+  const dark = (hasDark: boolean) => (hasDark ? { dark: paths.dark } : {});
   let liveError: string;
   try {
     const { landed, hasDark } = await photographSchemes(
       browser,
-      slug,
       url.href,
+      paths,
       { timeout: LOAD_TIMEOUT_MS, sameHostAs: url, askToggle: true }
     );
     return { src, ...dark(hasDark), url: landed, capturedAt: today() };
@@ -371,7 +181,7 @@ async function capture(
     try {
       // An archived page keeps no stored theme worth asking for, and each
       // load through the Wayback Machine is slow
-      const { hasDark } = await photographSchemes(browser, slug, copy.href, {
+      const { hasDark } = await photographSchemes(browser, copy.href, paths, {
         timeout: ARCHIVE_TIMEOUT_MS,
         askToggle: false,
       });
@@ -391,17 +201,16 @@ async function capture(
   );
 }
 
-const sorted = <T>(record: Record<string, T>) =>
-  Object.fromEntries(
-    Object.entries(record).sort(([a], [b]) => a.localeCompare(b))
-  );
-
-/** Saves the manifest, so a run that stops part way keeps what it took */
-function saveManifest(manifest: SiteShotManifest) {
-  fs.writeFileSync(
-    MANIFEST,
-    `${JSON.stringify({ shots: sorted(manifest.shots), skipped: sorted(manifest.skipped) }, null, 2)}\n`
-  );
+/** A new landing page photo, with the cover and the other pages that
+    scripts/site-shot-covers.ts took for the project before */
+function withCovers(shot: SiteShot, old: SiteShot | undefined): SiteShot {
+  if (!(old?.cover || old?.pages)) {
+    return shot;
+  }
+  const { cover, pages, coversAt = old.capturedAt } = old;
+  // A cover that is the landing page photo itself follows the new one
+  const coverDark = cover === shot.src ? shot.dark : old.coverDark;
+  return { ...shot, cover, coverDark, pages, coversAt };
 }
 
 /** Photographs one venture in a browser of its own, so one site's hang or
@@ -422,7 +231,7 @@ async function shootVenture(project: Project, manifest: SiteShotManifest) {
   const browser = await puppeteer.launch({ headless: true });
   try {
     const shot = await capture(browser, project, url);
-    manifest.shots[slug] = shot;
+    manifest.shots[slug] = withCovers(shot, manifest.shots[slug]);
     delete manifest.skipped[slug];
     const schemes = shot.dark ? "light and dark" : "one colour scheme";
     console.log(
@@ -450,9 +259,7 @@ async function main() {
     throw new Error(`Not a venture: ${unknown.join(", ")}`);
   }
 
-  const manifest: SiteShotManifest = JSON.parse(
-    fs.readFileSync(MANIFEST, "utf8")
-  );
+  const manifest = readManifest();
   const keepAlive = setInterval(() => undefined, KEEP_ALIVE_MS);
   try {
     for (const project of ventures) {

@@ -2,6 +2,7 @@
 order: 55
 title: "TF2 Bowling"
 description: "Bowling gamemode for TF2 using Loose Cannon, made for Titan.TF"
+url: "https://bowl.titan.tf"
 github: "https://github.com/titantf/Bowling"
 techStack: ["open source","sourcemod","source engine"]
 badges: []

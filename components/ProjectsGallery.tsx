@@ -3,7 +3,7 @@
 import { motion, useMotionValue, useSpring, useTransform } from "framer-motion";
 import Image from "next/image";
 import Link from "next/link";
-import { GenerativeGradient } from "@/components/GenerativeGradient";
+import { ProjectCover } from "@/components/projects/project-cover";
 import { ProjectFallbackIcon } from "@/components/projects/project-fallback-icon";
 import {
   type ProjectListProps,
@@ -23,11 +23,6 @@ export function ProjectsGallery({
   projects,
 }: ProjectListProps<ProjectWithBlocks>) {
   const sortedProjects = sortByYearDesc(projects);
-
-  console.log(
-    "ProjectsGallery received projects:",
-    projects.map((p) => ({ title: p.title, status: p.status }))
-  );
 
   const otherProjects = sortedProjects.filter(
     (p) =>
@@ -118,7 +113,7 @@ function ProjectCard({
       <Link href={`/projects/${project.slug}`} scroll={false}>
         <div style={{ perspective: 1000 }}>
           <motion.div
-            className="group relative aspect-[4/5] cursor-pointer overflow-hidden rounded-xl border border-zinc-200 bg-zinc-900/50 transition-colors hover:bg-zinc-900 dark:border-white/10"
+            className="group relative aspect-[4/5] cursor-pointer overflow-hidden rounded-xl bg-zinc-900/50 transition-colors hover:bg-zinc-900"
             onMouseLeave={handleMouseLeave}
             onMouseMove={handleMouseMove}
             style={{
@@ -132,20 +127,21 @@ function ProjectCard({
           >
             {/* Background Image */}
             <div className="absolute inset-0">
-              {project.cover ? (
-                <Image
-                  alt={project.title}
-                  className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
-                  fill
-                  sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 25vw"
-                  src={project.cover}
-                  unoptimized
-                />
-              ) : (
-                <GenerativeGradient title={project.title} />
-              )}
-              {/* Overlay Gradient */}
-              <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-black/40 opacity-60 transition-opacity group-hover:opacity-80" />
+              <ProjectCover
+                className="transition-transform duration-500 group-hover:scale-105"
+                project={project}
+                sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 25vw"
+              />
+              {/* Darkened behind the words: more so over a photo of a site,
+                  which is often white with words of its own */}
+              <div
+                className={cn(
+                  "absolute inset-0 transition-opacity",
+                  project.siteCover
+                    ? "bg-[linear-gradient(to_bottom,rgb(0_0_0/0.8)_0%,rgb(0_0_0/0.72)_17%,rgb(0_0_0/0.12)_36%,rgb(0_0_0/0.12)_46%,rgb(0_0_0/0.76)_64%,rgb(0_0_0/0.9)_100%)] opacity-95 group-hover:opacity-100"
+                    : "bg-gradient-to-t from-black/80 via-black/20 to-black/40 opacity-60 group-hover:opacity-80"
+                )}
+              />
             </div>
             {/* Drawn before the header so logos and buttons stay on top */}
             <SeasonalCardAccent className="z-0" snow={snowLook(index)} />
