@@ -142,6 +142,15 @@ function ProjectCard({
                     : "bg-gradient-to-t from-black/80 via-black/20 to-black/40 opacity-60 group-hover:opacity-80"
                 )}
               />
+              {/* The site's own headline would read through the card's name
+                  and blurb, so the photo is softened under both and stays
+                  sharp in the middle */}
+              {project.siteCover && (
+                <>
+                  <div className="absolute inset-x-0 top-0 h-1/4 backdrop-blur-[6px] [mask-image:linear-gradient(to_bottom,black_55%,transparent)]" />
+                  <div className="absolute inset-x-0 bottom-0 h-1/2 backdrop-blur-[10px] [mask-image:linear-gradient(to_top,black_65%,transparent)]" />
+                </>
+              )}
             </div>
             {/* Drawn before the header so logos and buttons stay on top */}
             <SeasonalCardAccent className="z-0" snow={snowLook(index)} />

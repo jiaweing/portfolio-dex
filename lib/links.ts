@@ -1,7 +1,7 @@
 // Our own sites. A link to one of them opens in the same tab, so Back
 // returns here. Only third-party links open a new tab.
 const OWN_SITE =
-  /^https?:\/\/([a-z0-9-]+\.)*(amajor\.ai|titan\.tf|jiaweing\.com|ryuhq\.com|updatenight\.com|renown\.tf|supply\.tf|decosmic\.com|base07\.com)([/?#:]|$)/i;
+  /^https?:\/\/([a-z0-9-]+\.)*(amajor\.ai|titan\.tf|jiaweing\.com|ryuhq\.com|updatenight\.com|renown\.tf|supply\.tf|decosmic\.com|base07\.com|j14\.workers\.dev|jiaweing\.github\.io|grub-app\.vercel\.app)([/?#:]|$)/i;
 
 const FULL_URL = /^https?:\/\//i;
 

@@ -81,7 +81,8 @@ export function ProjectContent({
         </div>
       )}
 
-      <div className="flex flex-row items-center justify-between">
+      {/* The tags move under the links when both do not fit on one line */}
+      <div className="flex flex-row flex-wrap items-center justify-between gap-x-6">
         {/* Links */}
         <FadeIn delay={0.45}>
           <div className="flex items-center gap-4 pt-2">

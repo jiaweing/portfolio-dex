@@ -15,6 +15,9 @@ test("our own sites open in the same tab", () => {
     "http://Supply.tf",
     "https://decosmic.com",
     "http://base07.com",
+    "https://ground.j14.workers.dev",
+    "https://jiaweing.github.io/communimap-showcase/",
+    "https://grub-app.vercel.app",
   ]) {
     expect(isOwnSite(href)).toBe(true);
     expect(linkTarget(href)).toEqual({});
@@ -28,6 +31,8 @@ test("third-party links open in a new tab", () => {
     "https://www.notion.so/page",
     "https://amajor.ai.example.com",
     "https://notamajor.ai",
+    "https://someone.workers.dev",
+    "https://other-app.vercel.app",
   ]) {
     expect(isOwnSite(href)).toBe(false);
     expect(linkTarget(href)).toEqual({
