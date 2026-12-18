@@ -4,154 +4,301 @@
       "src": "/content/projects/alchemy/site.webp",
       "dark": "/content/projects/alchemy/site-dark.webp",
       "url": "https://alchemy.titan.tf/",
-      "capturedAt": "2026-12-11",
+      "capturedAt": "2026-12-18",
       "cover": "/content/projects/alchemy/cover-site.webp",
       "pages": [
         {
           "src": "/content/projects/alchemy/page-1.webp",
           "url": "https://alchemy.titan.tf/games/cs2",
-          "label": "Counter-Strike 2"
+          "label": "Counter-Strike 2",
+          "dark": "/content/projects/alchemy/page-1-dark.webp"
         },
         {
           "src": "/content/projects/alchemy/page-2.webp",
           "url": "https://alchemy.titan.tf/games/l4d2",
-          "label": "Left 4 Dead 2"
+          "label": "Left 4 Dead 2",
+          "dark": "/content/projects/alchemy/page-2-dark.webp"
         },
         {
           "src": "/content/projects/alchemy/page-3.webp",
           "url": "https://alchemy.titan.tf/games/project-zomboid",
-          "label": "Project Zomboid"
+          "label": "Project Zomboid",
+          "dark": "/content/projects/alchemy/page-3-dark.webp"
         },
         {
           "src": "/content/projects/alchemy/page-4.webp",
           "url": "https://alchemy.titan.tf/games/palworld",
-          "label": "Palworld"
+          "label": "Palworld",
+          "dark": "/content/projects/alchemy/page-4-dark.webp"
         },
         {
           "src": "/content/projects/alchemy/page-5.webp",
           "url": "https://alchemy.titan.tf/games/minecraft-java",
-          "label": "Minecraft: Java Edition"
+          "label": "Minecraft: Java Edition",
+          "dark": "/content/projects/alchemy/page-5-dark.webp"
         }
       ],
-      "coversAt": "2026-12-10"
+      "coversAt": "2026-12-18",
+      "coverDark": "/content/projects/alchemy/cover-site-dark.webp"
+    },
+    "aot": {
+      "src": "/content/projects/aot/site.webp",
+      "url": "https://aot.titan.tf/",
+      "capturedAt": "2026-12-18",
+      "pages": [
+        {
+          "src": "/content/projects/aot/page-1.webp",
+          "url": "https://aot.titan.tf/docs/install/",
+          "label": "Install",
+          "dark": "/content/projects/aot/page-1-dark.webp"
+        },
+        {
+          "src": "/content/projects/aot/page-2.webp",
+          "url": "https://aot.titan.tf/docs/missions/",
+          "label": "Missions",
+          "dark": "/content/projects/aot/page-2-dark.webp"
+        },
+        {
+          "src": "/content/projects/aot/page-3.webp",
+          "url": "https://aot.titan.tf/docs/maps/",
+          "label": "Maps",
+          "dark": "/content/projects/aot/page-3-dark.webp"
+        },
+        {
+          "src": "/content/projects/aot/page-4.webp",
+          "url": "https://aot.titan.tf/docs/plugin-api/",
+          "label": "Plugin API",
+          "dark": "/content/projects/aot/page-4-dark.webp"
+        }
+      ],
+      "coversAt": "2026-12-18",
+      "cover": "/content/projects/aot/cover-site.webp"
     },
     "backstage": {
       "src": "/content/projects/backstage/site.webp",
       "dark": "/content/projects/backstage/site-dark.webp",
       "url": "https://backstage.amajor.ai/",
-      "capturedAt": "2026-12-11",
+      "capturedAt": "2026-12-18",
       "cover": "/content/projects/backstage/cover-site.webp",
       "pages": [
         {
           "src": "/content/projects/backstage/page-1.webp",
           "url": "https://backstage.amajor.ai/download",
-          "label": "Download"
+          "label": "Download",
+          "dark": "/content/projects/backstage/page-1-dark.webp"
         },
         {
           "src": "/content/projects/backstage/page-2.webp",
           "url": "https://backstage.amajor.ai/credits",
-          "label": "Credits"
+          "label": "Credits",
+          "dark": "/content/projects/backstage/page-2-dark.webp"
         },
         {
           "src": "/content/projects/backstage/page-3.webp",
           "url": "https://backstage.amajor.ai/brand",
-          "label": "Brand kit"
+          "label": "Brand kit",
+          "dark": "/content/projects/backstage/page-3-dark.webp"
         }
       ],
-      "coversAt": "2026-12-10"
+      "coversAt": "2026-12-18",
+      "coverDark": "/content/projects/backstage/cover-site-dark.webp"
     },
     "base-7": {
       "src": "/content/projects/base-7/site.webp",
+      "dark": "/content/projects/base-7/site-dark.webp",
       "url": "https://base07.com/",
-      "capturedAt": "2026-12-11",
+      "capturedAt": "2026-12-18",
       "pages": [
         {
           "src": "/content/projects/base-7/page-1.webp",
           "url": "https://base07.com/blog",
-          "label": "Blog"
+          "label": "Blog",
+          "dark": "/content/projects/base-7/page-1-dark.webp"
         }
-      ]
+      ],
+      "coversAt": "2026-12-18",
+      "coverDark": "/content/projects/base-7/cover-site-dark.webp",
+      "cover": "/content/projects/base-7/cover-site.webp"
+    },
+    "communimap": {
+      "src": "/content/projects/communimap/site.webp",
+      "url": "https://jiaweing.github.io/communimap-showcase/",
+      "capturedAt": "2026-12-18",
+      "pages": [
+        {
+          "src": "/content/projects/communimap/page-1.webp",
+          "url": "https://jiaweing.github.io/communimap-showcase/problem.html",
+          "label": "The problem"
+        },
+        {
+          "src": "/content/projects/communimap/page-3.webp",
+          "url": "https://jiaweing.github.io/communimap-showcase/solution.html",
+          "label": "The solution"
+        }
+      ],
+      "coversAt": "2026-12-18",
+      "cover": "/content/projects/communimap/cover-site.webp"
     },
     "decosmic": {
       "src": "/content/projects/decosmic/site.webp",
       "dark": "/content/projects/decosmic/site-dark.webp",
       "url": "https://decosmic.com/",
-      "capturedAt": "2026-12-11",
+      "capturedAt": "2026-12-18",
       "cover": "/content/projects/decosmic/cover-site.webp",
       "pages": [
         {
           "src": "/content/projects/decosmic/page-1.webp",
           "url": "https://decosmic.com/blog",
-          "label": "Blog"
+          "label": "Blog",
+          "dark": "/content/projects/decosmic/page-1-dark.webp"
         },
         {
           "src": "/content/projects/decosmic/page-2.webp",
           "url": "https://decosmic.com/pricing",
-          "label": "Pricing"
+          "label": "Pricing",
+          "dark": "/content/projects/decosmic/page-2-dark.webp"
         }
       ],
-      "coversAt": "2026-12-10"
+      "coversAt": "2026-12-18",
+      "coverDark": "/content/projects/decosmic/cover-site-dark.webp"
     },
     "dropdrawer": {
       "src": "/content/projects/dropdrawer/site.webp",
       "dark": "/content/projects/dropdrawer/site-dark.webp",
       "url": "https://dropdrawer.jiaweing.com/",
-      "capturedAt": "2026-12-10",
+      "capturedAt": "2026-12-18",
       "cover": "/content/projects/dropdrawer/cover-site.webp",
-      "coverDark": "/content/projects/dropdrawer/cover-site-dark.webp"
+      "coverDark": "/content/projects/dropdrawer/cover-site-dark.webp",
+      "coversAt": "2026-12-18"
+    },
+    "ground": {
+      "src": "/content/projects/ground/site.webp",
+      "dark": "/content/projects/ground/site-dark.webp",
+      "url": "https://ground.j14.workers.dev/",
+      "capturedAt": "2026-12-18",
+      "pages": [
+        {
+          "src": "/content/projects/ground/page-1.webp",
+          "url": "https://ground-app.j14.workers.dev/",
+          "label": "Web app",
+          "dark": "/content/projects/ground/page-1-dark.webp"
+        },
+        {
+          "src": "/content/projects/ground/page-2.webp",
+          "url": "https://docs-ground.amajor.ai/docs",
+          "label": "Docs",
+          "dark": "/content/projects/ground/page-2-dark.webp"
+        },
+        {
+          "src": "/content/projects/ground/page-3.webp",
+          "url": "https://docs-ground.amajor.ai/docs/databases",
+          "label": "Databases",
+          "dark": "/content/projects/ground/page-3-dark.webp"
+        },
+        {
+          "src": "/content/projects/ground/page-4.webp",
+          "url": "https://docs-ground.amajor.ai/docs/agents",
+          "label": "Agents",
+          "dark": "/content/projects/ground/page-4-dark.webp"
+        }
+      ],
+      "coversAt": "2026-12-18",
+      "coverDark": "/content/projects/ground/cover-site-dark.webp",
+      "cover": "/content/projects/ground/cover-site.webp"
+    },
+    "grub": {
+      "src": "/content/projects/grub/site.webp",
+      "url": "https://grub-app.vercel.app/",
+      "capturedAt": "2026-12-18",
+      "cover": "/content/projects/grub/cover-site.webp",
+      "coversAt": "2026-12-18"
     },
     "jiaweing-ui": {
       "src": "/content/projects/jiaweing-ui/site.webp",
       "url": "https://ui.jiaweing.com/docs",
-      "capturedAt": "2026-12-10",
+      "capturedAt": "2026-12-18",
       "cover": "/content/projects/jiaweing-ui/site.webp",
       "pages": [
         {
           "src": "/content/projects/jiaweing-ui/page-1.webp",
           "url": "https://ui.jiaweing.com/",
-          "label": "Home"
+          "label": "Home",
+          "dark": "/content/projects/jiaweing-ui/page-1-dark.webp"
         },
         {
           "src": "/content/projects/jiaweing-ui/page-2.webp",
           "url": "https://ui.jiaweing.com/docs/installation",
-          "label": "Installation"
+          "label": "Installation",
+          "dark": "/content/projects/jiaweing-ui/page-2-dark.webp"
         },
         {
           "src": "/content/projects/jiaweing-ui/page-3.webp",
           "url": "https://ui.jiaweing.com/docs/components",
-          "label": "Components"
+          "label": "Components",
+          "dark": "/content/projects/jiaweing-ui/page-3-dark.webp"
         },
         {
           "src": "/content/projects/jiaweing-ui/page-4.webp",
           "url": "https://ui.jiaweing.com/blocks",
-          "label": "Blocks"
+          "label": "Blocks",
+          "dark": "/content/projects/jiaweing-ui/page-4-dark.webp"
         },
         {
           "src": "/content/projects/jiaweing-ui/page-5.webp",
           "url": "https://ui.jiaweing.com/charts/area",
-          "label": "Charts"
+          "label": "Charts",
+          "dark": "/content/projects/jiaweing-ui/page-5-dark.webp"
         },
         {
           "src": "/content/projects/jiaweing-ui/page-6.webp",
           "url": "https://ui.jiaweing.com/docs/directory",
-          "label": "Directory"
+          "label": "Directory",
+          "dark": "/content/projects/jiaweing-ui/page-6-dark.webp"
         }
-      ]
+      ],
+      "dark": "/content/projects/jiaweing-ui/site-dark.webp",
+      "coverDark": "/content/projects/jiaweing-ui/site-dark.webp",
+      "coversAt": "2026-12-18"
     },
     "loot": {
       "src": "/content/projects/loot/site.webp",
       "url": "http://loot.tf/",
-      "capturedAt": "2026-12-01",
+      "capturedAt": "2026-12-18",
       "archived": "20171116055217",
-      "cover": "/content/projects/loot/site.webp"
+      "cover": "/content/projects/loot/site.webp",
+      "coversAt": "2026-12-01"
+    },
+    "machine-attacks": {
+      "src": "/content/projects/machine-attacks/site.webp",
+      "url": "https://ma.titan.tf/",
+      "capturedAt": "2026-12-18",
+      "pages": [
+        {
+          "src": "/content/projects/machine-attacks/page-1.webp",
+          "url": "https://ma.titan.tf/wiki/",
+          "label": "Wiki"
+        },
+        {
+          "src": "/content/projects/machine-attacks/page-2.webp",
+          "url": "https://ma.titan.tf/wiki/episodes/ep1/",
+          "label": "Episode 1"
+        },
+        {
+          "src": "/content/projects/machine-attacks/page-3.webp",
+          "url": "https://ma.titan.tf/wiki/robots/reapers/",
+          "label": "Reapers"
+        }
+      ],
+      "cover": "/content/projects/machine-attacks/cover-site.webp",
+      "coversAt": "2026-12-18"
     },
     "megacharged": {
       "src": "/content/projects/megacharged/site.webp",
       "dark": "/content/projects/megacharged/site-dark.webp",
       "url": "https://mc.jiaweing.com/",
-      "capturedAt": "2026-12-11",
-      "cover": "/content/projects/megacharged/cover-site.webp",
-      "coverDark": "/content/projects/megacharged/cover-site-dark.webp",
+      "capturedAt": "2026-12-18",
+      "cover": "/content/projects/megacharged/site.webp",
+      "coverDark": "/content/projects/megacharged/site-dark.webp",
       "pages": [
         {
           "src": "/content/projects/megacharged/page-1.webp",
@@ -184,13 +331,20 @@
           "label": "Savage Spirit"
         }
       ],
-      "coversAt": "2026-12-10"
+      "coversAt": "2026-12-18"
+    },
+    "mysthud": {
+      "src": "/content/projects/mysthud/site.webp",
+      "url": "https://mysthud.titan.tf/",
+      "capturedAt": "2026-12-18",
+      "cover": "/content/projects/mysthud/cover-site.webp",
+      "coversAt": "2026-12-18"
     },
     "orchard": {
       "src": "/content/projects/orchard/site.webp",
       "dark": "/content/projects/orchard/site-dark.webp",
       "url": "https://orchard.jiaweing.com/",
-      "capturedAt": "2026-12-11",
+      "capturedAt": "2026-12-18",
       "cover": "/content/projects/orchard/cover-site.webp",
       "coverDark": "/content/projects/orchard/cover-site-dark.webp",
       "pages": [
@@ -201,12 +355,12 @@
           "label": "Brand"
         }
       ],
-      "coversAt": "2026-12-10"
+      "coversAt": "2026-12-18"
     },
     "paoverse": {
       "src": "/content/projects/paoverse/site.webp",
-      "url": "https://paoverse.com/en-sgd",
-      "capturedAt": "2026-12-11",
+      "url": "https://paoverse.com/",
+      "capturedAt": "2026-12-18",
       "cover": "/content/projects/paoverse/cover-site.webp",
       "pages": [
         {
@@ -235,12 +389,12 @@
           "label": "Berry Bliss oversized tee"
         }
       ],
-      "coversAt": "2026-12-10"
+      "coversAt": "2026-12-18"
     },
     "renown": {
       "src": "/content/projects/renown/site.webp",
       "url": "https://renown.tf/",
-      "capturedAt": "2026-12-11",
+      "capturedAt": "2026-12-18",
       "cover": "/content/projects/renown/site.webp",
       "pages": [
         {
@@ -259,11 +413,6 @@
           "label": "Pass"
         },
         {
-          "src": "/content/projects/renown/page-4.webp",
-          "url": "https://renown.tf/items",
-          "label": "Items"
-        },
-        {
           "src": "/content/projects/renown/page-5.webp",
           "url": "https://renown.tf/mann-co",
           "label": "Mann Co."
@@ -274,62 +423,71 @@
           "label": "Records"
         }
       ],
-      "coversAt": "2026-12-10"
+      "coversAt": "2026-12-18"
     },
     "ryu": {
       "src": "/content/projects/ryu/site.webp",
       "dark": "/content/projects/ryu/site-dark.webp",
       "url": "https://ryuhq.com/",
-      "capturedAt": "2026-12-11",
+      "capturedAt": "2026-12-18",
       "cover": "/content/projects/ryu/cover-site.webp",
       "pages": [
         {
           "src": "/content/projects/ryu/page-1.webp",
           "url": "https://ryuhq.com/enterprise",
-          "label": "Enterprise"
+          "label": "Enterprise",
+          "dark": "/content/projects/ryu/page-1-dark.webp"
         },
         {
           "src": "/content/projects/ryu/page-2.webp",
           "url": "https://ryuhq.com/pricing",
-          "label": "Pricing"
+          "label": "Pricing",
+          "dark": "/content/projects/ryu/page-2-dark.webp"
         },
         {
           "src": "/content/projects/ryu/page-3.webp",
           "url": "https://ryuhq.com/blog",
-          "label": "Blog"
+          "label": "Blog",
+          "dark": "/content/projects/ryu/page-3-dark.webp"
         },
         {
           "src": "/content/projects/ryu/page-4.webp",
           "url": "https://ryuhq.com/discord",
-          "label": "Discord"
+          "label": "Discord",
+          "dark": "/content/projects/ryu/page-4-dark.webp"
         },
         {
           "src": "/content/projects/ryu/page-5.webp",
           "url": "https://ryuhq.com/products/desktop",
-          "label": "Desktop app"
+          "label": "Desktop app",
+          "dark": "/content/projects/ryu/page-5-dark.webp"
         },
         {
           "src": "/content/projects/ryu/page-6.webp",
           "url": "https://ryuhq.com/bot",
-          "label": "Bot"
+          "label": "Bot",
+          "dark": "/content/projects/ryu/page-6-dark.webp"
         },
         {
           "src": "/content/projects/ryu/page-7.webp",
           "url": "https://ryuhq.com/platform",
-          "label": "Platform"
+          "label": "Platform",
+          "dark": "/content/projects/ryu/page-7-dark.webp"
         },
         {
           "src": "/content/projects/ryu/page-8.webp",
           "url": "https://ryuhq.com/changelog",
-          "label": "Changelog"
+          "label": "Changelog",
+          "dark": "/content/projects/ryu/page-8-dark.webp"
         }
       ],
-      "coversAt": "2026-12-10"
+      "coversAt": "2026-12-18",
+      "coverDark": "/content/projects/ryu/cover-site-dark.webp"
     },
     "supply": {
       "src": "/content/projects/supply/site.webp",
-      "url": "https://supply.tf/en-sgd",
-      "capturedAt": "2026-12-11",
+      "url": "https://supply.tf/",
+      "capturedAt": "2026-12-18",
       "cover": "/content/projects/supply/cover-site.webp",
       "pages": [
         {
@@ -338,185 +496,87 @@
           "label": "All products"
         }
       ],
-      "coversAt": "2026-12-10"
+      "coversAt": "2026-12-18"
+    },
+    "tf2-bowling": {
+      "src": "/content/projects/tf2-bowling/site.webp",
+      "url": "https://bowl.titan.tf/",
+      "capturedAt": "2026-12-18",
+      "coversAt": "2026-12-18"
     },
     "titan": {
       "src": "/content/projects/titan/site.webp",
       "url": "https://titan.tf/",
-      "capturedAt": "2026-12-11",
+      "capturedAt": "2026-12-18",
       "pages": [
         {
           "src": "/content/projects/titan/page-1.webp",
           "url": "https://titan.tf/servers",
-          "label": "Servers"
+          "label": "Servers",
+          "dark": "/content/projects/titan/page-1-dark.webp"
         },
         {
           "src": "/content/projects/titan/page-2.webp",
           "url": "https://titan.tf/market",
-          "label": "Market"
-        },
-        {
-          "src": "/content/projects/titan/page-3.webp",
-          "url": "https://titan.tf/leaderboards",
-          "label": "Leaderboards"
+          "label": "Market",
+          "dark": "/content/projects/titan/page-2-dark.webp"
         },
         {
           "src": "/content/projects/titan/page-4.webp",
           "url": "https://titan.tf/shop",
-          "label": "Shop"
+          "label": "Shop",
+          "dark": "/content/projects/titan/page-4-dark.webp"
         },
         {
           "src": "/content/projects/titan/page-5.webp",
           "url": "https://titan.tf/battlepass",
-          "label": "Battle pass"
+          "label": "Battle pass",
+          "dark": "/content/projects/titan/page-5-dark.webp"
         },
         {
           "src": "/content/projects/titan/page-6.webp",
           "url": "https://titan.tf/maps",
-          "label": "Maps"
-        },
-        {
-          "src": "/content/projects/titan/page-7.webp",
-          "url": "https://titan.tf/workshop",
-          "label": "Workshop"
+          "label": "Maps",
+          "dark": "/content/projects/titan/page-6-dark.webp"
         }
-      ]
+      ],
+      "coversAt": "2026-12-18",
+      "cover": "/content/projects/titan/cover-site.webp"
     },
     "update-night": {
       "src": "/content/projects/update-night/site.webp",
       "dark": "/content/projects/update-night/site-dark.webp",
       "url": "https://updatenight.com/",
-      "capturedAt": "2026-12-11",
+      "capturedAt": "2026-12-18",
       "pages": [
         {
           "src": "/content/projects/update-night/page-1.webp",
           "url": "https://updatenight.com/directory",
-          "label": "Directory"
+          "label": "Directory",
+          "dark": "/content/projects/update-night/page-1-dark.webp"
         },
         {
           "src": "/content/projects/update-night/page-2.webp",
           "url": "https://updatenight.com/news",
-          "label": "News"
+          "label": "News",
+          "dark": "/content/projects/update-night/page-2-dark.webp"
         },
         {
           "src": "/content/projects/update-night/page-3.webp",
           "url": "https://updatenight.com/stacks",
-          "label": "Stacks"
+          "label": "Stacks",
+          "dark": "/content/projects/update-night/page-3-dark.webp"
         },
         {
           "src": "/content/projects/update-night/page-4.webp",
           "url": "https://updatenight.com/newsletter",
-          "label": "Newsletter"
+          "label": "Newsletter",
+          "dark": "/content/projects/update-night/page-4-dark.webp"
         }
-      ]
-    },
-    "aot": {
-      "src": "/content/projects/aot/site.webp",
-      "url": "https://aot.titan.tf/",
-      "capturedAt": "2026-12-18",
-      "pages": [
-        {
-          "src": "/content/projects/aot/page-1.webp",
-          "url": "https://aot.titan.tf/docs/install/",
-          "label": "Install"
-        },
-        {
-          "src": "/content/projects/aot/page-2.webp",
-          "url": "https://aot.titan.tf/docs/missions/",
-          "label": "Missions"
-        },
-        {
-          "src": "/content/projects/aot/page-3.webp",
-          "url": "https://aot.titan.tf/docs/maps/",
-          "label": "Maps"
-        },
-        {
-          "src": "/content/projects/aot/page-4.webp",
-          "url": "https://aot.titan.tf/docs/plugin-api/",
-          "label": "Plugin API"
-        }
-      ]
-    },
-    "ground": {
-      "src": "/content/projects/ground/site.webp",
-      "url": "https://ground.j14.workers.dev/",
-      "capturedAt": "2026-12-18",
-      "pages": [
-        {
-          "src": "/content/projects/ground/page-1.webp",
-          "url": "https://ground-app.j14.workers.dev/",
-          "label": "Web app"
-        },
-        {
-          "src": "/content/projects/ground/page-2.webp",
-          "url": "https://docs-ground.amajor.ai/docs",
-          "label": "Docs"
-        },
-        {
-          "src": "/content/projects/ground/page-3.webp",
-          "url": "https://docs-ground.amajor.ai/docs/databases",
-          "label": "Databases"
-        },
-        {
-          "src": "/content/projects/ground/page-4.webp",
-          "url": "https://docs-ground.amajor.ai/docs/agents",
-          "label": "Agents"
-        }
-      ]
-    },
-    "communimap": {
-      "src": "/content/projects/communimap/site.webp",
-      "url": "https://jiaweing.github.io/communimap-showcase/",
-      "capturedAt": "2026-12-18",
-      "pages": [
-        {
-          "src": "/content/projects/communimap/page-1.webp",
-          "url": "https://jiaweing.github.io/communimap-showcase/problem.html",
-          "label": "The problem"
-        },
-        {
-          "src": "/content/projects/communimap/page-2.webp",
-          "url": "https://jiaweing.github.io/communimap-showcase/journey.html",
-          "label": "The journey"
-        },
-        {
-          "src": "/content/projects/communimap/page-3.webp",
-          "url": "https://jiaweing.github.io/communimap-showcase/solution.html",
-          "label": "The solution"
-        }
-      ]
-    },
-    "mysthud": {
-      "src": "/content/projects/mysthud/site.webp",
-      "url": "https://mysthud.titan.tf/",
-      "capturedAt": "2026-12-18"
-    },
-    "machine-attacks": {
-      "src": "/content/projects/machine-attacks/site.webp",
-      "url": "https://ma.titan.tf/",
-      "capturedAt": "2026-12-18",
-      "pages": [
-        {
-          "src": "/content/projects/machine-attacks/page-1.webp",
-          "url": "https://ma.titan.tf/wiki/",
-          "label": "Wiki"
-        },
-        {
-          "src": "/content/projects/machine-attacks/page-2.webp",
-          "url": "https://ma.titan.tf/wiki/episodes/ep1/",
-          "label": "Episode 1"
-        },
-        {
-          "src": "/content/projects/machine-attacks/page-3.webp",
-          "url": "https://ma.titan.tf/wiki/robots/reapers/",
-          "label": "Reapers"
-        }
-      ]
-    },
-    "tf2-bowling": {
-      "src": "/content/projects/tf2-bowling/site.webp",
-      "url": "https://bowl.titan.tf/",
-      "capturedAt": "2026-12-18"
+      ],
+      "coversAt": "2026-12-18",
+      "coverDark": "/content/projects/update-night/site-dark.webp",
+      "cover": "/content/projects/update-night/site.webp"
     }
   },
   "skipped": {
