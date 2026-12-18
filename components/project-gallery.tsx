@@ -46,8 +46,10 @@ function GalleryPicture({
   isFirst: boolean;
   thumb: ThumbProps;
 }) {
+  // Kept at the top: a photo of a site is a little taller than the frame,
+  // and its header would otherwise be cut in half
   const className =
-    "object-cover transition-transform duration-700 ease-in-out group-hover/image:scale-105";
+    "object-cover object-top transition-transform duration-700 ease-in-out group-hover/image:scale-105";
   if (!item.dark) {
     return (
       <Image
