@@ -120,25 +120,6 @@
       "coverDark": "/content/projects/base-7/cover-site-dark.webp",
       "cover": "/content/projects/base-7/cover-site.webp"
     },
-    "communimap": {
-      "src": "/content/projects/communimap/site.webp",
-      "url": "https://jiaweing.github.io/communimap-showcase/",
-      "capturedAt": "2026-12-18",
-      "pages": [
-        {
-          "src": "/content/projects/communimap/page-1.webp",
-          "url": "https://jiaweing.github.io/communimap-showcase/problem.html",
-          "label": "The problem"
-        },
-        {
-          "src": "/content/projects/communimap/page-3.webp",
-          "url": "https://jiaweing.github.io/communimap-showcase/solution.html",
-          "label": "The solution"
-        }
-      ],
-      "coversAt": "2026-12-18",
-      "cover": "/content/projects/communimap/cover-site.webp"
-    },
     "decosmic": {
       "src": "/content/projects/decosmic/site.webp",
       "dark": "/content/projects/decosmic/site-dark.webp",

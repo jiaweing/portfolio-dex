@@ -16,7 +16,6 @@ test("our own sites open in the same tab", () => {
     "https://decosmic.com",
     "http://base07.com",
     "https://ground.j14.workers.dev",
-    "https://jiaweing.github.io/communimap-showcase/",
   ]) {
     expect(isOwnSite(href)).toBe(true);
     expect(linkTarget(href)).toEqual({});
