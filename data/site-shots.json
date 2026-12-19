@@ -206,13 +206,6 @@
       "coverDark": "/content/projects/ground/cover-site-dark.webp",
       "cover": "/content/projects/ground/cover-site.webp"
     },
-    "grub": {
-      "src": "/content/projects/grub/site.webp",
-      "url": "https://grub-app.vercel.app/",
-      "capturedAt": "2026-12-18",
-      "cover": "/content/projects/grub/cover-site.webp",
-      "coversAt": "2026-12-18"
-    },
     "jiaweing-ui": {
       "src": "/content/projects/jiaweing-ui/site.webp",
       "url": "https://ui.jiaweing.com/docs",
