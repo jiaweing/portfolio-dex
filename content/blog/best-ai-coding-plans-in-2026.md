@@ -8,6 +8,7 @@ postTags: []
 pinned: true
 ---
 
+**Update, Dec 2026:** prices, models and limits have changed a lot since this post. Read the [year-end 2026 update](https://jiaweing.com/blog/best-ai-coding-plans-year-end-2026) for current plans.
 You don't have to drain your wallet on \$200/mo for OpenAI's Codex or Anthropic's Claude Max. You can get surprisingly capable AI coding for \$10/mo. These budget plans run on open-source models that aren't far behind the proprietary heavyweights, and for most day-to-day coding the difference is hard to notice.
 I compared four popular options head-to-head: **OpenCode Go**, **MiniMax Coding Plan**, **GLM Coding Plan** and **Alibaba Cloud Coding Plan**. Here's how they compare tier by tier.
 ## TL;DR
