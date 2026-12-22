@@ -1,0 +1,56 @@
+# Speed of the live site on a mid-range phone: Lighthouse on the pages people
+# open, the slowest tap, and how fast each server route answers. Run it by hand
+# before and after a change that could make the site slower; the tables are in
+# the run's summary, the full Lighthouse reports in its artifact.
+name: Site speed
+
+on:
+  workflow_dispatch:
+    inputs:
+      runs:
+        description: Cold loads of each page
+        default: "3"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: site-speed
+
+jobs:
+  measure:
+    name: ${{ matrix.page }}
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        page: [Home, Blog post, Blog, UI, Wrapped, Projects]
+    timeout-minutes: 30
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          sparse-checkout: .github/scripts
+
+      - name: Install Lighthouse
+        run: |
+          mkdir -p "$RUNNER_TEMP/speed"
+          cp .github/scripts/site-speed.mjs "$RUNNER_TEMP/speed/"
+          cd "$RUNNER_TEMP/speed"
+          npm init -y > /dev/null
+          npm install --no-audit --no-fund lighthouse@12.8.2 puppeteer-core@24.16.0
+
+      - name: Measure
+        working-directory: ${{ runner.temp }}/speed
+        env:
+          PAGE: ${{ matrix.page }}
+          RUNS: ${{ inputs.runs }}
+        run: node site-speed.mjs
+
+      - name: Keep the reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: site-speed ${{ matrix.page }}
+          path: ${{ runner.temp }}/speed/reports
+          retention-days: 30
