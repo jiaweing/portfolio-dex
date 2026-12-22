@@ -1,0 +1,39 @@
+/* FadeIn's animation (fade-in.tsx). On load it starts faint, not hidden, like
+   the bio's lines (profile-bio/bio-rise.css): the words can be read from the
+   first paint instead of after the page's scripts have run. What waits further
+   down is hidden until it is scrolled to, and fades up from nothing. */
+@keyframes fade-in-load {
+  from {
+    opacity: 0.4;
+    transform: translate(var(--fade-x, 0), var(--fade-y, 20px));
+  }
+}
+
+@keyframes fade-in-scroll {
+  from {
+    opacity: 0;
+    transform: translate(var(--fade-x, 0), var(--fade-y, 20px));
+  }
+}
+
+[data-fade-in] {
+  animation: fade-in-load var(--fade-duration, 0.5s) ease-out
+    var(--fade-delay, 0s) backwards;
+}
+
+[data-fade-in="wait"] {
+  opacity: 0;
+  animation: none;
+}
+
+[data-fade-in="scroll"] {
+  animation-name: fade-in-scroll;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  [data-fade-in],
+  [data-fade-in="wait"] {
+    opacity: 1;
+    animation: none;
+  }
+}

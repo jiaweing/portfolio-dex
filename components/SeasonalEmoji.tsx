@@ -1,6 +1,6 @@
 "use client";
 
-import Image from "next/image";
+import { AnimatedEmoji } from "@/components/animated-emoji";
 import { useSeasonalEffect } from "@/hooks/use-seasonal-effect";
 import { SEASONAL_EMOJI } from "@/lib/seasonal-assets";
 import { cn } from "@/lib/utils";
@@ -17,16 +17,14 @@ export function SeasonalEmoji({
   if (!effect) return null;
   const { icon, label } = SEASONAL_EMOJI[effect];
   return (
-    <Image
+    <AnimatedEmoji
       alt={label}
       className={cn(
         "inline-block shrink-0 align-text-bottom transition-transform duration-300 hover:-rotate-12 hover:scale-125",
         className
       )}
-      height={size}
+      size={size}
       src={icon}
-      unoptimized
-      width={size}
     />
   );
 }

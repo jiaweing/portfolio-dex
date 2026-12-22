@@ -19,6 +19,7 @@ export function RssFeedLink() {
             aria-label="RSS feed"
             className="text-muted-foreground transition-colors hover:text-foreground"
             href="/feed.xml"
+            prefetch={false}
           >
             <Radio className="h-4 w-4" />
           </Link>

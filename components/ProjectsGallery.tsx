@@ -7,21 +7,19 @@ import { ProjectCover } from "@/components/projects/project-cover";
 import { ProjectFallbackIcon } from "@/components/projects/project-fallback-icon";
 import {
   type ProjectListProps,
-  type ProjectWithBlocks,
   sortByYearDesc,
 } from "@/components/projects/project-list";
 import { SeasonalCardAccent } from "@/components/SeasonalCardAccent";
 import { snowLook } from "@/components/SeasonalSnow";
 import { FadeIn } from "@/components/ui/fade-in";
+import type { Project } from "@/lib/content";
 import { openLink } from "@/lib/links";
 import { cn } from "@/lib/utils";
 
 // Sections in display order; projects with any other status go under "Other"
 const STATUS_ORDER = ["Active", "Paused", "Past", "Cancelled", "Open Source"];
 
-export function ProjectsGallery({
-  projects,
-}: ProjectListProps<ProjectWithBlocks>) {
+export function ProjectsGallery({ projects }: ProjectListProps) {
   const sortedProjects = sortByYearDesc(projects);
 
   const otherProjects = sortedProjects.filter(
@@ -33,8 +31,9 @@ export function ProjectsGallery({
 
   return (
     <div className="flex flex-col gap-12">
-      {STATUS_ORDER.map((status) => (
+      {STATUS_ORDER.map((status, index) => (
         <ProjectGroup
+          isFirst={index === 0}
           key={status}
           projects={sortedProjects.filter(
             (p) => p.status?.toLowerCase() === status.toLowerCase()
@@ -50,9 +49,12 @@ export function ProjectsGallery({
 function ProjectGroup({
   title,
   projects,
+  isFirst = false,
 }: {
   title: string;
-  projects: ProjectWithBlocks[];
+  /** The group at the top of the page */
+  isFirst?: boolean;
+  projects: Project[];
 }) {
   if (projects.length === 0) {
     return null;
@@ -65,7 +67,12 @@ function ProjectGroup({
       </h2>
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
         {projects.map((project, index) => (
-          <ProjectCard index={index} key={project.id} project={project} />
+          <ProjectCard
+            index={index}
+            isFirst={isFirst && index === 0}
+            key={project.id}
+            project={project}
+          />
         ))}
       </div>
     </div>
@@ -75,9 +82,11 @@ function ProjectGroup({
 function ProjectCard({
   project,
   index,
+  isFirst,
 }: {
-  project: ProjectWithBlocks;
+  project: Project;
   index: number;
+  isFirst: boolean;
 }) {
   // Motion values for 3D tilt
   const x = useMotionValue(0);
@@ -129,6 +138,7 @@ function ProjectCard({
             <div className="absolute inset-0">
               <ProjectCover
                 className="transition-transform duration-500 group-hover:scale-105"
+                isFirst={isFirst}
                 project={project}
                 sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 25vw"
               />

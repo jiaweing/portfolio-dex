@@ -1,16 +1,18 @@
 "use client";
 
+import { useQuery } from "@tanstack/react-query";
 import { AnimatePresence, motion } from "framer-motion";
 import { useEffect, useState } from "react";
 import { ProjectContent } from "@/components/ProjectContent";
 import { ProjectCover } from "@/components/projects/project-cover";
 import { ProjectFallbackIcon } from "@/components/projects/project-fallback-icon";
 import {
+  type ProjectBodies,
   type ProjectListProps,
-  type ProjectWithBlocks,
   sortByYearDesc,
 } from "@/components/projects/project-list";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
+import type { Project } from "@/lib/content";
 import { cn } from "@/lib/utils";
 import "swiper/css";
 import "swiper/css/effect-cards";
@@ -24,10 +26,23 @@ const RISE_IN = {
   transition: { duration: 0.5, ease: "easeOut" },
 } as const;
 
-export function ProjectsCardStack({
-  projects,
-}: ProjectListProps<ProjectWithBlocks>) {
+async function fetchBodies(): Promise<ProjectBodies> {
+  const res = await fetch("/api/content/projects/bodies");
+  if (!res.ok) {
+    throw new Error("Failed to fetch the project texts");
+  }
+  return (await res.json()).bodies;
+}
+
+export function ProjectsCardStack({ projects }: ProjectListProps) {
   const sortedProjects = sortByYearDesc(projects);
+  // The long texts come when the stack is opened; everything else about a
+  // project is here from the start
+  const { data: bodies } = useQuery({
+    queryKey: ["project-bodies"],
+    queryFn: fetchBodies,
+    staleTime: 1_800_000,
+  });
 
   const [activeIndex, setActiveIndex] = useState(0);
   const [debouncedActiveIndex, setDebouncedActiveIndex] = useState(0);
@@ -93,7 +108,7 @@ export function ProjectsCardStack({
                 transition={{ duration: 0.3 }}
               >
                 <ProjectContent
-                  blocks={displayedProject.blocks}
+                  blocks={bodies?.[displayedProject.slug] ?? []}
                   project={displayedProject}
                   showHeader={false}
                   showLink={true}
@@ -108,7 +123,7 @@ export function ProjectsCardStack({
 }
 
 interface CardStackProps {
-  projects: ProjectWithBlocks[];
+  projects: Project[];
   activeIndex: number;
   onSlideChange: (index: number) => void;
   frameClassName: string;
@@ -175,7 +190,7 @@ function ActiveProjectInfo({
   index,
   total,
 }: {
-  project: ProjectWithBlocks;
+  project: Project;
   index: number;
   total: number;
 }) {

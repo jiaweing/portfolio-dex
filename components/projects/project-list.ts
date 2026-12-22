@@ -1,8 +1,8 @@
 import type { Block } from "@/lib/blocks";
 import type { Project } from "@/lib/content";
 
-// A project with its markdown body, as the /projects page loads it
-export type ProjectWithBlocks = Project & { blocks: Block[] };
+// Each project's markdown body by its slug, from /api/content/projects/bodies
+export type ProjectBodies = Record<string, Block[]>;
 
 // Props of every component that renders a list of projects
 export interface ProjectListProps<T extends Project = Project> {

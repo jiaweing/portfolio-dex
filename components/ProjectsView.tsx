@@ -1,23 +1,31 @@
 "use client";
 
 import { Gamepad2, Layers, WalletCards } from "lucide-react";
-import { MemoryGame } from "@/components/MemoryGame";
-import { ProjectsCardStack } from "@/components/ProjectsCardStack";
+import dynamic from "next/dynamic";
 import { ProjectsGallery } from "@/components/ProjectsGallery";
-import type {
-  ProjectListProps,
-  ProjectWithBlocks,
-} from "@/components/projects/project-list";
+import type { ProjectListProps } from "@/components/projects/project-list";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 
-export function ProjectsView({
-  projects,
-}: ProjectListProps<ProjectWithBlocks>) {
+// The page opens on the gallery. The card stack and the game bring their own
+// code, so it is fetched as someone reaches for the tabs, not with the page.
+const loadStack = () => import("@/components/ProjectsCardStack");
+const loadGame = () => import("@/components/MemoryGame");
+const ProjectsCardStack = dynamic(() =>
+  loadStack().then((m) => m.ProjectsCardStack)
+);
+const MemoryGame = dynamic(() => loadGame().then((m) => m.MemoryGame));
+
+const warmTabs = () => {
+  // A failed fetch here is tried again when the tab opens
+  Promise.all([loadStack(), loadGame()]).catch(() => undefined);
+};
+
+export function ProjectsView({ projects }: ProjectListProps) {
   return (
     <div className="relative min-h-screen w-full">
       <Tabs className="w-full" defaultValue="gallery">
         <div className="container mx-auto flex justify-center">
-          <TabsList>
+          <TabsList onFocus={warmTabs} onPointerEnter={warmTabs}>
             <TabsTrigger value="gallery">
               <Layers className="h-4 w-4" />
             </TabsTrigger>
