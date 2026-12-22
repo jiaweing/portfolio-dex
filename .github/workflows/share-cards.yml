@@ -1,0 +1,59 @@
+name: Share cards
+
+# Makes the share cards (public/og) that are missing, on a GitHub runner, and
+# hands them over as a download. A new post without one turns Build red. By
+# hand only: commit the new pictures and data/og-cards.json from the download.
+on:
+  workflow_dispatch:
+    inputs:
+      only:
+        description: "Remake these pages, such as /setup,/projects (empty: every missing card)"
+        default: ""
+
+permissions:
+  contents: read
+
+jobs:
+  cards:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: 1.4.4
+
+      - name: Install dependencies
+        run: bun install --frozen-lockfile
+
+      - name: Install Chrome
+        run: bunx puppeteer browsers install chrome
+
+      - name: Make the cards
+        env:
+          NODE_OPTIONS: --max-old-space-size=6144
+          ONLY: ${{ inputs.only }}
+        run: |
+          if [ -n "$ONLY" ]; then
+            bun run build:og -- --only "$ONLY"
+          else
+            bun run build:og -- --skip-existing
+          fi
+
+      - name: Collect what changed
+        run: |
+          mkdir -p cards
+          git -c core.quotePath=false status --porcelain -uall -- public/og data/og-cards.json
+          git ls-files -z --modified --others --exclude-standard -- public/og data/og-cards.json \
+            | xargs -0 -r cp -t cards
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: share-cards
+          path: cards
+          if-no-files-found: error

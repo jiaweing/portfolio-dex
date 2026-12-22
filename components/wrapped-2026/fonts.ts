@@ -25,11 +25,14 @@ export const body = Bricolage_Grotesque({
   display: "swap",
 });
 
+// Only short notes in the margin use it, so it is not preloaded: every page
+// waited for its 20 KB ahead of the styles that let it draw.
 export const hand = Gochi_Hand({
   weight: "400",
   subsets: ["latin"],
   variable: "--font-u26-hand",
   display: "swap",
+  preload: false,
 });
 
 /** The class names that set the three faces' CSS variables, in this order */

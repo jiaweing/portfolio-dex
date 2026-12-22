@@ -9,7 +9,12 @@ import { ErrorReference, useErrorId } from "@/components/error-reference";
 import { Button } from "@/components/ui/button";
 import { reportClientError } from "@/lib/error-report";
 
-const geistSans = Geist({ variable: "--font-geist-sans", subsets: ["latin"] });
+// Not preloaded, as in app/layout.tsx: a preload here lands on every page
+const geistSans = Geist({
+  variable: "--font-geist-sans",
+  subsets: ["latin"],
+  preload: false,
+});
 const geistMono = Geist_Mono({
   variable: "--font-geist-mono",
   subsets: ["latin"],
