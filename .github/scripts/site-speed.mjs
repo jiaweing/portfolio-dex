@@ -19,15 +19,23 @@ const RUNS = Number(process.env.RUNS || 3);
 const ROUTE_RUNS = 4;
 const OUT = "reports";
 
-// The pages a visitor opens, and what a tap test presses on each. A selector
-// that is not on the page is skipped and named in the log.
+// The controls at the top of every page: search, which opens and closes, and
+// the theme, which repaints the whole page.
+const CONTROLS = [
+  '[aria-label^="Search ("]',
+  "Escape",
+  '[aria-label^="Current theme"]',
+];
+
+// The pages a visitor opens, and what a tap test presses on each. What is not
+// on the page, or not shown on a phone, is skipped and named in the log.
 const PAGES = [
-  { name: "Home", url: `${SITE}/`, taps: ['[aria-label="Seasonal effects"]', "Escape"] },
-  { name: "Blog post", url: `${SITE}/blog/best-ai-coding-plans-year-end-2026`, taps: [] },
-  { name: "Blog", url: `${SITE}/blog`, taps: [] },
-  { name: "UI", url: `${SITE}/ui`, taps: [] },
-  { name: "Wrapped", url: `${SITE}/2026`, taps: [] },
-  { name: "Projects", url: `${SITE}/projects`, taps: [] },
+  { name: "Home", url: `${SITE}/`, taps: [...CONTROLS, '[aria-label^="View photo"]', "Escape"] },
+  { name: "Blog post", url: `${SITE}/blog/best-ai-coding-plans-year-end-2026`, taps: [...CONTROLS, '[aria-label="Copy page"]', "Escape"] },
+  { name: "Blog", url: `${SITE}/blog`, taps: [...CONTROLS, '[aria-label="Filter by AI"]', '[aria-label="Calendar view"]'] },
+  { name: "UI", url: `${SITE}/ui`, taps: [...CONTROLS, '[aria-label="Copy command"]'] },
+  { name: "Wrapped", url: `${SITE}/2026`, taps: [...CONTROLS, "text/Open the crate", '[aria-label="Show 2027"]'] },
+  { name: "Projects", url: `${SITE}/projects`, taps: [...CONTROLS, '[role="tab"]:nth-of-type(2)'] },
 ].filter(({ name }) => !process.env.PAGE || name === process.env.PAGE);
 
 // Read-only routes.
@@ -109,6 +117,16 @@ async function load(page, run, slug, throttlingMethod = "simulate") {
   }
 }
 
+/** The first element of a selector that is shown, so can be tapped. */
+async function shown(tab, selector) {
+  for (const element of await tab.$$(selector)) {
+    if (await element.isVisible()) {
+      return element;
+    }
+  }
+  return null;
+}
+
 /** The answer to each tap, in ms, on the same slowed-down phone. */
 async function tap(page, slug) {
   const browser = await launch();
@@ -118,9 +136,9 @@ async function tap(page, slug) {
     await flow.navigate(page.url);
     const pressed = [];
     for (const target of page.taps) {
-      const element = target === "Escape" ? null : await tab.$(target);
+      const element = target === "Escape" ? null : await shown(tab, target);
       if (!(element || target === "Escape")) {
-        console.log(`${page.name}: no ${target} to press`);
+        console.log(`${page.name}: no ${target} shown to press`);
         continue;
       }
       await flow.startTimespan({ name: target });
@@ -190,7 +208,7 @@ async function picture(page, slug) {
         const file = `${OUT}/${slug}-${view.name}-${theme}`;
         await tab.screenshot({ path: `${file}.png`, fullPage: true });
         if (view.isMobile && theme === "dark" && page.taps.length) {
-          const element = await tab.$(page.taps[0]);
+          const element = await shown(tab, page.taps[0]);
           if (element) {
             await element.tap();
             await pause(1500);

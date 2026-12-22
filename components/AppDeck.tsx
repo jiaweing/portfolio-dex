@@ -28,8 +28,6 @@ import { type SiteShotSources, siteShotOf } from "@/lib/site-shots";
 const HOME_PROJECT_LIMIT = 32;
 // Ventures left off the home page; they stay on /projects and their own pages
 const HIDDEN_ON_HOME = new Set(["loot", "insanity", "novus"]);
-// The first prints load straight away, the rest as they scroll in
-const EAGER_CARDS = 6;
 // Places in the pile below a wide screen: the icons come after every print,
 // and the link to all ventures comes last
 const ICONS_FROM = 600;
@@ -121,7 +119,6 @@ export function AppDeck({
         node: (
           <VentureCard
             index={index}
-            isEager={index < EAGER_CARDS}
             project={project}
             shot={shot.light}
             shotDark={shot.dark}

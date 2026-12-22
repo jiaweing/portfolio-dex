@@ -48,7 +48,6 @@ interface VentureCardProps {
   /** The same page in its dark colours, when the site has them */
   shotDark?: string;
   index: number;
-  isEager: boolean;
 }
 
 // A venture as a photo print: its landing page, and its app icon, name and
@@ -69,7 +68,6 @@ export function VentureCard({
   shot,
   shotDark,
   index,
-  isEager,
 }: VentureCardProps) {
   const { tilt, dx, dy } = scatter(index);
   const lean = {
@@ -100,9 +98,10 @@ export function VentureCard({
             )}
             draggable={false}
             fill
-            // The first prints start loading straight away, but without a
-            // preload, so they never hold up the bio's first paint
-            loading={isEager ? "eager" : "lazy"}
+            // Even the first prints wait for the layout: on a phone the deck
+            // lies far below the bio, and asked for with the page they took
+            // the line from the styles the bio waits for
+            loading="lazy"
             sizes={SHOT_SIZES}
             src={shot}
           />
@@ -112,7 +111,7 @@ export function VentureCard({
               className="pointer-events-none invisible object-cover object-top dark:visible"
               draggable={false}
               fill
-              loading={isEager ? "eager" : "lazy"}
+              loading="lazy"
               sizes={SHOT_SIZES}
               src={shotDark}
             />

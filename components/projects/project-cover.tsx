@@ -14,9 +14,12 @@ interface ProjectCoverProps {
 // The picture filling a project's card: the photo of its site, else its own
 // cover art, else a gradient drawn from its name. A site with dark colours
 // has two photos, swapped with the theme through CSS so nothing flashes on
-// load. Both load lazily, so the browser fetches only the one on show. On a
-// slow phone the covers below the screen load at the same time as the first
-// one, so that one is asked for ahead of them.
+// load. Both load lazily, so the browser fetches only the one on show.
+//
+// The first cover is the biggest thing on the page, and a lazy photo is only
+// found once the styles are in, behind every script. So the page's head asks
+// for it, by the theme of the device: that is the theme the site starts with.
+// A visitor who picked the other one gets that photo a moment later.
 export function ProjectCover({
   project,
   className,
@@ -34,6 +37,24 @@ export function ProjectCover({
   const rank = isFirst ? "high" : "low";
   return (
     <>
+      {isFirst && dark && (
+        <>
+          <link
+            as="image"
+            fetchPriority="high"
+            href={light}
+            media="not all and (prefers-color-scheme: dark)"
+            rel="preload"
+          />
+          <link
+            as="image"
+            fetchPriority="high"
+            href={dark}
+            media="(prefers-color-scheme: dark)"
+            rel="preload"
+          />
+        </>
+      )}
       <Image
         alt={title}
         className={cn(fit, dark && "dark:hidden")}
