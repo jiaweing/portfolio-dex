@@ -5,6 +5,11 @@ on:
     # Runs daily at 6:00 UTC (2 PM SGT), accounting for GitHub's ~4hr delay to land around 6 PM SGT
     - cron: "0 6 * * *"
   workflow_dispatch:
+    inputs:
+      force:
+        description: Read again even if today is already saved or it is a weekend
+        type: boolean
+        default: false
 
 jobs:
   update-stats:
@@ -24,6 +29,7 @@ jobs:
       - name: Scrape social stats
         run: bun scripts/scrape-social-stats.ts
         env:
+          FORCE_SCRAPE: ${{ inputs.force && '1' || '' }}
           YOUTUBE_HANDLE: jiaweihq
           TWITCH_HANDLE: jiaweihq
           TIKTOK_HANDLE: jiaweihq
@@ -35,6 +41,6 @@ jobs:
         run: |
           git config --local user.email "github-actions[bot]@users.noreply.github.com"
           git config --local user.name "github-actions[bot]"
-          git add data/social-growth.ts
+          git add data/social-growth.ts data/social-last-read.json
           git diff --staged --quiet || git commit --no-verify -m "chore: update social stats [skip ci]"
           git push

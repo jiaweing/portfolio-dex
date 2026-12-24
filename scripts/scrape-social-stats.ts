@@ -1,10 +1,18 @@
 /**
  * Scrapes public follower counts from social profiles and appends to data/social-growth.ts.
+ * A count that cannot be read keeps its old value. data/social-last-read.json holds the
+ * date of the last real read per site, and the run shows a warning when that is days ago.
  * Run via: bun scripts/scrape-social-stats.ts
  * Called daily by .github/workflows/update-social-stats.yml
  */
 
-import { mkdtempSync, readFileSync, writeFileSync } from "node:fs";
+import {
+  appendFileSync,
+  existsSync,
+  mkdtempSync,
+  readFileSync,
+  writeFileSync,
+} from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -48,7 +56,17 @@ async function scrapeCount(
     if (settleMs) {
       await new Promise((r) => setTimeout(r, settleMs));
     }
-    return await read(page);
+    const count = await read(page);
+    if (count === null) {
+      // Says whether the site showed a sign-in page, an error or a new layout
+      const seen = await page.evaluate(() =>
+        `${document.title} | ${document.body?.innerText ?? ""}`
+          .replace(/\s+/g, " ")
+          .slice(0, 200)
+      );
+      console.warn(`[${name}] no count at ${page.url()}: ${seen}`);
+    }
+    return count;
   } catch (e) {
     console.warn(`${name} scrape failed:`, e);
     return null;
@@ -58,50 +76,35 @@ async function scrapeCount(
 }
 
 function scrapeYouTube(browser: Browser, handle: string) {
+  // The channel page shows the bare number only; the about page still says
+  // "189 subscribers" in the data of the channel's own about panel.
   return scrapeCount(
     browser,
     "YouTube",
-    `https://www.youtube.com/@${handle}`,
+    `https://www.youtube.com/@${handle}/about?hl=en`,
     { waitUntil: "networkidle2", timeout: 45_000, settleMs: 4000 },
     async (page) => {
-      const debug = await page.evaluate(() => {
-        const data = (window as any).ytInitialData;
-        const headerKeys = data?.header ? Object.keys(data.header) : [];
-        // c4TabbedHeaderRenderer (older layout)
-        const c4 = data?.header?.c4TabbedHeaderRenderer;
-        const c4Sub =
-          c4?.subscriberCountText?.simpleText ??
-          c4?.subscriberCountText?.runs?.[0]?.text ??
-          null;
-        // pageHeaderRenderer (newer layout ~2023+)
-        const ph = data?.header?.pageHeaderRenderer;
-        const metadata =
-          ph?.content?.pageHeaderViewModel?.metadata?.contentMetadataViewModel;
-        let phSub: string | null = null;
-        for (const row of metadata?.metadataRows ?? []) {
-          for (const part of row?.metadataParts ?? []) {
-            const t = part?.text?.content ?? "";
-            if (/subscriber/i.test(t)) {
-              phSub = t;
-              break;
-            }
+      const text = await page.evaluate((handle) => {
+        const stack: unknown[] = [(window as any).ytInitialData];
+        while (stack.length) {
+          const node = stack.pop();
+          if (!node || typeof node !== "object") {
+            continue;
           }
-          if (phSub) break;
+          const about = (node as any).aboutChannelViewModel;
+          const url = String(about?.canonicalChannelUrl ?? "").toLowerCase();
+          if (url.endsWith(`/@${handle.toLowerCase()}`)) {
+            return String(about.subscriberCountText ?? "");
+          }
+          stack.push(...Object.values(node));
         }
-        // DOM fallback
-        const domSub =
-          document.querySelector("#subscriber-count")?.textContent?.trim() ??
-          document
-            .querySelector("yt-formatted-string#subscriber-count")
-            ?.textContent?.trim() ??
-          null;
-        return { headerKeys, c4Sub, phSub, domSub, title: document.title };
-      });
-      console.log("[YouTube debug]", JSON.stringify(debug));
-      const raw = debug.c4Sub ?? debug.phSub ?? debug.domSub;
-      if (!raw) return null;
-      // Subscriber text may be "44 subscribers" or "1.5K subscribers": extract leading count
-      const match = raw.match(/^([\d,.]+[KkMmBb]?)/i);
+        return null;
+      }, handle);
+      console.log("[YouTube] subscriber text:", text);
+      if (text && /^no subscribers/i.test(text)) {
+        return 0;
+      }
+      const match = text?.match(/^([\d,.]+[KMB]?)\s+subscriber/i);
       return match ? parseCount(match[1]) : null;
     }
   );
@@ -149,24 +152,38 @@ function scrapeTikTok(browser: Browser, handle: string) {
   );
 }
 
-function scrapeInstagram(browser: Browser, handle: string) {
-  return scrapeCount(
-    browser,
-    "Instagram",
-    `https://www.instagram.com/${handle}/`,
-    { settleMs: 4000 },
-    async (page) => {
-      const text = await page.evaluate(() => {
-        for (const m of document.querySelectorAll("meta")) {
-          const content = m.getAttribute("content") ?? "";
-          const match = content.match(/([\d,.KkMm]+)\s*Followers/);
-          if (match) return match[1];
+async function scrapeInstagram(browser: Browser, handle: string) {
+  const read = (page: BrowserPage) =>
+    page.evaluate(() => {
+      const texts = [...document.querySelectorAll("meta")].map(
+        (m) => m.getAttribute("content") ?? ""
+      );
+      texts.push(document.body?.innerText ?? "");
+      for (const text of texts) {
+        const match = text.match(/([\d,.]+[KkMm]?)\s*followers/i);
+        if (match) {
+          return match[1];
         }
-        return null;
-      });
-      return text ? parseCount(text) : null;
+      }
+      return null;
+    });
+  // The profile page, then the version Instagram offers for embedding
+  for (const path of ["", "embed/"]) {
+    const count = await scrapeCount(
+      browser,
+      path ? "Instagram embed" : "Instagram",
+      `https://www.instagram.com/${handle}/${path}`,
+      { settleMs: 5000 },
+      async (page) => {
+        const text = await read(page);
+        return text ? parseCount(text) : null;
+      }
+    );
+    if (count !== null) {
+      return count;
     }
-  );
+  }
+  return null;
 }
 
 function scrapeThreads(browser: Browser, handle: string) {
@@ -197,7 +214,7 @@ function scrapeThreads(browser: Browser, handle: string) {
   );
 }
 
-function scrapeX(browser: Browser, handle: string) {
+function scrapeXProfile(browser: Browser, handle: string) {
   return scrapeCount(
     browser,
     "X",
@@ -230,6 +247,42 @@ function scrapeX(browser: Browser, handle: string) {
   );
 }
 
+// The timeline X offers to other websites for embedding, without signing in
+function scrapeXEmbed(browser: Browser, handle: string) {
+  return scrapeCount(
+    browser,
+    "X embed",
+    `https://syndication.twitter.com/srv/timeline-profile/screen-name/${handle}`,
+    { settleMs: 2000 },
+    (page) =>
+      page.evaluate((handle) => {
+        const data = document.querySelector("#__NEXT_DATA__");
+        const stack: unknown[] = [JSON.parse(data?.textContent ?? "null")];
+        while (stack.length) {
+          const node = stack.pop() as any;
+          if (typeof node !== "object" || node === null) {
+            continue;
+          }
+          if (
+            String(node.screen_name).toLowerCase() === handle.toLowerCase() &&
+            typeof node.followers_count === "number"
+          ) {
+            return node.followers_count as number;
+          }
+          stack.push(...Object.values(node));
+        }
+        return null;
+      }, handle)
+  );
+}
+
+async function scrapeX(browser: Browser, handle: string) {
+  return (
+    (await scrapeXProfile(browser, handle)) ??
+    (await scrapeXEmbed(browser, handle))
+  );
+}
+
 function parseCount(raw: string): number | null {
   const s = raw.trim().replace(/,/g, "");
   const match = s.match(/^([\d.]+)([KkMmBb]?)$/);
@@ -258,10 +311,33 @@ function getLastSnapshot(
   return result;
 }
 
+const STALE_AFTER_DAYS = 3;
+
+// Shows a warning on the GitHub run for every site not read for some days
+function warnAboutOldCounts(lastRead: Record<string, string>, today: string) {
+  for (const [name, date] of Object.entries(lastRead)) {
+    const days = Math.round(
+      (Date.parse(today) - Date.parse(date)) / 86_400_000
+    );
+    if (days < STALE_AFTER_DAYS) {
+      continue;
+    }
+    const text = `${name}: the count is copied forward, last read on ${date} (${days} days ago).`;
+    console.log(`::warning title=Old social count::${text}`);
+    if (process.env.GITHUB_STEP_SUMMARY) {
+      appendFileSync(process.env.GITHUB_STEP_SUMMARY, `- ⚠️ ${text}\n`);
+    }
+  }
+}
+
 async function main() {
   const __dirname = dirname(fileURLToPath(import.meta.url));
   const dataPath = join(__dirname, "..", "data", "social-growth.ts");
+  const lastReadPath = join(__dirname, "..", "data", "social-last-read.json");
   const source = readFileSync(dataPath, "utf8");
+  const lastRead: Record<string, string> = existsSync(lastReadPath)
+    ? JSON.parse(readFileSync(lastReadPath, "utf8"))
+    : {};
 
   const now = new Date();
   const today = now.toISOString().slice(0, 10);
@@ -272,7 +348,8 @@ async function main() {
     return;
   }
 
-  if (source.includes(`date: "${today}"`)) {
+  const hasToday = source.includes(`date: "${today}"`);
+  if (hasToday && !process.env.FORCE_SCRAPE) {
     console.log("Already have today's data, skipping.");
     return;
   }
@@ -281,7 +358,8 @@ async function main() {
   const lastDay = dayMatches.length
     ? Math.max(...dayMatches.map((m) => Number.parseInt(m[1])))
     : 0;
-  const nextDay = lastDay + 1;
+  // A forced run on a day that is already saved replaces that entry
+  const nextDay = hasToday ? lastDay : lastDay + 1;
 
   const userDataDir = mkdtempSync(join(tmpdir(), "portfolio-social-stats-"));
   const browser = await puppeteerExtra.launch({
@@ -333,6 +411,11 @@ async function main() {
     console.warn("Using previous values for failed scrapes:", carriedForward);
   }
 
+  for (const [name, value] of Object.entries(scraped)) {
+    if (value !== null) lastRead[name] = today;
+  }
+  warnAboutOldCounts(lastRead, today);
+
   const newEntry = `  {
     day: ${nextDay},
     date: "${today}",
@@ -344,8 +427,8 @@ async function main() {
     x: ${x ?? prev?.x ?? 0},
   },`;
 
-  const lastBracket = source.lastIndexOf("];");
-  const updated = source.slice(0, lastBracket) + `${newEntry}\n];\n`;
+  const end = hasToday ? source.lastIndexOf("  {") : source.lastIndexOf("];");
+  const updated = `${source.slice(0, end)}${newEntry}\n];\n`;
 
   if (process.env.DRY_RUN) {
     console.log("DRY_RUN set; not writing data/social-growth.ts.");
@@ -354,6 +437,7 @@ async function main() {
   }
 
   writeFileSync(dataPath, updated, "utf8");
+  writeFileSync(lastReadPath, `${JSON.stringify(lastRead, null, 2)}\n`, "utf8");
   console.log(`Added Day ${nextDay} stats.`);
 }
 
