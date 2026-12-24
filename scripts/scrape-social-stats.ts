@@ -85,7 +85,13 @@ function scrapeYouTube(browser: Browser, handle: string) {
     { waitUntil: "networkidle2", timeout: 45_000, settleMs: 4000 },
     async (page) => {
       const text = await page.evaluate((handle) => {
-        const stack: unknown[] = [(window as any).ytInitialData];
+        // The data as it was sent: the page's own copy links back to itself
+        const data = [...document.scripts]
+          .map((script) => script.textContent ?? "")
+          .find((code) => code.startsWith("var ytInitialData = "))
+          ?.slice("var ytInitialData = ".length)
+          .replace(/;\s*$/, "");
+        const stack: unknown[] = [JSON.parse(data ?? "null")];
         while (stack.length) {
           const node = stack.pop();
           if (!node || typeof node !== "object") {
