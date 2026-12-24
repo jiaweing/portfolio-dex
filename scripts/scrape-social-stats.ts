@@ -33,6 +33,9 @@ const HANDLES = {
 type Browser = Awaited<ReturnType<typeof puppeteerExtra.launch>>;
 type BrowserPage = Awaited<ReturnType<Browser["newPage"]>>;
 
+// What a site showed instead of the count, for the warning on the run
+const shownInstead = new Map<string, string>();
+
 // Opens `url` in a new tab, waits `settleMs` for the page to fill in, then
 // reads the count with `read`. Any failure is logged and counts as null.
 async function scrapeCount(
@@ -65,6 +68,7 @@ async function scrapeCount(
           .slice(0, 200)
       );
       console.warn(`[${name}] no count at ${page.url()}: ${seen}`);
+      shownInstead.set(name.toLowerCase(), seen);
     }
     return count;
   } catch (e) {
@@ -328,7 +332,8 @@ function warnAboutOldCounts(lastRead: Record<string, string>, today: string) {
     if (days < STALE_AFTER_DAYS) {
       continue;
     }
-    const text = `${name}: the count is copied forward, last read on ${date} (${days} days ago).`;
+    const shown = shownInstead.get(name);
+    const text = `${name}: the count is copied forward, last read on ${date} (${days} days ago).${shown ? ` The page showed: ${shown}` : ""}`;
     console.log(`::warning title=Old social count::${text}`);
     if (process.env.GITHUB_STEP_SUMMARY) {
       appendFileSync(process.env.GITHUB_STEP_SUMMARY, `- ⚠️ ${text}\n`);
