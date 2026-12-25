@@ -7,11 +7,11 @@ tagColors: {"Dev":"blue"}
 postTags: []
 ---
 
-They sound similar. They even look similar, both sitting in your repo root as markdown files. But [README.MD](http://README.MD) and [AGENTS.MD](http://AGENTS.MD) serve different audiences.
+They sound similar. They even look similar, both sitting in your repo root as markdown files. But README.MD and [AGENTS.MD](http://AGENTS.MD) serve different audiences.
 ## One is for humans, the other is for machines
-[README.MD](http://README.MD) has been the front door of every software project for decades. It tells humans what a project does, how to install it, and how to contribute. It's the first thing you see on a GitHub repo page.
+README.MD has been the front door of every software project for decades. It tells humans what a project does, how to install it, and how to contribute. It's the first thing you see on a GitHub repo page.
 [AGENTS.MD](http://AGENTS.MD) is something newer. Introduced in mid-2025 through a collaboration between Sourcegraph, OpenAI, Google, Cursor, and others, it's now maintained by the Agentic AI Foundation under the Linux Foundation. The pitch is simple: one file, any agent. It's a dedicated, predictable place to give AI coding agents the context and instructions they need to work on your project. Think of it as a README for agents.
-Over 60,000 open-source projects already use [AGENTS.MD](http://AGENTS.MD). Claude Code uses a similar convention called [CLAUDE.MD](http://CLAUDE.MD). You can symlink between them to keep everything working across tools.
+Over 60,000 open-source projects already use [AGENTS.MD](http://AGENTS.MD). Claude Code uses a similar convention called CLAUDE.MD. You can symlink between them to keep everything working across tools.
 ## How [AGENTS.MD](http://AGENTS.MD) actually works
 When you drop an [AGENTS.MD](http://AGENTS.MD) file into your project root, coding agents like Cursor, GitHub Copilot, Gemini CLI, and Windsurf automatically read it before doing any work. It sits at the top of the conversation history, right below the system prompt. Every turn, every request, the agent has that context available without needing to decide whether to load it.
 That's the main difference from a README. A README is a document you read once to get oriented. [AGENTS.MD](http://AGENTS.MD) is injected into every single interaction. It's persistent, passive context that shapes how an agent behaves in your codebase.
@@ -53,7 +53,7 @@ Not everyone agrees that more context is better. Researchers at ETH Zurich ran a
 Context files tended to *reduce* task success rates compared to providing no repository context, while also increasing inference cost by over 20%. The researchers concluded that unnecessary requirements from context files make tasks harder, and that human-written context files should describe only minimal requirements.
 Vercel's evals showed passive context achieving perfect scores. ETH Zurich's study showed it often hurting performance. The difference likely comes down to what's in the file. A tightly compressed, version-specific docs index is very different from a sprawling, outdated set of instructions that describe a codebase that has moved on.
 As one developer put it after debugging a week of strange agent behavior: "I opened my CLAUDE.md. There it was, three months of accumulated instructions, half of which described a codebase that didn't exist anymore."
-## [README.MD](http://README.MD) has been changing too
+## README.MD has been changing too
 I was one of the first people to use AI for README generation. Back when the first agentic coding tools like Cline came out, writing code was still hit-or-miss, but README generation was useful. It was one of the first things I thought of because writing a README is a pain.
 Since then, READMEs have gotten longer. AI makes it easy to generate comprehensive documentation, so people do. READMEs are also no longer just for humans. Developers are adding sections specifically optimized for AI agents browsing the internet, knowing that agents now read and interpret README files when exploring repositories.
 That blurs the line. If your README already contains build instructions, architecture notes, and contribution guidelines, why do you need a separate [AGENTS.MD](http://AGENTS.MD)?
@@ -64,7 +64,7 @@ The separation keeps READMEs concise and focused on human readers. It gives agen
 <table fit-page-width="true" header-row="true" header-column="true">
 <tr>
 <td></td>
-<td>[**README.MD**](http://README.MD)</td>
+<td>**README.MD**</td>
 <td>[**AGENTS.MD**](http://AGENTS.MD)</td>
 </tr>
 <tr>
