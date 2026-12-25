@@ -16,7 +16,7 @@ Boris uses Opus 4.5 with thinking enabled for everything. Despite being bigger a
 ## Plan first, then execute
 Boris separates planning from execution. Most of his sessions start in Plan mode (accessed by pressing Shift+Tab twice). When the goal is to write a pull request, he goes back and forth with Claude in Plan mode until the plan looks right. Only then does he switch into auto-accept edits mode, at which point Claude can usually one-shot the entire implementation.
 "A good plan is really important," Boris wrote. Developers who ship consistently tend to invest heavily in planning. Those who struggle often skip it to save time, then spend more time fixing mistakes downstream.
-## [CLAUDE.md](http://CLAUDE.md) as institutional memory
+## CLAUDE.md as institutional memory
 The Claude Code team shares a single `CLAUDE.md` file, checked into git. The whole team contributes to it multiple times a week. Whenever Claude does something incorrectly, they add a note so it doesn't make the same mistake next time. Each team at Anthropic maintains their own `CLAUDE.md` for their respective repositories.
 It also ties into code review. Boris frequently tags `@.claude` on coworkers' pull requests to add learnings to `CLAUDE.md` as part of the PR itself. Using the Claude Code GitHub Action, guidelines evolve alongside the codebase rather than living in a separate documentation silo. Despite this ongoing contribution from the whole team, their `CLAUDE.md` is only about 2,500 tokens long, keeping it focused and digestible.
 Some call this "compounding engineering." Every correction becomes permanent context, and the fix reaches every future session that reads the file.

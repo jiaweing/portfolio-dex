@@ -50,7 +50,7 @@ Documentation is now infrastructure that agents depend on, and teams that get th
 1. Jeremy Howard, "The /llms.txt file" proposal, [https://llmstxt.org/](https://llmstxt.org/)
 2. BuiltWith, llms.txt adoption tracking, [https://trends.builtwith.com/robots/LLMS-Text](https://trends.builtwith.com/robots/LLMS-Text)
 3. Mintlify, "Improved agent experience with llms.txt and content negotiation," [https://www.mintlify.com/blog/context-for-agents](https://www.mintlify.com/blog/context-for-agents)
-4. Mintlify, [install.md](http://install.md) specification, [https://github.com/mintlify/install-md](https://github.com/mintlify/install-md)
+4. Mintlify, install.md specification, [https://github.com/mintlify/install-md](https://github.com/mintlify/install-md)
 5. Anthropic, "Code execution with MCP: building more efficient AI agents," [https://www.anthropic.com/engineering/code-execution-with-mcp](https://www.anthropic.com/engineering/code-execution-with-mcp)
 6. Model Context Protocol documentation, [https://modelcontextprotocol.io/](https://modelcontextprotocol.io/)
 7. LINE Developers, "Let AI read the documentation: Markdown display feature," [https://developers.line.biz/en/tips/2026/02/19/markdown-notebooklm/](https://developers.line.biz/en/tips/2026/02/19/markdown-notebooklm/)

@@ -22,7 +22,7 @@ Codex leads on Terminal-Bench 2.0 (roughly 77% vs 65%), which tests command-line
 In blind community testing, Claude Code has won about 67% of head-to-head comparisons on code quality. But that quality comes at a cost, literally. Claude Code uses roughly 4x more tokens than Codex on identical tasks. In one benchmark, Claude consumed 6.2 million tokens on a Figma-style task versus Codex's 1.5 million. On a job scheduler task, Claude used 234,772 tokens compared to Codex's 72,579. The same thoroughness that makes its output better documented and more complete also means you burn through usage limits faster.
 Neither tool dominates across every dimension. They're close, with different strengths.
 The online discourse is more polarized than the benchmarks. On r/codex, one user posted "I can't believe how much better Codex is over Claude Code," only to get replies accusing them of being AI-generated ragebait. On r/ClaudeCode, someone countered that "CC Opus is so far ahead of Codex they're not even playing the same game anymore." The gap between these takes and the benchmark data reflects workflow preferences more than model quality.
-Hacker News has the same split. One commenter noted that "GPT codex given good enough context and harness will just go. Claude is better at interactive develop-test-iterate because it's much faster to get a useful response, but it isn't as thorough and/or fills in its context gaps too eagerly, so needs more guidance." Another observed a key behavioral difference: "While Claude basically disregards your instructions ([CLAUDE.md](http://CLAUDE.md)) entirely, Codex is extremely, painfully, doggedly persistent in following every last character of them." That instruction-following gap is something benchmarks don't capture at all.
+Hacker News has the same split. One commenter noted that "GPT codex given good enough context and harness will just go. Claude is better at interactive develop-test-iterate because it's much faster to get a useful response, but it isn't as thorough and/or fills in its context gaps too eagerly, so needs more guidance." Another observed a key behavioral difference: "While Claude basically disregards your instructions (CLAUDE.md) entirely, Codex is extremely, painfully, doggedly persistent in following every last character of them." That instruction-following gap is something benchmarks don't capture at all.
 A [dev.to](http://dev.to) analysis of 500+ Reddit comments and 36 blind test results summed it up: "Claude Code has better code quality (67% win rate in blind tests) but hits usage limits too quickly to be a daily driver. Codex is slightly lower quality but actually usable. The smart move in 2026? Use both."
 ## The case for Claude Code
 The developers who prefer Claude Code tend to value the same things: depth of reasoning, code quality, and control over the process.
@@ -102,7 +102,7 @@ For a solo developer, the most cost-effective approach might be Claude Code's \$
 </tr>
 <tr>
 <td>**Instruction following**</td>
-<td>Community reports it often disregards [CLAUDE.md](http://CLAUDE.md) rules</td>
+<td>Community reports it often disregards CLAUDE.md rules</td>
 <td>"Extremely persistent in following every last character"</td>
 </tr>
 <tr>

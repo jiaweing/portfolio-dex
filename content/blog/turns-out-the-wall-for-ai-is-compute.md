@@ -38,8 +38,8 @@ GitHub's April announcement that Copilot would move to usage-based billing start
 Base subscription prices stayed the same (\$10/month for Pro, \$39 for Pro+), but the mechanics changed. The old system of "premium requests" treated every AI interaction as roughly equal. The new system acknowledges that a quick code completion and a multi-turn agentic coding session are wildly different workloads with wildly different costs.
 Developers pushed back hard. Comments in GitHub's FAQ thread raised concerns about reduced included value, less predictable usage, and whether Copilot would remain competitive with direct model APIs. As one developer put it: "You will get less, but pay the same price."
 GitHub said the change was necessary to keep Copilot financially sustainable amid surging demand for limited AI computing resources.
-## The [HERMES.md](http://HERMES.md) incident and hidden costs
-The [HERMES.md](http://HERMES.md) billing bug is the most absurd case. Developers discovered that having the string "[HERMES.md](http://HERMES.md)" in their git commit history could silently route Claude Code billing to an "extra usage" pool, bypassing their Max plan quota entirely. One developer reported \$200 in unexpected charges from what should have been covered usage.
+## The HERMES.md incident and hidden costs
+The HERMES.md billing bug is the most absurd case. Developers discovered that having the string "HERMES.md" in their git commit history could silently route Claude Code billing to an "extra usage" pool, bypassing their Max plan quota entirely. One developer reported \$200 in unexpected charges from what should have been covered usage.
 It's a small incident, but the billing systems, rate limits and usage tracking were not designed for how people are actually using these tools now. The infrastructure, both technical and financial, was built for a world of chatbots, not a world of autonomous agents that run continuously and chain dozens of model calls together.
 ## Everything is vibe coded now
 Demand isn't slowing down. It's accelerating.

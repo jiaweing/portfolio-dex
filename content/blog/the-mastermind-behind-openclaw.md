@@ -35,7 +35,7 @@ Pi's architecture was built with this kind of composability in mind. Its underly
 ## Context engineering over feature engineering
 Pi's central idea is what it calls "context engineering." Instead of cramming features into the agent, Pi gives you primitives to control exactly what goes into the context window:
 - [**AGENTS.md**](http://AGENTS.md): Project instructions loaded at startup from multiple directories
-- [**SYSTEM.md**](http://SYSTEM.md): Replace or append to the default system prompt per-project
+- **SYSTEM.md**: Replace or append to the default system prompt per-project
 - **Compaction**: Auto-summarizes older messages when approaching the context limit, fully customizable via extensions
 - **Skills**: Capability packages with instructions and tools, loaded on demand so they don't bust the prompt cache
 - **Prompt templates**: Reusable prompts stored as Markdown files

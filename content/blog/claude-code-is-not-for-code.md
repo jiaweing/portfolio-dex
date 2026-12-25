@@ -9,7 +9,7 @@ postTags: []
 
 The tool Anthropic built for software developers is quietly becoming one of the most powerful general-purpose AI agents available, and a growing number of people use it for everything except writing code. I think that points to where the industry is heading.
 ## Beyond coding
-Claude Code was designed as an agentic coding assistant. You open your terminal, describe what you want, and it writes, debugs, and refactors code. It reads your filesystem, runs shell commands, manages context across sessions through [CLAUDE.md](http://CLAUDE.md) files, and executes multi-step workflows autonomously.
+Claude Code was designed as an agentic coding assistant. You open your terminal, describe what you want, and it writes, debugs, and refactors code. It reads your filesystem, runs shell commands, manages context across sessions through CLAUDE.md files, and executes multi-step workflows autonomously.
 The capabilities that make it good at programming (persistent memory, filesystem access, tool use, agentic execution) also work for non-coding tasks.
 People are using Claude Code to manage personal knowledge bases in Obsidian. They're processing meeting notes, tracking media consumption, automating email workflows, and building accountability systems for fitness goals. One popular Reddit guide on using Claude Code for non-coding work put it bluntly: "Most people think Claude Code is just for developers. It's not."
 Claude Code's "Output Styles" feature lets you disable its coding-specific instructions entirely. Set `keep-coding-instructions: false`, feed it your own custom instructions, and you have an AI agent that reads and writes files, follows multi-step plans, and remembers context between sessions, all without writing a single line of code.

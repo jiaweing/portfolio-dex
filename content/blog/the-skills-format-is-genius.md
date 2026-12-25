@@ -45,9 +45,9 @@ Everything else, the progressive loading, the cross-platform support, the git-ba
 Sometimes the smartest engineering decision is to not engineer something at all, because the problem needs a convention, not a framework. The skills format is a convention that happened to be right.
 ## References
 1. Agent Skills Open Standard, [agentskills.io](http://agentskills.io), [https://agentskills.io/what-are-skills](https://agentskills.io/what-are-skills)
-2. Bibek Poudel, "The [SKILL.md](http://SKILL.md) Pattern: How to Write AI Agent Skills That Actually Work," Medium, February 2026, [https://bibek-poudel.medium.com/the-skill-md-pattern-how-to-write-ai-agent-skills-that-actually-work-72a3169dd7ee](https://bibek-poudel.medium.com/the-skill-md-pattern-how-to-write-ai-agent-skills-that-actually-work-72a3169dd7ee)
+2. Bibek Poudel, "The SKILL.md Pattern: How to Write AI Agent Skills That Actually Work," Medium, February 2026, [https://bibek-poudel.medium.com/the-skill-md-pattern-how-to-write-ai-agent-skills-that-actually-work-72a3169dd7ee](https://bibek-poudel.medium.com/the-skill-md-pattern-how-to-write-ai-agent-skills-that-actually-work-72a3169dd7ee)
 3. David Ramel, "In Agentic AI, It's All About the Markdown," Visual Studio Magazine, February 2026, [https://visualstudiomagazine.com/articles/2026/02/24/in-agentic-ai-its-all-about-the-markdown.aspx](https://visualstudiomagazine.com/articles/2026/02/24/in-agentic-ai-its-all-about-the-markdown.aspx)
 4. OpenAI Codex Agent Skills documentation, [https://developers.openai.com/codex/skills/](https://developers.openai.com/codex/skills/)
 5. Cloudflare, "Introducing Markdown for Agents," [https://blog.cloudflare.com/markdown-for-agents/](https://blog.cloudflare.com/markdown-for-agents/)
-6. Mintlify, "[skill.md](http://skill.md): An open standard for agent skills," [https://www.mintlify.com/blog/skill-md](https://www.mintlify.com/blog/skill-md)
+6. Mintlify, "skill.md: An open standard for agent skills," [https://www.mintlify.com/blog/skill-md](https://www.mintlify.com/blog/skill-md)
 7. Marco Kotrotsos, "Again: Prompts VS Skills," Medium, February 2026, [https://kotrotsos.medium.com/again-prompts-vs-skills-7236b907c0a3](https://kotrotsos.medium.com/again-prompts-vs-skills-7236b907c0a3)
