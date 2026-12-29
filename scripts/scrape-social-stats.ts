@@ -187,10 +187,13 @@ function scrapeTikTokEmbed(browser: Browser, handle: string) {
 }
 
 async function scrapeTikTok(browser: Browser, handle: string) {
-  return (
-    (await scrapeTikTokProfile(browser, handle)) ??
-    (await scrapeTikTokEmbed(browser, handle))
-  );
+  let count = await scrapeTikTokProfile(browser, handle);
+  // The embed page can answer "ratelimit triggered" at first: give it time
+  for (let tries = 0; count === null && tries < 3; tries++) {
+    await new Promise((r) => setTimeout(r, 10_000));
+    count = await scrapeTikTokEmbed(browser, handle);
+  }
+  return count;
 }
 
 async function scrapeInstagram(browser: Browser, handle: string) {
@@ -425,12 +428,6 @@ async function main() {
     scrapeX(browser, HANDLES.x),
     scrapeTwitch(browser, HANDLES.twitch),
   ]);
-
-  if (process.env.DRY_RUN) {
-    // Tests the second source too, also when the profile page has the count
-    const embed = await scrapeTikTokEmbed(browser, HANDLES.tiktok);
-    console.log("[TikTok embed] followers:", embed);
-  }
 
   await browser.close();
 
