@@ -139,7 +139,7 @@ function scrapeTwitch(browser: Browser, handle: string) {
   );
 }
 
-function scrapeTikTok(browser: Browser, handle: string) {
+function scrapeTikTokProfile(browser: Browser, handle: string) {
   return scrapeCount(
     browser,
     "TikTok",
@@ -159,6 +159,37 @@ function scrapeTikTok(browser: Browser, handle: string) {
       if (result.unavailable) return 0;
       return result.text ? parseCount(result.text) : null;
     }
+  );
+}
+
+// The page TikTok offers to other websites for embedding, without signing in
+function scrapeTikTokEmbed(browser: Browser, handle: string) {
+  return scrapeCount(
+    browser,
+    "TikTok embed",
+    `https://www.tiktok.com/embed/@${handle}`,
+    { settleMs: 2000 },
+    (page) =>
+      page.evaluate((handle) => {
+        const code = [...document.scripts]
+          .map((script) => script.textContent ?? "")
+          .join("\n");
+        for (const [, name, count] of code.matchAll(
+          /"uniqueId":"([^"]+)"[^{}]*?"followerCount":(\d+)/g
+        )) {
+          if (name.toLowerCase() === handle.toLowerCase()) {
+            return Number(count);
+          }
+        }
+        return null;
+      }, handle)
+  );
+}
+
+async function scrapeTikTok(browser: Browser, handle: string) {
+  return (
+    (await scrapeTikTokProfile(browser, handle)) ??
+    (await scrapeTikTokEmbed(browser, handle))
   );
 }
 
