@@ -426,6 +426,12 @@ async function main() {
     scrapeTwitch(browser, HANDLES.twitch),
   ]);
 
+  if (process.env.DRY_RUN) {
+    // Tests the second source too, also when the profile page has the count
+    const embed = await scrapeTikTokEmbed(browser, HANDLES.tiktok);
+    console.log("[TikTok embed] followers:", embed);
+  }
+
   await browser.close();
 
   console.log({ youtube, twitch, tiktok, instagram, threads, x });
