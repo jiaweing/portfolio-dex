@@ -1,0 +1,93 @@
+# Opens a page many times in WebKit, the engine Safari uses, and fails when a
+# visitor would see an error screen. Run it by hand. With no commit it opens
+# the live site; with one it builds that commit and opens the page from there,
+# so a crash from an old build can be looked for again.
+name: WebKit check
+
+on:
+  workflow_dispatch:
+    inputs:
+      path:
+        description: Page to open
+        default: /blog/credit-card-strategy-in-2026-singapore
+      runs:
+        description: Fresh loads of the page
+        default: "30"
+      commit:
+        description: Full commit id to build and open (empty for the live site)
+        default: ""
+
+permissions:
+  contents: read
+
+jobs:
+  webkit:
+    runs-on: macos-latest
+    timeout-minutes: 60
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          sparse-checkout: .github/scripts
+
+      - name: Install WebKit
+        run: |
+          mkdir -p "$RUNNER_TEMP/webkit"
+          cp .github/scripts/webkit-check.mjs "$RUNNER_TEMP/webkit/"
+          cd "$RUNNER_TEMP/webkit"
+          npm init -y > /dev/null
+          npm install --no-audit --no-fund playwright@1.66.1
+          npx playwright install webkit
+
+      - name: Checkout the commit
+        if: inputs.commit != ''
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.commit }}
+          path: site
+
+      - uses: actions/setup-node@v4
+        if: inputs.commit != ''
+        with:
+          node-version: 22
+
+      - uses: oven-sh/setup-bun@v2
+        if: inputs.commit != ''
+        with:
+          bun-version: 1.4.4
+
+      - name: Build the commit
+        if: inputs.commit != ''
+        working-directory: site
+        env:
+          NODE_OPTIONS: --max-old-space-size=6144
+          SOURCE_COMMIT: ${{ inputs.commit }}
+        run: |
+          bun install --frozen-lockfile
+          bun run build
+          ls .next/static/chunks
+
+      - name: Open the page
+        env:
+          COMMIT: ${{ inputs.commit }}
+          PAGE_PATH: ${{ inputs.path }}
+          RUNS: ${{ inputs.runs }}
+        run: |
+          site=https://jiaweing.com
+          if [ -n "$COMMIT" ]; then
+            site=http://localhost:3000
+            (cd site && exec node node_modules/next/dist/bin/next start -p 3000) > "$RUNNER_TEMP/server.log" 2>&1 &
+            curl -sS -o /dev/null --retry 30 --retry-delay 1 --retry-connrefused "$site/version.json"
+          fi
+          cd "$RUNNER_TEMP/webkit"
+          PAGE_URL="$site$PAGE_PATH" node webkit-check.mjs
+
+      - name: Keep the results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: webkit-check
+          path: |
+            ${{ runner.temp }}/webkit/reports
+            ${{ runner.temp }}/server.log
+          retention-days: 30
