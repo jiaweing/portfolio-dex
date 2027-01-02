@@ -1,0 +1,59 @@
+name: Component registry
+
+# Changes go straight to master, and build.yml only runs on pull requests.
+# This checks the components people install from /ui on every push that
+# touches them.
+on:
+  push:
+    branches: [master]
+    paths:
+      - "registry/**"
+      - "registry.json"
+      - "public/r/**"
+      - "oxlint.config.ts"
+      - "package.json"
+      - ".github/workflows/registry.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: registry-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  registry:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: 1.4.4
+
+      - name: Install dependencies
+        run: bun install --frozen-lockfile
+
+      - name: Component registry
+        run: bun run registry:check
+
+      - name: Component lint
+        run: bun run registry:lint
+
+      # A lint that stops finding anything looks the same as a clean one
+      - name: The lint still finds a fixed color
+        run: |
+          file=registry/jiaweing/lint-self-test.tsx
+          echo 'export const Bad = () => <div className="bg-[#333]" />;' > "$file"
+          if bun run registry:lint > lint.txt 2>&1; then
+            cat lint.txt
+            echo "The lint passed a fixed color"
+            exit 1
+          fi
+          grep -q "no-arbitrary-values" lint.txt || { cat lint.txt; exit 1; }
