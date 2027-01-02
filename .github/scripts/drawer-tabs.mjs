@@ -26,7 +26,14 @@ const W = 390;
 const PLACES = [
   { name: "projects", path: "/projects", at: 0 },
   { name: "docs", path: "/ui/drawer", at: 0 },
-  { name: "command", path: "/ui/drawer", at: 1, own: "code", ownOnly: true },
+  // A component with a long name: the command has to be wider than the phone
+  {
+    name: "command",
+    path: "/ui/command-palette",
+    at: 1,
+    own: "code",
+    ownOnly: true,
+  },
   { name: "about", path: "/about", at: 0 },
   { name: "setup", path: "/setup", at: 0 },
   { name: "blog", path: "/blog", at: 0 },
