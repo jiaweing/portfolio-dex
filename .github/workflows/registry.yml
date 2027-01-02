@@ -57,3 +57,35 @@ jobs:
             exit 1
           fi
           grep -q "no-arbitrary-values" lint.txt || { cat lint.txt; exit 1; }
+
+  # The commands the /ui pages show, run on the live site in a new project.
+  # Only by hand: after a push the site needs some minutes to update.
+  fresh-project:
+    if: github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: New project
+        run: npx --yes shadcn@latest init --template next --base radix --preset nova --name app --yes --no-monorepo
+
+      - name: The one-time setup command
+        working-directory: app
+        run: |
+          npx --yes shadcn@latest registry add "@jiaweing=https://jiaweing.com/r/{name}.json"
+          grep -F '"@jiaweing"' components.json
+
+      - name: Install by name
+        working-directory: app
+        run: |
+          for name in passport-stamp page-frame section-trail; do
+            npx --yes shadcn@latest add "@jiaweing/$name" --yes
+            test -n "$(find . -path ./node_modules -prune -o -name "$name.tsx" -print)"
+          done
+
+      - name: Type check
+        working-directory: app
+        run: npx tsc --noEmit
