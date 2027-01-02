@@ -94,6 +94,16 @@ export default defineConfig({
       },
     },
     {
+      // The letter tile picks one of ten fixed color pairs
+      files: ["registry/jiaweing/link-favicon/link-favicon.tsx"],
+      rules: {
+        "shadcn/no-inline-styles": [
+          "error",
+          { allow: ["backgroundColor", "color"] },
+        ],
+      },
+    },
+    {
       // Drawings: a pumpkin stays orange and a cloud white in every theme
       files: [
         "registry/jiaweing/hero-scene/hero-scene-clouds.tsx",
