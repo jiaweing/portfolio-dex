@@ -14,7 +14,7 @@
     "registry:build": "bun run registry:room && shadcn build && biome format --write public/r",
     "registry:validate": "shadcn registry validate",
     "registry:check": "bun run registry:validate && bun run registry:build && git diff --exit-code -- public/r",
-    "registry:lint": "oxlint -c oxlint.config.ts --deny-warnings registry/jiaweing",
+    "registry:lint": "bun --bun oxlint -c oxlint.config.ts --deny-warnings registry/jiaweing",
     "check:lines": "bun scripts/check-file-lines.ts --all",
     "prepare": "husky",
     "postinstall": "fumadocs-mdx"
@@ -74,7 +74,7 @@
     "@types/react-dom": "latest",
     "@types/three": "^0.187.0",
     "husky": "^9.1.7",
-    "oxlint": "1.97.0",
+    "oxlint": "^1.99.0",
     "puppeteer": "^24.34.0",
     "shadcn": "^4.23.0",
     "tailwindcss": "^4",

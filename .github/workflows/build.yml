@@ -46,7 +46,8 @@ jobs:
         run: bun run registry:check
 
       # Tailwind classes, colors and styles in the published components.
-      # oxlint.config.ts says which rules are off and why
+      # oxlint.config.ts says which rules are off and why. The script runs on
+      # Bun, since on Node oxlint crashed on exit after a clean result
       - name: Component lint
         run: bun run registry:lint
 
