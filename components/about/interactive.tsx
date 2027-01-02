@@ -4,12 +4,20 @@ import { ArrowLeft, ArrowRight, Check, Copy, Pause, Play } from "lucide-react";
 import { type ReactNode, useEffect, useRef, useState } from "react";
 import { type Belief, EMAIL, NORTH } from "@/components/about/data";
 import { cue } from "@/components/site-sounds/cue";
+import { useSwipe } from "@/hooks/use-swipe";
 import { cn } from "@/lib/utils";
 
 /** Mission, vision and purpose: three words to pick from, one read at a time */
 export function NorthStar() {
   const [active, setActive] = useState(NORTH[0].id);
   const tabs = useRef<(HTMLButtonElement | null)[]>([]);
+
+  const swipe = useSwipe((step) =>
+    setActive((now) => {
+      const index = NORTH.findIndex((item) => item.id === now);
+      return NORTH[index + step]?.id ?? now;
+    })
+  );
 
   /** Arrow keys walk the three, as tabs do */
   const onKeyDown = (e: React.KeyboardEvent, index: number) => {
@@ -54,8 +62,8 @@ export function NorthStar() {
         ))}
       </div>
       {/* All three share one cell, so the block is as tall as the longest
-          and nothing below it jumps */}
-      <div className="grid">
+          and nothing below it jumps. On a phone a swipe turns them too. */}
+      <div className="grid" {...swipe}>
         {NORTH.map((item) => (
           <div
             aria-labelledby={`north-tab-${item.id}`}
@@ -92,11 +100,12 @@ export function BeliefDeck({ beliefs }: { beliefs: Belief[] }) {
   const [top, setTop] = useState(0);
   const count = beliefs.length;
   const go = (step: number) => setTop((now) => (now + step + count) % count);
+  const swipe = useSwipe(go);
 
   return (
     <div className="grid grid-cols-1 gap-8 md:grid-cols-[minmax(0,7fr)_minmax(0,5fr)] md:items-center md:gap-10">
       <div>
-        <div className="ab-deck">
+        <div className="ab-deck" {...swipe}>
           {beliefs.map((belief, index) => {
             const onTop = index === top;
             return (

@@ -135,7 +135,7 @@ const CredenzaContent = ({
     </DialogContent>
   ) : (
     // A CredenzaHeader and CredenzaFooter stay put; the CredenzaBody between
-    // them scrolls inside the drawer's half-screen cap.
+    // them scrolls, at half height and at full height.
     <DrawerSwitchContent>{children}</DrawerSwitchContent>
   );
 };

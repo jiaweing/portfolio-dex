@@ -80,7 +80,7 @@ export function TextToSpeechFloatingControls({
       </div>
 
       {/* The full player opens as a bottom drawer, like every panel on a
-          phone; its body scrolls inside the drawer's half-screen cap */}
+          phone; its body scrolls when it is longer than the drawer */}
       <Drawer
         onOpenChange={(open) => {
           if (!open) {

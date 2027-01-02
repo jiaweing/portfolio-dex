@@ -63,11 +63,14 @@
   /* Every drawer and bottom sheet floats as a card: this far off the screen
      edges (plus the safe area), with these corners. The radius is the
      theme's 4xl, so it follows each site style's --radius. A bottom drawer
-     is never taller than half the screen; what does not fit scrolls inside
-     it. Side drawers run the full height of their side. */
+     that fits in half a screen is as tall as its content. A longer one opens
+     at half and pulls up to --drawer-full-height, the room from its top edge
+     to the end of the screen. Side drawers run the full height of their
+     side. */
   --drawer-gap: 0.5rem;
   --drawer-radius: calc(var(--radius) * 2.6);
   --drawer-max-height: 50dvh;
+  --drawer-full-height: 94dvh;
 }
 
 @media (min-width: 48rem) {

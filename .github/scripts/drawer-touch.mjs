@@ -137,13 +137,24 @@ export function look(page) {
       room: Math.round(
         scrollers[0] ? scrollers[0].scrollHeight - scrollers[0].clientHeight : 0
       ),
-      transition: style.transitionDuration,
+      transition: style.transitionProperty,
       handle: place(card.querySelector('[data-slot="drawer-handle"]')),
       footer: place(card.querySelector('[data-slot="drawer-footer"]')),
       focus: document.activeElement?.tagName,
       address: location.pathname,
     };
   }, CARD);
+}
+
+/** Waits for a drawer. Search loads its own on the first tap. */
+export async function appears(page) {
+  await page
+    .locator(CARD)
+    .last()
+    .waitFor({ state: "visible", timeout: 6000 })
+    .catch(() => console.log("no drawer came"));
+  await pause(400);
+  return settle(page);
 }
 
 /** Waits until the drawer stands still, then says where it is */

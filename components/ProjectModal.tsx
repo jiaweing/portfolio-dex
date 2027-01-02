@@ -81,9 +81,10 @@ export function ProjectModal({ project, blocks }: ProjectModalProps) {
         open
       >
         <DrawerContent
-          // While a viewer is open the card drops its transform, so the
-          // viewer inside it lays out against the screen, not the card
-          className="data-lightbox-open:transform-none! data-lightbox-open:touch-auto! z-[240] outline-none data-lightbox-open:will-change-auto!"
+          // While a viewer is open the card drops its transform, so the viewer
+          // inside it lays out against the screen, not the card. Its top edge
+          // then holds it where the transform had it.
+          className="data-lightbox-open:transform-none! data-lightbox-open:touch-auto! z-[240] outline-none data-tall:data-sheet:data-lightbox-open:top-[calc(100dvh_-_var(--drawer-full-height)_+_var(--drawer-cut))]! data-tall:data-sheet:data-lightbox-open:transition-none! data-lightbox-open:will-change-auto!"
           onEscapeKeyDown={(event) => {
             // Escape closes an image viewer opened from the drawer first
             if (closeOpenLightbox()) {
@@ -96,7 +97,7 @@ export function ProjectModal({ project, blocks }: ProjectModalProps) {
         >
           <DrawerTitle className="sr-only">{project.title}</DrawerTitle>
           {/* The handle stays put while the project scrolls under it */}
-          <DrawerBody className="scroll-fade-effect-y px-4 pb-4">
+          <DrawerBody className="scroll-fade-effect-y px-4 pt-3 pb-4">
             <LightboxHostContext.Provider value={drawerElement}>
               <ProjectContent
                 blocks={blocks}

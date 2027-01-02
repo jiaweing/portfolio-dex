@@ -4,6 +4,7 @@
 
 import { appendFileSync, writeFileSync } from "node:fs";
 import {
+  appears,
   browser,
   CARD,
   check,
@@ -33,7 +34,7 @@ const POST = "/blog/credit-card-strategy-in-2026-singapore";
 async function wholeTrip(tools, name, begin) {
   const { page } = tools;
   await begin();
-  let at = await settle(page);
+  let at = await appears(page);
   check(`${name}: opens at about half`, isHalf(at) && inside(at), say(at));
   check(`${name}: starts at its first line`, at?.scroll === 0, at?.scroll);
   await shot(page, `${name}-half`);
@@ -104,7 +105,7 @@ async function wholeTrip(tools, name, begin) {
 
 async function closesSlowly(tools, name, begin) {
   await begin();
-  let at = await settle(tools.page);
+  let at = await appears(tools.page);
   const finger = await drag(
     tools,
     { x: 195, y: at.handle.y },
@@ -167,7 +168,7 @@ async function form() {
   const sign = page.getByRole("button", { name: "Sign the guestbook" }).first();
   const begin = () => tap(tools, sign);
   await begin();
-  let at = await settle(page);
+  let at = await appears(page);
   check("form: opens at about half", isHalf(at), say(at));
   check("form: its button is on the screen at half", at?.footer?.bottom <= at?.bottom && inside(at), `button ${JSON.stringify(at?.footer)}, ${say(at)}`);
   await shot(page, "form-half");
@@ -259,6 +260,28 @@ async function short() {
     }
   }
   await home.context.close();
+  await demo();
+}
+
+/** The component page's own example: a long list and a button under it */
+async function demo() {
+  const tools = await open("/ui/drawer");
+  const { page } = tools;
+  const button = page.getByRole("button", { name: "Plan the walk" }).first();
+  if ((await button.count()) === 0) {
+    check("demo: is on its page", false, "no button");
+    return;
+  }
+  await tap(tools, button);
+  const shown = (at) => at && inside(at) && at.footer?.bottom <= at.bottom;
+  let at = await appears(page);
+  check("demo: its button is on the screen at half", isHalf(at) && shown(at), `button ${JSON.stringify(at?.footer)}, ${say(at)}`);
+  await shot(page, "footer-half");
+  await drag(tools, { x: 195, y: 600 }, { x: 195, y: 250 }, 700);
+  at = await settle(page);
+  check("demo: its button is on the screen at full", isFull(at) && shown(at), `button ${JSON.stringify(at?.footer)}, ${say(at)}`);
+  await shot(page, "footer-full");
+  await tools.context.close();
 }
 
 async function swipe() {
@@ -329,7 +352,7 @@ async function calm() {
   await pause(1500);
   let at = await look(tools.page);
   check("calm: opens at half", isHalf(at), say(at));
-  check("calm: does not slide", at && /^0s(, 0s)*$/.test(at.transition), at?.transition);
+  check("calm: does not slide", at?.transition === "none", at?.transition);
   await tap(tools, at.handle);
   await pause(80);
   at = await look(tools.page);

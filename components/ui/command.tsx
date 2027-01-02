@@ -89,7 +89,7 @@ function CommandDialog({
         <DrawerContent
           // The list runs to the card's edges; the handle sits 8px below its
           // top. The handle and the search field stay put while the list
-          // scrolls in what is left of the half-screen card.
+          // scrolls in what is left of the card.
           className={cn(
             "z-[240] p-0 outline-none *:data-[slot=drawer-handle]:mt-2 **:data-[slot=command-list]:flex **:data-[slot=command-list]:max-h-none **:data-[slot=command-list]:min-h-0 **:data-[slot=command-list]:flex-1 **:data-[slot=command-list]:flex-col [&_[cmdk-list-sizer]]:flex [&_[cmdk-list-sizer]]:min-h-0 [&_[cmdk-list-sizer]]:flex-1 [&_[cmdk-list-sizer]]:flex-col",
             className

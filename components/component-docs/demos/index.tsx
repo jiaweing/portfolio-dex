@@ -22,6 +22,7 @@ const ContributionsBandDemo = dynamic(
 const CountUpDemo = dynamic(() => import("./count-up-demo"));
 const DotLightsDemo = dynamic(() => import("./dot-lights-demo"));
 const DragItemDemo = dynamic(() => import("./drag-item-demo"));
+const DrawerDemo = dynamic(() => import("./drawer-demo"));
 const EffectPickerDemo = dynamic(() => import("./effect-picker-demo"));
 const EmberShowerDemo = dynamic(() => import("./ember-shower-demo"));
 const ExperienceListDemo = dynamic(() => import("./experience-list-demo"));
@@ -134,4 +135,5 @@ export const DEMOS: Record<string, ComponentType> = {
   "floating-player": FloatingPlayerDemo,
   "book-shelf": BookShelfDemo,
   "live-banner": LiveBannerDemo,
+  drawer: DrawerDemo,
 };

@@ -66,6 +66,18 @@ export function useLightboxHost() {
 // first when Escape is pressed
 const openHandles = new Set<Lightbox.LightboxHandle>();
 
+/** Gives the host its transform back at once. It has a transition on it, so
+    it would otherwise slide into the place it already had. */
+function releaseHost(host: HTMLElement | null) {
+  if (!host?.hasAttribute("data-lightbox-open")) {
+    return;
+  }
+  host.style.setProperty("transition", "none", "important");
+  host.removeAttribute("data-lightbox-open");
+  host.getBoundingClientRect();
+  host.style.removeProperty("transition");
+}
+
 /** Closes an open viewer. Returns false when none was open. */
 export function closeOpenLightbox(): boolean {
   for (const handle of openHandles) {
@@ -120,7 +132,7 @@ export function SiteLightbox({
   const onOpenChangeComplete = useCallback(
     (open: boolean) => {
       if (!open) {
-        host?.removeAttribute("data-lightbox-open");
+        releaseHost(host);
       }
     },
     [host]

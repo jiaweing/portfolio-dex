@@ -59,8 +59,8 @@ export const focusDrawer = (event: Event) => {
 };
 
 /** The phone drawer every switching popup opens: above the site's fixed
-    header and docks (z 240, like the dialogs), capped at half the screen by
-    DrawerContent, with a DrawerBody inside that scrolls */
+    header and docks (z 240, like the dialogs), at half or nearly all of the
+    screen, with a DrawerBody inside that scrolls */
 export function DrawerSwitchContent({
   className,
   ...props

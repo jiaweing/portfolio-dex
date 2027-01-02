@@ -7,7 +7,7 @@
   "dependencies": ["lucide-react", "motion"],
   "registryDependencies": [
     "button",
-    "https://raw.githubusercontent.com/redpangilinan/credenza/main/public/r/credenza.json",
+    "https://jiaweing.com/r/drawer.json",
     "input",
     "https://uiarc.dev/r/signature-pad.json"
   ],

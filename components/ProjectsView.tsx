@@ -2,9 +2,11 @@
 
 import { Gamepad2, Layers, WalletCards } from "lucide-react";
 import dynamic from "next/dynamic";
+import { useState } from "react";
 import { ProjectsGallery } from "@/components/ProjectsGallery";
 import type { ProjectListProps } from "@/components/projects/project-list";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { useSwipe } from "@/hooks/use-swipe";
 
 // The page opens on the gallery. The card stack and the game bring their own
 // code, so it is fetched as someone reaches for the tabs, not with the page.
@@ -20,10 +22,18 @@ const warmTabs = () => {
   Promise.all([loadStack(), loadGame()]).catch(() => undefined);
 };
 
+const TABS = ["gallery", "stack", "game"];
+
 export function ProjectsView({ projects }: ProjectListProps) {
+  const [tab, setTab] = useState(TABS[0]);
+  // On a phone a sideways swipe goes to the tab beside this one
+  const swipe = useSwipe((step) =>
+    setTab((now) => TABS[TABS.indexOf(now) + step] ?? now)
+  );
+
   return (
     <div className="relative min-h-screen w-full">
-      <Tabs className="w-full" defaultValue="gallery">
+      <Tabs className="w-full" onValueChange={setTab} value={tab} {...swipe}>
         <div className="container mx-auto flex justify-center">
           <TabsList onFocus={warmTabs} onPointerEnter={warmTabs}>
             <TabsTrigger value="gallery">

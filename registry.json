@@ -296,7 +296,7 @@
       "dependencies": ["lucide-react", "motion"],
       "registryDependencies": [
         "button",
-        "https://raw.githubusercontent.com/redpangilinan/credenza/main/public/r/credenza.json",
+        "https://jiaweing.com/r/drawer.json",
         "input",
         "https://uiarc.dev/r/signature-pad.json"
       ],
@@ -1665,10 +1665,7 @@
       "title": "Command Palette",
       "description": "A search field over grouped rows, each with an icon, a name and a muted line, with a search that forgives word order and skipped letters. Use the panel in a page or open it as a dialog on Cmd K.",
       "author": "jiaweing <https://jiaweing.com>",
-      "registryDependencies": [
-        "command",
-        "https://raw.githubusercontent.com/redpangilinan/credenza/main/public/r/credenza.json"
-      ],
+      "registryDependencies": ["command", "https://jiaweing.com/r/drawer.json"],
       "files": [
         {
           "path": "registry/jiaweing/command-palette/command-palette.tsx",
@@ -1717,9 +1714,7 @@
       "title": "Book Shelf",
       "description": "A row of book covers on a gentle arc that loops for ever. Drag it, swipe it or Tab through it, and press a book to follow its link or peek at it in a dialog.",
       "author": "jiaweing <https://jiaweing.com>",
-      "registryDependencies": [
-        "https://raw.githubusercontent.com/redpangilinan/credenza/main/public/r/credenza.json"
-      ],
+      "registryDependencies": ["https://jiaweing.com/r/drawer.json"],
       "files": [
         {
           "path": "registry/jiaweing/book-shelf/book-shelf.tsx",
@@ -1750,6 +1745,51 @@
         }
       ],
       "categories": ["live", "video", "floating"]
+    },
+    {
+      "name": "drawer",
+      "type": "registry:ui",
+      "title": "Drawer",
+      "description": "A phone drawer that opens at half the screen, pulls up to nearly all of it and back, with its buttons on the screen at both heights. Short ones keep their own height. Credenza, a dialog on desktop and this drawer on phones, comes with it.",
+      "author": "jiaweing <https://jiaweing.com>",
+      "dependencies": ["@base-ui/react", "vaul"],
+      "registryDependencies": ["dialog"],
+      "files": [
+        {
+          "path": "components/ui/drawer.tsx",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/drawer-switch.tsx",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/credenza.tsx",
+          "type": "registry:ui"
+        },
+        {
+          "path": "hooks/use-drawer-sheet.ts",
+          "type": "registry:hook"
+        },
+        {
+          "path": "hooks/use-mobile.ts",
+          "type": "registry:hook"
+        }
+      ],
+      "css": {
+        ":root": {
+          "--drawer-gap": "0.5rem",
+          "--drawer-radius": "calc(var(--radius) * 2.6)",
+          "--drawer-max-height": "50dvh",
+          "--drawer-full-height": "94dvh"
+        },
+        "@media (min-width: 48rem)": {
+          ":root": {
+            "--drawer-gap": "0.75rem"
+          }
+        }
+      },
+      "categories": ["drawer", "dialog", "mobile"]
     }
   ]
 }

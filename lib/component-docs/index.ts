@@ -3,6 +3,7 @@ import { DATA_DOCS } from "./data";
 import { DATA_DOCS_2 } from "./data-2";
 import { DECOR_DOCS } from "./decor";
 import { DECOR_MORE_DOCS } from "./decor-more";
+import { DRAWER_DOCS } from "./drawers";
 import { INTERFACE_DOCS } from "./interface";
 import { MEDIA_DOCS } from "./media";
 import { MEDIA_DOCS_2 } from "./media-2";
@@ -47,6 +48,7 @@ const EXTRA: Record<string, ComponentDocExtra> = {
   ...SECTIONS_DOCS_2,
   ...MEDIA_DOCS,
   ...MEDIA_DOCS_2,
+  ...DRAWER_DOCS,
 };
 
 export const COMPONENT_DOCS: ComponentDoc[] = (

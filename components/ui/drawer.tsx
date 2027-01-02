@@ -1,15 +1,52 @@
 "use client";
 
 import type * as React from "react";
-import { useEffect } from "react";
+import { createContext, useContext, useEffect, useRef } from "react";
 import { Drawer as DrawerPrimitive } from "vaul";
 
+import {
+  type DrawerSheet,
+  useDrawerSheet,
+  useSheetCard,
+} from "@/hooks/use-drawer-sheet";
 import { cn } from "@/lib/utils";
 
+/* The heights of the drawer around it, on a phone. Null for a drawer that
+   has only one: on a wider screen, or on another side. */
+const SheetContext = createContext<DrawerSheet | null>(null);
+
 function Drawer({
+  open,
+  defaultOpen,
+  onOpenChange,
   ...props
 }: React.ComponentProps<typeof DrawerPrimitive.Root>) {
-  return <DrawerPrimitive.Root data-slot="drawer" {...props} />;
+  const { change, isOpen, onRelease, sheet, stops } = useDrawerSheet({
+    defaultOpen,
+    direction: props.direction,
+    onOpenChange,
+    open,
+  });
+  // The heights come and go with the kind of drawer, which vaul's types, one
+  // set of props with them and one without, cannot say
+  const root = { ...props, ...stops } as React.ComponentProps<
+    typeof DrawerPrimitive.Root
+  >;
+  return (
+    <SheetContext.Provider value={sheet}>
+      <DrawerPrimitive.Root
+        data-slot="drawer"
+        {...root}
+        defaultOpen={defaultOpen}
+        onOpenChange={change}
+        onRelease={(event, stays) => {
+          onRelease(event);
+          props.onRelease?.(event, stays);
+        }}
+        open={isOpen}
+      />
+    </SheetContext.Provider>
+  );
 }
 
 function DrawerTrigger({
@@ -75,9 +112,10 @@ function DrawerOpenMark() {
    gap, so it starts and ends fully off screen. Vaul paints an ::after in the
    drawer's background past its edge (cover for an overscroll pull); on a
    floating card that would bridge the gap to the screen edge, so it is off.
-   A bottom drawer is never taller than half the screen
-   (--drawer-max-height, in app/styles/colors.css). A side drawer, left or
-   right, runs the full height of its side. The handle, a DrawerHeader and
+   On a phone a bottom drawer opens at half the screen and pulls up to nearly
+   all of it (drawerSheet below). One that fits in half a screen
+   (--drawer-max-height, in app/styles/colors.css) keeps its own height. A
+   side drawer, left or right, runs the full height of its side. The handle, a DrawerHeader and
    a DrawerFooter stay put while a DrawerBody between them scrolls. A drawer
    with no DrawerBody scrolls as a whole, so nothing in it is ever out of
    reach. */
@@ -92,6 +130,67 @@ const drawerSides = {
     "data-[vaul-drawer-direction=right]:top-[calc(var(--drawer-gap)_+_env(safe-area-inset-top))] data-[vaul-drawer-direction=right]:right-(--drawer-gap) data-[vaul-drawer-direction=right]:bottom-[calc(var(--drawer-gap)_+_env(safe-area-inset-bottom))] data-[vaul-drawer-direction=right]:w-3/4 data-[vaul-drawer-direction=right]:sm:max-w-sm data-[vaul-drawer-direction=right]:[--initial-transform:calc(100%_+_var(--drawer-gap))]",
 };
 
+/* A phone's bottom drawer. data-tall marks one with two heights. Its top edge
+   has its place at full height, and vaul moves it down from there to half.
+   --drawer-cut is how far down it is, and the card is that much shorter, so
+   its end, with the footer and the last line, stays on the screen at both
+   heights and on the way between them. The sizes are important because vaul
+   writes its own on the card when a keyboard opens. --drawer-keyboard is how
+   much of the screen that covers. */
+const drawerSheet = [
+  "data-sheet:bottom-[calc(var(--drawer-gap)_+_env(safe-area-inset-bottom)_+_var(--drawer-keyboard,0px))]!",
+  "data-sheet:not-data-tall:h-auto! data-sheet:not-data-tall:max-h-[min(var(--drawer-max-height,50dvh),calc(100dvh_-_var(--drawer-keyboard,0px)_-_2_*_var(--drawer-gap)))]!",
+  "data-tall:[--drawer-cut:var(--drawer-moved,var(--snap-point-height,0px))] data-tall:[--initial-transform:100dvh]",
+  "data-tall:data-sheet:top-[calc(100dvh_-_var(--drawer-full-height,94dvh))]! data-tall:data-sheet:bottom-auto! data-tall:max-h-none!",
+  "data-tall:h-[calc(var(--drawer-full-height,94dvh)_-_var(--drawer-gap)_-_env(safe-area-inset-bottom)_-_var(--drawer-keyboard,0px)_-_var(--drawer-cut))]!",
+  "motion-safe:data-tall:not-[.vaul-dragging]:[transition:transform_.5s_cubic-bezier(.32,.72,0,1),height_.5s_cubic-bezier(.32,.72,0,1)]!",
+  "data-sheet:data-closed:[animation-name:slideToBottom]!",
+  "motion-reduce:data-sheet:transition-none! motion-reduce:data-sheet:[animation-duration:1ms]!",
+];
+
+const gripLook =
+  "mx-auto mt-4 hidden h-1.5 w-[100px] shrink-0 rounded-full bg-foreground/20 group-data-[vaul-drawer-direction=bottom]/drawer-content:block";
+
+/* The bar at the top. Where the drawer has two heights, a tap on it goes to
+   the other one, for anyone who cannot or would rather not pull. */
+function DrawerGrip() {
+  const sheet = useContext(SheetContext);
+  const from = useRef(0);
+  if (!sheet?.tall) {
+    return <div className={gripLook} data-slot="drawer-handle" />;
+  }
+  return (
+    <button
+      aria-expanded={sheet.full}
+      aria-label={sheet.full ? "Make smaller" : "Make taller"}
+      className={cn(
+        gripLook,
+        "relative cursor-pointer outline-none after:absolute after:-inset-x-12 after:-top-6 after:-bottom-2 after:content-[''] focus-visible:ring-[3px] focus-visible:ring-ring/50"
+      )}
+      data-slot="drawer-handle"
+      onClick={(event) => {
+        // A press that moved was a pull. Keys press with no place at all.
+        const moved = Math.abs(event.clientY - from.current);
+        if (event.detail === 0 || moved < 6) {
+          sheet.setFull(!sheet.full);
+        }
+      }}
+      onPointerDown={(event) => {
+        from.current = event.clientY;
+      }}
+      type="button"
+    />
+  );
+}
+
+/* Sets up the two heights from inside the card, which only mounts while the
+   drawer is open */
+function DrawerHeights({ sheet }: { sheet: DrawerSheet }) {
+  const inside = useRef<HTMLSpanElement>(null);
+  useSheetCard(inside, sheet);
+  return <span hidden ref={inside} />;
+}
+
 function DrawerContent({
   className,
   overlayClassName,
@@ -100,6 +199,7 @@ function DrawerContent({
 }: React.ComponentProps<typeof DrawerPrimitive.Content> & {
   overlayClassName?: string;
 }) {
+  const sheet = useContext(SheetContext);
   return (
     <DrawerPortal data-slot="drawer-portal">
       <DrawerOverlay className={overlayClassName} />
@@ -110,17 +210,18 @@ function DrawerContent({
           drawerSides.top,
           drawerSides.left,
           drawerSides.right,
+          sheet && drawerSheet,
           className
         )}
+        data-sheet={sheet ? "" : undefined}
         data-slot="drawer-content"
+        data-tall={sheet?.tall ? "" : undefined}
         {...props}
       >
         <DrawerOpenMark />
-        <div
-          className="mx-auto mt-4 hidden h-1.5 w-[100px] shrink-0 rounded-full bg-muted group-data-[vaul-drawer-direction=bottom]/drawer-content:block"
-          data-slot="drawer-handle"
-        />
+        <DrawerGrip />
         {children}
+        {sheet ? <DrawerHeights sheet={sheet} /> : null}
       </DrawerPrimitive.Content>
     </DrawerPortal>
   );
@@ -150,12 +251,13 @@ function DrawerFooter({ className, ...props }: React.ComponentProps<"div">) {
 }
 
 /* The part of a drawer that scrolls, between a header and a footer that
-   stay put */
+   stay put. Rows in it keep their height when the drawer is taller than they
+   need. */
 function DrawerBody({ className, ...props }: React.ComponentProps<"div">) {
   return (
     <div
       className={cn(
-        "min-h-0 flex-1 overflow-y-auto overscroll-contain",
+        "min-h-0 flex-1 content-start overflow-y-auto overscroll-contain",
         className
       )}
       data-slot="drawer-body"

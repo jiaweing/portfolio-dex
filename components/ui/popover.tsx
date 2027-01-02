@@ -115,8 +115,8 @@ function PopoverContent({
   if (mobile) {
     const label = props["aria-label"];
     // Where the panel hangs means nothing in a drawer, so only the
-    // content's look and its data and aria attributes carry over. The drawer
-    // keeps its half-screen cap and the body scrolls inside it.
+    // content's look and its data and aria attributes carry over. The body
+    // scrolls when it is longer than the drawer.
     return (
       <DrawerSwitchContent {...domProps(props)}>
         {label ? <DrawerTitle className="sr-only">{label}</DrawerTitle> : null}

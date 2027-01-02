@@ -4,9 +4,7 @@
   "title": "Book Shelf",
   "author": "jiaweing <https://jiaweing.com>",
   "description": "A row of book covers on a gentle arc that loops for ever. Drag it, swipe it or Tab through it, and press a book to follow its link or peek at it in a dialog.",
-  "registryDependencies": [
-    "https://raw.githubusercontent.com/redpangilinan/credenza/main/public/r/credenza.json"
-  ],
+  "registryDependencies": ["https://jiaweing.com/r/drawer.json"],
   "files": [
     {
       "path": "registry/jiaweing/book-shelf/book-shelf.tsx",
