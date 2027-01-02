@@ -111,13 +111,13 @@ export default function JsonLd() {
     description: "AI agent products company.",
   };
 
-  const podcastSchema = {
+  const updateNightSchema = {
     "@context": "https://schema.org",
-    "@type": "PodcastSeries",
+    "@type": "WebSite",
     name: "Update Night",
     url: "https://updatenight.com",
     author: PERSON_REF,
-    description: "Weekly tech podcast hosted by Jia Wei Ng.",
+    description: "The social network for builders, with a weekly digest.",
     inLanguage: "en-US",
   };
 
@@ -125,7 +125,7 @@ export default function JsonLd() {
     profilePageSchema,
     websiteSchema,
     organizationSchema,
-    podcastSchema,
+    updateNightSchema,
   ];
 
   return (

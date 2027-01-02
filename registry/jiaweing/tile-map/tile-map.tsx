@@ -263,6 +263,7 @@ function TileMap({
 
   const vars = {
     "--jw-tmap-weeks": weeks,
+    "--jw-tmap-min": `${minWidth}px`,
     "--jw-tmap-0": colors[0],
     "--jw-tmap-1": colors[1],
     "--jw-tmap-2": colors[2],
@@ -282,7 +283,7 @@ function TileMap({
     >
       <style>{STYLES}</style>
       <div className="overflow-x-auto pb-2" ref={scroller}>
-        <div className="px-1 pt-1.5" style={{ minWidth }}>
+        <div className="min-w-(--jw-tmap-min) px-1 pt-1.5">
           <div
             aria-hidden="true"
             className="jw-tmap-grid"
@@ -309,15 +310,13 @@ function TileMap({
           </div>
           <div
             aria-hidden="true"
-            className="mt-2 grid whitespace-nowrap font-semibold text-muted-foreground text-xs"
-            style={{
-              gridTemplateColumns: `repeat(${weeks}, minmax(0, 1fr))`,
-            }}
+            className="mt-2 grid grid-cols-[repeat(var(--jw-tmap-weeks),minmax(0,1fr))] whitespace-nowrap font-semibold text-muted-foreground text-xs"
           >
             {months.map((month) => (
               <span
+                className="col-start-(--week) row-start-1"
                 key={month.key}
-                style={{ gridColumnStart: month.week + 1, gridRowStart: 1 }}
+                style={{ "--week": month.week + 1 } as CSSProperties}
               >
                 {monthName.format(utc(month.date))}
               </span>

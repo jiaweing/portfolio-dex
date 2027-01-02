@@ -152,6 +152,10 @@ const nextConfig: NextConfig = {
   typedRoutes: false,
   transpilePackages: ["shiki"],
   experimental: {
+    // Full export names between modules. Shortened ones ("f") change from
+    // build to build while module ids stay, so a tab open across a deploy
+    // that loads both builds' code crashed: "(0,c.f) is not a function" (#365)
+    turbopackMangleExportNames: false,
     staleTimes: {
       dynamic: 0,
       static: 60,

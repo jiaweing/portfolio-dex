@@ -24,7 +24,7 @@ import type {
   RegistryItem,
 } from "./types";
 
-// Docs for the shadcn registry at /components. Files, dependencies and
+// Docs for the shadcn registry at /ui. Files, dependencies and
 // descriptions come from registry.json, so the docs and the published JSON
 // cannot drift apart; usage and props are written here.
 
@@ -99,11 +99,22 @@ export function getComponentDoc(name: string) {
   return COMPONENT_DOCS.find((doc) => doc.name === name);
 }
 
+/** The folders shadcn's target placeholders stand for, with the default
+    aliases. A project with its own aliases gets the files there instead. */
+const TARGET_FOLDERS: [placeholder: string, folder: string][] = [
+  ["@components/", "components/"],
+  ["@ui/", "components/ui/"],
+  ["@lib/", "lib/"],
+  ["@hooks/", "hooks/"],
+];
+
 /** Where shadcn puts a registry file in the user's project: its own target
     when it has one, otherwise the default for its type */
 export function installedPath(file: RegistryFile) {
-  if (file.target) {
-    return file.target;
+  const { target } = file;
+  if (target) {
+    const alias = TARGET_FOLDERS.find(([start]) => target.startsWith(start));
+    return alias ? `${alias[1]}${target.slice(alias[0].length)}` : target;
   }
   const base = file.path.split("/").pop() ?? file.path;
   if (file.type === "registry:ui") {

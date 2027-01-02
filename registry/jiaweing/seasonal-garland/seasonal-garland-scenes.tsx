@@ -1,4 +1,4 @@
-import type { ReactNode } from "react";
+import type { CSSProperties, ReactNode } from "react";
 
 /* The drawings behind SeasonalGarland, one per season, plus the shared
    geometry for strings that sag between pegs. */
@@ -20,10 +20,10 @@ export const KEYFRAMES = `
 @keyframes sg-bob { 0%, 100% { transform: translateY(0) } 50% { transform: translateY(5px) } }
 @keyframes sg-sway { 0%, 100% { transform: rotate(-6deg) } 50% { transform: rotate(6deg) } }
 @keyframes sg-beat { 0%, 70%, 100% { transform: scale(1) } 80% { transform: scale(1.18) } }
-.sg-twinkle { animation: sg-twinkle 1.6s ease-in-out infinite }
-.sg-bob { animation: sg-bob 2.6s ease-in-out infinite }
-.sg-sway { animation: sg-sway 3s ease-in-out infinite }
-.sg-beat { animation: sg-beat 1.4s ease-in-out infinite }
+.sg-twinkle { animation: sg-twinkle var(--sg-time, 1.6s) ease-in-out var(--sg-delay, 0s) infinite }
+.sg-bob { animation: sg-bob 2.6s ease-in-out var(--sg-delay, 0s) infinite }
+.sg-sway { animation: sg-sway 3s ease-in-out var(--sg-delay, 0s) infinite; transform-origin: var(--sg-origin, 0 0) }
+.sg-beat { animation: sg-beat 1.4s ease-in-out var(--sg-delay, 0s) infinite; transform-origin: var(--sg-origin, 0 0) }
 @media (prefers-reduced-motion: reduce) {
   .sg-twinkle, .sg-bob, .sg-sway, .sg-beat { animation: none }
 }
@@ -147,7 +147,7 @@ function Christmas({ width }: SceneProps) {
             fill={colors[i % colors.length]}
             rx="3.2"
             ry="4.6"
-            style={{ animationDelay: `${(i % 7) * 0.35}s` }}
+            style={{ "--sg-delay": `${(i % 7) * 0.35}s` } as CSSProperties}
           />
         </g>
       ))}
@@ -255,10 +255,12 @@ function Halloween({ width, id }: SceneProps) {
           />
           <g
             className="sg-twinkle fill-yellow-300"
-            style={{
-              animationDelay: `${i * 0.45}s`,
-              animationDuration: "1.1s",
-            }}
+            style={
+              {
+                "--sg-delay": `${i * 0.45}s`,
+                "--sg-time": "1.1s",
+              } as CSSProperties
+            }
           >
             <path d="M -6 -10 l 3 -3 l 1.5 3.5 Z" />
             <path d="M 6 -10 l -3 -3 l -1.5 3.5 Z" />
@@ -270,7 +272,7 @@ function Halloween({ width, id }: SceneProps) {
         <g
           className="sg-bob"
           key={s.x}
-          style={{ animationDelay: `${i * 0.6}s` }}
+          style={{ "--sg-delay": `${i * 0.6}s` } as CSSProperties}
         >
           <line
             className="stroke-zinc-400"
@@ -343,10 +345,12 @@ function LunarNewYear({ width }: SceneProps) {
         <g
           className="sg-sway"
           key={`${l.x}`}
-          style={{
-            animationDelay: `${i * 0.4}s`,
-            transformOrigin: `${l.x}px ${l.y}px`,
-          }}
+          style={
+            {
+              "--sg-delay": `${i * 0.4}s`,
+              "--sg-origin": `${l.x}px ${l.y}px`,
+            } as CSSProperties
+          }
         >
           <line
             className="stroke-yellow-500"
@@ -412,10 +416,12 @@ function Valentines({ width }: SceneProps) {
         <g
           className="sg-beat"
           key={`${h.x}`}
-          style={{
-            animationDelay: `${(i % 5) * 0.3}s`,
-            transformOrigin: `${h.x}px ${h.y + 8}px`,
-          }}
+          style={
+            {
+              "--sg-delay": `${(i % 5) * 0.3}s`,
+              "--sg-origin": `${h.x}px ${h.y + 8}px`,
+            } as CSSProperties
+          }
         >
           <path
             d={`M ${h.x} ${h.y + 14} c -9 -6 -9 -14 -3.5 -14 c 2 0 3 1 3.5 2.5 c 0.5 -1.5 1.5 -2.5 3.5 -2.5 c 5.5 0 5.5 8 -3.5 14 Z`}

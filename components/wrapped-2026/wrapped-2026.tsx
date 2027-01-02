@@ -26,7 +26,6 @@ import "./u26-chapters/tokens.css";
 import "./u26/classic.css";
 import "./u26/classic-pieces.css";
 import { formatDay, MONTH_NAMES } from "@/lib/format";
-import { CODE_STATS } from "@/lib/wrapped-2026-data";
 import { Broadcast } from "./broadcast";
 import { summarise } from "./days";
 import { Drops } from "./drops";
@@ -60,8 +59,7 @@ export function Wrapped2026({
   social,
   socialSince,
 }: WrappedData) {
-  const { best, total } = summarise(days);
-  const contributions = total || CODE_STATS.contributionsFallback;
+  const { best, total: contributions } = summarise(days);
   const peak = Math.max(0, ...perMonth);
   const peakMonth = perMonth.indexOf(peak);
   const fonts = FONT_CLASSES.join(" ");
@@ -79,9 +77,9 @@ export function Wrapped2026({
     <div className={`u26 ${fonts}`}>
       <NoEdgeBlur />
       <JumpHold />
-      <Hero contributions={contributions} />
-      <Trail />
       <main>
+        <Hero contributions={contributions} />
+        <Trail />
         <Ticker
           words={[
             "2026 Wrapped is here",

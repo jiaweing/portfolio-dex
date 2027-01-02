@@ -14,7 +14,12 @@ import {
   TIER_OFFERS,
   tierRank,
 } from "@/lib/sponsor-tiers";
-import { createSponsorCheckout, stripeKey, tierPrices } from "@/lib/stripe";
+import {
+  createSponsorCheckout,
+  portalConfiguration,
+  stripeKey,
+  tierPrices,
+} from "@/lib/stripe";
 
 /* Sponsors live in Postgres, next to the guestbook. A sponsor writes their
    ad and picks a tier first (a pending row), then pays in a Stripe
@@ -148,15 +153,17 @@ export const webhookSecret = () => process.env.STRIPE_WEBHOOK_SECRET ?? "";
 export const checkoutEnabled = () =>
   process.env.SPONSOR_CHECKOUT_ENABLED === "true";
 
-/** True when a payment can put an ad up. Without storage, the Stripe key,
-    the webhook secret or the tier prices a sponsor would pay and nothing
-    would show, so the form stays shut. */
+/** True when a payment can put an ad up and the payer can cancel it. Without
+    storage, the Stripe key, the webhook secret or the tier prices a sponsor
+    would pay and nothing would show; without the portal setup they could not
+    cancel. Either way the form stays shut. */
 export const sponsoringOpen = () =>
   Boolean(
     checkoutEnabled() &&
       process.env.DATABASE_URL &&
       stripeKey() &&
       webhookSecret() &&
+      portalConfiguration() &&
       tierPrices()
   );
 

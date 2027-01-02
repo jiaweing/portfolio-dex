@@ -16,6 +16,12 @@ export function HeroParallax() {
     ) {
       return;
     }
+    // Asked of the browser once, not measured again on every move
+    let onScreen = true;
+    const io = new IntersectionObserver((entries) => {
+      onScreen = entries.at(-1)?.isIntersecting ?? true;
+    });
+    io.observe(hero);
     let frame = 0;
     let x = 0;
     let y = 0;
@@ -32,7 +38,7 @@ export function HeroParallax() {
           : 0;
     };
     const move = (e: PointerEvent) => {
-      if (hero.getBoundingClientRect().bottom < 0) {
+      if (!onScreen) {
         return;
       }
       tx = (e.clientX / window.innerWidth - 0.5) * 2;
@@ -43,6 +49,7 @@ export function HeroParallax() {
     };
     window.addEventListener("pointermove", move, { passive: true });
     return () => {
+      io.disconnect();
       window.removeEventListener("pointermove", move);
       cancelAnimationFrame(frame);
     };

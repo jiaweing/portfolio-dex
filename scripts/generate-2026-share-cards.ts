@@ -1,20 +1,13 @@
 import fs from "node:fs";
 import path from "node:path";
 import puppeteer from "puppeteer";
-import {
-  ALL_CARDS,
-  CARD_DIR,
-  type Ink,
-  isMainCard,
-  type ShareCard,
+import type {
+  Ink,
+  ShareCard,
 } from "@/components/wrapped-2026/share/share-config";
-import {
-  type CardFormat,
-  cardImagePath,
-  cardThumbPath,
-  FORMATS,
-} from "@/components/wrapped-2026/share/share-formats";
-import { sharePath } from "@/components/wrapped-2026/share/share-links";
+import type { CardFormat } from "@/components/wrapped-2026/share/share-formats";
+import type { CalendarDay } from "@/lib/wrapped-2026-contributions";
+import { followersOn, SOCIAL_2026 } from "@/lib/wrapped-2026-social";
 import { STYLE } from "./share-cards-style";
 
 /* Draws the share cards for /2026 into public/2026/og, four per card: a
@@ -26,12 +19,100 @@ import { STYLE } from "./share-cards-style";
    seven spot inks, the sunburst and hard offset shadows.
 
    bun scripts/generate-2026-share-cards.ts [slug ...] [format ...]
-   (from the repo root; no arguments draws every card in every format)
+   (from the repo root)
+
+   With no arguments it first saves the GitHub calendars of the year again
+   (data/contributions-2026*.json) with their sum (data/wrapped-2026-totals.json)
+   and then draws every card in every format. Commit it all: the page, the meta
+   tags and the share texts read those files, so they say what the cards say.
+   With arguments it draws only those cards, from the files as they are, so one
+   redrawn card never disagrees with the rest.
 
    Puppeteer uses its own Chrome, or the one in PUPPETEER_EXECUTABLE_PATH. */
 
 const ROOT = process.cwd();
 const PUBLIC = path.join(ROOT, "public");
+/** Card slugs and formats, in any order: "bill square portrait" */
+const ARGS = process.argv.slice(2);
+
+/* ---------- The calendars ---------- */
+
+const API_URL =
+  process.env.GITHUB_CONTRIBUTIONS_API_URL ||
+  "https://github-contributions-api.jogruber.de";
+const DAYS_IN_2026 = 365;
+
+const sum = (days: CalendarDay[]) => days.reduce((n, d) => n + d.count, 0);
+
+/** An account's 2026 from the API, refused if it looks cut short */
+async function fetchCalendar(account: string, saved: CalendarDay[]) {
+  const res = await fetch(`${API_URL}/v4/${account}?y=2026`);
+  if (!res.ok) {
+    throw new Error(`Contributions API responded ${res.status} for ${account}`);
+  }
+  const { contributions } = (await res.json()) as {
+    contributions: CalendarDay[];
+  };
+  const days = contributions
+    .filter((d) => d.date.startsWith("2026"))
+    .sort((a, b) => a.date.localeCompare(b.date));
+  if (days.length !== DAYS_IN_2026 || sum(days) < sum(saved)) {
+    throw new Error(
+      `${account}: ${days.length} days and ${sum(days)} contributions, less than the ${sum(saved)} already saved`
+    );
+  }
+  return days;
+}
+
+const readDays = (file: string) =>
+  JSON.parse(fs.readFileSync(file, "utf8")) as CalendarDay[];
+
+const writeDays = (file: string, days: CalendarDay[]) => {
+  const rows = days.map(
+    (d) => `  { "date": "${d.date}", "count": ${d.count}, "level": ${d.level} }`
+  );
+  fs.writeFileSync(file, `[\n${rows.join(",\n")}\n]\n`);
+};
+
+/** Saves both calendars again and the sums that go with them, or nothing */
+async function refreshCalendars() {
+  const mainFile = path.join(ROOT, "data/contributions-2026.json");
+  const hqFile = path.join(ROOT, "data/contributions-2026-amajorhq.json");
+  const main = await fetchCalendar("jiaweing", readDays(mainFile));
+  const hq = await fetchCalendar("amajorhq", readDays(hqFile));
+  writeDays(mainFile, main);
+  // The second account has few active days, so only those are kept
+  writeDays(
+    hqFile,
+    hq.filter((d) => d.count > 0)
+  );
+  const totals = {
+    contributions: sum(main) + sum(hq),
+    followers: followersOn(SOCIAL_2026.at(-1)),
+  };
+  fs.writeFileSync(
+    path.join(ROOT, "data/wrapped-2026-totals.json"),
+    `${JSON.stringify(totals, null, 2)}\n`
+  );
+  console.log(`Saved ${totals.contributions} contributions`);
+}
+
+if (ARGS.length === 0) {
+  await refreshCalendars();
+}
+
+// The cards print the saved sums, so they are only read in now
+const { ALL_CARDS, CARD_DIR, isMainCard } = await import(
+  "@/components/wrapped-2026/share/share-config"
+);
+const { cardImagePath, cardThumbPath, FORMATS } = await import(
+  "@/components/wrapped-2026/share/share-formats"
+);
+const { sharePath } = await import(
+  "@/components/wrapped-2026/share/share-links"
+);
+
+/* ---------- The pieces of a card ---------- */
 
 const esc = (s: string) =>
   s
@@ -322,10 +403,8 @@ for (const el of document.querySelectorAll("[data-fit]")) {
 `;
 
 async function main() {
-  // Card slugs and formats, in any order: "bill square portrait"
-  const args = process.argv.slice(2);
-  const pickedFormats = args.filter((a): a is CardFormat => a in FORMATS);
-  const slugs = args.filter((a) => !(a in FORMATS));
+  const pickedFormats = ARGS.filter((a): a is CardFormat => a in FORMATS);
+  const slugs = ARGS.filter((a) => !(a in FORMATS));
   const only = {
     formats: pickedFormats.length
       ? pickedFormats

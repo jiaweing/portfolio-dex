@@ -10,7 +10,7 @@ const LABELS: Record<SponsorTier, string> = {
   header: "A page with the ad as a bar across its top",
   home: "The home page with the ad as a card under the intro",
   post: "A blog post with the ad as a line under its title",
-  list: "The home page with the ad as a name in the sponsor list under the intro",
+  list: "The home page with the ad as a name in the list of ads under the intro",
 };
 
 function Line({ width }: { width: string }) {

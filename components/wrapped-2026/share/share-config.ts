@@ -1,10 +1,7 @@
-import { socialGrowthData } from "@/data/social-growth";
 import { nf } from "@/lib/format";
-import { SNAPSHOT_CONTRIBUTIONS } from "@/lib/wrapped-2026-contributions";
 import {
   AI_BILL,
   BACKSTAGE,
-  CHANNELS,
   CLAUDE_CLOUD,
   CODE_STATS,
   GITHUB_PROFILE,
@@ -16,11 +13,17 @@ import {
   TOKSCALE,
   X_STATS,
 } from "@/lib/wrapped-2026-data";
+import {
+  CONTRIBUTIONS_2026,
+  FOLLOWERS_2026,
+  roundedTotal,
+  timesOver,
+} from "@/lib/wrapped-2026-totals";
 
 /* Everything the share features need to know about /2026: the headline
    numbers, one share card per chapter, and the links for each network.
-   Every number comes from lib/wrapped-2026-data.ts, the saved contributions
-   calendar or the social growth data, which is what the page itself prints.
+   Every number comes from lib/wrapped-2026-data.ts or from
+   lib/wrapped-2026-totals.ts, the sums of what the page itself prints.
    scripts/generate-2026-share-cards.ts draws the PNGs in public/2026/og from
    these same cards, so a preview and the page never disagree. */
 
@@ -31,7 +34,7 @@ export const UTM_CAMPAIGN = "wrapped-2026";
 /** Where the finished cards live in /public */
 export const CARD_DIR = `${WRAPPED_PATH}/og`;
 
-/** 261.7B, 1.38M, 83.4K */
+/** 265.9B, 1.38M, 83.4K */
 function abbreviate(n: number) {
   if (n >= 1e9) {
     return `${(n / 1e9).toFixed(1)}B`;
@@ -47,13 +50,6 @@ function abbreviate(n: number) {
 
 const dollars = (n: number) => `$${nf.format(n)}`;
 
-/** Followers across the channels the page charts, on the last day of the
-    social data */
-const LAST_SOCIAL = socialGrowthData.at(-1);
-const FOLLOWERS = LAST_SOCIAL
-  ? CHANNELS.reduce((sum, key) => sum + LAST_SOCIAL[key], 0)
-  : 0;
-
 /** The headline numbers, formatted the way the page prints them */
 export const HEADLINE = {
   interviews: String(HOOK.interviews),
@@ -64,12 +60,13 @@ export const HEADLINE = {
   /** The bill spread over the days it covers, to the nearest $10 */
   aiPerDay: String(Math.round(AI_BILL.total / AI_BILL.days / 10) * 10),
   tokscaleRank: `#${TOKSCALE.rank}`,
-  /* The calendars of both accounts as saved on 30 Nov 2026. The cards are
-     drawn ahead of time, so they print this figure; the page counts live. */
-  contributions: nf.format(SNAPSHOT_CONTRIBUTIONS),
-  contributionsTimes: (
-    SNAPSHOT_CONTRIBUTIONS / CODE_STATS.contributions2025
-  ).toFixed(1),
+  /* Rounded down with a plus, so a card that was posted once stays true if
+     GitHub still counts a few more for the year */
+  contributions: roundedTotal(CONTRIBUTIONS_2026),
+  contributionsTimes: timesOver(
+    CONTRIBUTIONS_2026,
+    CODE_STATS.contributions2025
+  ),
   ryuApps: String(CODE_STATS.ryuApps),
   achievements: String(MILESTONES.length),
   threadsViews: abbreviate(THREADS.views),
@@ -375,7 +372,7 @@ export const SHARE_CARDS: ShareCard[] = [
         label: `was ${nf.format(LAST_YEAR.commits)}`,
       },
       {
-        value: `${nf.format(FOLLOWERS)} followers,`,
+        value: `${nf.format(FOLLOWERS_2026)} followers,`,
         label: `was ${LAST_YEAR.followers}`,
       },
       { value: nf.format(GITHUB_PROFILE.starsGiven), label: "repos starred" },

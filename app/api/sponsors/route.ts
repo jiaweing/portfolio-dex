@@ -39,7 +39,7 @@ export async function GET() {
 export async function POST(request: NextRequest) {
   const db = await getSponsorDb();
   if (!(db && sponsoringOpen())) {
-    return refuse("Sponsoring is not open yet", 503);
+    return refuse("Ad space is not on sale yet", 503);
   }
 
   const parsed = newAdInput.safeParse(await request.json().catch(() => null));

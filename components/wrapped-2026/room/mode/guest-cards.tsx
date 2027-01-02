@@ -15,6 +15,7 @@ import type { RoomHandle } from "../scene/core/types";
 import { SECRETS, type SecretId } from "../secrets";
 import type { RoomStats } from "../stat-ids";
 import { GLYPH_STROKE } from "./glyphs";
+import { useCardFocus } from "./use-card-focus";
 
 /* What goes with the corner by the door. The guestbook is read and signed
    in the room itself, on the book in the visitor's hands, so all it needs
@@ -394,6 +395,7 @@ export function StatsCard({
   cardRef: RefObject<HTMLElement | null>;
 }) {
   const vars: Vars = { "--accent": "var(--cyan)" };
+  useCardFocus(cardRef, "stats");
   const rows: [number, string][] = stats
     ? [
         [stats.finds, "finds picked up"],
@@ -409,6 +411,7 @@ export function StatsCard({
       className="u26-card u26-room-card u26-room-guest"
       ref={cardRef}
       style={vars}
+      tabIndex={-1}
     >
       <CardTop kicker="Everyone, everywhere" onClose={onClose} tag="Live" />
       <CardHead

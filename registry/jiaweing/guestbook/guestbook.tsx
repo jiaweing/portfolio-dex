@@ -2,7 +2,7 @@
 
 import { PenLine, X } from "lucide-react";
 import { motion, useMotionValue } from "motion/react";
-import { type ReactNode, useRef, useState } from "react";
+import { type CSSProperties, type ReactNode, useRef, useState } from "react";
 import {
   type InkStroke,
   SignaturePad,
@@ -301,11 +301,11 @@ export function Guestbook({
   return (
     <div
       className={cn(
-        "relative w-full overflow-hidden rounded-3xl bg-[radial-gradient(var(--color-border)_1px,transparent_1px)] bg-muted/20 [background-size:18px_18px]",
+        "relative h-(--wall-height) w-full overflow-hidden rounded-3xl bg-[radial-gradient(var(--color-border)_1px,transparent_1px)] bg-muted/20 [background-size:18px_18px]",
         className
       )}
       ref={wallRef}
-      style={{ height }}
+      style={{ "--wall-height": `${height}px` } as CSSProperties}
     >
       {entries.length === 0 && (
         <p className="absolute inset-0 flex items-center justify-center px-6 text-center text-muted-foreground text-sm">

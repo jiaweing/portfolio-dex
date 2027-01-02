@@ -120,9 +120,15 @@ export interface ClientErrorReport {
   digest?: string;
   errorId: string;
   kind: ClientErrorKind;
+  /** How the browser opened the page: a visit, a reload, Back or Forward. */
+  loadedBy?: string;
   message: string;
+  /** Seconds since the page loaded: a long time may span a deploy. */
+  openSeconds?: number;
   /** The page that sent the visitor here, without its query. */
   referrer?: string;
+  /** The page loads again by itself after this report. */
+  reloading?: true;
   /** Window size, "390x844". */
   screen?: string;
   stack?: string;
@@ -133,12 +139,19 @@ export interface ClientErrorReport {
 export const CLIENT_ERROR_MAX_BYTES = 16_384;
 
 const ERROR_ID_PATTERN = /^[A-Za-z0-9_-]{4,64}$/;
+const LOADED_BY = ["navigate", "reload", "back_forward", "prerender"];
 const SCREEN_PATTERN = /^\d{1,5}x\d{1,5}$/;
 const BUILD_PATTERN = /^[A-Za-z0-9._-]{1,64}$/;
 
 function text(value: unknown, max: number): string | undefined {
   return typeof value === "string" && value.length > 0
     ? value.slice(0, max)
+    : undefined;
+}
+
+function seconds(value: unknown): number | undefined {
+  return typeof value === "number" && Number.isFinite(value) && value >= 0
+    ? Math.round(value)
     : undefined;
 }
 
@@ -171,8 +184,11 @@ export function parseClientErrorReport(
     digest: digest && ERROR_ID_PATTERN.test(digest) ? digest : undefined,
     errorId,
     kind,
+    loadedBy: LOADED_BY.find((way) => way === raw.loadedBy),
     message: scrubSecrets(message),
+    openSeconds: seconds(raw.openSeconds),
     referrer: referrer ? scrubSecrets(stripUrlQuery(referrer)) : undefined,
+    reloading: raw.reloading === true ? true : undefined,
     screen: screen && SCREEN_PATTERN.test(screen) ? screen : undefined,
     stack: stack ? scrubSecrets(stack) : undefined,
     url: scrubSecrets(stripUrlQuery(url)),

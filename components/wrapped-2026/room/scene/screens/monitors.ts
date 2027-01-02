@@ -1,6 +1,7 @@
 import { nf } from "@/lib/format";
 import { clamp, hash } from "@/lib/math";
 import { CODE_STATS } from "@/lib/wrapped-2026-data";
+import { timesOver } from "@/lib/wrapped-2026-totals";
 import { summarise } from "../../../days";
 import type { WrappedData } from "../../../types";
 import { canvas, INKS, LEVELS, P, round, type Type, texture } from "./canvas";
@@ -11,9 +12,8 @@ import { canvas, INKS, LEVELS, P, round, type Type, texture } from "./canvas";
 export function createMonitors(data: WrappedData, type: Type) {
   const { display, body } = type;
 
-  const { best, total } = summarise(data.days);
-  const contributions = total || CODE_STATS.contributionsFallback;
-  const times = (contributions / CODE_STATS.contributions2025).toFixed(1);
+  const { best, total: contributions } = summarise(data.days);
+  const times = timesOver(contributions, CODE_STATS.contributions2025);
 
   // The year's calendar, padded so 1 January sits on its weekday row
   const first =

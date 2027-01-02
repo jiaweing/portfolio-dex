@@ -117,6 +117,7 @@ export const HERO_SCENE_FRONT_CSS = `
 .hs-plane {
   --hs-wave: 3.6s;
   position: absolute;
+  top: var(--hs-top);
   left: -60px;
   width: clamp(30px, calc(var(--hs-mw) * 0.055), 46px);
   height: auto;

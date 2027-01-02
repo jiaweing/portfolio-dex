@@ -223,7 +223,7 @@ function ImageLightbox({
                 "group-data-zoomed/lb:invisible group-data-zoomed/lb:opacity-0"
               )}
             >
-              <Lightbox.Caption className="pointer-events-auto max-w-prose select-text text-muted-foreground text-sm" />
+              <Lightbox.Caption className="pointer-events-auto line-clamp-3 max-w-prose select-text text-muted-foreground text-sm max-md:line-clamp-2" />
             </div>
           ) : null}
         </Lightbox.Content>

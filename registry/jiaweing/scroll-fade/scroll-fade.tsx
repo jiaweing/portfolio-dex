@@ -17,9 +17,9 @@ type ScrollFadeProps = Omit<ComponentProps<"div">, "ref"> & {
 // as it scrolls, and a length of nothing leaves that edge sharp.
 const MASKS = {
   vertical:
-    "linear-gradient(to bottom, transparent, #000 var(--scroll-fade-start, 0px), #000 calc(100% - var(--scroll-fade-end, 0px)), transparent)",
+    "[mask-image:linear-gradient(to_bottom,transparent,#000_var(--scroll-fade-start,0px),#000_calc(100%_-_var(--scroll-fade-end,0px)),transparent)]",
   horizontal:
-    "linear-gradient(to right, transparent, #000 var(--scroll-fade-start, 0px), #000 calc(100% - var(--scroll-fade-end, 0px)), transparent)",
+    "[mask-image:linear-gradient(to_right,transparent,#000_var(--scroll-fade-start,0px),#000_calc(100%_-_var(--scroll-fade-end,0px)),transparent)]",
 };
 
 /**
@@ -96,18 +96,17 @@ function ScrollFade({
     };
   }, [vertical, size, buffer]);
 
-  const mask = MASKS[orientation];
-
   return (
     <div
       className={cn(
         vertical ? "overflow-y-auto" : "overflow-x-auto",
+        MASKS[orientation],
         className
       )}
       data-orientation={orientation}
       data-slot="scroll-fade"
       ref={ref}
-      style={{ maskImage: mask, WebkitMaskImage: mask, ...style }}
+      style={style}
       {...props}
     />
   );

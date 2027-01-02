@@ -121,7 +121,7 @@ export function RangePicker({
           aria-label="Custom range"
           // Exactly seven days of the calendar wide. In the phone drawer the
           // Show button stays at the end, under the fade of what scrolls.
-          className="w-69 gap-3 p-3 max-md:[--mask-offset-bottom:--spacing(12)] md:max-h-(--available-height) md:overflow-y-auto"
+          className="w-69 gap-3 p-3 md:max-h-(--available-height) md:overflow-y-auto max-md:[--mask-offset-bottom:--spacing(12)]"
         >
           <form
             className="grid gap-3"

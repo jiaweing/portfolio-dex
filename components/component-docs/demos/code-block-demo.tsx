@@ -12,8 +12,7 @@ export default function PostLayout({ children }) {
   );
 }`;
 
-const INSTALL =
-  "bunx --bun shadcn@latest add https://jiaweing.com/r/code-block.json";
+const INSTALL = "npx shadcn@latest add @jiaweing/code-block";
 
 // A real page gets its highlighted HTML from Shiki on the server, with a light
 // and a dark theme. This small painter stands in for it and writes the same

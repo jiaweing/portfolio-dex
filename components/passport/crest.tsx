@@ -180,7 +180,9 @@ export function RosetteSymbol() {
 export function Rosette({ className }: { className?: string }) {
   return (
     <svg aria-hidden="true" className={className} viewBox="-102 -102 204 204">
-      <use href="#pp-rosette" />
+      {/* Placed by hand: without a place it starts in the middle of the box
+          and only a quarter of it shows */}
+      <use height={204} href="#pp-rosette" width={204} x={-102} y={-102} />
     </svg>
   );
 }

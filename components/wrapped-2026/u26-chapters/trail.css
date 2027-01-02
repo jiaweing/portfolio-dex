@@ -6,15 +6,19 @@
   left: 18px;
   z-index: 40;
   display: none;
+  /* Out of the tab order too until the first chapter is on screen */
+  visibility: hidden;
   opacity: 0;
   translate: -12px -50%;
   pointer-events: none;
   transition:
     opacity 300ms ease,
-    translate 300ms ease;
+    translate 300ms ease,
+    visibility 300ms;
 }
 
 .u26-trail[data-on="true"] {
+  visibility: visible;
   opacity: 1;
   translate: 0 -50%;
   pointer-events: auto;

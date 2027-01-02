@@ -5,6 +5,7 @@ import {
   LINKEDIN,
   MILESTONES,
 } from "@/lib/wrapped-2026-data";
+import { timesOver } from "@/lib/wrapped-2026-totals";
 import { summarise } from "../days";
 import type { WrappedData } from "../types";
 
@@ -43,9 +44,8 @@ function fromMilestone(id: string) {
 }
 
 export function roomItems(data: WrappedData): RoomItem[] {
-  const { best, longest, active, total } = summarise(data.days);
-  const contributions = total || CODE_STATS.contributionsFallback;
-  const times = (contributions / CODE_STATS.contributions2025).toFixed(1);
+  const { best, longest, active, total: contributions } = summarise(data.days);
+  const times = timesOver(contributions, CODE_STATS.contributions2025);
   const peak = Math.max(0, ...data.perMonth);
   const peakMonth = MONTH_NAMES[data.perMonth.indexOf(peak)];
 

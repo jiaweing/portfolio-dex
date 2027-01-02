@@ -78,8 +78,7 @@ function Versus({ rows }: { rows: Row[] }) {
         })}
       </ul>
       <p className="u26-versus-note u26-dim">
-        Pull requests and commits are public only. Most of the work is in
-        private repos.
+        Pull requests, commits and issues count public repos only.
       </p>
     </Rise>
   );

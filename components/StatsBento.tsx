@@ -76,12 +76,12 @@ const UnsplashIcon = logo("/logos/unsplash.svg", "Unsplash", true);
 
 // Layout (3-col, grid-flow-dense):
 // Row 1: [ventures 2×2] [2 companies]
-// Row 2: [ventures 2×2] [10 years]
+// Row 2: [ventures 2×2] [10+ years]
 // Row 3: [#1 Google wide] [5 hackathons tall]
 // Row 4: [2 wins][460k   ] [5 hackathons tall]
 // Row 5: [100k YT][870sub] [60k LinkedIn     ]
-// Row 6: [150sub][600k Threads 2×2]
-// Row 7: [320k Threads][600k Threads 2×2]
+// Row 6: [185sub][1.4m Threads 2×2]
+// Row 7: [837k Threads][1.4m Threads 2×2]
 // Row 8: [15k Instagram]
 //
 // From xl there is no grid: the tiles lie loose in small huddles, each
@@ -126,6 +126,7 @@ const statsFor = (ventures: number): StatDef[] => [
   },
   {
     target: 10,
+    suffix: "+",
     label: "years shipping software",
     sublabel: "since titan.tf at 15",
     icon: TitanIcon,

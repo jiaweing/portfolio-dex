@@ -1,6 +1,11 @@
 "use client";
 
-import type { ComponentProps, MouseEvent, ReactNode } from "react";
+import type {
+  ComponentProps,
+  CSSProperties,
+  MouseEvent,
+  ReactNode,
+} from "react";
 
 import { cn } from "@/lib/utils";
 
@@ -135,10 +140,8 @@ function MobileBottomNav({
       {...props}
     >
       <div
-        className="relative grid items-center bg-background/85 px-6 pt-3 pb-[max(1.5rem,env(safe-area-inset-bottom))] shadow-[0_-8px_24px_-12px_rgb(0_0_0/0.18)] backdrop-blur-md"
-        style={{
-          gridTemplateColumns: `repeat(${Math.max(columns, 1)}, minmax(0, 1fr))`,
-        }}
+        className="relative grid grid-cols-[repeat(var(--tabs),minmax(0,1fr))] items-center bg-background/85 px-6 pt-3 pb-[max(1.5rem,env(safe-area-inset-bottom))] shadow-[0_-8px_24px_-12px_rgb(0_0_0/0.18)] backdrop-blur-md"
+        style={{ "--tabs": Math.max(columns, 1) } as CSSProperties}
       >
         {before.map(tab)}
         {center ? (

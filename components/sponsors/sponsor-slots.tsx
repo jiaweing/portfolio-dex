@@ -127,13 +127,13 @@ export function PostSponsor({ className }: { className?: string }) {
   if (!sponsor) {
     return (
       <aside
-        aria-label="Sponsor"
+        aria-label="Ad space"
         className={className}
         data-sponsor-slot="post"
       >
         <Link className={STRIP} href="/sponsor?tier=post#book">
           <span className="shrink-0 text-muted-foreground text-xs">
-            sponsor
+            ad space
           </span>
           <span className="min-w-0 flex-1 truncate">
             <span className="font-medium text-foreground">Your brand here</span>
@@ -155,11 +155,9 @@ export function PostSponsor({ className }: { className?: string }) {
   }
   const host = adHost(sponsor.url);
   return (
-    <aside aria-label="Sponsor" className={className} data-sponsor-slot="post">
+    <aside aria-label="Paid ad" className={className} data-sponsor-slot="post">
       <SponsorLink className={STRIP} placement="post" sponsor={sponsor}>
-        <span className="shrink-0 text-muted-foreground text-xs">
-          sponsored by
-        </span>
+        <span className="shrink-0 text-muted-foreground text-xs">ad</span>
         <Favicon
           className="h-4 w-4 shrink-0"
           fallback={sponsor.name.charAt(0)}
@@ -266,7 +264,7 @@ function sectionAside(invite: boolean, accepting: boolean, takenLine: string) {
       className="text-muted-foreground text-sm hover:text-foreground"
       href="/sponsor"
     >
-      sponsor this site{" "}
+      buy ad space{" "}
       <span aria-hidden="true" className="t-learn-arrow">
         →
       </span>
@@ -274,7 +272,7 @@ function sectionAside(invite: boolean, accepting: boolean, takenLine: string) {
   );
 }
 
-/** Every sponsor under a "sponsors" heading, grouped by tier with the
+/** Every sponsor under an "ads" heading, grouped by tier with the
     highest first: Platinum and Gold sponsors as large cards, Silver and
     Bronze sponsors by name, and an open slot while there is one. `invite` adds the
     links to the sponsor page; the sponsor page itself leaves them out. */
@@ -308,7 +306,7 @@ export function SponsorsSection({
     >
       <div className="mb-4 flex items-baseline justify-between gap-4">
         <h3 className="font-semibold" id="sponsors-title">
-          sponsors
+          ads
         </h3>
         {sectionAside(
           invite,

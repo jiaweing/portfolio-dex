@@ -28,6 +28,12 @@ export function Trail() {
         for (const entry of entries) {
           if (entry.isIntersecting) {
             setActive(entry.target.id);
+          } else if (
+            sections[0].getBoundingClientRect().top >
+            window.innerHeight / 2
+          ) {
+            // A chapter was left for the top of the page
+            setActive(null);
           }
         }
       },
@@ -37,17 +43,7 @@ export function Trail() {
     for (const el of sections) {
       io.observe(el);
     }
-    const onScroll = () => {
-      const first = sections[0];
-      if (first && first.getBoundingClientRect().top > window.innerHeight / 2) {
-        setActive(null);
-      }
-    };
-    window.addEventListener("scroll", onScroll, { passive: true });
-    return () => {
-      io.disconnect();
-      window.removeEventListener("scroll", onScroll);
-    };
+    return () => io.disconnect();
   }, []);
 
   return (

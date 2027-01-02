@@ -9,6 +9,10 @@ on:
       only:
         description: "Remake these pages, such as /setup,/projects (empty: every missing card)"
         default: ""
+      wrapped:
+        description: "Remake the 2026 Wrapped cards (public/2026/og) and the numbers on them instead"
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -38,8 +42,11 @@ jobs:
         env:
           NODE_OPTIONS: --max-old-space-size=6144
           ONLY: ${{ inputs.only }}
+          WRAPPED: ${{ inputs.wrapped }}
         run: |
-          if [ -n "$ONLY" ]; then
+          if [ "$WRAPPED" = "true" ]; then
+            bun run og:2026
+          elif [ -n "$ONLY" ]; then
             bun run build:og -- --only "$ONLY"
           else
             bun run build:og -- --skip-existing
@@ -48,6 +55,11 @@ jobs:
       - name: Collect what changed
         run: |
           mkdir -p cards
+          if [ "${{ inputs.wrapped }}" = "true" ]; then
+            git ls-files -z --modified --others --exclude-standard -- public/2026/og data \
+              | xargs -0 -r cp --parents -t cards
+            exit 0
+          fi
           git -c core.quotePath=false status --porcelain -uall -- public/og data/og-cards.json
           git ls-files -z --modified --others --exclude-standard -- public/og data/og-cards.json \
             | xargs -0 -r cp -t cards

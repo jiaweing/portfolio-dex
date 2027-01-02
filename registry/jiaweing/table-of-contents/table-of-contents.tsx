@@ -42,10 +42,17 @@ type TableOfContentsProps = Omit<ComponentProps<"nav">, "children"> & {
 };
 
 const HEADING_TAG = /^H([1-6])$/;
-const TICK_WIDTH: Record<TocHeading["level"], number> = { 1: 24, 2: 16, 3: 8 };
-const INDENT: Record<TocHeading["level"], number> = { 1: 0, 2: 12, 3: 24 };
-/** Room for the tick line beside the text */
-const GUTTER = 32;
+const TICK_WIDTH: Record<TocHeading["level"], string> = {
+  1: "w-6",
+  2: "w-4",
+  3: "w-2",
+};
+/** How far each level steps in, with 2rem kept free beside the text for the
+    tick line */
+const INDENT: Record<"left" | "right", Record<TocHeading["level"], string>> = {
+  left: { 1: "pl-8", 2: "pl-11", 3: "pl-14" },
+  right: { 1: "pr-8", 2: "pr-8 pl-3", 3: "pr-8 pl-6" },
+};
 /** How long a click holds the highlight while the smooth scroll runs */
 const CLICK_HOLD_MS = 900;
 
@@ -226,11 +233,11 @@ function TableOfContents({
                   className={cn(
                     "absolute top-2.5 h-0.5 -translate-y-1/2 rounded-full transition-colors duration-300 motion-reduce:transition-none",
                     right ? "right-0" : "left-0",
+                    TICK_WIDTH[heading.level],
                     active
                       ? "bg-foreground"
                       : "bg-muted-foreground/30 dark:bg-muted-foreground/50"
                   )}
-                  style={{ width: TICK_WIDTH[heading.level] }}
                 />
                 {/* The row grows from nothing, so a closed list is only ticks.
                     Touch screens cannot hover, so there it stays open. */}
@@ -247,20 +254,13 @@ function TableOfContents({
                       <span
                         className={cn(
                           "block w-full py-0.5 text-left font-medium text-sm transition-all duration-200 ease-in-out motion-reduce:transition-none",
+                          INDENT[right ? "right" : "left"][heading.level],
                           active ? "text-foreground" : "text-muted-foreground",
                           collapsed &&
                             "opacity-0 group-focus-within/toc:translate-x-0 group-focus-within/toc:opacity-100 group-focus-within/toc:delay-150 group-focus-within/toc:duration-300 group-hover/toc:translate-x-0 group-hover/toc:opacity-100 group-hover/toc:delay-150 group-hover/toc:duration-300 [@media(hover:none)]:translate-x-0 [@media(hover:none)]:opacity-100",
                           collapsed &&
                             (right ? "-translate-x-4" : "translate-x-4")
                         )}
-                        style={
-                          right
-                            ? {
-                                paddingLeft: INDENT[heading.level],
-                                paddingRight: GUTTER,
-                              }
-                            : { paddingLeft: GUTTER + INDENT[heading.level] }
-                        }
                       >
                         {heading.text}
                       </span>

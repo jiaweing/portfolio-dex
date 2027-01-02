@@ -230,6 +230,41 @@ export const STAMP_PAGES: Stamp[][] = GROUPS.map(({ date, stamps: group }) =>
 
 export const STAMPS = STAMP_PAGES.flat();
 
+/** The number printed on the first stamp page, after the notice and the
+    identity page */
+export const FIRST_STAMP_PAGE = 3;
+
+/** The stamp whose landmark stands for a country in the index, where the
+    country's first one is not its best known */
+const FACES: Record<string, string> = { [UK]: "London", Italy: "Rome" };
+
+export interface CountryEntry {
+  country: string;
+  /** The place whose landmark is printed beside it */
+  face: string;
+  places: number;
+  /** The numbers of the pages its stamps are on */
+  pages: number[];
+}
+
+/** Every country in the book, in the order its first stamp comes, for the
+    index after the stamps */
+export const COUNTRY_INDEX: CountryEntry[] = [
+  ...new Set(STAMPS.map((stamp) => stamp.country)),
+].map((country) => {
+  const own = STAMPS.filter((stamp) => stamp.country === country);
+  return {
+    country,
+    face: FACES[country] ?? own[0].city,
+    places: own.length,
+    pages: STAMP_PAGES.flatMap((page, i) =>
+      page.some((stamp) => stamp.country === country)
+        ? [i + FIRST_STAMP_PAGE]
+        : []
+    ),
+  };
+});
+
 const years = STAMPS.map((stamp) => stamp.date)
   .filter(Boolean)
   .sort();
@@ -237,8 +272,8 @@ const years = STAMPS.map((stamp) => stamp.date)
 /** The first and last year stamped, for the cover, ticket and title */
 export const YEARS = { from: years[0] ?? "", to: years.at(-1) ?? "" };
 
-/** Latitude and longitude of every stamped place, for the map behind the
-    book. Plain geography, not from Wrapped. */
+/** Latitude and longitude of every stamped place, for the chart on the
+    last page. Plain geography, not from Wrapped. */
 export const COORDS: Record<string, readonly [number, number]> = {
   Glasgow: [55.864, -4.252],
   Edinburgh: [55.953, -3.188],
@@ -283,8 +318,38 @@ export const COORDS: Record<string, readonly [number, number]> = {
   Changsha: [28.228, 112.939],
 };
 
-/** Home, where every line on the map starts */
+/** Home, where every line on the chart starts */
 export const HOME_COORDS = [1.352, 103.82] as const;
+
+const EARTH_KM = 6371;
+const rad = (degrees: number) => (degrees * Math.PI) / 180;
+
+/** How far a point is from home in a straight line over the globe, in km,
+    and which way it lies, in degrees east of north (west is negative) */
+export function fromHome([lat, lng]: readonly [number, number]) {
+  const [homeLat, homeLng] = HOME_COORDS;
+  const a = rad(homeLat);
+  const b = rad(lat);
+  const turn = rad(lng - homeLng);
+  const half =
+    Math.sin((b - a) / 2) ** 2 +
+    Math.cos(a) * Math.cos(b) * Math.sin(turn / 2) ** 2;
+  const bearing = Math.atan2(
+    Math.sin(turn) * Math.cos(b),
+    Math.cos(a) * Math.sin(b) - Math.sin(a) * Math.cos(b) * Math.cos(turn)
+  );
+  return {
+    km: Math.round(2 * EARTH_KM * Math.asin(Math.sqrt(half))),
+    bearing: (bearing * 180) / Math.PI,
+  };
+}
+
+/** Every stamped place by how far it is from home, the nearest first */
+export const BY_DISTANCE = STAMPS.map(({ city, ink }) => ({
+  city,
+  ink,
+  ...fromHome(COORDS[city]),
+})).sort((a, b) => a.km - b.km);
 
 const byId = (id: string) => wrappedData.find((item) => item.id === id);
 

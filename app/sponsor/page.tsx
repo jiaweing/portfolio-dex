@@ -29,11 +29,11 @@ const {
 } = TIER_OFFERS;
 
 export const metadata = generateMetadata({
-  title: "Sponsor",
-  description: `Sponsor jiaweing.com as ${PLATINUM.name}, ${GOLD.name}, ${SILVER.name} or ${BRONZE.name}: a bar on every page, a card on the home page, a spot at the top of every blog post or your name on the home page, ${FROM} a month. Self checkout, live in seconds.`,
+  title: "Buy ad space",
+  description: `Buy ad space on jiaweing.com in four tiers, ${PLATINUM.name}, ${GOLD.name}, ${SILVER.name} and ${BRONZE.name}: a bar on every page, a card on the home page, a spot at the top of every blog post or your name on the home page, ${FROM} a month. Self checkout, live in seconds.`,
   url: "/sponsor",
   image: dynamicOgImage({
-    title: "Sponsor this site",
+    title: "Buy ad space",
     subtitle: `${PLATINUM.name}, ${GOLD.name}, ${SILVER.name} and ${BRONZE.name}, ${FROM} a month`,
   }),
 });
@@ -72,7 +72,7 @@ export default async function SponsorPage() {
 
   const included = [
     "Your name, tagline, link and site icon, in the places your tier covers.",
-    `${GOLD.name} and ${SILVER.name} sponsors share the sponsor line at the top of every blog post, all ${posts.length} of them. Each page view shows one, picked with odds by tier price, so a ${GOLD.name} sponsor shows there more often than a ${SILVER.name} one. The ${PLATINUM.name} bar already runs above every post.`,
+    `${GOLD.name} and ${SILVER.name} ads share the line at the top of every blog post, all ${posts.length} of them. Each page view shows one, picked with odds by tier price, so a ${GOLD.name} ad shows there more often than a ${SILVER.name} one. The ${PLATINUM.name} bar already runs above every post.`,
     "Change your ad whenever you like. The site shows the new one at once.",
     "Clicks on your ad are counted, without any personal data. Email me for your numbers any time.",
   ];
@@ -88,14 +88,14 @@ export default async function SponsorPage() {
   return (
     <FadeIn>
       <div className="pb-10 text-sm leading-relaxed">
-        <h1 className="font-semibold text-base">sponsor this site</h1>
+        <h1 className="font-semibold text-base">buy ad space</h1>
         <p className="mt-3 text-muted-foreground">
           Put your product next to my writing on AI, startups and building
           software. One flat price, no calls and no back and forth: write your
           ad, pay, and it is on the site seconds later.
         </p>
 
-        {/* Who backs the site comes first */}
+        {/* The ads running now come first */}
         <SponsorsSection className="mt-14" invite={false} />
 
         <Section title="the numbers">
@@ -113,7 +113,7 @@ export default async function SponsorPage() {
         <Section title="tiers">
           <p className="mb-5 text-muted-foreground">
             Each tier is a place on the site. The higher the tier, the bigger
-            the spot and the fewer sponsors share it.
+            the spot and the fewer ads share it.
           </p>
           <TierCards stats={stats} />
           <h3 className="mt-12 mb-2 font-semibold">side by side</h3>

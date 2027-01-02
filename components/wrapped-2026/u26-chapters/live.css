@@ -359,7 +359,8 @@
   animation-direction: reverse;
 }
 
-.u26-feed:hover .u26-feed-row {
+.u26-feed:hover .u26-feed-row,
+.u26-feed:focus-within .u26-feed-row {
   animation-play-state: paused;
 }
 

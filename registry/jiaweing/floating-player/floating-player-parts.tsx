@@ -1,7 +1,7 @@
 "use client";
 
 import { LoaderCircle, Pause, Play } from "lucide-react";
-import type { ComponentProps } from "react";
+import type { ComponentProps, CSSProperties } from "react";
 
 import { cn } from "@/lib/utils";
 
@@ -74,12 +74,12 @@ function SeekBar({ progress, duration, label, onSeek }: SeekBarProps) {
 
   return (
     <div className="min-w-0 flex-1" data-slot="floating-player-seek">
-      <div className="relative flex h-5 items-center">
+      <div
+        className="relative flex h-5 items-center"
+        style={{ "--played": `${percent}%` } as CSSProperties}
+      >
         <div className="h-1.5 w-full overflow-hidden rounded-full bg-muted">
-          <div
-            className="h-full rounded-full bg-primary"
-            style={{ width: `${percent}%` }}
-          />
+          <div className="h-full w-(--played) rounded-full bg-primary" />
         </div>
         {/* The real control. It is invisible and sits over the drawn bar, so
             dragging, arrow keys and screen readers all work as on any slider. */}
@@ -100,8 +100,7 @@ function SeekBar({ progress, duration, label, onSeek }: SeekBarProps) {
         {onSeek ? (
           <span
             aria-hidden="true"
-            className="pointer-events-none absolute top-1/2 size-3.5 -translate-x-1/2 -translate-y-1/2 rounded-full bg-primary shadow-sm ring-2 ring-popover peer-focus-visible:ring-ring"
-            style={{ left: `${percent}%` }}
+            className="pointer-events-none absolute top-1/2 left-(--played) size-3.5 -translate-x-1/2 -translate-y-1/2 rounded-full bg-primary shadow-sm ring-2 ring-popover peer-focus-visible:ring-ring"
           />
         ) : null}
       </div>

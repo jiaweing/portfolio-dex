@@ -9,11 +9,9 @@ import { Search } from "lucide-react";
 import dynamic from "next/dynamic";
 import { useTheme } from "next-themes";
 import { useEffect, useMemo, useRef, useState } from "react";
-import { EggTracker } from "@/components/easter-eggs/EggTracker";
 import { createBurst, findEgg } from "@/lib/easter-eggs";
 import { cue, sinceCue } from "./site-sounds/cue";
 import { SoundToggle } from "./site-sounds/sound-toggle";
-import { SiteStatsChip } from "./site-stats-chip";
 import { StyleToggle } from "./style-toggle";
 import { Button } from "./ui/button";
 
@@ -23,6 +21,18 @@ import { Button } from "./ui/button";
 const loadSearch = () => import("./search/command-palette");
 const CommandPalette = dynamic(
   () => loadSearch().then((m) => m.CommandPalette),
+  { ssr: false }
+);
+
+// The two counters open in a popover, which is a drawer on a phone: a lot of
+// code for two small buttons. They load once the page is up. They stand at the
+// left end of a row that hangs from the right, so they move nothing.
+const SiteStatsChip = dynamic(
+  () => import("./site-stats-chip").then((m) => m.SiteStatsChip),
+  { ssr: false }
+);
+const EggTracker = dynamic(
+  () => import("./easter-eggs/EggTracker").then((m) => m.EggTracker),
   { ssr: false }
 );
 

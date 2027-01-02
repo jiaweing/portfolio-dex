@@ -1,6 +1,6 @@
 "use client";
 
-import { AnimatePresence, motion } from "framer-motion";
+import { useState } from "react";
 import { WRAPPED_COLORS } from "@/components/wrapped/wrapped-colors";
 
 /** The glowing page edge, faded in over the whole page while `show` is on */
@@ -11,25 +11,26 @@ export function WrappedPageGlow({
   show: boolean;
   colors?: string[];
 }) {
+  // Stays in the page after `show` goes off, until it has faded out
+  const [kept, setKept] = useState(show);
+  if (show && !kept) {
+    setKept(true);
+  }
+  if (!kept) {
+    return null;
+  }
   return (
-    <AnimatePresence>
-      {show && (
-        <motion.div
-          animate={{ opacity: 1 }}
-          exit={{ opacity: 0 }}
-          initial={{ opacity: 0 }}
-          style={{
-            position: "fixed",
-            inset: 0,
-            zIndex: 50,
-            pointerEvents: "none",
-          }}
-          transition={{ duration: 0.5 }}
-        >
-          <WrappedPageBorder colors={colors} />
-        </motion.div>
-      )}
-    </AnimatePresence>
+    <div
+      className="pointer-events-none fixed inset-0 z-50 opacity-0 transition-opacity duration-500 ease-out data-[show=true]:opacity-100 data-[show=true]:starting:opacity-0"
+      data-show={show}
+      onTransitionEnd={() => {
+        if (!show) {
+          setKept(false);
+        }
+      }}
+    >
+      <WrappedPageBorder colors={colors} />
+    </div>
   );
 }
 

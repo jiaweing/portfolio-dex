@@ -9,8 +9,8 @@ import {
 } from "@/lib/component-docs";
 import {
   addCommand,
-  PACKAGE_MANAGERS,
-  type PackageManager,
+  addRegistryCommand,
+  everyManager,
 } from "@/lib/component-docs/commands";
 import { componentDocsMetadata } from "@/lib/component-docs/metadata";
 import { highlightSnippet } from "@/lib/shiki";
@@ -29,12 +29,6 @@ const REGISTRIES_JSON = `{
     "${REGISTRY_NAMESPACE}": "${REGISTRY_URL}/{name}.json"
   }
 }`;
-
-function commandsFor(target: string) {
-  return Object.fromEntries(
-    PACKAGE_MANAGERS.map((pm) => [pm, addCommand(pm, target)])
-  ) as Record<PackageManager, string>;
-}
 
 export default async function ComponentsPage() {
   const registriesHtml = await highlightSnippet(REGISTRIES_JSON, "json");
@@ -65,23 +59,38 @@ export default async function ComponentsPage() {
           <code className="rounded bg-muted px-1 py-0.5 font-mono text-xs">
             shadcn init
           </code>{" "}
-          first). Then add any component by its URL.
+          first). Add this registry once, then install any component by name.
         </p>
         <CommandBlock
-          commands={commandsFor(`${REGISTRY_URL}/print-button.json`)}
+          commands={everyManager((pm) =>
+            addRegistryCommand(pm, REGISTRY_NAMESPACE, REGISTRY_URL)
+          )}
+        />
+        <CommandBlock
+          commands={everyManager((pm) =>
+            addCommand(pm, `${REGISTRY_NAMESPACE}/print-button`)
+          )}
         />
 
-        <h3 className="pt-4 font-medium">Use the namespace</h3>
+        <h3 className="pt-4 font-medium">Add the registry by hand</h3>
         <p className="max-w-prose text-muted-foreground text-sm">
-          Add the registry to your components.json once, then install by name.
+          The first command writes this into your components.json. You can paste
+          it yourself instead.
         </p>
         <CodeBlock
           code={REGISTRIES_JSON}
           html={registriesHtml}
           title="components.json"
         />
+
+        <h3 className="pt-4 font-medium">Install by URL</h3>
+        <p className="max-w-prose text-muted-foreground text-sm">
+          This needs no registry setup.
+        </p>
         <CommandBlock
-          commands={commandsFor(`${REGISTRY_NAMESPACE}/print-button`)}
+          commands={everyManager((pm) =>
+            addCommand(pm, `${REGISTRY_URL}/print-button.json`)
+          )}
         />
       </section>
 

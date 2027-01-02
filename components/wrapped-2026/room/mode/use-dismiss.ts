@@ -20,6 +20,10 @@ export function useDismiss(
       if (e.key === "Escape") {
         e.stopPropagation();
         e.preventDefault();
+        // The list goes, so the keyboard is back on the pill it came from
+        if (box.current?.contains(document.activeElement)) {
+          box.current.querySelector("button")?.focus();
+        }
         dismiss.current();
       }
     };

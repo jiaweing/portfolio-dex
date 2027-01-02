@@ -20,9 +20,7 @@ export function LightsToggle({
 }) {
   return (
     <button
-      aria-label={
-        on ? "Turn the room's lights off" : "Turn the room's lights on"
-      }
+      aria-label="Room lights"
       aria-pressed={on}
       className="u26-room-sound u26-room-lights"
       onClick={onToggle}

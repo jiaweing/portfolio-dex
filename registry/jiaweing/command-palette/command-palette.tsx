@@ -231,6 +231,7 @@ function CommandPaletteDialog({
   description = "Type to filter, then press Enter to pick.",
   onSelect,
   className,
+  listClassName,
   ...props
 }: CommandPaletteDialogProps) {
   return (
@@ -247,8 +248,15 @@ function CommandPaletteDialog({
         <CredenzaDescription className="sr-only">
           {description}
         </CredenzaDescription>
+        {/* In the phone drawer the list takes what is left under the search
+            field, at half height or full, and scrolls there */}
         <CommandPalette
+          className="max-md:min-h-0 max-md:flex-1"
           label={title}
+          listClassName={cn(
+            "max-md:max-h-none max-md:min-h-0 max-md:flex-1",
+            listClassName
+          )}
           {...props}
           onSelect={(item) => {
             onSelect?.(item);

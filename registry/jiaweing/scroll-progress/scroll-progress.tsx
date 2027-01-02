@@ -2,6 +2,7 @@
 
 import {
   type ComponentProps,
+  type CSSProperties,
   type RefObject,
   useEffect,
   useState,
@@ -70,12 +71,12 @@ function ScrollProgress({
       aria-valuemin={0}
       aria-valuenow={Math.round(progress * 100)}
       className={cn(
-        "h-0.5 w-full origin-left bg-primary transition-transform duration-150 ease-out motion-reduce:transition-none",
+        "h-0.5 w-full origin-left bg-primary transition-transform duration-150 ease-out [transform:scaleX(var(--read))] motion-reduce:transition-none",
         className
       )}
       data-slot="scroll-progress"
       role="progressbar"
-      style={{ transform: `scaleX(${progress})`, ...style }}
+      style={{ "--read": progress, ...style } as CSSProperties}
       {...props}
     />
   );

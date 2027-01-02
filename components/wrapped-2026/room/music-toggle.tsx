@@ -121,7 +121,7 @@ export function MusicToggle() {
 
   return (
     <button
-      aria-label={on ? "Turn music off" : "Turn music on"}
+      aria-label="Music"
       aria-pressed={on}
       className="u26-room-sound u26-room-music"
       data-season={season}

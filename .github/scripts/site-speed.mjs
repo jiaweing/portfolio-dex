@@ -30,12 +30,40 @@ const CONTROLS = [
 // The pages a visitor opens, and what a tap test presses on each. What is not
 // on the page, or not shown on a phone, is skipped and named in the log.
 const PAGES = [
-  { name: "Home", url: `${SITE}/`, taps: [...CONTROLS, '[aria-label^="View photo"]', "Escape"] },
-  { name: "Blog post", url: `${SITE}/blog/best-ai-coding-plans-year-end-2026`, taps: [...CONTROLS, '[aria-label="Copy page"]', "Escape"] },
-  { name: "Blog", url: `${SITE}/blog`, taps: [...CONTROLS, '[aria-label="Filter by AI"]', '[aria-label="Calendar view"]'] },
-  { name: "UI", url: `${SITE}/ui`, taps: [...CONTROLS, '[aria-label="Copy command"]'] },
-  { name: "Wrapped", url: `${SITE}/2026`, taps: [...CONTROLS, "text/Open the crate", '[aria-label="Show 2027"]'] },
-  { name: "Projects", url: `${SITE}/projects`, taps: [...CONTROLS, '[role="tab"]:nth-of-type(2)'] },
+  {
+    name: "Home",
+    url: `${SITE}/`,
+    taps: [...CONTROLS, '[aria-label^="View photo"]', "Escape"],
+  },
+  {
+    name: "Blog post",
+    url: `${SITE}/blog/best-ai-coding-plans-year-end-2026`,
+    taps: [...CONTROLS, '[aria-label="Copy page"]', "Escape"],
+  },
+  {
+    name: "Blog",
+    url: `${SITE}/blog`,
+    taps: [
+      ...CONTROLS,
+      '[aria-label="Filter by AI"]',
+      '[aria-label="Calendar view"]',
+    ],
+  },
+  {
+    name: "UI",
+    url: `${SITE}/ui`,
+    taps: [...CONTROLS, '[aria-label="Copy command"]'],
+  },
+  {
+    name: "Wrapped",
+    url: `${SITE}/2026`,
+    taps: [...CONTROLS, "text/Open the crate", '[aria-label="Show 2027"]'],
+  },
+  {
+    name: "Projects",
+    url: `${SITE}/projects`,
+    taps: [...CONTROLS, '[role="tab"]:nth-of-type(2)'],
+  },
 ].filter(({ name }) => !process.env.PAGE || name === process.env.PAGE);
 
 // Read-only routes.
@@ -57,7 +85,8 @@ const ROUTES = [
 
 const pause = (ms) => new Promise((done) => setTimeout(done, ms));
 const kb = (bytes) => `${Math.round((bytes ?? 0) / 1024)} KB`;
-const seconds = (ms) => (ms === undefined ? "-" : `${(ms / 1000).toFixed(2)} s`);
+const seconds = (ms) =>
+  ms === undefined ? "-" : `${(ms / 1000).toFixed(2)} s`;
 
 const lines = [];
 const print = (line = "") => {
@@ -87,7 +116,10 @@ async function load(page, run, slug, throttlingMethod = "simulate") {
       undefined
     );
     const { lhr } = result;
-    writeFileSync(`${OUT}/${slug}-${run}-${throttlingMethod}.json`, JSON.stringify(lhr));
+    writeFileSync(
+      `${OUT}/${slug}-${run}-${throttlingMethod}.json`,
+      JSON.stringify(lhr)
+    );
     if (lhr.runtimeError) {
       throw new Error(lhr.runtimeError.message);
     }
@@ -155,9 +187,7 @@ async function tap(page, slug) {
     writeFileSync(`${OUT}/${slug}-taps.json`, JSON.stringify(steps));
     const answers = steps
       .slice(1)
-      .map(
-        ({ lhr }) => lhr.audits["interaction-to-next-paint"]?.numericValue
-      );
+      .map(({ lhr }) => lhr.audits["interaction-to-next-paint"]?.numericValue);
     for (const [index, target] of pressed.entries()) {
       console.log(`${page.name}, ${target}: ${answers[index] ?? "-"} ms`);
     }
@@ -291,9 +321,10 @@ for (const page of PAGES) {
 }
 
 print();
-if (ROUTES.length) print(
-  `Server answer (time to first byte), ${ROUTE_RUNS} calls each from a GitHub runner, first call apart.`
-);
+if (ROUTES.length)
+  print(
+    `Server answer (time to first byte), ${ROUTE_RUNS} calls each from a GitHub runner, first call apart.`
+  );
 print();
 if (ROUTES.length) print("| Route | Status | First | Middle of the rest |");
 if (ROUTES.length) print("|---|---|---|---|");

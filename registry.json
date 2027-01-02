@@ -324,6 +324,7 @@
           "type": "registry:component"
         }
       ],
+      "docs": "Put it inside an element with relative positioning.",
       "categories": ["seasonal", "decoration"]
     },
     {
@@ -366,87 +367,87 @@
         {
           "path": "registry/jiaweing/room/model-stage.tsx",
           "type": "registry:component",
-          "target": "components/room/model-stage.tsx"
+          "target": "@components/room/model-stage.tsx"
         },
         {
           "path": "registry/jiaweing/room/stage/use-effect-layer.ts",
           "type": "registry:component",
-          "target": "components/room/stage/use-effect-layer.ts"
+          "target": "@components/room/stage/use-effect-layer.ts"
         },
         {
           "path": "registry/jiaweing/room/stage/inks.ts",
           "type": "registry:component",
-          "target": "components/room/stage/inks.ts"
+          "target": "@components/room/stage/inks.ts"
         },
         {
           "path": "registry/jiaweing/room/scene/kit.ts",
           "type": "registry:component",
-          "target": "components/room/scene/kit.ts"
+          "target": "@components/room/scene/kit.ts"
         },
         {
           "path": "registry/jiaweing/room/scene/motion.ts",
           "type": "registry:component",
-          "target": "components/room/scene/motion.ts"
+          "target": "@components/room/scene/motion.ts"
         },
         {
           "path": "registry/jiaweing/room/scene/live-event/fx.ts",
           "type": "registry:component",
-          "target": "components/room/scene/live-event/fx.ts"
+          "target": "@components/room/scene/live-event/fx.ts"
         },
         {
           "path": "registry/jiaweing/room/scene/builders/colors.ts",
           "type": "registry:component",
-          "target": "components/room/scene/builders/colors.ts"
+          "target": "@components/room/scene/builders/colors.ts"
         },
         {
           "path": "registry/jiaweing/room/scene/builders/util.ts",
           "type": "registry:component",
-          "target": "components/room/scene/builders/util.ts"
+          "target": "@components/room/scene/builders/util.ts"
         },
         {
           "path": "registry/jiaweing/room/lib/math.ts",
           "type": "registry:component",
-          "target": "components/room/lib/math.ts"
+          "target": "@components/room/lib/math.ts"
         },
         {
           "path": "registry/jiaweing/room/lib/random.ts",
           "type": "registry:component",
-          "target": "components/room/lib/random.ts"
+          "target": "@components/room/lib/random.ts"
         },
         {
           "path": "registry/jiaweing/room/scene/palette.ts",
           "type": "registry:component",
-          "target": "components/room/scene/palette.ts"
+          "target": "@components/room/scene/palette.ts"
         },
         {
           "path": "registry/jiaweing/room/scene/soft.ts",
           "type": "registry:component",
-          "target": "components/room/scene/soft.ts"
+          "target": "@components/room/scene/soft.ts"
         },
         {
           "path": "registry/jiaweing/room/stage/dispose.ts",
           "type": "registry:component",
-          "target": "components/room/stage/dispose.ts"
+          "target": "@components/room/stage/dispose.ts"
         },
         {
           "path": "registry/jiaweing/room/stage/dom.ts",
           "type": "registry:component",
-          "target": "components/room/stage/dom.ts"
+          "target": "@components/room/stage/dom.ts"
         },
         {
           "path": "registry/jiaweing/room/stage/effect-stage.ts",
           "type": "registry:component",
-          "target": "components/room/stage/effect-stage.ts"
+          "target": "@components/room/stage/effect-stage.ts"
         },
         {
           "path": "registry/jiaweing/room/stage/model-stage.ts",
           "type": "registry:component",
-          "target": "components/room/stage/model-stage.ts"
+          "target": "@components/room/stage/model-stage.ts"
         },
         {
           "path": "registry/jiaweing/room/stage/use-reduced-motion.ts",
           "type": "registry:component",
-          "target": "components/room/stage/use-reduced-motion.ts"
+          "target": "@components/room/stage/use-reduced-motion.ts"
         }
       ],
       "categories": ["3d", "kit"]
@@ -463,57 +464,57 @@
         {
           "path": "registry/jiaweing/room/vinyl-figure.tsx",
           "type": "registry:component",
-          "target": "components/room/vinyl-figure.tsx"
+          "target": "@components/room/vinyl-figure.tsx"
         },
         {
           "path": "registry/jiaweing/room/figure/build.ts",
           "type": "registry:component",
-          "target": "components/room/figure/build.ts"
+          "target": "@components/room/figure/build.ts"
         },
         {
           "path": "registry/jiaweing/room/scene/figures/body.ts",
           "type": "registry:component",
-          "target": "components/room/scene/figures/body.ts"
+          "target": "@components/room/scene/figures/body.ts"
         },
         {
           "path": "registry/jiaweing/room/scene/figures/face.ts",
           "type": "registry:component",
-          "target": "components/room/scene/figures/face.ts"
+          "target": "@components/room/scene/figures/face.ts"
         },
         {
           "path": "registry/jiaweing/room/scene/figures/hair.ts",
           "type": "registry:component",
-          "target": "components/room/scene/figures/hair.ts"
+          "target": "@components/room/scene/figures/hair.ts"
         },
         {
           "path": "registry/jiaweing/room/scene/figures/head-shape.ts",
           "type": "registry:component",
-          "target": "components/room/scene/figures/head-shape.ts"
+          "target": "@components/room/scene/figures/head-shape.ts"
         },
         {
           "path": "registry/jiaweing/room/scene/figures/head.ts",
           "type": "registry:component",
-          "target": "components/room/scene/figures/head.ts"
+          "target": "@components/room/scene/figures/head.ts"
         },
         {
           "path": "registry/jiaweing/room/scene/figures/look.ts",
           "type": "registry:component",
-          "target": "components/room/scene/figures/look.ts"
+          "target": "@components/room/scene/figures/look.ts"
         },
         {
           "path": "registry/jiaweing/room/scene/figures/paint.ts",
           "type": "registry:component",
-          "target": "components/room/scene/figures/paint.ts"
+          "target": "@components/room/scene/figures/paint.ts"
         },
         {
           "path": "registry/jiaweing/room/scene/figures/parts.ts",
           "type": "registry:component",
-          "target": "components/room/scene/figures/parts.ts"
+          "target": "@components/room/scene/figures/parts.ts"
         },
         {
           "path": "registry/jiaweing/room/scene/figures/plinth.ts",
           "type": "registry:component",
-          "target": "components/room/scene/figures/plinth.ts"
+          "target": "@components/room/scene/figures/plinth.ts"
         }
       ],
       "categories": ["3d", "model"],
@@ -531,272 +532,272 @@
         {
           "path": "registry/jiaweing/room/room-prop.tsx",
           "type": "registry:component",
-          "target": "components/room/room-prop.tsx"
+          "target": "@components/room/room-prop.tsx"
         },
         {
           "path": "registry/jiaweing/room/prop/build.ts",
           "type": "registry:component",
-          "target": "components/room/prop/build.ts"
+          "target": "@components/room/prop/build.ts"
         },
         {
           "path": "registry/jiaweing/room/prop/models.ts",
           "type": "registry:component",
-          "target": "components/room/prop/models.ts"
+          "target": "@components/room/prop/models.ts"
         },
         {
           "path": "registry/jiaweing/room/scene/builders/base.ts",
           "type": "registry:component",
-          "target": "components/room/scene/builders/base.ts"
+          "target": "@components/room/scene/builders/base.ts"
         },
         {
           "path": "registry/jiaweing/room/scene/builders/bed.ts",
           "type": "registry:component",
-          "target": "components/room/scene/builders/bed.ts"
+          "target": "@components/room/scene/builders/bed.ts"
         },
         {
           "path": "registry/jiaweing/room/scene/builders/cabinets.ts",
           "type": "registry:component",
-          "target": "components/room/scene/builders/cabinets.ts"
+          "target": "@components/room/scene/builders/cabinets.ts"
         },
         {
           "path": "registry/jiaweing/room/scene/builders/chair-and-crate.ts",
           "type": "registry:component",
-          "target": "components/room/scene/builders/chair-and-crate.ts"
+          "target": "@components/room/scene/builders/chair-and-crate.ts"
         },
         {
           "path": "registry/jiaweing/room/scene/builders/desk-lift.ts",
           "type": "registry:component",
-          "target": "components/room/scene/builders/desk-lift.ts"
+          "target": "@components/room/scene/builders/desk-lift.ts"
         },
         {
           "path": "registry/jiaweing/room/scene/builders/drawers.ts",
           "type": "registry:component",
-          "target": "components/room/scene/builders/drawers.ts"
+          "target": "@components/room/scene/builders/drawers.ts"
         },
         {
           "path": "registry/jiaweing/room/scene/builders/far-corner.ts",
           "type": "registry:component",
-          "target": "components/room/scene/builders/far-corner.ts"
+          "target": "@components/room/scene/builders/far-corner.ts"
         },
         {
           "path": "registry/jiaweing/room/scene/builders/fixtures.ts",
           "type": "registry:component",
-          "target": "components/room/scene/builders/fixtures.ts"
+          "target": "@components/room/scene/builders/fixtures.ts"
         },
         {
           "path": "registry/jiaweing/room/scene/builders/flowers.ts",
           "type": "registry:component",
-          "target": "components/room/scene/builders/flowers.ts"
+          "target": "@components/room/scene/builders/flowers.ts"
         },
         {
           "path": "registry/jiaweing/room/scene/builders/foot-of-bed.ts",
           "type": "registry:component",
-          "target": "components/room/scene/builders/foot-of-bed.ts"
+          "target": "@components/room/scene/builders/foot-of-bed.ts"
         },
         {
           "path": "registry/jiaweing/room/scene/builders/galaxy.ts",
           "type": "registry:component",
-          "target": "components/room/scene/builders/galaxy.ts"
+          "target": "@components/room/scene/builders/galaxy.ts"
         },
         {
           "path": "registry/jiaweing/room/scene/builders/gear.ts",
           "type": "registry:component",
-          "target": "components/room/scene/builders/gear.ts"
+          "target": "@components/room/scene/builders/gear.ts"
         },
         {
           "path": "registry/jiaweing/room/scene/builders/high-shelf.ts",
           "type": "registry:component",
-          "target": "components/room/scene/builders/high-shelf.ts"
+          "target": "@components/room/scene/builders/high-shelf.ts"
         },
         {
           "path": "registry/jiaweing/room/scene/builders/lights.ts",
           "type": "registry:component",
-          "target": "components/room/scene/builders/lights.ts"
+          "target": "@components/room/scene/builders/lights.ts"
         },
         {
           "path": "registry/jiaweing/room/scene/builders/main-desk.ts",
           "type": "registry:component",
-          "target": "components/room/scene/builders/main-desk.ts"
+          "target": "@components/room/scene/builders/main-desk.ts"
         },
         {
           "path": "registry/jiaweing/room/scene/builders/make-kit.ts",
           "type": "registry:component",
-          "target": "components/room/scene/builders/make-kit.ts"
+          "target": "@components/room/scene/builders/make-kit.ts"
         },
         {
           "path": "registry/jiaweing/room/scene/builders/mouse.ts",
           "type": "registry:component",
-          "target": "components/room/scene/builders/mouse.ts"
+          "target": "@components/room/scene/builders/mouse.ts"
         },
         {
           "path": "registry/jiaweing/room/scene/builders/on-the-malm.ts",
           "type": "registry:component",
-          "target": "components/room/scene/builders/on-the-malm.ts"
+          "target": "@components/room/scene/builders/on-the-malm.ts"
         },
         {
           "path": "registry/jiaweing/room/scene/builders/pc-and-mic.ts",
           "type": "registry:component",
-          "target": "components/room/scene/builders/pc-and-mic.ts"
+          "target": "@components/room/scene/builders/pc-and-mic.ts"
         },
         {
           "path": "registry/jiaweing/room/scene/builders/props.ts",
           "type": "registry:component",
-          "target": "components/room/scene/builders/props.ts"
+          "target": "@components/room/scene/builders/props.ts"
         },
         {
           "path": "registry/jiaweing/room/scene/builders/second-desk.ts",
           "type": "registry:component",
-          "target": "components/room/scene/builders/second-desk.ts"
+          "target": "@components/room/scene/builders/second-desk.ts"
         },
         {
           "path": "registry/jiaweing/room/scene/builders/shelf-corner.ts",
           "type": "registry:component",
-          "target": "components/room/scene/builders/shelf-corner.ts"
+          "target": "@components/room/scene/builders/shelf-corner.ts"
         },
         {
           "path": "registry/jiaweing/room/scene/builders/toys.ts",
           "type": "registry:component",
-          "target": "components/room/scene/builders/toys.ts"
+          "target": "@components/room/scene/builders/toys.ts"
         },
         {
           "path": "registry/jiaweing/room/scene/builders/wash.ts",
           "type": "registry:component",
-          "target": "components/room/scene/builders/wash.ts"
+          "target": "@components/room/scene/builders/wash.ts"
         },
         {
           "path": "registry/jiaweing/room/scene/festive.ts",
           "type": "registry:component",
-          "target": "components/room/scene/festive.ts"
+          "target": "@components/room/scene/festive.ts"
         },
         {
           "path": "registry/jiaweing/room/scene/holding.ts",
           "type": "registry:component",
-          "target": "components/room/scene/holding.ts"
+          "target": "@components/room/scene/holding.ts"
         },
         {
           "path": "registry/jiaweing/room/scene/lights-out.ts",
           "type": "registry:component",
-          "target": "components/room/scene/lights-out.ts"
+          "target": "@components/room/scene/lights-out.ts"
         },
         {
           "path": "registry/jiaweing/room/scene/outside/common.ts",
           "type": "registry:component",
-          "target": "components/room/scene/outside/common.ts"
+          "target": "@components/room/scene/outside/common.ts"
         },
         {
           "path": "registry/jiaweing/room/scene/outside/look.ts",
           "type": "registry:component",
-          "target": "components/room/scene/outside/look.ts"
+          "target": "@components/room/scene/outside/look.ts"
         },
         {
           "path": "registry/jiaweing/room/scene/outside/shaded.ts",
           "type": "registry:component",
-          "target": "components/room/scene/outside/shaded.ts"
+          "target": "@components/room/scene/outside/shaded.ts"
         },
         {
           "path": "registry/jiaweing/room/scene/plushies.ts",
           "type": "registry:component",
-          "target": "components/room/scene/plushies.ts"
+          "target": "@components/room/scene/plushies.ts"
         },
         {
           "path": "registry/jiaweing/room/scene/power.ts",
           "type": "registry:component",
-          "target": "components/room/scene/power.ts"
+          "target": "@components/room/scene/power.ts"
         },
         {
           "path": "registry/jiaweing/room/scene/screens.ts",
           "type": "registry:component",
-          "target": "components/room/scene/screens.ts"
+          "target": "@components/room/scene/screens.ts"
         },
         {
           "path": "registry/jiaweing/room/scene/screens/canvas.ts",
           "type": "registry:component",
-          "target": "components/room/scene/screens/canvas.ts"
+          "target": "@components/room/scene/screens/canvas.ts"
         },
         {
           "path": "registry/jiaweing/room/scene/screens/desk.ts",
           "type": "registry:component",
-          "target": "components/room/scene/screens/desk.ts"
+          "target": "@components/room/scene/screens/desk.ts"
         },
         {
           "path": "registry/jiaweing/room/scene/screens/galaxy.ts",
           "type": "registry:component",
-          "target": "components/room/scene/screens/galaxy.ts"
+          "target": "@components/room/scene/screens/galaxy.ts"
         },
         {
           "path": "registry/jiaweing/room/scene/screens/signs.ts",
           "type": "registry:component",
-          "target": "components/room/scene/screens/signs.ts"
+          "target": "@components/room/scene/screens/signs.ts"
         },
         {
           "path": "registry/jiaweing/room/scene/secrets/hub.ts",
           "type": "registry:component",
-          "target": "components/room/scene/secrets/hub.ts"
+          "target": "@components/room/scene/secrets/hub.ts"
         },
         {
           "path": "registry/jiaweing/room/scene/secrets/woods-deep.ts",
           "type": "registry:component",
-          "target": "components/room/scene/secrets/woods-deep.ts"
+          "target": "@components/room/scene/secrets/woods-deep.ts"
         },
         {
           "path": "registry/jiaweing/room/scene/secrets/woods.ts",
           "type": "registry:component",
-          "target": "components/room/scene/secrets/woods.ts"
+          "target": "@components/room/scene/secrets/woods.ts"
         },
         {
           "path": "registry/jiaweing/room/scene/sky.ts",
           "type": "registry:component",
-          "target": "components/room/scene/sky.ts"
+          "target": "@components/room/scene/sky.ts"
         },
         {
           "path": "registry/jiaweing/room/scene/sound/types.ts",
           "type": "registry:component",
-          "target": "components/room/scene/sound/types.ts"
+          "target": "@components/room/scene/sound/types.ts"
         },
         {
           "path": "registry/jiaweing/room/season.ts",
           "type": "registry:component",
-          "target": "components/room/season.ts"
+          "target": "@components/room/season.ts"
         },
         {
           "path": "registry/jiaweing/room/standalone/guest-book.ts",
           "type": "registry:component",
-          "target": "components/room/standalone/guest-book.ts"
+          "target": "@components/room/standalone/guest-book.ts"
         },
         {
           "path": "registry/jiaweing/room/standalone/guest-screens.ts",
           "type": "registry:component",
-          "target": "components/room/standalone/guest-screens.ts"
+          "target": "@components/room/standalone/guest-screens.ts"
         },
         {
           "path": "registry/jiaweing/room/standalone/monitors.ts",
           "type": "registry:component",
-          "target": "components/room/standalone/monitors.ts"
+          "target": "@components/room/standalone/monitors.ts"
         },
         {
           "path": "registry/jiaweing/room/standalone/panels.ts",
           "type": "registry:component",
-          "target": "components/room/standalone/panels.ts"
+          "target": "@components/room/standalone/panels.ts"
         },
         {
           "path": "registry/jiaweing/room/standalone/photo.ts",
           "type": "registry:component",
-          "target": "components/room/standalone/photo.ts"
+          "target": "@components/room/standalone/photo.ts"
         },
         {
           "path": "registry/jiaweing/room/standalone/query.ts",
           "type": "registry:component",
-          "target": "components/room/standalone/query.ts"
+          "target": "@components/room/standalone/query.ts"
         },
         {
           "path": "registry/jiaweing/room/standalone/secrets.ts",
           "type": "registry:component",
-          "target": "components/room/standalone/secrets.ts"
+          "target": "@components/room/standalone/secrets.ts"
         },
         {
           "path": "registry/jiaweing/room/standalone/wrapped-data.ts",
           "type": "registry:component",
-          "target": "components/room/standalone/wrapped-data.ts"
+          "target": "@components/room/standalone/wrapped-data.ts"
         }
       ],
       "categories": ["3d", "model"],
@@ -814,17 +815,17 @@
         {
           "path": "registry/jiaweing/room/confetti.tsx",
           "type": "registry:component",
-          "target": "components/room/confetti.tsx"
+          "target": "@components/room/confetti.tsx"
         },
         {
           "path": "registry/jiaweing/room/layers/confetti.ts",
           "type": "registry:component",
-          "target": "components/room/layers/confetti.ts"
+          "target": "@components/room/layers/confetti.ts"
         },
         {
           "path": "registry/jiaweing/room/scene/effects/confetti.ts",
           "type": "registry:component",
-          "target": "components/room/scene/effects/confetti.ts"
+          "target": "@components/room/scene/effects/confetti.ts"
         }
       ],
       "categories": ["3d", "particles"],
@@ -842,17 +843,17 @@
         {
           "path": "registry/jiaweing/room/sparkle-burst.tsx",
           "type": "registry:component",
-          "target": "components/room/sparkle-burst.tsx"
+          "target": "@components/room/sparkle-burst.tsx"
         },
         {
           "path": "registry/jiaweing/room/layers/sparkles.ts",
           "type": "registry:component",
-          "target": "components/room/layers/sparkles.ts"
+          "target": "@components/room/layers/sparkles.ts"
         },
         {
           "path": "registry/jiaweing/room/scene/effects/sparks.ts",
           "type": "registry:component",
-          "target": "components/room/scene/effects/sparks.ts"
+          "target": "@components/room/scene/effects/sparks.ts"
         }
       ],
       "categories": ["3d", "particles"],
@@ -870,17 +871,17 @@
         {
           "path": "registry/jiaweing/room/snowfall.tsx",
           "type": "registry:component",
-          "target": "components/room/snowfall.tsx"
+          "target": "@components/room/snowfall.tsx"
         },
         {
           "path": "registry/jiaweing/room/layers/snow.ts",
           "type": "registry:component",
-          "target": "components/room/layers/snow.ts"
+          "target": "@components/room/layers/snow.ts"
         },
         {
           "path": "registry/jiaweing/room/scene/effects/snow.ts",
           "type": "registry:component",
-          "target": "components/room/scene/effects/snow.ts"
+          "target": "@components/room/scene/effects/snow.ts"
         }
       ],
       "categories": ["3d", "particles", "seasonal"],
@@ -898,17 +899,17 @@
         {
           "path": "registry/jiaweing/room/fireworks.tsx",
           "type": "registry:component",
-          "target": "components/room/fireworks.tsx"
+          "target": "@components/room/fireworks.tsx"
         },
         {
           "path": "registry/jiaweing/room/layers/fireworks.ts",
           "type": "registry:component",
-          "target": "components/room/layers/fireworks.ts"
+          "target": "@components/room/layers/fireworks.ts"
         },
         {
           "path": "registry/jiaweing/room/scene/effects/shells.ts",
           "type": "registry:component",
-          "target": "components/room/scene/effects/shells.ts"
+          "target": "@components/room/scene/effects/shells.ts"
         }
       ],
       "categories": ["3d", "particles"],
@@ -926,17 +927,17 @@
         {
           "path": "registry/jiaweing/room/dot-lights.tsx",
           "type": "registry:component",
-          "target": "components/room/dot-lights.tsx"
+          "target": "@components/room/dot-lights.tsx"
         },
         {
           "path": "registry/jiaweing/room/layers/dots.ts",
           "type": "registry:component",
-          "target": "components/room/layers/dots.ts"
+          "target": "@components/room/layers/dots.ts"
         },
         {
           "path": "registry/jiaweing/room/scene/effects/dots.ts",
           "type": "registry:component",
-          "target": "components/room/scene/effects/dots.ts"
+          "target": "@components/room/scene/effects/dots.ts"
         }
       ],
       "categories": ["3d", "particles"],
@@ -954,17 +955,17 @@
         {
           "path": "registry/jiaweing/room/ember-shower.tsx",
           "type": "registry:component",
-          "target": "components/room/ember-shower.tsx"
+          "target": "@components/room/ember-shower.tsx"
         },
         {
           "path": "registry/jiaweing/room/layers/embers.ts",
           "type": "registry:component",
-          "target": "components/room/layers/embers.ts"
+          "target": "@components/room/layers/embers.ts"
         },
         {
           "path": "registry/jiaweing/room/scene/effects/embers.ts",
           "type": "registry:component",
-          "target": "components/room/scene/effects/embers.ts"
+          "target": "@components/room/scene/effects/embers.ts"
         }
       ],
       "categories": ["3d", "particles"],
@@ -982,229 +983,230 @@
         {
           "path": "registry/jiaweing/room/room.tsx",
           "type": "registry:component",
-          "target": "components/room/room.tsx"
+          "target": "@components/room/room.tsx"
         },
         {
           "path": "registry/jiaweing/room/figure-ids.ts",
           "type": "registry:component",
-          "target": "components/room/figure-ids.ts"
+          "target": "@components/room/figure-ids.ts"
         },
         {
           "path": "registry/jiaweing/room/scene/build.ts",
           "type": "registry:component",
-          "target": "components/room/scene/build.ts"
+          "target": "@components/room/scene/build.ts"
         },
         {
           "path": "registry/jiaweing/room/scene/builders/door-wall.ts",
           "type": "registry:component",
-          "target": "components/room/scene/builders/door-wall.ts"
+          "target": "@components/room/scene/builders/door-wall.ts"
         },
         {
           "path": "registry/jiaweing/room/scene/builders/light-switch.ts",
           "type": "registry:component",
-          "target": "components/room/scene/builders/light-switch.ts"
+          "target": "@components/room/scene/builders/light-switch.ts"
         },
         {
           "path": "registry/jiaweing/room/scene/builders/shell.ts",
           "type": "registry:component",
-          "target": "components/room/scene/builders/shell.ts"
+          "target": "@components/room/scene/builders/shell.ts"
         },
         {
           "path": "registry/jiaweing/room/scene/builders/waves.ts",
           "type": "registry:component",
-          "target": "components/room/scene/builders/waves.ts"
+          "target": "@components/room/scene/builders/waves.ts"
         },
         {
           "path": "registry/jiaweing/room/scene/builders/window-wall.ts",
           "type": "registry:component",
-          "target": "components/room/scene/builders/window-wall.ts"
+          "target": "@components/room/scene/builders/window-wall.ts"
         },
         {
           "path": "registry/jiaweing/room/scene/core/camera.ts",
           "type": "registry:component",
-          "target": "components/room/scene/core/camera.ts"
+          "target": "@components/room/scene/core/camera.ts"
         },
         {
           "path": "registry/jiaweing/room/scene/core/confetti.ts",
           "type": "registry:component",
-          "target": "components/room/scene/core/confetti.ts"
+          "target": "@components/room/scene/core/confetti.ts"
         },
         {
           "path": "registry/jiaweing/room/scene/core/context.ts",
           "type": "registry:component",
-          "target": "components/room/scene/core/context.ts"
+          "target": "@components/room/scene/core/context.ts"
         },
         {
           "path": "registry/jiaweing/room/scene/core/figures.ts",
           "type": "registry:component",
-          "target": "components/room/scene/core/figures.ts"
+          "target": "@components/room/scene/core/figures.ts"
         },
         {
           "path": "registry/jiaweing/room/scene/core/finding.ts",
           "type": "registry:component",
-          "target": "components/room/scene/core/finding.ts"
+          "target": "@components/room/scene/core/finding.ts"
         },
         {
           "path": "registry/jiaweing/room/scene/core/light.ts",
           "type": "registry:component",
-          "target": "components/room/scene/core/light.ts"
+          "target": "@components/room/scene/core/light.ts"
         },
         {
           "path": "registry/jiaweing/room/scene/core/loop.ts",
           "type": "registry:component",
-          "target": "components/room/scene/core/loop.ts"
+          "target": "@components/room/scene/core/loop.ts"
         },
         {
           "path": "registry/jiaweing/room/scene/core/pointer.ts",
           "type": "registry:component",
-          "target": "components/room/scene/core/pointer.ts"
+          "target": "@components/room/scene/core/pointer.ts"
         },
         {
           "path": "registry/jiaweing/room/scene/core/projection.ts",
           "type": "registry:component",
-          "target": "components/room/scene/core/projection.ts"
+          "target": "@components/room/scene/core/projection.ts"
         },
         {
           "path": "registry/jiaweing/room/scene/core/state.ts",
           "type": "registry:component",
-          "target": "components/room/scene/core/state.ts"
+          "target": "@components/room/scene/core/state.ts"
         },
         {
           "path": "registry/jiaweing/room/scene/core/switched.ts",
           "type": "registry:component",
-          "target": "components/room/scene/core/switched.ts"
+          "target": "@components/room/scene/core/switched.ts"
         },
         {
           "path": "registry/jiaweing/room/scene/core/types.ts",
           "type": "registry:component",
-          "target": "components/room/scene/core/types.ts"
+          "target": "@components/room/scene/core/types.ts"
         },
         {
           "path": "registry/jiaweing/room/scene/core/window-light.ts",
           "type": "registry:component",
-          "target": "components/room/scene/core/window-light.ts"
+          "target": "@components/room/scene/core/window-light.ts"
         },
         {
           "path": "registry/jiaweing/room/scene/figures.ts",
           "type": "registry:component",
-          "target": "components/room/scene/figures.ts"
+          "target": "@components/room/scene/figures.ts"
         },
         {
           "path": "registry/jiaweing/room/scene/figures/hides.ts",
           "type": "registry:component",
-          "target": "components/room/scene/figures/hides.ts"
+          "target": "@components/room/scene/figures/hides.ts"
         },
         {
           "path": "registry/jiaweing/room/scene/figures/pose.ts",
           "type": "registry:component",
-          "target": "components/room/scene/figures/pose.ts"
+          "target": "@components/room/scene/figures/pose.ts"
         },
         {
           "path": "registry/jiaweing/room/scene/index.ts",
           "type": "registry:component",
-          "target": "components/room/scene/index.ts"
+          "target": "@components/room/scene/index.ts"
         },
         {
           "path": "registry/jiaweing/room/scene/outside.ts",
           "type": "registry:component",
-          "target": "components/room/scene/outside.ts"
+          "target": "@components/room/scene/outside.ts"
         },
         {
           "path": "registry/jiaweing/room/scene/outside/blocks.ts",
           "type": "registry:component",
-          "target": "components/room/scene/outside/blocks.ts"
+          "target": "@components/room/scene/outside/blocks.ts"
         },
         {
           "path": "registry/jiaweing/room/scene/outside/corridor.ts",
           "type": "registry:component",
-          "target": "components/room/scene/outside/corridor.ts"
+          "target": "@components/room/scene/outside/corridor.ts"
         },
         {
           "path": "registry/jiaweing/room/scene/outside/doorway.ts",
           "type": "registry:component",
-          "target": "components/room/scene/outside/doorway.ts"
+          "target": "@components/room/scene/outside/doorway.ts"
         },
         {
           "path": "registry/jiaweing/room/scene/outside/estate.ts",
           "type": "registry:component",
-          "target": "components/room/scene/outside/estate.ts"
+          "target": "@components/room/scene/outside/estate.ts"
         },
         {
           "path": "registry/jiaweing/room/scene/outside/pieces.ts",
           "type": "registry:component",
-          "target": "components/room/scene/outside/pieces.ts"
+          "target": "@components/room/scene/outside/pieces.ts"
         },
         {
           "path": "registry/jiaweing/room/scene/outside/snow.ts",
           "type": "registry:component",
-          "target": "components/room/scene/outside/snow.ts"
+          "target": "@components/room/scene/outside/snow.ts"
         },
         {
           "path": "registry/jiaweing/room/scene/outside/through.ts",
           "type": "registry:component",
-          "target": "components/room/scene/outside/through.ts"
+          "target": "@components/room/scene/outside/through.ts"
         },
         {
           "path": "registry/jiaweing/room/scene/shade.ts",
           "type": "registry:component",
-          "target": "components/room/scene/shade.ts"
+          "target": "@components/room/scene/shade.ts"
         },
         {
           "path": "registry/jiaweing/room/standalone/book-pages.ts",
           "type": "registry:component",
-          "target": "components/room/standalone/book-pages.ts"
+          "target": "@components/room/standalone/book-pages.ts"
         },
         {
           "path": "registry/jiaweing/room/standalone/book.ts",
           "type": "registry:component",
-          "target": "components/room/standalone/book.ts"
+          "target": "@components/room/standalone/book.ts"
         },
         {
           "path": "registry/jiaweing/room/standalone/checking.ts",
           "type": "registry:component",
-          "target": "components/room/standalone/checking.ts"
+          "target": "@components/room/standalone/checking.ts"
         },
         {
           "path": "registry/jiaweing/room/standalone/guest-corner.ts",
           "type": "registry:component",
-          "target": "components/room/standalone/guest-corner.ts"
+          "target": "@components/room/standalone/guest-corner.ts"
         },
         {
           "path": "registry/jiaweing/room/standalone/ink.ts",
           "type": "registry:component",
-          "target": "components/room/standalone/ink.ts"
+          "target": "@components/room/standalone/ink.ts"
         },
         {
           "path": "registry/jiaweing/room/standalone/live-event.ts",
           "type": "registry:component",
-          "target": "components/room/standalone/live-event.ts"
+          "target": "@components/room/standalone/live-event.ts"
         },
         {
           "path": "registry/jiaweing/room/standalone/live-loader.ts",
           "type": "registry:component",
-          "target": "components/room/standalone/live-loader.ts"
+          "target": "@components/room/standalone/live-loader.ts"
         },
         {
           "path": "registry/jiaweing/room/standalone/live.ts",
           "type": "registry:component",
-          "target": "components/room/standalone/live.ts"
+          "target": "@components/room/standalone/live.ts"
         },
         {
           "path": "registry/jiaweing/room/standalone/logo.ts",
           "type": "registry:component",
-          "target": "components/room/standalone/logo.ts"
+          "target": "@components/room/standalone/logo.ts"
         },
         {
           "path": "registry/jiaweing/room/standalone/secrets-off.ts",
           "type": "registry:component",
-          "target": "components/room/standalone/secrets-off.ts"
+          "target": "@components/room/standalone/secrets-off.ts"
         },
         {
           "path": "registry/jiaweing/room/standalone/storage.ts",
           "type": "registry:component",
-          "target": "components/room/standalone/storage.ts"
+          "target": "@components/room/standalone/storage.ts"
         }
       ],
+      "docs": "The room fills its parent, so give the parent a height.",
       "categories": ["3d", "scene"],
       "registryDependencies": [
         "https://jiaweing.com/r/room-kit.json",
@@ -1411,6 +1413,7 @@
           "type": "registry:lib"
         }
       ],
+      "docs": "Give the scene a height through className. Wrap it in @jiaweing/pointer-parallax to make the layers follow the pointer.",
       "categories": ["hero", "illustration", "decor"]
     },
     {
@@ -1467,6 +1470,7 @@
           "type": "registry:component"
         }
       ],
+      "docs": "Each stop needs an element with the same id on the page. Hide the trail on narrow screens with a class such as hidden xl:block.",
       "categories": ["navigation", "scroll"]
     },
     {
@@ -1524,6 +1528,7 @@
           "type": "registry:component"
         }
       ],
+      "docs": "The bar has no position of its own. Pin it with classes such as fixed inset-x-0 top-0.",
       "categories": ["scroll", "progress"]
     },
     {
@@ -1538,6 +1543,7 @@
           "type": "registry:component"
         }
       ],
+      "docs": "Every heading it lists needs an id. Headings with no id are left out.",
       "categories": ["navigation", "scroll"]
     },
     {
@@ -1641,6 +1647,7 @@
           "type": "registry:component"
         }
       ],
+      "docs": "Pass pathname from your router, and hide the bar on wide screens with a class such as lg:hidden.",
       "categories": ["navigation", "mobile"]
     },
     {

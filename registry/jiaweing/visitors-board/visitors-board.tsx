@@ -133,11 +133,8 @@ function VisitorsBoard({
             </p>
           ) : null}
           <p
-            className="mt-2 mb-3 font-bold tabular-nums leading-none tracking-tight"
-            style={{
-              fontSize: "clamp(3.6rem, 20cqi, 6.8rem)",
-              textShadow: `0.05em 0.05em 0 ${accent}`,
-            }}
+            className="mt-2 mb-3 font-bold text-[clamp(3.6rem,20cqi,6.8rem)] tabular-nums leading-none tracking-tight [text-shadow:0.05em_0.05em_0_var(--jw-vboard-accent)]"
+            style={{ "--jw-vboard-accent": accent } as CSSProperties}
           >
             {value}
           </p>

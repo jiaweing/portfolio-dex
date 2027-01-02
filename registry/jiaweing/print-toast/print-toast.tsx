@@ -44,7 +44,7 @@ function PrintToastCard({
     <div
       className={cn(
         printTokens,
-        "pointer-events-auto flex w-full items-center gap-3 rounded-2xl border-[2.5px] border-[var(--print-line)] bg-[var(--print-bg)] p-3 pr-3.5 text-[var(--print-fg)] shadow-[5px_5px_0_var(--print-shade)] sm:w-[356px]",
+        "pointer-events-auto flex w-full items-center gap-3 rounded-2xl border-(--print-line) border-[2.5px] bg-(--print-bg) p-3 pr-3.5 text-(--print-fg) shadow-[5px_5px_0_var(--print-shade)] sm:w-[356px]",
         className
       )}
       data-slot="print-toast"
@@ -52,7 +52,7 @@ function PrintToastCard({
       <span
         aria-hidden="true"
         className={cn(
-          "grid size-9 shrink-0 place-items-center rounded-[10px] border-2 border-[var(--print-rule)] font-black text-[var(--print-ink)] text-sm",
+          "grid size-9 shrink-0 place-items-center rounded-[10px] border-(--print-rule) border-2 font-black text-(--print-ink) text-sm",
           printToneClasses[tone]
         )}
       >
@@ -68,14 +68,14 @@ function PrintToastCard({
           {title}
         </p>
         {description ? (
-          <p className="mt-0.5 text-[var(--print-fg-dim)] text-xs leading-snug">
+          <p className="mt-0.5 text-(--print-fg-dim) text-xs leading-snug">
             {description}
           </p>
         ) : null}
       </div>
       {action ? (
         <button
-          className="in-data-[style=classic]:translate-none! shrink-0 cursor-pointer rounded-lg border-2 border-[var(--print-rule)] bg-[var(--print-paper)] in-data-[style=classic]:bg-secondary px-2.5 py-1 font-extrabold in-data-[style=classic]:font-semibold in-data-[style=classic]:text-secondary-foreground text-[var(--print-ink)] text-xs shadow-[2px_2px_0_var(--print-rule)] transition-[translate,box-shadow] duration-150 hover:-translate-x-px hover:-translate-y-px hover:shadow-[3px_3px_0_var(--print-rule)] active:translate-x-px active:translate-y-px active:shadow-none"
+          className="in-data-[style=classic]:translate-none! shrink-0 cursor-pointer rounded-lg border-(--print-rule) border-2 bg-(--print-paper) in-data-[style=classic]:bg-secondary px-2.5 py-1 font-extrabold in-data-[style=classic]:font-semibold in-data-[style=classic]:text-secondary-foreground text-(--print-ink) text-xs shadow-[2px_2px_0_var(--print-rule)] transition-[translate,box-shadow] duration-150 hover:-translate-x-px hover:-translate-y-px hover:shadow-[3px_3px_0_var(--print-rule)] active:translate-x-px active:translate-y-px active:shadow-none"
           onClick={() => {
             action.onClick();
             onDismiss?.();

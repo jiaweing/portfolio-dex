@@ -8,6 +8,7 @@ import {
   LINKEDIN,
   TOKSCALE,
 } from "@/lib/wrapped-2026-data";
+import { timesOver } from "@/lib/wrapped-2026-totals";
 import { Rise, type Vars } from "./parts";
 import { ShareButton } from "./share/share-button";
 
@@ -34,7 +35,7 @@ export function PatchNotes({
   postTotalLast: number;
   postPeak?: { count: number; month: string };
 }) {
-  const times = (contributions / CODE_STATS.contributions2025).toFixed(1);
+  const times = timesOver(contributions, CODE_STATS.contributions2025);
   const groups: Group[] = [
     {
       title: "Removed",

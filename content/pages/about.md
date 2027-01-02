@@ -1,6 +1,6 @@
 ---
 title: "About Me"
-lastEdited: "2026-05-05T04:15:00.000Z"
+lastEdited: "2027-01-02T00:00:00.000Z"
 ---
 
 > The Internet is my canvas. A doctor can operate on one patient at a time, while a line of code affects millions of users.
@@ -12,11 +12,11 @@ I never really stopped after that.
 ### What I've been building
 Since [titan.tf](http://titan.tf), I've built 23 ventures and shipped 17 apps in a 3-month stretch at my most intense. Some of them worked. Some didn't. All of them taught me something.
 [**Decosmic**](http://decosmic.com) was one of the first platforms for deploying AI agents grounded in trusted documents through retrieval-augmented generation (RAG). Non-technical users could build context-aware AI agents without writing a single line of code. The core architecture and everything I learned from it now powers what I'm building next.
-[**Update Night**](http://updatenight.com) started as a newsletter and grew into a curated AI tools directory, a podcast, a Discord community, and a Telegram channel. I ran it for over 2 years straight, covering the latest in tech and AI every single week. Consistency is underrated.
+[**Update Night**](http://updatenight.com) started as a weekly tech newsletter and is now the social network for builders: show what you're building, see what others ship, find tools, and stay up to date on AI. The weekly digest still goes out every Saturday. Consistency is underrated.
 [**supply.tf**](http://supply.tf) is my streetwear label. It's not a tech company, it's a brand built around stories of chasing dreams and refusing to blend in. Fashion as a medium for narrative. Every drop is limited, every collection tells its own story.
-In January 2025, I co-founded **Base 7 LLP**, a software studio that builds local-first, privacy-trusting products. The thesis is simple: technology should give people superpowers, and it should feel seamless, human, and invisible. No vendor lock-in, no cloud dependency, no compromise on privacy.
+In January 2025, I co-founded **Base 7 LLP**, a software studio that built local-first, privacy-trusting products. The thesis was simple: technology should give people superpowers, and it should feel seamless, human, and invisible. No vendor lock-in, no cloud dependency, no compromise on privacy.
 ### What I'm working on now
-My main focus right now is **Ryu**, a local-first AI runtime that brings AI agents to everyone. It's a single Rust binary that runs agents, manages models, connects tools, and remembers context across sessions, all on your own machine. No cloud required.
+My main focus right now is [**Ryu**](https://ryuhq.com), AI agents you message from your chat apps. I build it at [A Major](https://amajor.ai), where I'm CEO, and it launched in October 2026. Use any model, run it on your computer, your server or Ryu Cloud, and approve anything risky first.
 The idea came from a gap I kept seeing: developers have access to incredible agent capabilities (tool calling, orchestration, memory, sub-agents), but normal people have no way to use any of it. They know "AI" and "ChatGPT," and that's about it. Ryu is the bridge. It takes developer-grade agent infrastructure and wraps it in a desktop app with visual workflows and managed integrations that anyone can use.
 I'm building it in Rust with a Tauri V2 desktop app, a CLI, and messaging bot interfaces. The core is open, the architecture is modular, and I'm dogfooding it every day, using Ryu's own agents to help build Ryu.
 ### My mission
@@ -26,7 +26,7 @@ A world where every developer and team can run their own fleet of AI agents, loc
 ### My purpose
 I'm here to prove that the rejection arc is the path, not the detour. zero interviews from a mountain of job applications, ventures that failed, every safe door closed first, all of that compounds into the one bet that finally matters. I build so the next person who gets ignored has a louder reason to keep shipping. I choose freedom over accumulation, direction over noise, and I want to leave behind tools, writing, and receipts that outlast any single launch.
 ### The writing
-I write a lot. 870+ blog posts published, 860+ of them in 2026, covering AI, developer tooling, startups, and whatever else I'm thinking about. At one point I published 15 posts in 3 days. I'm also producing video content on [YouTube](https://youtube.com/@jiaweing), documenting what it's like building a tech startup in Singapore.
+I write a lot. 870+ blog posts published, 850+ of them in 2026, covering AI, developer tooling, startups, and whatever else I'm thinking about. At one point I published 15 posts in 3 days. I'm also producing video content on [YouTube](https://youtube.com/@jiaweihq), documenting what it's like building a tech startup in Singapore.
 Some topics I keep coming back to:
 - **AI as an amplifier, not a replacement.** Vibe coding benefits experienced developers the most. The best agents still need human judgment. Intelligence is becoming a commodity, but *direction* is not.
 - **The junior developer crisis.** Entry-level dev jobs are disappearing, and AI tools are short-circuiting the learning process. I write about this because I think the fundamentals still matter more than ever.
@@ -45,7 +45,7 @@ I'm also a top 25% contributor on [Unsplash](https://unsplash.com/@jiaweing) wit
 **Details are the difference.** The "icing on the cake" that makes a product feel magical is always the small, invisible things people don't consciously notice. That final 10% of polish is what separates something forgettable from something that sticks.
 **Stand out, not blend in.** My mission has always been to help myself and others do exactly that. With belief and strategy, you can win against all odds.
 ### The background
-I'm currently completing my **BSc (Hons) in Computing Science** at the Singapore Institute of Technology and University of Glasgow. Before that, I graduated from Republic Polytechnic with a Diploma in Business Information Systems on the Director's Roll of Honour (top 10% of cohort, 3 consecutive years).
+I graduated with Distinction with a **BSc (Hons) in Computing Science** from the Singapore Institute of Technology and University of Glasgow. Before that, I graduated from Republic Polytechnic with a Diploma in Business Information Systems on the Director's Roll of Honour (top 10% of cohort, 3 consecutive years).
 Along the way: **Google APAC Solution Challenge 2025** (Top 10 APAC, Top 1 Singapore out of 3,300+ students), **Dell InnovateFest 2025** Finalist (featured on The Business Times), two **Dell Cloud Native Awards** (1st place in both Professional Software Development and Cloud Computing), and a stint at MINDEF where I built a machine learning risk model and automated data pipelines for 100k+ record datasets.
 My day-to-day stack includes TypeScript, Rust, Python, and .NET. I work across Next.js, React, Tauri, Expo, and React Native on the frontend, and PostgreSQL, Redis, SQLite, Docker, and various cloud services on the backend. I run an automation-heavy workflow with AI agents handling blog publishing, job tracking, expenses, and social posts. Every repeatable task gets automated, because manual repetition is a bug, not a process.
 ### Get in touch

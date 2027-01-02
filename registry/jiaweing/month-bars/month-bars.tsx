@@ -140,15 +140,22 @@ function MonthBars({
       <style>{STYLES}</style>
       <ol
         aria-label={label}
-        className={cn("jw-mbars grid w-full gap-1 pt-5 sm:gap-2", className)}
+        className={cn(
+          "jw-mbars grid h-(--bars-height) w-full grid-cols-[repeat(var(--bars),minmax(0,1fr))] gap-1 pt-5 sm:gap-2",
+          className
+        )}
         data-in={seen}
         data-slot="month-bars"
         ref={ref}
-        style={{
-          gridTemplateColumns: `repeat(${Math.max(1, bars.length)}, minmax(0, 1fr))`,
-          height,
-          ...style,
-        }}
+        style={
+          {
+            "--bars": Math.max(1, bars.length),
+            "--bars-height": `${height}px`,
+            "--bar": color,
+            "--bar-peak": peakColor,
+            ...style,
+          } as CSSProperties
+        }
         {...props}
       >
         {bars.map((bar, index) => (
@@ -175,11 +182,12 @@ function MonthBars({
                 {write(bar.value)}
               </span>
               <span
-                className="jw-mbars-bar absolute inset-x-0 bottom-0 rounded-t-sm"
-                style={{
-                  background: bar.peak ? peakColor : color,
-                  height: "var(--h)",
-                }}
+                className={cn(
+                  "jw-mbars-bar absolute inset-x-0 bottom-0 h-(--h) rounded-t-sm",
+                  bar.peak
+                    ? "[background:var(--bar-peak)]"
+                    : "[background:var(--bar)]"
+                )}
               />
             </span>
             <span

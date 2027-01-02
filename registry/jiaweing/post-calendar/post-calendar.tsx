@@ -3,6 +3,7 @@
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import {
   type ComponentProps,
+  type CSSProperties,
   type ReactNode,
   useEffect,
   useMemo,
@@ -420,11 +421,12 @@ function PostCalendar({
                   <span className="flex items-center gap-0.5">
                     {dayDots(dayPosts, tagColors).map((dot) => (
                       <span
-                        className="size-1 rounded-full bg-muted-foreground/50"
+                        className={cn(
+                          "size-1 rounded-full",
+                          dot.color ? "bg-(--dot)" : "bg-muted-foreground/50"
+                        )}
                         key={dot.key}
-                        style={
-                          dot.color ? { backgroundColor: dot.color } : undefined
-                        }
+                        style={{ "--dot": dot.color } as CSSProperties}
                       />
                     ))}
                     {dayPosts.length > 3 ? (

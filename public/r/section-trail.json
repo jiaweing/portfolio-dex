@@ -11,6 +11,7 @@
       "type": "registry:component"
     }
   ],
+  "docs": "Each stop needs an element with the same id on the page. Hide the trail on narrow screens with a class such as hidden xl:block.",
   "categories": ["navigation", "scroll"],
   "type": "registry:component"
 }

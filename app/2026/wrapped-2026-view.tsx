@@ -1,28 +1,18 @@
 import type { SocialSeries } from "@/components/wrapped-2026/types";
 import { Wrapped2026 } from "@/components/wrapped-2026/wrapped-2026";
-import { PLATFORM_CONFIG, socialGrowthData } from "@/data/social-growth";
+import { PLATFORM_CONFIG } from "@/data/social-growth";
 import { getBlogPosts } from "@/lib/content";
-import { getCachedContributions } from "@/lib/get-cached-contributions";
-import { wrappedCalendar } from "@/lib/wrapped-2026-contributions";
+import { CALENDAR_2026 } from "@/lib/wrapped-2026-contributions";
 import { CHANNELS, SOCIAL_LINKS } from "@/lib/wrapped-2026-data";
+import { SOCIAL_2026 } from "@/lib/wrapped-2026-social";
 
-/* The whole 2026 Wrapped with its live numbers. /2026 renders it, and so does
-   each chapter's own share page (/2026/tokens and the rest). */
+/* The whole 2026 Wrapped with the numbers the year ended on. /2026 renders
+   it, and so does each chapter's own share page (/2026/tokens and the rest). */
 
 const YEAR = "2026";
 
 export async function Wrapped2026View() {
-  const [contributions, hqContributions, allPosts] = await Promise.all([
-    getCachedContributions("jiaweing", YEAR),
-    // amajorhq is Jia Wei's second GitHub account (created Jul 2026, used by
-    // no one else), so its contributions count toward the same year.
-    getCachedContributions("amajorhq", YEAR),
-    getBlogPosts(),
-  ]);
-
-  // Both accounts in one calendar. An account the API did not answer for
-  // uses its saved calendar, so the total never falls back to one account.
-  const days = wrappedCalendar(contributions, hqContributions);
+  const allPosts = await getBlogPosts();
 
   const yearPosts = allPosts.filter((p) => p.date?.startsWith(YEAR));
   const lastYearPosts = allPosts.filter((p) => p.date?.startsWith("2025"));
@@ -39,7 +29,7 @@ export async function Wrapped2026View() {
     .map((p) => ({ title: p.title, slug: p.slug }));
 
   // One point a week is plenty for a chart
-  const snapshots = socialGrowthData.filter(
+  const snapshots = SOCIAL_2026.filter(
     (_s, i, all) => i % 7 === 0 || i === all.length - 1
   );
   const social: SocialSeries[] = CHANNELS.map((key) => ({
@@ -50,7 +40,7 @@ export async function Wrapped2026View() {
     href: SOCIAL_LINKS[key],
     values: snapshots.map((s) => s[key]),
   }));
-  const first = socialGrowthData[0]?.date ?? `${YEAR}-05-04`;
+  const first = SOCIAL_2026[0]?.date ?? `${YEAR}-05-04`;
   const socialSince = new Date(`${first}T00:00:00Z`).toLocaleDateString(
     "en-GB",
     {
@@ -62,7 +52,7 @@ export async function Wrapped2026View() {
 
   return (
     <Wrapped2026
-      days={days}
+      days={CALENDAR_2026}
       perMonth={perMonth}
       posts={posts}
       postTotal={yearPosts.length}

@@ -18,9 +18,9 @@ import {
 } from "@/lib/component-docs";
 import {
   addCommand,
+  addRegistryCommand,
+  everyManager,
   installDepsCommand,
-  PACKAGE_MANAGERS,
-  type PackageManager,
 } from "@/lib/component-docs/commands";
 import { componentDocsMetadata } from "@/lib/component-docs/metadata";
 import type { ComponentDoc } from "@/lib/component-docs/types";
@@ -55,12 +55,6 @@ function readSource(file: string) {
   return readFile(path.join(process.cwd(), file), "utf-8").then((text) =>
     toInstalledSource(text.replace(/\r\n/g, "\n")).trimEnd()
   );
-}
-
-function commands(make: (pm: PackageManager) => string) {
-  return Object.fromEntries(
-    PACKAGE_MANAGERS.map((pm) => [pm, make(pm)])
-  ) as Record<PackageManager, string>;
 }
 
 function Step({
@@ -108,7 +102,9 @@ async function ManualSteps({ doc, url }: { doc: ComponentDoc; url: string }) {
       title: "Install the dependencies",
       body: (
         <CommandBlock
-          commands={commands((pm) => installDepsCommand(pm, doc.dependencies))}
+          commands={everyManager((pm) =>
+            installDepsCommand(pm, doc.dependencies)
+          )}
         />
       ),
     });
@@ -118,7 +114,7 @@ async function ManualSteps({ doc, url }: { doc: ComponentDoc; url: string }) {
       title: "Add the shadcn components it builds on",
       body: (
         <CommandBlock
-          commands={commands((pm) =>
+          commands={everyManager((pm) =>
             addCommand(pm, doc.registryDependencies.join(" "))
           )}
         />
@@ -156,8 +152,12 @@ async function ManualSteps({ doc, url }: { doc: ComponentDoc; url: string }) {
           <code className="rounded bg-muted px-1 py-0.5 font-mono text-xs">
             target
           </code>
-          . Keep the folders as they are: the files import each other by
-          relative paths.
+          , where{" "}
+          <code className="rounded bg-muted px-1 py-0.5 font-mono text-xs">
+            @components
+          </code>{" "}
+          is your components folder. Keep the folders as they are: the files
+          import each other by relative paths.
         </p>
       ),
     });
@@ -283,21 +283,33 @@ export default async function ComponentDocPage(props: RouteProps<"name">) {
         <InstallTabs
           cli={
             <div className="space-y-3">
-              <CommandBlock commands={commands((pm) => addCommand(pm, url))} />
-              <p className="text-muted-foreground text-sm">
-                With the{" "}
+              <CommandBlock
+                commands={everyManager((pm) =>
+                  addCommand(pm, `${REGISTRY_NAMESPACE}/${doc.name}`)
+                )}
+              />
+              <p className="pt-2 text-muted-foreground text-sm">
+                First time using {REGISTRY_NAMESPACE}? Run this once before it,
+                in a project{" "}
                 <Link
                   className="text-foreground underline underline-offset-4"
                   href="/ui"
                 >
-                  {REGISTRY_NAMESPACE} namespace
-                </Link>{" "}
-                set up, use{" "}
-                <code className="rounded bg-muted px-1 py-0.5 font-mono text-xs">
-                  {REGISTRY_NAMESPACE}/{doc.name}
-                </code>{" "}
-                in place of the URL.
+                  set up for shadcn
+                </Link>
+                .
               </p>
+              <CommandBlock
+                commands={everyManager((pm) =>
+                  addRegistryCommand(pm, REGISTRY_NAMESPACE, REGISTRY_URL)
+                )}
+              />
+              <p className="pt-2 text-muted-foreground text-sm">
+                Or skip that and install by URL.
+              </p>
+              <CommandBlock
+                commands={everyManager((pm) => addCommand(pm, url))}
+              />
             </div>
           }
           manual={<ManualSteps doc={doc} url={url} />}

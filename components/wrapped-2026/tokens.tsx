@@ -12,7 +12,7 @@ import { ShareButton } from "./share/share-button";
    Tokscale. The day by day map, the monthly climb and the receipt are gone:
    a reader takes in four numbers, not forty. */
 
-/** 261.7B, 8.97B, 312M */
+/** 265.9B, 8.97B, 312M */
 function abbreviateTokens(n: number) {
   if (n >= 1e11) {
     return `${(n / 1e9).toFixed(1)}B`;

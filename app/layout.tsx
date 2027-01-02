@@ -5,14 +5,15 @@ import { GoogleAnalytics } from "@/components/google-analytics";
 import { LayoutWidthWrapper } from "@/components/LayoutWidthWrapper";
 import { MobileBottomNav } from "@/components/MobileBottomNav";
 import { PlausibleWrapper } from "@/components/PlausibleWrapper";
-import { SiteFooter, SiteFooterCompact } from "@/components/SiteFooter";
 import { SiteHeader } from "@/components/SiteHeader";
 import { SeasonalSeparator } from "@/components/seasonal-separator";
+import { SiteFooterCompact } from "@/components/site-footer-compact";
 import { ThemeProvider } from "@/components/ThemeProvider";
 import { ThemeToggle } from "@/components/ThemeToggle";
 import { TailwindIndicator } from "@/components/tailwind-indicator";
 import { PrintChrome } from "@/components/u26-chrome/print-chrome";
 import { ProgressiveBlur } from "@/components/ui/skiper-ui/progressive-blur";
+import { WideFooter } from "@/components/wide-footer";
 import { WrappedBanner } from "@/components/wrapped/wrapped-banner";
 import { FONT_CLASSES } from "@/components/wrapped-2026/fonts";
 import { CHROME_SCRIPT, DEFAULT_STYLE, STYLE_SCRIPT } from "@/lib/site-style";
@@ -249,7 +250,7 @@ export default function RootLayout({
               </PlausibleWrapper>
 
               <MobileBottomNav />
-              <SiteFooter contributions={getCachedContributions("jiaweing")} />
+              <WideFooter contributions={getCachedContributions("jiaweing")} />
               {modal}
               <ThemeToggle />
               <PrintChrome />

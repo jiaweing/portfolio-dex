@@ -1,12 +1,9 @@
 "use client";
 
-import { AnimatePresence, motion } from "framer-motion";
-import { XIcon } from "lucide-react";
-import Link from "next/link";
+import dynamic from "next/dynamic";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 import { isWrapped2026Path } from "@/components/nav-items";
-import { shimmer, toStops } from "@/components/wrapped/shimmer";
 import { WrappedBar2026 } from "@/components/wrapped/wrapped-bar-2026";
 import { WRAPPED_COLORS } from "@/components/wrapped/wrapped-colors";
 import {
@@ -27,6 +24,12 @@ import {
   WRAPPED_RELEASED,
   WRAPPED_YEAR,
 } from "@/lib/wrapped-bar";
+
+// A greeting never shows with the page's first paint, so its code can wait
+const SeasonalGreeting = dynamic(
+  () => import("./seasonal-greeting").then((m) => m.SeasonalGreeting),
+  { ssr: false }
+);
 
 const GREETINGS: Record<
   Season,
@@ -232,81 +235,14 @@ export function WrappedBanner({
     );
   }
 
-  const wrap = (children: React.ReactNode) =>
-    href ? (
-      <Link className="group relative block w-fit rounded-xl" href={href}>
-        {children}
-      </Link>
-    ) : (
-      <div className="group relative block w-fit rounded-xl">{children}</div>
-    );
-
+  // Only the Wrapped announcement links anywhere, so what is left is a greeting
   return (
-    <AnimatePresence>
-      <motion.div
-        animate={{ height: "auto", opacity: 1 }}
-        className="relative overflow-hidden"
-        exit={{ height: 0, opacity: 0 }}
-        initial={{ height: 0, opacity: 0 }}
-      >
-        {wrap(
-          <>
-            {/* Border Container */}
-            <div className="relative overflow-hidden rounded-xl">
-              <div className="relative flex w-fit items-center gap-2 rounded-xl px-4 py-3 pr-10 font-medium text-sm transition-colors">
-                {/* Icon Shimmer Gradient Definition */}
-                <svg className="absolute h-0 w-0">
-                  <defs>
-                    <linearGradient
-                      id="icon-shimmer"
-                      spreadMethod="repeat"
-                      x1="0"
-                      x2="1"
-                      y1="0"
-                      y2="0"
-                    >
-                      {toStops(announcement.colors).map(({ color, offset }) => (
-                        <stop key={offset} offset={offset} stopColor={color} />
-                      ))}
-                      <animateTransform
-                        attributeName="gradientTransform"
-                        dur="4s"
-                        from="-1 0"
-                        repeatCount="indefinite"
-                        to="0 0"
-                        type="translate"
-                      />
-                    </linearGradient>
-                  </defs>
-                </svg>
-
-                <span className="text-zinc-600 dark:text-zinc-400">
-                  {announcement.before}
-                </span>
-                <motion.div
-                  className="font-semibold"
-                  {...shimmer(announcement.colors)}
-                >
-                  <span>{announcement.highlight}</span>
-                </motion.div>
-                <span className="text-zinc-600 dark:text-zinc-400">
-                  {announcement.after}
-                </span>
-              </div>
-
-              {/* Dismiss Button */}
-              <button
-                aria-label="Dismiss banner"
-                className="absolute top-1/2 right-3 z-20 -translate-y-1/2 rounded-full p-1 text-zinc-400 transition-colors hover:bg-zinc-100 hover:text-zinc-900 dark:hover:bg-zinc-800 dark:hover:text-zinc-100"
-                onClick={handleDismiss}
-                type="button"
-              >
-                <XIcon className="h-4 w-4" />
-              </button>
-            </div>
-          </>
-        )}
-      </motion.div>
-    </AnimatePresence>
+    <SeasonalGreeting
+      after={announcement.after}
+      before={announcement.before}
+      colors={announcement.colors}
+      highlight={announcement.highlight}
+      onDismiss={handleDismiss}
+    />
   );
 }

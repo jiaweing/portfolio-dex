@@ -34,7 +34,7 @@ export const TIER_OFFERS: Record<SponsorTier, TierOffer> = {
     metal: "platinum",
     priceUsd: 99,
     slots: 1,
-    summary: "A bar at the top of every page, for one sponsor at a time.",
+    summary: "A bar at the top of every page, for one ad at a time.",
     // The bar already runs on every post, so the post line leaves it out
     placements: ["header", "homeCard"],
   },

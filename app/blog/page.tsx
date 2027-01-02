@@ -11,7 +11,11 @@ export const metadata = generateMetadata({
 });
 
 export default async function BlogPage() {
-  const allPosts = await getBlogPosts();
+  const posts = await getBlogPosts();
+  // The list shows neither of these, and the page carries every post
+  const allPosts = posts.map(
+    ({ cover: _cover, lastEdited: _lastEdited, ...post }) => post
+  );
 
   return <BlogPostList allPosts={allPosts} ssrGeneratedAt={Date.now()} />;
 }

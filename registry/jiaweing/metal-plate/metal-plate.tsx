@@ -268,7 +268,7 @@ function MetalPlate({
   return (
     <div
       className={cn(
-        "mtl-plate relative isolate overflow-hidden rounded-[calc(var(--radius,0.625rem)+0.375rem)] text-[var(--metal-ink)]",
+        "mtl-plate relative isolate overflow-hidden rounded-[calc(var(--radius,0.625rem)+0.375rem)] text-(--metal-ink)",
         className
       )}
       data-metal={metal}

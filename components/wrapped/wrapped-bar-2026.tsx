@@ -1,6 +1,5 @@
 "use client";
 
-import { motion } from "framer-motion";
 import { ArrowRight, XIcon } from "lucide-react";
 import Link from "next/link";
 import { useLayoutEffect, useRef, useState } from "react";
@@ -49,24 +48,30 @@ export function WrappedBar2026({
   onDismiss: (e: React.MouseEvent) => void;
 }) {
   const ref = useRef<HTMLDivElement>(null);
+  const slot = useRef<HTMLDivElement>(null);
   const [hovered, setHovered] = useState(false);
 
   useSiteBar(ref);
 
   useLayoutEffect(() => {
-    if (entering) {
-      delete document.documentElement.dataset[WRAPPED_BAR_MARK];
+    const el = slot.current;
+    if (!(entering && el)) {
+      return;
     }
+    delete document.documentElement.dataset[WRAPPED_BAR_MARK];
+    const opening = el.animate(
+      [{ height: "0px" }, { height: `${el.offsetHeight}px` }],
+      { duration: 350, easing: "cubic-bezier(0.23, 1, 0.32, 1)" }
+    );
+    return () => opening.cancel();
   }, [entering]);
 
   return (
     <>
-      <motion.div
-        animate={{ height: "auto" }}
+      <div
         className={cn("relative z-[110] overflow-hidden", FONT_CLASSES)}
         data-wrapped-bar-slot=""
-        initial={entering ? { height: 0 } : false}
-        transition={{ duration: 0.35, ease: [0.23, 1, 0.32, 1] }}
+        ref={slot}
       >
         <div className="u26-bar" data-wrapped-banner="2026" ref={ref}>
           <Link
@@ -96,7 +101,7 @@ export function WrappedBar2026({
             <XIcon className="size-3.5" strokeWidth={3} />
           </button>
         </div>
-      </motion.div>
+      </div>
 
       {/* The page edge glows in the 2026 foil while the bar is hovered */}
       <WrappedPageGlow colors={WRAPPED_2026_COLORS} show={hovered} />

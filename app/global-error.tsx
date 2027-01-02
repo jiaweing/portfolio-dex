@@ -3,11 +3,10 @@
 import "./globals.css";
 
 import { Geist, Geist_Mono } from "next/font/google";
-import { useEffect } from "react";
 
-import { ErrorReference, useErrorId } from "@/components/error-reference";
+import { ErrorReference } from "@/components/error-reference";
 import { Button } from "@/components/ui/button";
-import { reportClientError } from "@/lib/error-report";
+import { useCrashRecovery } from "@/components/use-crash-recovery";
 
 // Not preloaded, as in app/layout.tsx: a preload here lands on every page
 const geistSans = Geist({
@@ -37,13 +36,7 @@ export default function GlobalError({
   reset?: () => void;
   retry?: () => void;
 }) {
-  const errorId = useErrorId(error);
-
-  useEffect(() => {
-    if (errorId) {
-      reportClientError({ error, errorId, kind: "render" });
-    }
-  }, [error, errorId]);
+  const { errorId, tryAgain } = useCrashRecovery(error, retry ?? reset);
 
   return (
     <html
@@ -72,7 +65,7 @@ export default function GlobalError({
               .
             </p>
           </div>
-          <Button onClick={() => (retry ?? reset)?.()} type="button">
+          <Button onClick={tryAgain} type="button">
             Try again
           </Button>
           <ErrorReference errorId={errorId} />

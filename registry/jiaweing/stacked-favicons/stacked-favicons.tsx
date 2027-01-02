@@ -1,7 +1,7 @@
 "use client";
 
 import { motion, useReducedMotion } from "motion/react";
-import { useState } from "react";
+import { type CSSProperties, useState } from "react";
 
 import {
   Tooltip,
@@ -81,8 +81,8 @@ function FaviconImage({
   if (!src || failed) {
     return (
       <span
-        className="flex size-full items-center justify-center rounded-[22%] bg-muted font-semibold text-muted-foreground leading-none"
-        style={{ fontSize: Math.round(size * 0.5) }}
+        className="text-(length:--letter) flex size-full items-center justify-center rounded-[22%] bg-muted font-semibold text-muted-foreground leading-none"
+        style={{ "--letter": `${Math.round(size * 0.5)}px` } as CSSProperties}
       >
         <span aria-hidden="true">{item.name.charAt(0).toUpperCase()}</span>
         <span className="sr-only">{item.name}</span>
@@ -153,8 +153,8 @@ function StackedFavicons({
         {items.map((item, index) => {
           const icon = (
             <span
-              className="relative flex items-center justify-center"
-              style={{ width: size, height: size }}
+              className="relative flex size-(--icon) items-center justify-center"
+              style={{ "--icon": `${size}px` } as CSSProperties}
             >
               <FaviconImage className={iconClassName} item={item} size={size} />
               {item.badge ? (

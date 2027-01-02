@@ -2,10 +2,11 @@
 /* Creates what jiaweing.com's sponsor checkout needs in a Stripe account:
    one product with a monthly USD price per tier, a customer portal
    configuration of its own, and the webhook endpoint. Safe to run again: a
-   product or portal configuration tagged site=jiaweing.com is reused, and
-   an existing endpoint on the same address is left alone.
+   product or portal configuration tagged site=jiaweing.com is reused, with
+   its wording brought up to date, and an existing endpoint on the same
+   address is left alone.
 
-   It touches nothing else in the account: it only lists and creates
+   It touches nothing else in the account: it only creates and changes
    objects tagged metadata.site = jiaweing.com.
 
    Needs Node 18+ and no packages:
@@ -118,9 +119,17 @@ const ours = (await listAll("/products", { active: true })).filter(
 );
 const prices = {};
 for (const { tier, name, usd } of TIERS) {
-  const productName = `${SITE} ${name} sponsor`;
+  const productName = `${SITE} ${name} ad space`;
+  const description = `${name} ad space on ${SITE}, billed monthly`;
   let product = ours.find((item) => item.metadata?.tier === tier);
   if (product) {
+    // Buyers read the name and description at checkout
+    if (product.name !== productName || product.description !== description) {
+      product = await stripe("POST", `/products/${product.id}`, {
+        name: productName,
+        description,
+      });
+    }
     console.log(`kept product ${product.id} (${product.name})`);
   } else {
     product = await stripe(
@@ -128,7 +137,7 @@ for (const { tier, name, usd } of TIERS) {
       "/products",
       {
         name: productName,
-        description: `${name} sponsorship on ${SITE}, billed monthly`,
+        description,
         metadata: { site: SITE, tier },
         default_price_data: {
           currency: "usd",
@@ -161,18 +170,26 @@ for (const { tier, name, usd } of TIERS) {
 // 2. A customer portal configuration of the site's own: invoices, card and
 // cancelling at period end. Not the account default, so other products'
 // portal sessions are unchanged.
+const headline = `${SITE} ad space`;
 const portals = await listAll("/billing_portal/configurations", {
   active: true,
 });
 let portal = portals.find((item) => item.metadata?.site === SITE);
 if (portal) {
+  if (portal.business_profile?.headline !== headline) {
+    portal = await stripe(
+      "POST",
+      `/billing_portal/configurations/${portal.id}`,
+      { business_profile: { headline } }
+    );
+  }
   console.log(`kept portal configuration ${portal.id}`);
 } else {
   portal = await stripe(
     "POST",
     "/billing_portal/configurations",
     {
-      business_profile: { headline: `${SITE} sponsorship` },
+      business_profile: { headline },
       default_return_url: `${siteUrl}/sponsor`,
       features: {
         invoice_history: { enabled: true },

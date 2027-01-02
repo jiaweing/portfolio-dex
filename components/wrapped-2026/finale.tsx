@@ -39,6 +39,9 @@ export function Finale() {
       id="next"
     >
       <div className="u26-wrap">
+        <h2 className="sr-only" id="next-title">
+          Up next: 2027
+        </h2>
         <p className="u26-hand u26-finale-kicker">that&apos;s a wrap.</p>
         <div ref={ref}>
           <DistortionWave
@@ -61,9 +64,7 @@ export function Finale() {
                 <div aria-hidden="true" className="u26-founded-rays" />
                 <div className="u26-year-inner">
                   <p className="u26-tag u26-tag--paper">Up next</p>
-                  <p className="u26-display u26-year-big" id="next-title">
-                    2027
-                  </p>
+                  <p className="u26-display u26-year-big">2027</p>
                   <p className="u26-hand u26-year-note">
                     in development. see you there.
                   </p>

@@ -304,13 +304,15 @@ function StoryStage({
                   key={item.id}
                 >
                   <div
-                    className="h-full origin-left rounded-full bg-white"
+                    className={cn(
+                      "h-full origin-left rounded-full bg-white",
+                      state === "done"
+                        ? "[transform:scaleX(1)]"
+                        : "[transform:scaleX(0)]"
+                    )}
                     // A new key per state, so a bar never keeps an old fill
                     key={state}
                     ref={state === "active" ? fill : undefined}
-                    style={{
-                      transform: `scaleX(${state === "done" ? 1 : 0})`,
-                    }}
                   />
                 </div>
               );

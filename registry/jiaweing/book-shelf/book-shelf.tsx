@@ -1,6 +1,12 @@
 "use client";
 
-import { type ReactNode, useLayoutEffect, useRef, useState } from "react";
+import {
+  type CSSProperties,
+  type ReactNode,
+  useLayoutEffect,
+  useRef,
+  useState,
+} from "react";
 import {
   Credenza,
   CredenzaBody,
@@ -74,17 +80,15 @@ interface BookCoverProps {
 }
 
 function BookCover({ book, className }: BookCoverProps) {
-  // White reads on any cover colour dark enough to be a book
-  const tint = book.color
-    ? { backgroundColor: book.color, color: "#fff" }
-    : undefined;
   return (
     <span
       className={cn(
         "relative block aspect-[2/3] w-full overflow-hidden rounded-r-lg rounded-l-[3px] bg-muted text-foreground shadow-[0_14px_28px_-14px_rgb(0_0_0/0.5)]",
+        // White reads on any cover colour dark enough to be a book
+        book.color && "bg-(--book-color) text-white",
         className
       )}
-      style={tint}
+      style={{ "--book-color": book.color } as CSSProperties}
     >
       {book.cover ? (
         // biome-ignore lint/performance/noImgElement: works outside Next.js too
@@ -310,23 +314,23 @@ function BookShelf({
       data-slot="book-shelf"
     >
       <div
-        className="flex cursor-grab select-none overflow-x-auto overflow-y-hidden [scrollbar-width:none] active:cursor-grabbing [&::-webkit-scrollbar]:hidden"
+        className="flex cursor-grab select-none gap-(--shelf-gap) overflow-x-auto overflow-y-hidden px-[calc(50%_-_var(--shelf-book)_/_2)] pt-3 pb-(--shelf-bend) [scrollbar-width:none] active:cursor-grabbing [&::-webkit-scrollbar]:hidden"
         ref={scrollerRef}
-        style={{
-          gap,
-          paddingBottom: bend + 16,
-          paddingInline: `calc(50% - ${bookWidth / 2}px)`,
-          paddingTop: 12,
-        }}
+        style={
+          {
+            "--shelf-bend": `${bend + 16}px`,
+            "--shelf-book": `${bookWidth}px`,
+            "--shelf-gap": `${gap}px`,
+          } as CSSProperties
+        }
       >
         {copies.map((copy) =>
           books.map((book) => (
             <div
               aria-hidden={copy === middle ? undefined : true}
-              className="shrink-0 will-change-transform"
+              className="w-(--shelf-book) shrink-0 will-change-transform"
               data-book-shelf-item=""
               key={`${copy}:${book.id ?? book.title}`}
-              style={{ width: bookWidth }}
             >
               <ShelfItem
                 book={book}

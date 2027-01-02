@@ -32,7 +32,7 @@ function LLMLogo({ alt, src, colored }: LLMLogoProps) {
     <span className="mr-2 flex h-4 w-5 shrink-0 items-center justify-center">
       <Image
         alt={alt}
-        className={`h-4 w-auto object-contain${colored ? "" : " dark:invert"}`}
+        className={`h-4 w-auto object-contain${colored ? "" : "dark:invert"}`}
         height={16}
         src={src}
         width={24}

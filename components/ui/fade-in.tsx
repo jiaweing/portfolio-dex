@@ -24,7 +24,10 @@ interface FadeInProps {
    watcher serves every FadeIn on the page. */
 let watcher: IntersectionObserver | undefined;
 
-function onSeen(entries: IntersectionObserverEntry[], io: IntersectionObserver) {
+function onSeen(
+  entries: IntersectionObserverEntry[],
+  io: IntersectionObserver
+) {
   for (const { target, isIntersecting, boundingClientRect } of entries) {
     const { dataset } = target as HTMLElement;
     if (isIntersecting) {

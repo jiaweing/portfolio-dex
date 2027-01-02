@@ -52,6 +52,8 @@ export function RoomGate({
   const phaseRef = useRef<Phase>("closed");
   const arrivalRef = useRef<Arrival | null>(null);
   const timer = useRef(0);
+  /** What was pressed to come in, so the keyboard is back there on the way out */
+  const opener = useRef<Element | null>(null);
 
   const go = useCallback((next: Phase) => {
     phaseRef.current = next;
@@ -78,6 +80,9 @@ export function RoomGate({
         return;
       }
       window.clearTimeout(timer.current);
+      if (now === "closed") {
+        opener.current = document.activeElement;
+      }
       const via = bridge.arriving;
       arrivalRef.current = via;
       setArrival(via);
@@ -160,6 +165,8 @@ export function RoomGate({
     const html = document.documentElement;
     const before = html.style.overflow;
     html.style.overflow = "hidden";
+    // A dialog opened from the room comes up over it (u26/pieces.css)
+    html.classList.add("u26-room-up");
     const hushed: HTMLElement[] = [];
     for (const el of Array.from(document.body.children)) {
       if (
@@ -173,8 +180,13 @@ export function RoomGate({
     }
     return () => {
       html.style.overflow = before;
+      html.classList.remove("u26-room-up");
       for (const el of hushed) {
         el.inert = false;
+      }
+      const back = opener.current;
+      if (back instanceof HTMLElement && back !== document.body) {
+        back.focus({ preventScroll: true });
       }
     };
   }, [up]);

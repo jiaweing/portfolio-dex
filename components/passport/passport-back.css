@@ -1,0 +1,251 @@
+/* The last spread: the index of countries, and the chart inside the back
+   cover. Both are printed in the security inks of the notice page, running
+   from magenta through violet to indigo across the sheet. */
+
+/* The index: an engraving for each country, three to a row */
+.pp-index {
+  display: flex;
+  flex-direction: column;
+}
+
+.pp-index-list {
+  position: relative;
+  display: grid;
+  flex: 1;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  align-content: space-evenly;
+  gap: 2cqw 3cqw;
+  min-height: 0;
+  margin: 1cqw 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.pp-index-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  min-width: 0;
+  text-align: center;
+  color: var(--pp-magenta);
+}
+
+.pp-index-item:nth-child(3n + 2) {
+  color: var(--pp-violet);
+}
+
+.pp-index-item:nth-child(3n) {
+  color: var(--pp-indigo);
+}
+
+.pp-index-art {
+  display: block;
+  width: 78%;
+  height: auto;
+  overflow: visible;
+}
+
+.pp-index-name {
+  margin-top: 1.2cqw;
+  font-size: max(9.5px, 2.9cqw);
+  font-weight: 700;
+  font-variation-settings: "wdth" 80;
+  line-height: 1.15;
+  text-wrap: balance;
+  color: var(--pp-text);
+}
+
+.pp-index-marks {
+  display: block;
+  width: 92%;
+  height: auto;
+  margin-top: 0.9cqw;
+  overflow: visible;
+}
+
+.pp-index-marks path {
+  fill: none;
+  stroke: currentColor;
+  stroke-linecap: round;
+  stroke-width: 2.8;
+}
+
+.pp-index-pages {
+  margin-top: 0.5cqw;
+  font-size: max(9px, 2.5cqw);
+  font-weight: 500;
+  font-variation-settings: "wdth" 88;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.2;
+  white-space: nowrap;
+  color: var(--pp-print);
+}
+
+/* The last page: the chart fills the sheet, the words sit over it */
+.pp-back {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+}
+
+.pp-back > :not(.pp-chart) {
+  position: relative;
+}
+
+.pp-chart {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  /* A press goes to the page under it, and its name shows no tooltip */
+  pointer-events: none;
+}
+
+.pp-rainbow-a {
+  stop-color: var(--pp-magenta);
+}
+
+.pp-rainbow-b {
+  stop-color: var(--pp-violet);
+}
+
+.pp-rainbow-c {
+  stop-color: var(--pp-indigo);
+}
+
+.pp-chart-rose {
+  color: var(--pp-mark);
+}
+
+.pp-chart-rings {
+  fill: none;
+  stroke: url(#pp-rainbow);
+  stroke-width: 0.16;
+  opacity: 0.34;
+}
+
+.pp-chart-lines {
+  fill: none;
+  stroke: url(#pp-rainbow);
+  stroke-linecap: round;
+  stroke-width: 0.22;
+  opacity: 0.62;
+}
+
+/* Dots in the ink of the place's own stamp */
+.pp-chart-place {
+  fill: var(--ink);
+}
+
+.pp-chart-home circle {
+  fill: var(--pp-red);
+}
+
+.pp-chart-home circle + circle {
+  fill: var(--pp-paper);
+}
+
+.pp-chart-names text,
+.pp-chart-scale text {
+  font-family: var(--font-u26-body), ui-sans-serif, system-ui, sans-serif;
+  font-variation-settings: "wdth" 88;
+  /* The paper shows round the letters, so no line runs through them */
+  paint-order: stroke;
+  stroke: var(--pp-paper);
+  stroke-linejoin: round;
+}
+
+.pp-chart-names text {
+  fill: var(--pp-text);
+  font-size: 2.8px;
+  font-weight: 650;
+  stroke-width: 0.8;
+}
+
+.pp-chart-scale text {
+  fill: var(--pp-print);
+  font-size: 2.5px;
+  font-weight: 600;
+  stroke-width: 1.4;
+}
+
+.pp-back-total {
+  margin-top: 2.6cqw;
+  font-family: var(--font-pp-serif), ui-serif, Georgia, serif;
+  font-size: max(24px, 9.2cqw);
+  font-style: italic;
+  font-weight: 500;
+  font-variation-settings:
+    "SOFT" 100,
+    "WONK" 1;
+  letter-spacing: -0.01em;
+  line-height: 1;
+}
+
+.pp-fars {
+  display: flex;
+  justify-content: space-between;
+  gap: 4cqw;
+  margin: auto 0 4cqw;
+  /* The paper shows round the letters here too, where the rings run past */
+  paint-order: stroke;
+  -webkit-text-stroke: 4px var(--pp-paper-deep);
+}
+
+.pp-far + .pp-far {
+  text-align: right;
+}
+
+.pp-far dd {
+  display: flex;
+  flex-direction: column;
+  margin: 0.4cqw 0 0;
+}
+
+.pp-far-city {
+  font-family: var(--font-pp-serif), ui-serif, Georgia, serif;
+  font-size: max(13px, 4.5cqw);
+  font-weight: 600;
+  line-height: 1.1;
+}
+
+.pp-far-km {
+  margin-top: 0.4cqw;
+  font-size: max(10px, 3cqw);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.15;
+  color: var(--pp-print);
+}
+
+/* The years drilled through the sheet: a dark hole with its lower lip
+   catching the light */
+.pp-perf {
+  --pp-hole: rgb(41 30 16 / 0.72);
+  --pp-lip: rgb(255 255 255 / 0.85);
+  flex: none;
+  align-self: center;
+  width: 46cqw;
+  height: auto;
+  overflow: visible;
+}
+
+/* Black holes vanish on the dark sheet, so there light shines through them */
+.dark .pp-perf {
+  --pp-hole: rgb(236 230 255 / 0.78);
+  --pp-lip: rgb(0 0 0 / 0.6);
+}
+
+.pp-perf path {
+  fill: none;
+  stroke-linecap: round;
+  stroke-width: 0.66;
+}
+
+.pp-perf-hole {
+  stroke: var(--pp-hole);
+}
+
+.pp-perf-edge {
+  stroke: var(--pp-lip);
+}

@@ -1,4 +1,4 @@
-import { type ComponentProps, useId, useMemo } from "react";
+import { type ComponentProps, type CSSProperties, useId, useMemo } from "react";
 
 import { cn } from "@/lib/utils";
 
@@ -159,9 +159,12 @@ function GenerativeCover({
 
   return (
     <div
-      className={cn("relative h-full w-full overflow-hidden", className)}
+      className={cn(
+        "relative h-full w-full overflow-hidden bg-(--cover)",
+        className
+      )}
       data-slot="generative-cover"
-      style={{ backgroundColor: params.background, ...style }}
+      style={{ "--cover": params.background, ...style } as CSSProperties}
       {...props}
     >
       <svg

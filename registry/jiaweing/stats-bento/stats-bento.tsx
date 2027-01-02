@@ -9,6 +9,7 @@ import {
 } from "motion/react";
 import {
   type ComponentProps,
+  type CSSProperties,
   type ReactNode,
   useEffect,
   useRef,
@@ -205,6 +206,7 @@ function StatsBento({
   items,
   rowHeight = 160,
   className,
+  style,
   ...props
 }: StatsBentoProps) {
   const ref = useRef<HTMLDivElement>(null);
@@ -212,15 +214,19 @@ function StatsBento({
   const reduced = useReducedMotion() ?? false;
 
   return (
-    <div data-slot="stats-bento" ref={ref} {...props}>
+    <div
+      data-slot="stats-bento"
+      ref={ref}
+      style={{ "--stat-row": `${rowHeight}px`, ...style } as CSSProperties}
+      {...props}
+    >
       <motion.div
         animate={inView || reduced ? "show" : "hidden"}
         className={cn(
-          "grid grid-cols-2 gap-3 [grid-auto-flow:dense] sm:grid-cols-3",
+          "grid auto-rows-(--stat-row) grid-cols-2 gap-3 [grid-auto-flow:dense] sm:grid-cols-3",
           className
         )}
         initial={reduced ? "show" : "hidden"}
-        style={{ gridAutoRows: `${rowHeight}px` }}
         variants={container}
       >
         {items.map((item, index) => (

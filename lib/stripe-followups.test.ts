@@ -1,13 +1,19 @@
 import { afterEach, describe, expect, test } from "bun:test";
 import type { Pool } from "pg";
-import { paysForNothing, type SubscriptionChange } from "@/lib/sponsors";
+import {
+  checkoutFor,
+  paysForNothing,
+  type SubscriptionChange,
+  sponsoringOpen,
+} from "@/lib/sponsors";
 import {
   cancelIfCharging,
   createPortalSession,
   createSponsorCheckout,
 } from "@/lib/stripe";
 
-/* Duplicate payments, card-only checkout and the portal's own setup.
+/* Duplicate payments, card-only checkout, the portal's own setup and what
+   checkout needs before it opens.
    Run with: bun test lib */
 
 const SPONSOR = "0b6b5c1e-2f5d-4c43-9d71-1f0c3f6a2b10";
@@ -15,7 +21,14 @@ const originalFetch = globalThis.fetch;
 
 afterEach(() => {
   globalThis.fetch = originalFetch;
-  for (const name of ["STRIPE_SECRET_KEY", "STRIPE_PORTAL_CONFIGURATION"]) {
+  for (const name of [
+    "STRIPE_SECRET_KEY",
+    "STRIPE_PORTAL_CONFIGURATION",
+    "STRIPE_WEBHOOK_SECRET",
+    "STRIPE_SPONSOR_PRICES",
+    "SPONSOR_CHECKOUT_ENABLED",
+    "DATABASE_URL",
+  ]) {
     Reflect.deleteProperty(process.env, name);
   }
 });
@@ -141,5 +154,55 @@ describe("createPortalSession", () => {
     expect(new URLSearchParams(bodies[0]).get("configuration")).toBe(
       "bpc_site"
     );
+  });
+});
+
+describe("sponsoringOpen", () => {
+  const AD = { id: SPONSOR, tier: "home" } as const;
+
+  /** Everything checkout needs except the portal setup */
+  function setUp() {
+    process.env.SPONSOR_CHECKOUT_ENABLED = "true";
+    process.env.DATABASE_URL = "postgres://test-only";
+    process.env.STRIPE_SECRET_KEY = "sk_live_test_only";
+    process.env.STRIPE_WEBHOOK_SECRET = "whsec_test_only";
+    Reflect.deleteProperty(process.env, "STRIPE_SPONSOR_PRICES");
+    Reflect.deleteProperty(process.env, "STRIPE_PORTAL_CONFIGURATION");
+  }
+
+  test("opens once the portal setup is there too", async () => {
+    setUp();
+    process.env.STRIPE_PORTAL_CONFIGURATION = "bpc_site";
+    fakeStripe({ url: "https://checkout.stripe.com/c/pay/x" });
+    expect(sponsoringOpen()).toBe(true);
+    expect(await checkoutFor(AD)).toBe("https://checkout.stripe.com/c/pay/x");
+  });
+  test("stays shut while a sponsor would have no way to cancel", async () => {
+    setUp();
+    const bodies = fakeStripe({ url: "https://checkout.stripe.com/c/pay/x" });
+    expect(sponsoringOpen()).toBe(false);
+    expect(await checkoutFor(AD)).toBeNull();
+    for (const id of ["", "true", "price_x", " bpc_site"]) {
+      process.env.STRIPE_PORTAL_CONFIGURATION = id;
+      expect(sponsoringOpen()).toBe(false);
+      expect(await checkoutFor(AD)).toBeNull();
+    }
+    expect(bodies).toEqual([]);
+  });
+  test("the portal setup alone does not open it", () => {
+    setUp();
+    process.env.STRIPE_PORTAL_CONFIGURATION = "bpc_site";
+    for (const name of [
+      "SPONSOR_CHECKOUT_ENABLED",
+      "DATABASE_URL",
+      "STRIPE_SECRET_KEY",
+      "STRIPE_WEBHOOK_SECRET",
+    ]) {
+      const before = process.env[name];
+      Reflect.deleteProperty(process.env, name);
+      expect(sponsoringOpen()).toBe(false);
+      process.env[name] = before;
+    }
+    expect(sponsoringOpen()).toBe(true);
   });
 });

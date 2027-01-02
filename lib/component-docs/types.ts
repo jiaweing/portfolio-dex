@@ -38,7 +38,8 @@ export interface RegistryCss {
 }
 
 /** A file of a registry item. `target` is where it lands when the item
-    keeps its own folders, as the 3D room does. */
+    keeps its own folders, as the 3D room does. It starts with a shadcn
+    placeholder such as @components/, so it follows the user's aliases. */
 export interface RegistryFile {
   path: string;
   type: string;

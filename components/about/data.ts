@@ -76,7 +76,7 @@ export const CHAPTERS: Chapter[] = [
   {
     mark: "Now",
     title: "Ryu",
-    text: "A local-first AI runtime that brings AI agents to everyone. It is my main focus, and I use Ryu's own agents to help build Ryu.",
+    text: "AI agents you message from your chat apps, launched in October 2026. It is my main focus, and I use Ryu's own agents to help build Ryu.",
     link: { label: "ryuhq.com", href: "https://ryuhq.com" },
   },
 ];

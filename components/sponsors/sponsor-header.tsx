@@ -23,7 +23,7 @@ const BAR =
 function BarBody({ ad }: { ad: AdInput }) {
   return (
     <>
-      <span className="shrink-0 text-muted-foreground">sponsored by</span>
+      <span className="shrink-0 text-muted-foreground">ad</span>
       <Favicon
         className="h-4 w-4 shrink-0"
         fallback={ad.name.charAt(0) || "?"}
@@ -63,7 +63,7 @@ function LiveBar({ sponsor }: { sponsor: Sponsor }) {
   useSiteBar(ref);
   return (
     <aside
-      aria-label="Sponsor"
+      aria-label="Paid ad"
       className="relative z-[101] bg-muted/40"
       data-sponsor-slot="header"
       ref={ref}
@@ -92,7 +92,7 @@ function OpenBar() {
   useSiteBar(ref);
   return (
     <aside
-      aria-label="Sponsor"
+      aria-label="Ad space"
       className="relative z-[101] bg-muted/40"
       data-sponsor-slot="header-open"
       ref={ref}

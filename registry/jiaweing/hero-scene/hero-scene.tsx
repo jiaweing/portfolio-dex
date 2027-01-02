@@ -37,8 +37,6 @@ const PLANES = [
   { top: "14%", delay: "-26s", fly: "27s" },
 ];
 
-const depth = (d: number) => ({ "--hs-d": d }) as CSSProperties;
-
 function Plane({
   top,
   delay,
@@ -48,7 +46,11 @@ function Plane({
   delay: string;
   fly: string;
 }) {
-  const vars = { top, "--hs-delay": delay, "--hs-fly": fly } as CSSProperties;
+  const vars = {
+    "--hs-top": top,
+    "--hs-delay": delay,
+    "--hs-fly": fly,
+  } as CSSProperties;
   return (
     <svg
       aria-hidden="true"
@@ -103,11 +105,11 @@ function HeroScene({
       </style>
 
       <div aria-hidden="true" className="hs-art">
-        <div className="hs-layer" style={depth(-5)}>
+        <div className="hs-layer" style={{ "--hs-d": -5 } as CSSProperties}>
           <div className="hs-rays" />
           <div className="hs-sun" />
         </div>
-        <div className="hs-layer" style={depth(-11)}>
+        <div className="hs-layer" style={{ "--hs-d": -11 } as CSSProperties}>
           <CloudSea id={id} />
           <Cloud
             bumps={5}
@@ -134,7 +136,7 @@ function HeroScene({
             />
           ))}
         </div>
-        <div className="hs-layer" style={depth(-19)}>
+        <div className="hs-layer" style={{ "--hs-d": -19 } as CSSProperties}>
           <Mountain flagImage={flagImage} id={id} />
           <Cloud
             bumps={6}
@@ -148,7 +150,7 @@ function HeroScene({
             <div className="hs-sign">{sign}</div>
           )}
         </div>
-        <div className="hs-layer" style={depth(-27)}>
+        <div className="hs-layer" style={{ "--hs-d": -27 } as CSSProperties}>
           <svg
             aria-hidden="true"
             className="hs-ground"

@@ -4,6 +4,7 @@ import { useMemo } from "react";
 import { formatDay, nf } from "@/lib/format";
 import type { CalendarDay } from "@/lib/wrapped-2026-contributions";
 import { CODE_STATS, GITHUB_PROFILE, LAST_YEAR } from "@/lib/wrapped-2026-data";
+import { timesOver } from "@/lib/wrapped-2026-totals";
 import { summarise } from "./days";
 import {
   type BoardRow,
@@ -20,13 +21,14 @@ import { TileMap } from "./tile-map";
    match. Streaks and active days are worked out from the calendar itself. */
 
 export function Grind({ days }: { days: CalendarDay[] }) {
-  const { best, longest, active, total } = useMemo(
-    () => summarise(days),
-    [days]
-  );
-  const contributions = total || CODE_STATS.contributionsFallback;
+  const {
+    best,
+    longest,
+    active,
+    total: contributions,
+  } = useMemo(() => summarise(days), [days]);
   const last = CODE_STATS.contributions2025;
-  const times = (contributions / last).toFixed(1);
+  const times = timesOver(contributions, last);
   const lastBar: Vars = { "--w": `${(last / contributions) * 100}%` };
 
   const board: BoardRow[] = [

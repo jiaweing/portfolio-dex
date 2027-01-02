@@ -67,7 +67,7 @@ const DEFAULT_COLORS = [
 ];
 
 const SIDE_FADE =
-  "linear-gradient(to right, transparent 0%, black 6%, black 94%, transparent 100%)";
+  "[mask-image:linear-gradient(to_right,transparent_0%,black_6%,black_94%,transparent_100%)]";
 
 const STYLES = `
 @keyframes jw-cband-pop {
@@ -286,9 +286,6 @@ function ContributionsBand({
 
   const tipX = hover ? hover.left : 50;
   const tipY = hover ? hover.top : 0;
-  const mask = fade
-    ? { maskImage: SIDE_FADE, WebkitMaskImage: SIDE_FADE }
-    : undefined;
 
   return (
     <div
@@ -302,8 +299,10 @@ function ContributionsBand({
       {/* Laid out from the end, so a cropped band keeps the newest weeks. The
           padding gives the ring round a top or bottom square room in the mask. */}
       <div
-        className="-my-1 flex items-start justify-end overflow-x-clip py-1"
-        style={mask}
+        className={cn(
+          "-my-1 flex items-start justify-end overflow-x-clip py-1",
+          fade && SIDE_FADE
+        )}
       >
         {/* biome-ignore lint/a11y/noNoninteractiveElementInteractions: the pointer only drives the tooltip, the label carries the total */}
         <svg
@@ -311,21 +310,23 @@ function ContributionsBand({
             label ??
             `${numbers.format(total)} ${noun(total)} in ${days.length} days`
           }
-          className="block h-auto w-full shrink-0 cursor-crosshair touch-pan-y overflow-visible"
+          className="block h-auto w-full min-w-(--band-min) shrink-0 cursor-crosshair touch-pan-y overflow-visible"
           onPointerDown={point}
           onPointerLeave={leave}
           onPointerMove={point}
           role="img"
-          style={{ minWidth }}
+          style={{ "--band-min": `${minWidth}px` } as CSSProperties}
           viewBox={`0 0 ${width} ${BAND_HEIGHT}`}
         >
           {cells.map((cell) => (
             <rect
-              className="jw-cband-cell"
+              className="jw-cband-cell fill-(--cell)"
               height={BLOCK}
               key={cell.key}
               rx={RADIUS}
-              style={{ fill: cell.fill, "--d": cell.delay } as CSSProperties}
+              style={
+                { "--cell": cell.fill, "--d": cell.delay } as CSSProperties
+              }
               width={BLOCK}
               x={cell.wi * CELL}
               y={cell.di * CELL}
@@ -351,15 +352,17 @@ function ContributionsBand({
         <div
           aria-hidden="true"
           className={cn(
-            "jw-cband-tip pointer-events-none absolute z-10 whitespace-nowrap rounded-lg bg-popover/85 px-2.5 py-1.5 text-muted-foreground text-xs shadow-md ring-1 ring-foreground/10 backdrop-blur-md",
+            "jw-cband-tip pointer-events-none absolute top-(--tip-y) left-(--tip-x) z-10 whitespace-nowrap rounded-lg bg-popover/85 px-2.5 py-1.5 text-muted-foreground text-xs shadow-md ring-1 ring-foreground/10 backdrop-blur-md [transform:var(--tip-shift)]",
             open ? "opacity-100" : "opacity-0"
           )}
           data-slot="contributions-band-tooltip"
-          style={{
-            left: `${tipX.toFixed(2)}%`,
-            top: `${tipY.toFixed(2)}%`,
-            transform: tipShift(tipX),
-          }}
+          style={
+            {
+              "--tip-x": `${tipX.toFixed(2)}%`,
+              "--tip-y": `${tipY.toFixed(2)}%`,
+              "--tip-shift": tipShift(tipX),
+            } as CSSProperties
+          }
         >
           {tooltip ? (
             tooltip(hover.day)

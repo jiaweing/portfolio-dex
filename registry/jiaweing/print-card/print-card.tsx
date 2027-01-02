@@ -1,4 +1,4 @@
-import type { ComponentProps } from "react";
+import type { ComponentProps, CSSProperties } from "react";
 
 import { cn } from "@/lib/utils";
 import {
@@ -26,7 +26,7 @@ function PrintCard({ className, shadow = "md", ...props }: PrintCardProps) {
     <div
       className={cn(
         printTokens,
-        "relative flex flex-col gap-4 rounded-[14px] border-[2.5px] border-[var(--print-line)] bg-[var(--print-bg)] p-6 text-[var(--print-fg)]",
+        "relative flex flex-col gap-4 rounded-[14px] border-(--print-line) border-[2.5px] bg-(--print-bg) p-6 text-(--print-fg)",
         shadowClasses[shadow],
         className
       )}
@@ -63,7 +63,7 @@ function PrintCardTitle({ className, ...props }: ComponentProps<"h3">) {
 function PrintCardDescription({ className, ...props }: ComponentProps<"p">) {
   return (
     <p
-      className={cn("text-[var(--print-fg-dim)] text-sm", className)}
+      className={cn("text-(--print-fg-dim) text-sm", className)}
       data-slot="print-card-description"
       {...props}
     />
@@ -84,7 +84,7 @@ function PrintCardFooter({ className, ...props }: ComponentProps<"div">) {
   return (
     <div
       className={cn(
-        "flex items-center gap-3 border-[var(--print-line)]/40 border-t-[2.5px] border-dashed pt-4",
+        "flex items-center gap-3 border-(--print-line)/40 border-t-[2.5px] border-dashed pt-4",
         className
       )}
       data-slot="print-card-footer"
@@ -111,12 +111,12 @@ function PrintTag({
     <span
       className={cn(
         printTokens,
-        "inline-flex w-fit items-center gap-1.5 rounded-md border-2 border-[var(--print-rule)] px-2.5 py-1 font-extrabold text-[0.72rem] text-[var(--print-ink)] uppercase leading-none tracking-[0.12em]",
+        "inline-flex w-fit rotate-(--tag-tilt) items-center gap-1.5 rounded-md border-(--print-rule) border-2 px-2.5 py-1 font-extrabold text-(--print-ink) text-[0.72rem] uppercase leading-none tracking-[0.12em]",
         printToneClasses[tone],
         className
       )}
       data-slot="print-tag"
-      style={{ rotate: `${tilt}deg`, ...style }}
+      style={{ "--tag-tilt": `${tilt}deg`, ...style } as CSSProperties}
       {...props}
     />
   );

@@ -15,12 +15,12 @@ const printButtonVariants = cva(
   [
     printTokens,
     "inline-flex shrink-0 cursor-pointer select-none items-center justify-center gap-2 whitespace-nowrap",
-    "border-[2.5px] border-[var(--print-rule)] font-extrabold text-[var(--print-ink)] leading-none tracking-[0.01em]",
+    "border-(--print-rule) border-[2.5px] font-extrabold text-(--print-ink) leading-none tracking-[0.01em]",
     "shadow-[5px_5px_0_var(--print-btn-shade,var(--print-shade))]",
     "transition-[translate,box-shadow,background-position] duration-150 ease-out",
     "hover:-translate-x-0.5 hover:-translate-y-0.5 hover:shadow-[7px_7px_0_var(--print-btn-shade,var(--print-shade))]",
     "active:translate-x-[3px] active:translate-y-[3px] active:shadow-[2px_2px_0_var(--print-btn-shade,var(--print-shade))]",
-    "outline-none focus-visible:outline-[3px] focus-visible:outline-[var(--print-cyan)] focus-visible:outline-solid focus-visible:outline-offset-[3px]",
+    "outline-none focus-visible:outline-(--print-cyan) focus-visible:outline-[3px] focus-visible:outline-solid focus-visible:outline-offset-[3px]",
     "disabled:pointer-events-none disabled:opacity-50",
     // Classic: a flat theme button that keeps its spot ink, with no lift
     printClassicType,
@@ -31,12 +31,12 @@ const printButtonVariants = cva(
     variants: {
       tone: {
         paper:
-          "bg-[var(--print-paper)] in-data-[style=classic]:bg-secondary in-data-[style=classic]:text-secondary-foreground",
-        pink: "bg-[var(--print-pink)]",
-        lime: "bg-[var(--print-lime)]",
-        cyan: "bg-[var(--print-cyan)]",
-        amber: "bg-[var(--print-amber)]",
-        foil: "bg-[image:var(--print-foil)] [background-position:0%_0] [background-size:200%_100%] hover:[background-position:100%_0] dark:[--print-btn-shade:var(--print-cream)]",
+          "bg-(--print-paper) in-data-[style=classic]:bg-secondary in-data-[style=classic]:text-secondary-foreground",
+        pink: "bg-(--print-pink)",
+        lime: "bg-(--print-lime)",
+        cyan: "bg-(--print-cyan)",
+        amber: "bg-(--print-amber)",
+        foil: "bg-(image:--print-foil) [background-position:0%_0] [background-size:200%_100%] hover:[background-position:100%_0] dark:[--print-btn-shade:var(--print-cream)]",
       },
       size: {
         sm: "h-8 rounded-[10px] px-3 text-sm",

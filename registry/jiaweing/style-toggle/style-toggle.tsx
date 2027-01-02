@@ -1,6 +1,11 @@
 "use client";
 
-import { type ComponentProps, useCallback, useSyncExternalStore } from "react";
+import {
+  type ComponentProps,
+  type CSSProperties,
+  useCallback,
+  useSyncExternalStore,
+} from "react";
 
 import { cn } from "@/lib/utils";
 
@@ -135,12 +140,8 @@ function StyleToggle({
     >
       <span
         aria-hidden="true"
-        className="block size-4 rounded-full"
-        style={{
-          background: current?.swatch,
-          boxShadow:
-            "inset 0 0 0 1.5px color-mix(in oklch, currentColor 35%, transparent)",
-        }}
+        className="block size-4 rounded-full [background:var(--swatch)] [box-shadow:inset_0_0_0_1.5px_color-mix(in_oklch,currentColor_35%,transparent)]"
+        style={{ "--swatch": current?.swatch } as CSSProperties}
       />
     </button>
   );

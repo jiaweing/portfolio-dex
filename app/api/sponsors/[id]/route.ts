@@ -38,7 +38,7 @@ const answer = ({ state }: MySponsorship) =>
 export async function GET(request: NextRequest, { params }: RouteProps<"id">) {
   const db = await getSponsorDb();
   if (!db) {
-    return refuse("Sponsoring is not open yet", 503);
+    return refuse("Ad space is not on sale yet", 503);
   }
   const { id } = await params;
   const token = request.headers.get("x-sponsor-token") ?? "";
@@ -52,7 +52,7 @@ export async function PATCH(
 ) {
   const db = await getSponsorDb();
   if (!db) {
-    return refuse("Sponsoring is not open yet", 503);
+    return refuse("Ad space is not on sale yet", 503);
   }
   const parsed = adInput.safeParse(await request.json().catch(() => null));
   if (!parsed.success) {

@@ -3,9 +3,11 @@ import { PASSPORT_FACTS, STAMP_PAGES, YEARS } from "@/lib/passport-data";
 import { Crest, Rosette } from "./crest";
 import { PassportStamp } from "./stamp";
 
-/* Every page of the passport on /passport, and its cover. */
+/* The passport's printed pages: the notice, the identity page and the
+   stamps. The index is in passport-index.tsx and the last page in
+   passport-back.tsx. */
 
-function PageHead({ title, number }: { title: string; number: number }) {
+export function PageHead({ title, number }: { title: string; number: number }) {
   return (
     <header className="pp-head">
       <span>{title}</span>
@@ -15,7 +17,7 @@ function PageHead({ title, number }: { title: string; number: number }) {
 }
 
 /** The faint security print every page carries */
-function Watermark() {
+export function Watermark() {
   return <Rosette className="pp-watermark" />;
 }
 
@@ -148,24 +150,6 @@ export function StampPage({ page, number }: { page: number; number: number }) {
           </li>
         ))}
       </ul>
-    </section>
-  );
-}
-
-/** A blank page at the back of the book, left empty for the next stamps */
-export function EmptyPage() {
-  return (
-    <section aria-label="Empty page" className="pp-page pp-empty">
-      <Watermark />
-    </section>
-  );
-}
-
-/** The inside of the back cover, left blank */
-export function BackPage() {
-  return (
-    <section aria-label="Back of the passport" className="pp-page pp-back">
-      <Watermark />
     </section>
   );
 }

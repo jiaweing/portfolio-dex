@@ -19,7 +19,7 @@ const refuse = (error: string, status: number) =>
 export async function POST(request: NextRequest, { params }: RouteProps<"id">) {
   const db = await getSponsorDb();
   if (!db) {
-    return refuse("Sponsoring is not open yet", 503);
+    return refuse("Ad space is not on sale yet", 503);
   }
   const visitor = `sponsor-portal:${clientIp(request.headers)}`;
   if (!(await allowWithin(db, visitor, EDIT_LIMIT))) {

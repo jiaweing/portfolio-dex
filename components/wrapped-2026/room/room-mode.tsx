@@ -436,7 +436,6 @@ export function RoomMode({
             secrets={secrets}
             sound={sound}
             total={items.length}
-            unlocked={lock.unlocked}
           />
         )}
       </header>

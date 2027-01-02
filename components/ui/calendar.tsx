@@ -13,7 +13,7 @@ import { cn } from "@/lib/utils";
 
 const navButton = cn(
   buttonVariants({ size: "icon", variant: "ghost" }),
-  "max-md:size-10 aria-disabled:pointer-events-none aria-disabled:opacity-50"
+  "aria-disabled:pointer-events-none aria-disabled:opacity-50 max-md:size-10"
 );
 
 const classNames = {

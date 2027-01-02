@@ -1,6 +1,6 @@
-// Everything on /2026 that doesn't come from a live source. Live numbers
-// (contributions, blog posts, social growth) are read in app/2026/page.tsx.
-// Static numbers below were checked on 27 Nov 2026.
+// Everything on /2026 that isn't counted from a data file. The contributions,
+// blog posts and social growth are read in app/2026/wrapped-2026-view.tsx.
+// Each block below says when it was last read.
 
 /* How many jobs were applied to is left out on purpose: Wrapped never
    prints that number. */
@@ -112,26 +112,25 @@ export const MILESTONES: Milestone[] = [
   },
 ];
 
-// GitHub, from the GraphQL API, last read on 1 Dec 2026. Pull requests and
-// commits are public only: most contributions are private. The numbers add
-// Jia Wei's second account, amajorhq (97 contributions, 80 commits, 16 PRs
-// in 2026 on 1 Dec). contributionsFallback is both accounts on 30 Nov 2026
-// (6,269 + 94), the same sum as the saved calendars in
-// lib/wrapped-2026-contributions.ts. amajorRepos is every repo created in
-// 2026 in A Major's orgs, forks included: amajorai (27) and ryuhq (88),
-// where Ryu's repos moved on 30 Nov 2026 (gh repo list, 1 Dec 2026).
+// GitHub, from the GraphQL API, for the whole of 2026, read on 2 Jan 2027.
+// Pull requests, commits and issues are public only: about a third of the
+// year's contributions are private. The numbers add Jia Wei's second account,
+// amajorhq (558 commits and 16 PRs in 2026). The year's contributions are not
+// here: they come from the saved calendars in
+// lib/wrapped-2026-contributions.ts. amajorRepos is every repo created in 2026
+// in A Major's orgs, forks included: amajorai (29) and ryuhq (88), where Ryu's
+// repos moved on 30 Nov 2026 (gh repo list, 16 Dec 2026).
 export const CODE_STATS = {
   contributions2025: 2045,
-  contributionsFallback: 6363,
-  pullRequests: 256,
-  commits: 1869,
-  issues: 272,
-  amajorRepos: 115,
+  pullRequests: 764,
+  commits: 17_124,
+  issues: 8241,
+  amajorRepos: 117,
   ryuApps: 72,
   models: 400,
   mcpTools: 250,
   ryuStars: 47,
-  dropDrawerStars: 207,
+  dropDrawerStars: 208,
 };
 
 /* Backstage, A Major's second startup (amajorai/backstage), read from GitHub
@@ -318,21 +317,21 @@ export const SOCIAL_LINKS = {
   tiktok: "https://tiktok.com/@jiaweihq",
 } as const;
 
-/* AI usage, as tracked by Tokscale (tokscale.ai/u/jiaweing), read on 29 Nov
-   2026. Its daily data starts on 3 Oct 2025, so its all-time figures carry
+/* AI usage, as tracked by Tokscale (tokscale.ai/u/jiaweing), read on 2 Jan
+   2027. Its daily data starts on 3 Oct 2025, so its all-time figures carry
    a little of late 2025; the 2026 figures below are summed from its daily
-   data for 1 Jan to 28 Nov 2026. Sessions and rank only exist as all-time
+   data for 1 Jan to 15 Dec 2026, the last day sent to it. Sessions and rank only exist as all-time
    figures on the profile. */
 export const TOKSCALE = {
   href: "https://tokscale.ai/u/jiaweing",
-  readOn: "29 Nov 2026",
-  tokens2026: 261_698_948_821,
-  cost2026: 76_706,
-  activeDays2026: 277,
-  tokensAllTime: 261_997_114_239,
-  costAllTime: 76_859,
-  sessionsAllTime: 14_529,
-  rank: 135,
+  readOn: "2 Jan 2027",
+  tokens2026: 265_915_467_511,
+  cost2026: 80_013,
+  activeDays2026: 290,
+  tokensAllTime: 266_213_632_929,
+  costAllTime: 80_166,
+  sessionsAllTime: 15_326,
+  rank: 194,
   joined: "Feb 2026",
   favoriteModel: "claude-opus-4-8",
   models: 80,
@@ -345,9 +344,9 @@ export const TOKSCALE = {
     { label: "Output", share: 0.2 },
     { label: "Reasoning", share: 0.1 },
   ],
-  /** Billions of tokens a month, January to November 2026 */
+  /** Billions of tokens a month in 2026, December up to the 15th */
   perMonth: [
-    0.4, 0.13, 0.56, 1.57, 2.54, 15.57, 24.93, 67.32, 118.69, 22.74, 7.26,
+    0.4, 0.13, 0.56, 1.57, 2.54, 15.57, 24.93, 67.32, 118.69, 22.74, 7.83, 3.64,
   ],
   tools: [
     "Claude",
@@ -377,27 +376,27 @@ export const CLAUDE_CLOUD = {
    he spent on AI to show as one of the year's numbers). */
 export const AI_BILL = {
   total: TOKSCALE.cost2026 + CLAUDE_CLOUD.cost,
-  /** 1 January to 28 November, the days the Tokscale figure covers */
-  days: 332,
+  /** 1 January to 15 December, the days the Tokscale figure covers */
+  days: 349,
 } as const;
 
-/* The GitHub profile, read from the GitHub API, last checked on 1 Dec 2026.
-   Last year's figures are the ones 2025 Wrapped showed. */
+/* The GitHub profile at the end of 2026, read from the GitHub API on 2 Jan
+   2027. Last year's figures are the ones 2025 Wrapped showed. */
 export const GITHUB_PROFILE = {
   /** Repos owned by jiaweing, private ones included */
-  repos: 196,
+  repos: 206,
   reposLast: 182,
-  /** And A Major's orgs (amajorai 28, ryuhq 90) and amajorhq on top */
-  amajoraiRepos: 118,
+  /** And A Major's orgs (amajorai 25, ryuhq 90) and amajorhq on top */
+  amajoraiRepos: 115,
   amajorhqRepos: 1,
   /** Created in 2026, forks included (gh repo list jiaweing) */
-  reposCreated2026: 18,
-  /** Stars given, both accounts (jiaweing 2,759, amajorhq 14) */
-  starsGiven: 2773,
+  reposCreated2026: 32,
+  /** Stars given, both accounts (jiaweing 2,795, amajorhq 14) */
+  starsGiven: 2809,
   starsGivenLast: 1500,
   /** Stars received across every repo: jiaweing, A Major and amajorhq */
-  starsReceived: 406,
-  followers: 54,
+  starsReceived: 418,
+  followers: 55,
   followersLast: 38,
 } as const;
 

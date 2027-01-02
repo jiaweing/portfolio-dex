@@ -23,7 +23,6 @@ export function Meter({
   onLights,
   onReplay,
   onReset,
-  unlocked = false,
 }: {
   found: number;
   total: number;
@@ -43,12 +42,7 @@ export function Meter({
   /** Starts the whole room over. Left out while the room is not up, or a
       live event has it. */
   onReset?: () => void;
-  /** The ask for a live event has been earned: that is progress too */
-  unlocked?: boolean;
 }) {
-  // Nothing to put back on a first visit, so no button for it
-  const progress =
-    found > 0 || figures > 0 || secrets.length > 0 || events.length > 0;
   const all = found === total && total > 0;
   const meter: Vars = { "--have": found / Math.max(1, total) };
   return (
@@ -81,13 +75,11 @@ export function Meter({
       {events.length > 0 ? (
         <LivePill onReplay={onReplay} seen={events} />
       ) : null}
-      {onReset && (progress || unlocked) ? (
-        <ResetButton onReset={onReset} />
-      ) : null}
+      <ResetButton onReset={onReset} />
       <LightsToggle on={lights} onToggle={onLights} />
       <MusicToggle />
       <button
-        aria-label={sound ? "Turn sound effects off" : "Turn sound effects on"}
+        aria-label="Sound effects"
         aria-pressed={sound}
         className="u26-room-sound"
         onClick={onSound}

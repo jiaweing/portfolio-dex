@@ -302,6 +302,7 @@ function ShareSheet({
                 {/* biome-ignore lint/performance/noImgElement: static thumbnail */}
                 <img
                   alt=""
+                  decoding="async"
                   height={270}
                   loading="lazy"
                   src={cardThumbPath(c)}
@@ -349,6 +350,7 @@ function ShareSheet({
         {/* biome-ignore lint/performance/noImgElement: static share card */}
         <img
           alt={card.alt}
+          decoding="async"
           height={size.height}
           key={src}
           src={src}

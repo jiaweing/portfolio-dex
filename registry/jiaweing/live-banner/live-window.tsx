@@ -2,6 +2,7 @@
 
 import { GripHorizontal, X } from "lucide-react";
 import {
+  type CSSProperties,
   type KeyboardEvent,
   type PointerEvent,
   type ReactNode,
@@ -307,18 +308,21 @@ function LiveWindow({
     <section
       aria-label={typeof title === "string" ? title : labels.player}
       className={cn(
-        "live-window group/window top-0 left-0 z-40 overflow-hidden rounded-xl bg-popover text-popover-foreground shadow-lg ring-1 ring-foreground/10",
+        "live-window group/window top-0 left-0 z-40 h-(--window-height) w-(--window-width) overflow-hidden rounded-xl bg-popover text-popover-foreground shadow-lg ring-1 ring-foreground/10 [transform:translate3d(var(--window-x),var(--window-y),0)]",
         constraintRef ? "absolute" : "fixed",
         className
       )}
       data-active={active}
       data-slot="live-window"
       ref={ref}
-      style={{
-        width: box.width,
-        height: Math.round(box.width / aspectRatio),
-        transform: `translate3d(${box.x}px, ${box.y}px, 0)`,
-      }}
+      style={
+        {
+          "--window-width": `${box.width}px`,
+          "--window-height": `${Math.round(box.width / aspectRatio)}px`,
+          "--window-x": `${box.x}px`,
+          "--window-y": `${box.y}px`,
+        } as CSSProperties
+      }
     >
       <style>{KEYFRAMES}</style>
       <div

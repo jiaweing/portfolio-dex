@@ -1,10 +1,11 @@
 "use client";
 
-import type { RefObject } from "react";
+import { type RefObject, useRef, useState } from "react";
 import { isThirdParty } from "@/lib/links";
 import type { Vars } from "../../parts";
 import type { RoomItem } from "../items";
 import { GLYPH_STROKE, GlyphPin } from "./glyphs";
+import { useCardFocus } from "./use-card-focus";
 
 export function Card({
   item,
@@ -22,6 +23,7 @@ export function Card({
   cardRef: RefObject<HTMLElement | null>;
 }) {
   const vars: Vars = { "--accent": item.ink };
+  useCardFocus(cardRef, item.id);
   const outside = item.href ? isThirdParty(item.href) : false;
   return (
     <aside
@@ -30,6 +32,7 @@ export function Card({
       data-fresh={fresh}
       ref={cardRef}
       style={vars}
+      tabIndex={-1}
     >
       <div className="u26-room-card-top">
         <span className="u26-tag">{item.tier}</span>
@@ -93,7 +96,8 @@ export function Card({
   );
 }
 
-/** The card for finding every last thing */
+/** The card for finding every last thing. Starting over takes the finds away
+    for good, so it asks first. */
 export function Done({
   total,
   onClose,
@@ -103,10 +107,60 @@ export function Done({
   onClose: () => void;
   onRestart: () => void;
 }) {
+  const card = useRef<HTMLElement>(null);
+  const [asking, setAsking] = useState(false);
+  // The question takes the keyboard again, so it is read out too
+  useCardFocus(card, asking ? "asking" : "done");
+
+  if (asking) {
+    return (
+      <aside
+        aria-labelledby="u26-room-done-title"
+        className="u26-card u26-room-card u26-room-done"
+        ref={card}
+        tabIndex={-1}
+      >
+        <h2 className="u26-display" id="u26-room-done-title">
+          Start over?
+        </h2>
+        <p>
+          All {total} finds go back into hiding. Your little figures, secrets
+          and achievements stay.
+        </p>
+        <div className="u26-room-card-foot">
+          <button
+            className="u26-btn u26-btn--foil"
+            onClick={() => setAsking(false)}
+            type="button"
+          >
+            Keep my finds
+          </button>
+          <button
+            className="u26-btn"
+            onClick={(e) => {
+              // The second half of a double press is not an answer
+              if (e.detail < 2) {
+                onRestart();
+              }
+            }}
+            type="button"
+          >
+            Start over
+          </button>
+        </div>
+      </aside>
+    );
+  }
+
   return (
-    <div className="u26-card u26-room-card u26-room-done">
+    <aside
+      aria-labelledby="u26-room-done-title"
+      className="u26-card u26-room-card u26-room-done"
+      ref={card}
+      tabIndex={-1}
+    >
       <p className="u26-tag u26-tag--foil">Room cleared</p>
-      <h2 className="u26-display">
+      <h2 className="u26-display" id="u26-room-done-title">
         {total} of {total}
       </h2>
       <p>You found everything in here. That is the whole year.</p>
@@ -118,10 +172,14 @@ export function Done({
         >
           Back to the Wrapped
         </button>
-        <button className="u26-btn" onClick={onRestart} type="button">
+        <button
+          className="u26-btn"
+          onClick={() => setAsking(true)}
+          type="button"
+        >
           Start over
         </button>
       </div>
-    </div>
+    </aside>
   );
 }

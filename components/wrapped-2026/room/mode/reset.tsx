@@ -1,66 +1,78 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { useState } from "react";
+import { Button } from "@/components/ui/button";
+import {
+  Credenza,
+  CredenzaContent,
+  CredenzaDescription,
+  CredenzaFooter,
+  CredenzaHeader,
+  CredenzaTitle,
+  CredenzaTrigger,
+} from "@/components/ui/credenza";
 import { GLYPH_STROKE } from "./glyphs";
-import { useDismiss } from "./use-dismiss";
 
-/** Starting the whole room over. It only shows once there is something to
-    put back, and it asks before it does: the press opens a small card that
-    says what goes and what stays, with the button that does it. */
-export function ResetButton({ onReset }: { onReset: () => void }) {
+/** Starting the whole room over. The button is always in the bar, and it
+    asks before it does anything: a dialog, or a bottom drawer on a phone,
+    says what goes and what stays. */
+export function ResetButton({
+  onReset,
+}: {
+  /** Left out while the room is not up, or a live event has it. The button
+      stays where it is, so nobody's focus falls out of the bar. */
+  onReset?: () => void;
+}) {
   const [open, setOpen] = useState(false);
-  const box = useRef<HTMLDivElement>(null);
-
-  useDismiss(open, box, () => setOpen(false));
 
   return (
-    <div className="u26-room-secrets u26-room-reset" ref={box}>
-      <button
-        aria-expanded={open}
-        aria-label="Reset the room: start everything over"
-        className="u26-room-sound u26-room-reset-btn"
-        onClick={() => setOpen((on) => !on)}
-        title="Reset the room"
-        type="button"
-      >
-        <svg aria-hidden="true" viewBox="0 0 24 24">
-          <path {...GLYPH_STROKE} d="M5.2 13.2 a7 7 0 1 0 2 -6.3" />
-          <path {...GLYPH_STROKE} d="M4.6 3.9 V8.2 H8.9" />
-        </svg>
-      </button>
-      {open ? (
-        <div className="u26-room-list u26-room-reset-list" role="dialog">
-          <p className="u26-kicker">Reset the room</p>
-          <h2 className="u26-display">Start all over?</h2>
-          <p>
+    <Credenza onOpenChange={setOpen} open={open}>
+      <CredenzaTrigger asChild>
+        <button
+          aria-disabled={onReset ? undefined : true}
+          aria-label="Reset progress"
+          className="u26-room-sound u26-room-reset-btn"
+          onClick={(e) => {
+            if (!onReset) {
+              e.preventDefault();
+            }
+          }}
+          title="Reset progress"
+          type="button"
+        >
+          <svg aria-hidden="true" viewBox="0 0 24 24">
+            <path {...GLYPH_STROKE} d="M5.2 13.2 a7 7 0 1 0 2 -6.3" />
+            <path {...GLYPH_STROKE} d="M4.6 3.9 V8.2 H8.9" />
+          </svg>
+        </button>
+      </CredenzaTrigger>
+      <CredenzaContent>
+        <CredenzaHeader>
+          <CredenzaTitle>Reset your progress?</CredenzaTitle>
+          <CredenzaDescription>
             Every find, little figure, secret and live event goes back into
             hiding, with the achievements they gave you. The button for live
-            events locks again.
-          </p>
-          <p className="u26-hand">
-            The guestbook, the lights and your sound stay as they are.
-          </p>
-          <div className="u26-room-reset-foot">
-            <button
-              className="u26-btn u26-btn--accent"
-              onClick={() => {
-                setOpen(false);
-                onReset();
-              }}
-              type="button"
-            >
-              Reset everything
-            </button>
-            <button
-              className="u26-btn"
-              onClick={() => setOpen(false)}
-              type="button"
-            >
-              Keep it
-            </button>
-          </div>
-        </div>
-      ) : null}
-    </div>
+            events locks again. The guestbook, the lights and your sound stay as
+            they are.
+          </CredenzaDescription>
+        </CredenzaHeader>
+        <CredenzaFooter>
+          <Button onClick={() => setOpen(false)} variant="outline">
+            Keep it
+          </Button>
+          {/* A live event can start by itself while this is open */}
+          <Button
+            disabled={!onReset}
+            onClick={() => {
+              setOpen(false);
+              onReset?.();
+            }}
+            variant="destructive"
+          >
+            Reset progress
+          </Button>
+        </CredenzaFooter>
+      </CredenzaContent>
+    </Credenza>
   );
 }

@@ -25,8 +25,6 @@ const MIN_TILT_DEG = 1.2;
 const MAX_SHIFT_X = 6;
 const MAX_SHIFT_Y = 10;
 
-const ICON_SHADOW = "0 2px 8px rgba(0,0,0,0.18), 0 1px 2px rgba(0,0,0,0.12)";
-
 const CARD_CLASS =
   "block rounded-[16px] bg-card p-1.5 pb-2 text-card-foreground shadow-[0_1px_2px_rgba(0,0,0,0.06),0_10px_24px_-8px_rgba(0,0,0,0.22)] outline-none transition-[transform,box-shadow] duration-300 ease-out [transform:translate(var(--print-dx),var(--print-dy))_rotate(var(--print-tilt))] focus-visible:ring-2 focus-visible:ring-ring group-focus-within/print:[transform:translateY(-6px)_rotate(0deg)_scale(1.04)] group-hover/print:shadow-[0_2px_4px_rgba(0,0,0,0.08),0_18px_36px_-10px_rgba(0,0,0,0.32)] group-hover/print:[transform:translateY(-6px)_rotate(0deg)_scale(1.04)] motion-reduce:transition-none sm:rounded-[20px] sm:p-2 sm:pb-2.5 dark:shadow-[0_1px_2px_rgba(0,0,0,0.4),0_10px_24px_-8px_rgba(0,0,0,0.7)]";
 
@@ -52,10 +50,7 @@ function scatter(index: number) {
 function PrintIcon({ icon }: { icon: ReactNode }) {
   if (typeof icon === "string") {
     return (
-      <span
-        className="relative block size-5 shrink-0 overflow-hidden rounded-[22%] sm:size-6"
-        style={{ boxShadow: ICON_SHADOW }}
-      >
+      <span className="relative block size-5 shrink-0 overflow-hidden rounded-[22%] shadow-[0_2px_8px_rgba(0,0,0,0.18),0_1px_2px_rgba(0,0,0,0.12)] sm:size-6">
         {/* biome-ignore lint/performance/noImgElement: works outside Next.js too */}
         <img
           alt=""

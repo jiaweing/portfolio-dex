@@ -4,12 +4,12 @@ import {
   MetalPlate,
 } from "@/registry/jiaweing/metal-plate/metal-plate";
 
-// The four sponsor tiers of this site, each named after its metal
+// The four ad space tiers of this site, each named after its metal
 const TIERS: { metal: Metal; name: string; where: string }[] = [
   {
     metal: "platinum",
     name: "Platinum",
-    where: "A bar at the top of every page, for one sponsor at a time.",
+    where: "A bar at the top of every page, for one ad at a time.",
   },
   {
     metal: "gold",

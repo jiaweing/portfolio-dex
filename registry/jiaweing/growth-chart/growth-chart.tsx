@@ -2,6 +2,7 @@
 
 import {
   type ComponentProps,
+  type CSSProperties,
   type ReactNode,
   useEffect,
   useId,
@@ -106,8 +107,8 @@ function ChartTip({
           >
             <span className="flex items-center gap-1.5">
               <span
-                className="inline-block size-2 rounded-full"
-                style={{ backgroundColor: entry.color }}
+                className="inline-block size-2 rounded-full bg-(--dot)"
+                style={{ "--dot": entry.color } as CSSProperties}
               />
               <span className="text-muted-foreground">{entry.name}</span>
             </span>
@@ -181,26 +182,22 @@ function GrowthChart({
               aria-label={showLabels ? undefined : line.label}
               aria-pressed={!off}
               className={cn(
-                "inline-flex h-7 min-w-7 items-center justify-center gap-1.5 rounded-full text-foreground text-xs outline-none transition-opacity duration-150 focus-visible:ring-2 focus-visible:ring-ring",
+                "inset-ring inline-flex h-7 min-w-7 items-center justify-center gap-1.5 rounded-full text-foreground text-xs outline-none transition-opacity duration-150 focus-visible:ring-2 focus-visible:ring-ring",
                 showLabels && "px-2.5",
-                off && "opacity-40"
+                off
+                  ? "inset-ring-border opacity-40"
+                  : "inset-ring-(--line) bg-(--line)/12"
               )}
               key={line.key}
               onClick={() => toggle(line.key)}
-              style={{
-                backgroundColor: off
-                  ? "transparent"
-                  : `color-mix(in oklab, ${line.color} 12%, transparent)`,
-                boxShadow: `inset 0 0 0 1px ${off ? "var(--border)" : line.color}`,
-              }}
+              style={{ "--line": line.color } as CSSProperties}
               title={line.label}
               type="button"
             >
               {line.icon ?? (
                 <span
                   aria-hidden="true"
-                  className="size-2 rounded-full"
-                  style={{ backgroundColor: line.color }}
+                  className="size-2 rounded-full bg-(--line)"
                 />
               )}
               {showLabels ? <span>{line.label}</span> : null}
@@ -209,7 +206,10 @@ function GrowthChart({
         })}
       </div>
 
-      <div style={{ height }}>
+      <div
+        className="h-(--chart-height)"
+        style={{ "--chart-height": `${height}px` } as CSSProperties}
+      >
         <ResponsiveContainer height="100%" width="100%">
           <AreaChart
             data={data}
@@ -304,8 +304,8 @@ function GrowthTotals({
             {tile.icon ?? (
               <span
                 aria-hidden="true"
-                className="size-2 rounded-full"
-                style={{ backgroundColor: tile.color }}
+                className="size-2 rounded-full bg-(--dot)"
+                style={{ "--dot": tile.color } as CSSProperties}
               />
             )}
             {tile.label}

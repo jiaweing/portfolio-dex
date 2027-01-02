@@ -115,9 +115,8 @@ export function TierTable({ stats }: { stats: SiteStats }) {
             <th className="px-3 py-2.5 text-left font-normal">
               Odds for the spot at the top of a post
               <span className="block text-xs">
-                {TIER_OFFERS.home.name} and {TIER_OFFERS.post.name} sponsors
-                share that spot. Shown against a {TIER_OFFERS.post.name}{" "}
-                sponsor.
+                {TIER_OFFERS.home.name} and {TIER_OFFERS.post.name} ads share
+                that spot. Compared with a {TIER_OFFERS.post.name} ad.
               </span>
             </th>
             {SPONSOR_TIERS.map((tier) => (

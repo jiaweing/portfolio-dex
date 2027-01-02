@@ -48,10 +48,11 @@ For agents, the site also serves a plain [Markdown profile](https://jiaweing.com
 
 ## Add a component
 
-Every component in the registry installs with one command, for example:
+Add the registry to your project once, then install any component by name:
 
 ```bash
-bunx --bun shadcn@latest add https://jiaweing.com/r/code-block.json
+npx shadcn@latest registry add "@jiaweing=https://jiaweing.com/r/{name}.json"
+npx shadcn@latest add @jiaweing/code-block
 ```
 
 Each component's page at [jiaweing.com/ui](https://jiaweing.com/ui) shows a live demo and the command for npm, pnpm, yarn and bun.

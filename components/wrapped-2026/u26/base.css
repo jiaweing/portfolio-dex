@@ -73,7 +73,7 @@
   overflow-x: clip;
   color: var(--fg);
   font-family: var(--font-u26-body), ui-sans-serif, system-ui, sans-serif;
-  font-size: 17px;
+  font-size: 1.0625rem;
   line-height: 1.55;
   background: var(--bg);
 }

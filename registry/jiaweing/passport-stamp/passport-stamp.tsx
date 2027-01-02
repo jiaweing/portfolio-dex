@@ -1,4 +1,9 @@
-import { type ComponentProps, type ReactNode, useId } from "react";
+import {
+  type ComponentProps,
+  type CSSProperties,
+  type ReactNode,
+  useId,
+} from "react";
 
 import { cn } from "@/lib/utils";
 
@@ -404,12 +409,12 @@ function PassportStamp({
   return (
     <div
       className={cn(
-        "opacity-[0.88] mix-blend-multiply dark:mix-blend-screen",
+        "opacity-[0.88] mix-blend-multiply [transform:rotate(var(--stamp-tilt))] dark:mix-blend-screen",
         INKS[ink],
         className
       )}
       data-slot="passport-stamp"
-      style={{ transform: `rotate(${tilt}deg)`, ...style }}
+      style={{ "--stamp-tilt": `${tilt}deg`, ...style } as CSSProperties}
       {...props}
     >
       <svg

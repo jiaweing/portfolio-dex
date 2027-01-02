@@ -1,6 +1,7 @@
 "use client";
 
 import {
+  type CSSProperties,
   type ReactNode,
   type RefObject,
   useEffect,
@@ -159,9 +160,9 @@ function LiveBanner({
       </p>
       {children ? (
         <div
-          className="relative w-full overflow-hidden rounded-lg bg-muted *:absolute *:inset-0 *:h-full *:w-full"
+          className="relative aspect-(--player-ratio) w-full overflow-hidden rounded-lg bg-muted *:absolute *:inset-0 *:h-full *:w-full"
           data-slot="live-banner-player"
-          style={{ aspectRatio }}
+          style={{ "--player-ratio": aspectRatio } as CSSProperties}
         >
           {children}
         </div>

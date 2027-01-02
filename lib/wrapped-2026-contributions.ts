@@ -4,12 +4,12 @@ import hqSnapshot from "@/data/contributions-2026-amajorhq.json";
 /* The GitHub calendar of 2026 Wrapped. It counts two accounts: jiaweing and
    amajorhq, Jia Wei's second account (created Jul 2026, used by no one else).
 
-   The page asks the contributions API for both. data/contributions-2026.json
-   (jiaweing, every day of the year) and data/contributions-2026-amajorhq.json
-   (amajorhq, only its active days) are the same calendars as the API returned
-   them on 30 Nov 2026. They stand in for an account the API does not answer
-   for, and their sum is the figure the share cards print. To refresh them,
-   save /v4/<account>?y=2026 from the API and keep the 2026 days. */
+   data/contributions-2026.json (jiaweing, every day of the year) and
+   data/contributions-2026-amajorhq.json (amajorhq, only its active days) are
+   the calendars as the contributions API returned them after the year ended.
+   `bun run og:2026` saves them again, writes their sum to
+   data/wrapped-2026-totals.json and redraws the share cards from it in one
+   go, so the page, the cards and every text that goes with them agree. */
 
 /** One day of a year's calendar, as the contributions API returns it; the
     tokens chapter lays its days out in the same shape */
@@ -54,8 +54,6 @@ export function wrappedCalendar(
   );
 }
 
-/** Both saved calendars together: 6,363 contributions on 30 Nov 2026 */
-export const SNAPSHOT_CONTRIBUTIONS = wrappedCalendar([], []).reduce(
-  (sum, d) => sum + d.count,
-  0
-);
+/** The year as it ended: both saved calendars in one. 2026 is over, so the
+    page reads this and no longer asks the API. */
+export const CALENDAR_2026: CalendarDay[] = wrappedCalendar([], []);

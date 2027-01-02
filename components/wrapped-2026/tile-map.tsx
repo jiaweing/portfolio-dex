@@ -74,8 +74,10 @@ export function TileMap({
       <div className="u26-map-scroll" ref={scroller}>
         <div className="u26-map-inner">
           <div
+            aria-label="The year as a map, one square for each day"
             className="u26-map-grid"
             onPointerLeave={() => setHover(null)}
+            role="img"
             style={grid}
           >
             {weeks.flatMap((week, wi) =>
@@ -102,7 +104,7 @@ export function TileMap({
         </div>
       </div>
       <div className="u26-map-foot">
-        <p aria-live="polite" className="u26-map-read">
+        <p className="u26-map-read">
           {shown ? (
             <>
               <b className="u26-num">{unit.amount(shown.count)}</b>

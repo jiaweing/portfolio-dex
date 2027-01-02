@@ -1,16 +1,24 @@
 "use client";
 
-import { type ComponentProps, useEffect, useId, useRef, useState } from "react";
-
+import {
+  type ComponentProps,
+  type CSSProperties,
+  useEffect,
+  useId,
+  useRef,
+  useState,
+} from "react";
 import { cn } from "@/lib/utils";
-
 import {
   EDGE,
   HEIGHT,
   KEYFRAMES,
   SCENES,
-  type Season,
-} from "./seasonal-garland-scenes";
+  type Season as SceneSeason,
+} from "@/registry/jiaweing/seasonal-garland/seasonal-garland-scenes";
+
+// An alias, not "export ... from": shadcn does not fix the path in that form
+type Season = SceneSeason;
 
 type SeasonalGarlandProps = Omit<ComponentProps<"div">, "children"> & {
   /** Which trim to draw */
@@ -58,17 +66,21 @@ function SeasonalGarland({
       aria-hidden
       // The scenes draw a little past both ends, so trim them to the parent's width
       className={cn(
-        "pointer-events-none absolute inset-x-0 z-20 overflow-x-clip",
+        "pointer-events-none absolute inset-x-0 z-20 h-(--garland-height) overflow-x-clip",
+        edge === "bottom"
+          ? "bottom-(--garland-offset)"
+          : "top-(--garland-offset)",
         className
       )}
       data-slot="seasonal-garland"
       ref={ref}
-      style={{
-        ...(edge === "bottom"
-          ? { bottom: -(HEIGHT - EDGE), height: HEIGHT }
-          : { top: -EDGE, height: HEIGHT }),
-        ...style,
-      }}
+      style={
+        {
+          "--garland-height": `${HEIGHT}px`,
+          "--garland-offset": `${edge === "bottom" ? EDGE - HEIGHT : -EDGE}px`,
+          ...style,
+        } as CSSProperties
+      }
       {...props}
     >
       {width > 0 ? (
@@ -88,5 +100,4 @@ function SeasonalGarland({
   );
 }
 
-export type { Season } from "./seasonal-garland-scenes";
-export { SeasonalGarland, type SeasonalGarlandProps };
+export { type Season, SeasonalGarland, type SeasonalGarlandProps };

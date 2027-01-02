@@ -3,6 +3,7 @@
 import { type CSSProperties, type ReactNode, useRef } from "react";
 import { nf } from "@/lib/format";
 import { easeOutQuart } from "@/lib/math";
+import { timesOver } from "@/lib/wrapped-2026-totals";
 import { useCountUp, useSeen } from "./hooks";
 import { ShareButton } from "./share/share-button";
 
@@ -127,8 +128,7 @@ export function growth(now: number, then: number, mode: "times" | "plus") {
   if (mode === "plus") {
     return `${now >= then ? "+" : ""}${nf.format(now - then)} since 2025`;
   }
-  const times = now / then;
-  return `${times >= 10 ? Math.round(times) : times.toFixed(1)}x vs 2025`;
+  return `${timesOver(now, then)}x vs 2025`;
 }
 
 /** A small stamped chip with the change since 2025 */

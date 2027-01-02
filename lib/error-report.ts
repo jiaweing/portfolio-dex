@@ -87,12 +87,20 @@ type PlausibleFn = (
   options?: { props?: Record<string, string> }
 ) => void;
 
+/** How the browser opened this page, when it says. */
+function loadedBy(): string | undefined {
+  const [entry] = performance.getEntriesByType("navigation");
+  return (entry as PerformanceNavigationTiming | undefined)?.type;
+}
+
 /** Send a report. Never throws; each id is sent once. */
 export function reportClientError(input: {
   error?: unknown;
   errorId: string;
   kind: ClientErrorKind;
   message?: string;
+  /** The page loads again right after this report. */
+  reloading?: boolean;
 }): void {
   if (
     typeof window === "undefined" ||
@@ -116,10 +124,13 @@ export function reportClientError(input: {
     digest,
     errorId: input.errorId,
     kind: input.kind,
+    loadedBy: loadedBy(),
     message: scrubSecrets(input.message ?? errorMessage(error)).slice(0, 1000),
+    openSeconds: Math.round(performance.now() / 1000),
     referrer: document.referrer
       ? stripUrlQuery(document.referrer).slice(0, 500)
       : undefined,
+    reloading: input.reloading || undefined,
     screen: `${window.innerWidth}x${window.innerHeight}`,
     stack: stack ? scrubSecrets(stack).slice(0, 8000) : undefined,
     url: page,

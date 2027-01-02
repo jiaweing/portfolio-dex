@@ -28,7 +28,7 @@ export const isTestKey = (key: string) => TEST_KEY.test(key);
 export type TierPrices = Record<SponsorTier, string>;
 
 /** Each tier's monthly price in live Stripe (products "jiaweing.com
-    Platinum sponsor" and so on, made by scripts/stripe-sponsor-setup.mjs).
+    Platinum ad space" and so on, made by scripts/stripe-sponsor-setup.mjs).
     Price ids are not secret. A price change is a new price here and in
     lib/sponsor-tiers.ts. */
 export const PRODUCTION_PRICES: TierPrices = {
@@ -223,13 +223,20 @@ export async function cancelIfCharging(id: string) {
   return true;
 }
 
+/** The id of the site's own portal setup, where a sponsor cancels, or "" when
+    it is missing or is not a portal configuration id */
+export function portalConfiguration() {
+  const id = process.env.STRIPE_PORTAL_CONFIGURATION ?? "";
+  return id.startsWith("bpc_") ? id : "";
+}
+
 /** A one-off link into the customer portal, signed in as this customer,
     with the site's own portal setup (STRIPE_PORTAL_CONFIGURATION). Without
     it this refuses: the account's default setup belongs to the account's
     other products. */
 export async function createPortalSession(customerId: string) {
-  const configuration = process.env.STRIPE_PORTAL_CONFIGURATION ?? "";
-  if (!configuration.startsWith("bpc_")) {
+  const configuration = portalConfiguration();
+  if (!configuration) {
     throw new StripeError("STRIPE_PORTAL_CONFIGURATION is not set");
   }
   const session = await stripe<{ url: string }>(

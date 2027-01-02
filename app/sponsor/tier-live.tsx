@@ -109,7 +109,7 @@ export function TierBook({ tier }: { tier: SponsorTier }) {
     return (
       <a
         className="metal-book tier-card-book"
-        href={mail(`Next ${name} sponsor spot`)}
+        href={mail(`Next ${name} ad spot`)}
       >
         Ask for the next spot
       </a>

@@ -5,7 +5,9 @@
 .u26-room-bar,
 .u26-room-tray,
 .u26-room-hint {
-  transition: opacity 420ms ease;
+  transition:
+    opacity 420ms ease,
+    visibility 420ms;
 }
 
 /* The way to ask for one: a paper pill beside the way out, the same size
@@ -101,6 +103,12 @@
 .u26-room[data-live] .u26-room-label {
   pointer-events: none;
   opacity: 0;
+}
+
+/* Out of sight, so out of the tab order too */
+.u26-room[data-live] .u26-room-bar,
+.u26-room[data-live] .u26-room-tray {
+  visibility: hidden;
 }
 
 .u26-room-live-veil {

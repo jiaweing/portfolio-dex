@@ -15,7 +15,7 @@ export async function generateMetadata() {
   const ventures = ventureCount(await getProjects());
   return pageMetadata({
     title: "About Me",
-    description: `Jia Wei Ng is a software engineer and founder based in Singapore. He launched titan.tf at 15, has built ${ventures} ventures, and is now building Ryu, a local-first AI runtime.`,
+    description: `Jia Wei Ng is a software engineer and founder based in Singapore. He launched titan.tf at 15, has built ${ventures} ventures, and is now building Ryu, AI agents you message from your chat apps.`,
     url: "/about",
     image: dynamicOgImage({
       title: "About Me",

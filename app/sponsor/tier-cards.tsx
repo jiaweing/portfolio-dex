@@ -58,7 +58,7 @@ function Perk({
       ) : null}
       {odds && odds !== "1x" ? (
         <span className="metal-soft block text-xs">
-          Shown {odds} as often as a {TIER_OFFERS.post.name} sponsor
+          Shown {odds} as often as a {TIER_OFFERS.post.name} ad
         </span>
       ) : null}
     </li>

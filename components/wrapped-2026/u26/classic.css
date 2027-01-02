@@ -31,7 +31,7 @@ html[data-style="classic"] .u26:not(.u26-room-root) {
   --paper-2: var(--muted);
   --paper-3: var(--background);
 
-  font-size: 16px;
+  font-size: 1rem;
 }
 
 /* ---- Printing off: outlines, hard shadows, strokes and drop shadows ---- */

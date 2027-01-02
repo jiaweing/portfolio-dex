@@ -1,7 +1,13 @@
 "use client";
 
 import { Check, Lock, Sparkles, Trophy } from "lucide-react";
-import { type ReactNode, useCallback, useEffect, useState } from "react";
+import {
+  type CSSProperties,
+  type ReactNode,
+  useCallback,
+  useEffect,
+  useState,
+} from "react";
 
 import {
   Popover,
@@ -210,8 +216,8 @@ function AchievementTracker({
             role="progressbar"
           >
             <div
-              className="h-full rounded-full bg-foreground transition-[width] duration-500"
-              style={{ width: `${percent}%` }}
+              className="h-full w-(--found) rounded-full bg-foreground transition-[width] duration-500"
+              style={{ "--found": `${percent}%` } as CSSProperties}
             />
           </div>
           {complete && reward ? <div className="mt-3">{reward}</div> : null}

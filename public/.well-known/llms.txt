@@ -1,7 +1,7 @@
 # Jia Wei Ng, jiaweing.com
 
 > Jia Wei Ng (Jay) is a Singapore-based software engineer, founder, and designer.
-> CEO at amajor.ai (AI agents). Co-founder of Ryu (local-first AI assistant, launching May 2026).
+> CEO at amajor.ai (AI agents). Co-founder of Ryu (AI agents you message from your chat apps, launched October 2026).
 > Creator of titan.tf, with 470k+ unique players and 10k MAU. Google APAC Solution Challenge 2025 Top 1 Singapore.
 > 2x Dell Cloud Native Awards winner (1st place). Building in public.
 
@@ -10,7 +10,7 @@
 - Also known as: Jay
 - Location: Singapore
 - Current role: CEO, amajor.ai
-- Education: BSc Computing Science, University of Glasgow / Singapore Institute of Technology
+- Education: BSc (Hons) Computing Science, University of Glasgow / Singapore Institute of Technology
 
 ## Achievements
 - Google APAC Solution Challenge 2025: Top 10 APAC, Top 1 Singapore (3,300+ entrants)
@@ -20,24 +20,23 @@
 
 ## Current Ventures
 - amajor.ai, AI agent products company: https://amajor.ai
-- Ryu, local-first consumer AI assistant (May 2026): https://ryuhq.com
+- Ryu, AI agents you message from your chat apps (launched October 2026): https://ryuhq.com
 - supply.tf, limited-edition streetwear: https://supply.tf
-- Update Night, weekly tech podcast (2+ years): https://updatenight.com
+- Update Night, the social network for builders, with a weekly digest: https://updatenight.com
 
 ## Selected Projects
 - titan.tf: 470k+ unique players, 10k MAU, 20k+ Steam community members
-- DropDrawer: 180+ GitHub stars
+- DropDrawer: 200+ GitHub stars
 - Unsplash: 460k+ views, 4.3k downloads, top 25% contributor
 
 ## Content
-- Blog (87+ posts): https://jiaweing.com/blog
-- Writing: https://jiaweing.com/blog
+- Blog (870+ posts): https://jiaweing.com/blog
 - YouTube: https://www.youtube.com/@jiaweihq
 - RSS: https://jiaweing.com/feed.xml
 
 ## Pages
 - About: https://jiaweing.com/about
-- Resume: https://jiaweing.com/resume
+- 2026 Wrapped: https://jiaweing.com/2026
 - Projects: https://jiaweing.com/projects
 - Books: https://jiaweing.com/books
 - Setup: https://jiaweing.com/setup

@@ -15,6 +15,11 @@
   animation: u26-room-card-in 380ms cubic-bezier(0.2, 0.9, 0.25, 1.15) both;
 }
 
+/* It takes the keyboard when it opens, and its buttons show the ring */
+.u26-room-card:focus {
+  outline: none;
+}
+
 @keyframes u26-room-card-in {
   from {
     opacity: 0;

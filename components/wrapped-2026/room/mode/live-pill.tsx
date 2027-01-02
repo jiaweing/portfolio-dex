@@ -95,6 +95,13 @@ export function LivePill({
   // Fetch the posters' stills while the room sits idle, so they are already
   // there the first time the list opens instead of popping in
   useEffect(() => {
+    // Not for someone saving data: the stills then load when the list opens
+    const { connection } = navigator as Navigator & {
+      connection?: { saveData?: boolean };
+    };
+    if (connection?.saveData) {
+      return;
+    }
     const warm = () => {
       for (const src of Object.values(ART)) {
         const img = new Image();

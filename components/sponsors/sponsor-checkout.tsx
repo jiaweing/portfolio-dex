@@ -191,7 +191,7 @@ function MyAd({
         <SponsorCard placement="sponsor-page" sponsor={state.sponsor} />
         <Note>
           {state.endsAt ? (
-            `Your sponsorship is cancelled and the ad stays up until ${endDate(state.endsAt)}. `
+            `Your subscription is cancelled and the ad stays up until ${endDate(state.endsAt)}. `
           ) : (
             <>
               Your <TierName tier={state.sponsor.tier} /> ad is live:{" "}
@@ -243,11 +243,7 @@ function MyAd({
 
   const ended = state.status === "ended";
   return (
-    <Panel
-      title={
-        ended ? "Your sponsorship has ended" : "Your ad is saved, not paid"
-      }
-    >
+    <Panel title={ended ? "Your ad has ended" : "Your ad is saved, not paid"}>
       <Note>
         {ended
           ? "The ad is off the site. Renew and it goes back up right away."
@@ -288,7 +284,7 @@ function closedPanel(list: SponsorList | undefined) {
     return (
       <Panel title="Every spot is taken">
         <Note>
-          Every sponsor spot is in use.{" "}
+          Every ad spot is in use.{" "}
           <a className="text-foreground underline" href={mailto}>
             Email me
           </a>{" "}
@@ -450,8 +446,8 @@ export function SponsorCheckout() {
       </Suspense>
       {returned ? (
         <Note>
-          Thanks for sponsoring! Your ad shows in the list below as soon as
-          Stripe confirms the payment.
+          Thank you! Your ad shows in the list at the top of this page as soon
+          as Stripe confirms the payment.
         </Note>
       ) : null}
       <AdForm

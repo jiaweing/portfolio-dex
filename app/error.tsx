@@ -1,17 +1,17 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect } from "react";
 
-import { ErrorReference, useErrorId } from "@/components/error-reference";
+import { ErrorReference } from "@/components/error-reference";
 import { Button } from "@/components/ui/button";
-import { reportClientError } from "@/lib/error-report";
+import { useCrashRecovery } from "@/components/use-crash-recovery";
 
 const EMAIL = "hey@jiaweing.com";
 
 /**
  * A page that failed to draw. The site's header and footer stay; the
- * visitor can try again, and copy the error id to send it on.
+ * visitor can try again, and copy the error id to send it on. Broken code
+ * loads the page again by itself first (components/use-crash-recovery.ts).
  */
 export default function PageError({
   error,
@@ -22,13 +22,7 @@ export default function PageError({
   reset?: () => void;
   retry?: () => void;
 }) {
-  const errorId = useErrorId(error);
-
-  useEffect(() => {
-    if (errorId) {
-      reportClientError({ error, errorId, kind: "render" });
-    }
-  }, [error, errorId]);
+  const { errorId, tryAgain } = useCrashRecovery(error, retry ?? reset);
 
   return (
     <div className="flex min-h-[60svh] flex-col items-center justify-center gap-6 bg-background px-4 text-center">
@@ -47,7 +41,7 @@ export default function PageError({
         </p>
       </div>
       <div className="flex flex-wrap items-center justify-center gap-2">
-        <Button onClick={() => (retry ?? reset)?.()} type="button">
+        <Button onClick={tryAgain} type="button">
           Try again
         </Button>
         <Button

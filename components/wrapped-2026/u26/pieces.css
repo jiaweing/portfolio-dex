@@ -155,7 +155,19 @@
   z-index: 2147483000;
   margin: 0;
   overflow: hidden;
-  font-size: 16px;
+  font-size: 1rem;
+}
+
+/* A dialog or drawer opened from the room sits on <body> at the site's own
+   layer, so while the room is up it has to come above the room too */
+html.u26-room-up
+:is(
+  [data-slot="dialog-overlay"],
+  [data-slot="dialog-content"],
+  [data-slot="drawer-overlay"],
+  [data-slot="drawer-content"]
+) {
+  z-index: 2147483001;
 }
 
 /* Walking in from the miniature: the room waits, unseen, until it is built,

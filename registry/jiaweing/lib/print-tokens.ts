@@ -63,10 +63,10 @@ export type PrintTone = "paper" | "pink" | "lime" | "cyan" | "amber" | "foil";
 /** Background classes for each spot ink. Foil is the full gradient. */
 export const printToneClasses: Record<PrintTone, string> = {
   paper:
-    "bg-[var(--print-paper)] in-data-[style=classic]:bg-secondary in-data-[style=classic]:text-secondary-foreground",
-  pink: "bg-[var(--print-pink)]",
-  lime: "bg-[var(--print-lime)]",
-  cyan: "bg-[var(--print-cyan)]",
-  amber: "bg-[var(--print-amber)]",
-  foil: "bg-[image:var(--print-foil)] [background-position:0%_0] [background-size:200%_100%] hover:[background-position:100%_0]",
+    "bg-(--print-paper) in-data-[style=classic]:bg-secondary in-data-[style=classic]:text-secondary-foreground",
+  pink: "bg-(--print-pink)",
+  lime: "bg-(--print-lime)",
+  cyan: "bg-(--print-cyan)",
+  amber: "bg-(--print-amber)",
+  foil: "bg-(image:--print-foil) [background-position:0%_0] [background-size:200%_100%] hover:[background-position:100%_0]",
 };

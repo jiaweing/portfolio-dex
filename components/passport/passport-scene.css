@@ -35,6 +35,16 @@
     drop-shadow(0 12px 16px rgb(60 40 10 / 0.14));
 }
 
+/* The last page lies a hair behind the box that holds the leaves, so the box
+   would take every press meant for it. Only the pages take presses. */
+.pp-stage-book :has(> [data-book-face="end"]) {
+  pointer-events: none;
+}
+
+.pp-stage-book [data-book-face] {
+  pointer-events: auto;
+}
+
 /* On the bearer spread the book turns a quarter to the right, spine along
    the top, and shrinks to keep to its room. This is where it comes to
    rest; the turn itself is played from passport-scene.tsx, which shrinks

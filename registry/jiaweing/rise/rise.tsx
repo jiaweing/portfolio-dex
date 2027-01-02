@@ -88,11 +88,11 @@ function Rise({
   const shared = {
     ...props,
     className: cn(
-      "transition-[opacity,translate] delay-[var(--rise-delay)] duration-[var(--rise-duration)] ease-[cubic-bezier(0.21,0.47,0.32,0.98)]",
+      "transition-[opacity,translate] delay-(--rise-delay) duration-(--rise-duration) ease-[cubic-bezier(0.21,0.47,0.32,0.98)]",
       "motion-reduce:translate-none motion-reduce:opacity-100 motion-reduce:transition-none",
       seen
         ? "translate-x-0 translate-y-0 opacity-100"
-        : "translate-x-[var(--rise-x)] translate-y-[var(--rise-y)] opacity-0",
+        : "translate-x-(--rise-x) translate-y-(--rise-y) opacity-0",
       className
     ),
     "data-in": seen,
