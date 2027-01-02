@@ -281,11 +281,14 @@ export function BlogPostList({ allPosts, ssrGeneratedAt }: BlogPostListProps) {
           </h3>
           <RssFeedLink />
           <div className="relative ml-auto flex shrink-0 items-center">
-            <TabMark className="rounded-3xl bg-muted" slide={slide} />
+            <TabMark
+              className="rounded-3xl bg-muted dark:bg-foreground/20"
+              slide={slide}
+            />
             {VIEW_MODES.map(({ mode, label, icon }) => (
               <Toggle
                 aria-label={label}
-                className="relative in-data-sliding:bg-transparent! max-md:transition-none"
+                className="relative in-data-sliding:bg-transparent! max-md:transition-none dark:aria-pressed:bg-foreground/20"
                 data-tab={mode}
                 key={mode}
                 onPressedChange={() => slide.to(mode)}
