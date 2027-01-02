@@ -14,6 +14,7 @@
     "registry:build": "bun run registry:room && shadcn build && biome format --write public/r",
     "registry:validate": "shadcn registry validate",
     "registry:check": "bun run registry:validate && bun run registry:build && git diff --exit-code -- public/r",
+    "registry:lint": "oxlint -c .oxlintrc.jsonc --deny-warnings registry/jiaweing",
     "check:lines": "bun scripts/check-file-lines.ts --all",
     "prepare": "husky",
     "postinstall": "fumadocs-mdx"
@@ -63,6 +64,7 @@
   },
   "devDependencies": {
     "@biomejs/biome": "2.3.10",
+    "@shadcn/lint": "^0.2.5",
     "@tailwindcss/postcss": "^4",
     "@tailwindcss/typography": "^0.5.19",
     "@types/mdx": "^2.0.14",
@@ -72,6 +74,7 @@
     "@types/react-dom": "latest",
     "@types/three": "^0.187.0",
     "husky": "^9.1.7",
+    "oxlint": "^1.99.0",
     "puppeteer": "^24.34.0",
     "shadcn": "^4.23.0",
     "tailwindcss": "^4",
