@@ -359,10 +359,9 @@ function BandWords({ id, country }: { id: string; country: string }) {
   return (
     <defs>
       <mask id={`${id}-knock`} maskUnits="userSpaceOnUse">
-        <rect fill="white" height={150} width={240} x={0} y={0} />
+        <rect className="fill-white" height={150} width={240} x={0} y={0} />
         <text
-          className="font-bold tracking-[0.08em]"
-          fill="black"
+          className="fill-black font-bold tracking-[0.08em]"
           fontSize={fitSize(upper, 190, 15)}
           textAnchor="middle"
           x={120}

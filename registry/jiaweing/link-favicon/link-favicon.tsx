@@ -1,6 +1,6 @@
 "use client";
 
-import { type ComponentProps, useState } from "react";
+import { type ComponentProps, type CSSProperties, useState } from "react";
 
 import { cn } from "@/lib/utils";
 
@@ -119,11 +119,17 @@ function LinkFavicon({
         aria-hidden="true"
         className={cn(
           BASE_CLASS,
-          "inline-flex items-center justify-center font-semibold leading-none",
+          "inline-flex items-center justify-center bg-(--favicon-tile) font-semibold text-(--favicon-ink) leading-none",
           className
         )}
         data-slot="link-favicon"
-        style={{ backgroundColor: tile, color: ink, ...style }}
+        style={
+          {
+            "--favicon-tile": tile,
+            "--favicon-ink": ink,
+            ...style,
+          } as CSSProperties
+        }
       >
         {/* The smaller text sits inside, so the tile keeps the size of the line */}
         <span className="text-[0.6em]">{letter}</span>

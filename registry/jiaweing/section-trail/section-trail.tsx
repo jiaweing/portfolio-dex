@@ -172,7 +172,7 @@ function SectionTrail({
                   className={cn(
                     "block size-[13px] rotate-45 border-[2.5px] border-foreground transition-[scale,background-color] duration-200 motion-reduce:transition-none",
                     current
-                      ? "scale-[1.35] bg-[var(--trail-accent,var(--primary))]"
+                      ? "scale-[1.35] bg-(--trail-accent,var(--primary))"
                       : "bg-background"
                   )}
                 />

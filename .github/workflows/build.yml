@@ -46,7 +46,7 @@ jobs:
         run: bun run registry:check
 
       # Tailwind classes, colors and styles in the published components.
-      # .oxlintrc.jsonc says which rules are off and why
+      # oxlint.config.ts says which rules are off and why
       - name: Component lint
         run: bun run registry:lint
 

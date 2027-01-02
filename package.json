@@ -14,7 +14,7 @@
     "registry:build": "bun run registry:room && shadcn build && biome format --write public/r",
     "registry:validate": "shadcn registry validate",
     "registry:check": "bun run registry:validate && bun run registry:build && git diff --exit-code -- public/r",
-    "registry:lint": "oxlint -c .oxlintrc.jsonc --deny-warnings registry/jiaweing",
+    "registry:lint": "oxlint -c oxlint.config.ts --deny-warnings registry/jiaweing",
     "check:lines": "bun scripts/check-file-lines.ts --all",
     "prepare": "husky",
     "postinstall": "fumadocs-mdx"

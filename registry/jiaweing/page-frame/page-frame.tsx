@@ -122,11 +122,11 @@ function FrameArt({
           {/* White shows the gradient, everything else hides it */}
           <mask id={`${id}-glow`}>
             <rect
+              className="stroke-white"
               fill="none"
               filter={`url(#${id}-blur)`}
               height="100%"
               rx={radius}
-              stroke="white"
               strokeWidth={glowWidth}
               width="100%"
               x="0"
@@ -135,10 +135,10 @@ function FrameArt({
           </mask>
           <mask id={`${id}-edge`}>
             <rect
+              className="stroke-white"
               fill="none"
               height="100%"
               rx={radius}
-              stroke="white"
               strokeWidth={edge}
               width="100%"
               x="0"
