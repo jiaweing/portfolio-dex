@@ -43,7 +43,7 @@ export function BlogPostListView({
             {showPinned && pinnedPosts.length > 0 && (
               <>
                 <p className="mb-2 font-medium text-muted-foreground">Pinned</p>
-                <div className="grid gap-1 space-y-1">
+                <div className="grid grid-cols-1 gap-1 space-y-1">
                   {pinnedPosts.map((post) => (
                     <PostRow flat key={post.id} post={post} />
                   ))}
@@ -58,7 +58,7 @@ export function BlogPostListView({
                     {group.label}
                   </p>
                 )}
-                <div className="grid gap-1 space-y-1">
+                <div className="grid grid-cols-1 gap-1 space-y-1">
                   {group.posts.map((post) => (
                     <PostRow flat={flat} key={post.id} post={post} />
                   ))}

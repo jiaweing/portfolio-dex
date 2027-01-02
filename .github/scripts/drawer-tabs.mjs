@@ -287,6 +287,14 @@ async function slides(tools, place) {
   }
   await shot(page, `tabs-${name}`);
 
+  if (name === "blog") {
+    const over = await page.locator('[data-pane="list"]').evaluate((pane) => {
+      const edge = pane.getBoundingClientRect().right;
+      return Math.max(...[...pane.querySelectorAll("article")].map((row) => row.getBoundingClientRect().right - edge));
+    });
+    check("blog: every row ends at the edge of the list", over < 1, `${Math.round(over)} px past it`);
+  }
+
   if (!ownOnly) {
     await halfway(tools, place);
     let y = await firm(page, at);
