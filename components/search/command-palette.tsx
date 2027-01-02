@@ -1,7 +1,6 @@
 "use client";
 
 import {
-  AtSign,
   BookOpen,
   BookText,
   Briefcase,
@@ -127,12 +126,6 @@ const ACTIONS = [
 ];
 
 const SOCIAL = [
-  {
-    name: "X / Twitter",
-    href: "https://x.com/jiaweihq",
-    icon: AtSign,
-    description: "@jiaweihq",
-  },
   {
     name: "LinkedIn",
     href: "https://www.linkedin.com/in/jiaweing",

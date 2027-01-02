@@ -89,12 +89,9 @@ export function StackedFavicons({
                         isProject && "rounded-sm",
                         (item.invertDark ||
                           (!isProject &&
-                            [
-                              "X/Twitter",
-                              "GitHub",
-                              "Threads",
-                              "Instagram",
-                            ].includes(item.name))) &&
+                            ["GitHub", "Threads", "Instagram"].includes(
+                              item.name
+                            ))) &&
                           "dark:brightness-0 dark:invert",
                         item.invertLight && "invert dark:invert-0"
                       )}

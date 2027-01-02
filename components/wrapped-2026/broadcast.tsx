@@ -17,11 +17,28 @@ import { Visitors } from "./visitors";
    in here, one entry each, once their numbers are in. */
 interface Reach {
   key: string;
-  href: string;
+  href?: string;
   icon: string;
   /** A black logo that has to turn white in the dark */
   invert?: boolean;
   line: ReactNode;
+}
+
+/** A row links to its channel. One without a link looks the same, but is
+    plain text. */
+function Row({ href, children }: { href?: string; children: ReactNode }) {
+  return href ? (
+    <a
+      className="u26-row"
+      href={href}
+      rel="noopener noreferrer"
+      target="_blank"
+    >
+      {children}
+    </a>
+  ) : (
+    <div className="u26-row">{children}</div>
+  );
 }
 
 const REACH: Reach[] = [
@@ -39,7 +56,6 @@ const REACH: Reach[] = [
   },
   {
     key: "x",
-    href: X_STATS.href,
     icon: "/logos/x.svg",
     invert: true,
     line: (
@@ -180,7 +196,7 @@ function Leaderboard({
       <ol>
         {rows.map((row, i) => (
           <li key={row.key}>
-            <a href={row.href} rel="noopener noreferrer" target="_blank">
+            <Row href={row.href}>
               <span className="u26-num u26-lead-rank">{i + 1}</span>
               <span className="u26-lead-icon">
                 <Image
@@ -199,7 +215,7 @@ function Leaderboard({
                   <span className="u26-lead-gain">+{nf.format(row.gain)}</span>
                 ) : null}
               </span>
-            </a>
+            </Row>
           </li>
         ))}
       </ol>
@@ -272,7 +288,7 @@ export function Broadcast({
                 delay={160 + i * 40}
                 key={reach.key}
               >
-                <a href={reach.href} rel="noopener noreferrer" target="_blank">
+                <Row href={reach.href}>
                   <span className="u26-lead-icon">
                     <Image
                       alt=""
@@ -283,7 +299,7 @@ export function Broadcast({
                     />
                   </span>
                   <span>{reach.line}</span>
-                </a>
+                </Row>
               </Rise>
             ))}
           </div>

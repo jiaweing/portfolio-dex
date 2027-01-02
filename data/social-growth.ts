@@ -3,8 +3,7 @@ export type Platform =
   | "twitch"
   | "youtube"
   | "instagram"
-  | "threads"
-  | "x";
+  | "threads";
 
 export interface SocialSnapshot {
   day: number;
@@ -14,7 +13,8 @@ export interface SocialSnapshot {
   youtube: number;
   instagram: number;
   threads: number;
-  x: number;
+  /** Read until the X account was taken off the site on 2 Jan 2027 */
+  x?: number;
 }
 
 export const PLATFORM_CONFIG: Record<
@@ -62,13 +62,6 @@ export const PLATFORM_CONFIG: Record<
     url: "https://threads.net/@jiaweihq",
     invertOnDark: true,
   },
-  x: {
-    label: "X",
-    color: "#1DA1F2",
-    logo: "/logos/x.svg",
-    url: "https://x.com/jiaweihq",
-    invertOnDark: true,
-  },
 };
 
 export const PLATFORMS: Platform[] = [
@@ -77,7 +70,6 @@ export const PLATFORMS: Platform[] = [
   "tiktok",
   "instagram",
   "threads",
-  "x",
 ];
 export const socialGrowthData: SocialSnapshot[] = [
   {

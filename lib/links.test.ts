@@ -25,7 +25,7 @@ test("our own sites open in the same tab", () => {
 test("third-party links open in a new tab", () => {
   for (const href of [
     "https://github.com/jiaweing",
-    "https://x.com/jiaweihq",
+    "https://www.linkedin.com/in/jiaweing",
     "https://www.notion.so/page",
     "https://amajor.ai.example.com",
     "https://notamajor.ai",

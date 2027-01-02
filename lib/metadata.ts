@@ -7,7 +7,6 @@ interface SiteConfig {
   url: string;
   ogImage: string;
   links: {
-    twitter: string;
     github: string;
   };
 }
@@ -20,16 +19,9 @@ export const siteConfig: SiteConfig = {
   // Drawn by app/api/og, so it never goes stale like a saved screenshot
   ogImage: "https://jiaweing.com/api/og",
   links: {
-    twitter: "https://twitter.com/jiaweihq",
     github: "https://github.com/jiaweing",
   },
 };
-
-/** The @handle for the twitter:creator tag */
-export const twitterCreator = siteConfig.links.twitter.replace(
-  "https://twitter.com/",
-  "@"
-);
 
 /** Base URL of the sitemap, robots.txt and RSS feed links */
 export const publicBaseUrl =
@@ -134,7 +126,6 @@ export function generateMetadata(options: MetadataOptions = {}): Metadata {
       title: pageTitle,
       description: pageDescription,
       images: [ogImageUrl],
-      creator: twitterCreator,
     },
     robots: {
       index: noIndex !== true,

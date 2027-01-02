@@ -28,7 +28,6 @@ jobs:
           TIKTOK_HANDLE: jiaweihq
           INSTAGRAM_HANDLE: jiaweihq
           THREADS_HANDLE: jiaweihq
-          X_HANDLE: jiaweihq
 
       - name: Show what would be written (diff only, no commit)
         run: git diff data/social-growth.ts

@@ -25,12 +25,6 @@ export const socialLinks = [
     href: "https://linkedin.com/in/jiaweing",
     icon: "/logos/linkedin.svg",
   },
-  {
-    name: "X/Twitter",
-    href: siteConfig.links.twitter,
-    icon: "/logos/x.svg",
-    sizeClass: "h-3 w-3",
-  },
 ];
 
 // The pages the phone bottom bar has no room for. Phones have no sidebar,

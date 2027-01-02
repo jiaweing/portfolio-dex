@@ -140,7 +140,7 @@
     display: none;
   }
 
-  .u26-lead li a {
+  .u26-lead .u26-row {
     grid-template-columns: 1.2em 26px minmax(0, 1fr) auto;
   }
 

@@ -36,7 +36,6 @@ jobs:
           TIKTOK_HANDLE: jiaweihq
           INSTAGRAM_HANDLE: jiaweihq
           THREADS_HANDLE: jiaweihq
-          X_HANDLE: jiaweihq
 
       - name: Commit updated stats
         run: |

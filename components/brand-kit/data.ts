@@ -354,7 +354,6 @@ export const SECTIONS = [
 
 export const ELSEWHERE = [
   { name: "jiaweing.com", href: "https://jiaweing.com" },
-  { name: "X", href: "https://x.com/jiaweihq" },
   { name: "GitHub", href: "https://github.com/jiaweing" },
   { name: "LinkedIn", href: "https://www.linkedin.com/in/jiaweing" },
   { name: "YouTube", href: "https://www.youtube.com/@jiaweihq" },

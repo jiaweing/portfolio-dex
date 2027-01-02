@@ -10,4 +10,4 @@ export const SOCIAL_2026: SocialSnapshot[] = socialGrowthData.filter((s) =>
 
 /** Followers on one day, across the channels the page charts */
 export const followersOn = (day: SocialSnapshot | undefined) =>
-  day ? CHANNELS.reduce((sum, key) => sum + day[key], 0) : 0;
+  day ? CHANNELS.reduce((sum, key) => sum + (day[key] ?? 0), 0) : 0;

@@ -12,7 +12,8 @@ export interface SocialSeries {
   icon: string;
   // Black logos that need flipping to white on the night print
   invertDark?: boolean;
-  href: string;
+  /** A channel without a link is only history */
+  href?: string;
   // Follower counts, one a week, oldest first
   values: number[];
 }

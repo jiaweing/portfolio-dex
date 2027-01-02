@@ -46,7 +46,7 @@ import { QueryProvider } from "@/components/QueryProvider";
 import { HeaderSponsor } from "@/components/sponsors/sponsor-header";
 import { BUILD_ID } from "@/lib/build-id";
 import { getCachedContributions } from "@/lib/get-cached-contributions";
-import { siteConfig, twitterCreator } from "@/lib/metadata";
+import { siteConfig } from "@/lib/metadata";
 import { staleCodeGuardScript } from "@/lib/stale-code-guard";
 import { WRAPPED_BAR_SCRIPT } from "@/lib/wrapped-bar";
 
@@ -109,7 +109,6 @@ export const metadata: Metadata = {
     card: "summary_large_image",
     title: siteConfig.name,
     description: siteConfig.description,
-    creator: twitterCreator,
     images: [siteConfig.ogImage],
   },
   appleWebApp: {

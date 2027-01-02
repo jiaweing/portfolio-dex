@@ -237,7 +237,7 @@
   font-weight: 600;
 }
 
-.u26-lead li a {
+.u26-lead .u26-row {
   display: grid;
   grid-template-columns: 1.2em 30px minmax(0, 1fr) minmax(60px, 110px) auto;
   gap: 12px;
@@ -246,11 +246,11 @@
   transition: background 140ms ease;
 }
 
-.u26-lead li:nth-child(odd) a {
+.u26-lead li:nth-child(odd) .u26-row {
   background: color-mix(in oklch, var(--fg) 7%, transparent);
 }
 
-.u26-lead li a:hover {
+.u26-lead a.u26-row:hover {
   background: color-mix(in oklch, var(--accent) 22%, transparent);
 }
 
@@ -313,7 +313,7 @@
   border-radius: 5px;
 }
 
-.u26-linkedin a {
+.u26-linkedin .u26-row {
   display: flex;
   gap: 14px;
   align-items: center;
@@ -326,7 +326,7 @@
   transition: background 140ms ease;
 }
 
-.u26-linkedin a:hover {
+.u26-linkedin a.u26-row:hover {
   background: color-mix(in oklch, var(--cyan) 30%, var(--card));
 }
 

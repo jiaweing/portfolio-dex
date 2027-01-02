@@ -27,7 +27,6 @@ const HANDLES = {
   tiktok: process.env.TIKTOK_HANDLE || "jiaweihq",
   instagram: process.env.INSTAGRAM_HANDLE || "jiaweihq",
   threads: process.env.THREADS_HANDLE || "jiaweihq",
-  x: process.env.X_HANDLE || "jiaweihq",
 };
 
 type Browser = Awaited<ReturnType<typeof puppeteerExtra.launch>>;
@@ -258,75 +257,6 @@ function scrapeThreads(browser: Browser, handle: string) {
   );
 }
 
-function scrapeXProfile(browser: Browser, handle: string) {
-  return scrapeCount(
-    browser,
-    "X",
-    `https://x.com/${handle}`,
-    {},
-    async (page) => {
-      // Wait for the followers link to appear (href ends in /followers or /verified_followers)
-      await page
-        .waitForSelector(
-          `a[href*="/${handle}/verified_followers"], a[href*="/${handle}/followers"]`,
-          {
-            timeout: 15_000,
-          }
-        )
-        .catch(() => null);
-      const text = await page.evaluate((handle) => {
-        for (const link of document.querySelectorAll(
-          `a[href*="/${handle}/verified_followers"], a[href*="/${handle}/followers"]`
-        )) {
-          for (const span of link.querySelectorAll("span")) {
-            const t = span.textContent?.trim() ?? "";
-            if (/^[\d,.KkMm]+$/.test(t)) return t;
-          }
-        }
-        return null;
-      }, handle);
-      console.log("[X] followers text:", text);
-      return text ? parseCount(text) : null;
-    }
-  );
-}
-
-// The timeline X offers to other websites for embedding, without signing in
-function scrapeXEmbed(browser: Browser, handle: string) {
-  return scrapeCount(
-    browser,
-    "X embed",
-    `https://syndication.twitter.com/srv/timeline-profile/screen-name/${handle}`,
-    { settleMs: 2000 },
-    (page) =>
-      page.evaluate((handle) => {
-        const data = document.querySelector("#__NEXT_DATA__");
-        const stack: unknown[] = [JSON.parse(data?.textContent ?? "null")];
-        while (stack.length) {
-          const node = stack.pop() as any;
-          if (typeof node !== "object" || node === null) {
-            continue;
-          }
-          if (
-            String(node.screen_name).toLowerCase() === handle.toLowerCase() &&
-            typeof node.followers_count === "number"
-          ) {
-            return node.followers_count as number;
-          }
-          stack.push(...Object.values(node));
-        }
-        return null;
-      }, handle)
-  );
-}
-
-async function scrapeX(browser: Browser, handle: string) {
-  return (
-    (await scrapeXProfile(browser, handle)) ??
-    (await scrapeXEmbed(browser, handle))
-  );
-}
-
 function parseCount(raw: string): number | null {
   const s = raw.trim().replace(/,/g, "");
   const match = s.match(/^([\d.]+)([KkMmBb]?)$/);
@@ -420,21 +350,20 @@ async function main() {
 
   console.log("Scraping social stats...");
 
-  const [youtube, tiktok, instagram, threads, x, twitch] = await Promise.all([
+  const [youtube, tiktok, instagram, threads, twitch] = await Promise.all([
     scrapeYouTube(browser, HANDLES.youtube),
     scrapeTikTok(browser, HANDLES.tiktok),
     scrapeInstagram(browser, HANDLES.instagram),
     scrapeThreads(browser, HANDLES.threads),
-    scrapeX(browser, HANDLES.x),
     scrapeTwitch(browser, HANDLES.twitch),
   ]);
 
   await browser.close();
 
-  console.log({ youtube, twitch, tiktok, instagram, threads, x });
+  console.log({ youtube, twitch, tiktok, instagram, threads });
 
   const prev = getLastSnapshot(source);
-  const scraped = { youtube, twitch, tiktok, instagram, threads, x };
+  const scraped = { youtube, twitch, tiktok, instagram, threads };
   const carriedForward = Object.fromEntries(
     Object.entries(scraped).filter(([, value]) => value === null)
   );
@@ -469,7 +398,6 @@ async function main() {
     youtube: ${youtube ?? prev?.youtube ?? 0},
     instagram: ${instagram ?? prev?.instagram ?? 0},
     threads: ${threads ?? prev?.threads ?? 0},
-    x: ${x ?? prev?.x ?? 0},
   },`;
 
   const end = hasToday ? source.lastIndexOf("  {") : source.lastIndexOf("];");

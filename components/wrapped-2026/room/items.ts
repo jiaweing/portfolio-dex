@@ -160,7 +160,6 @@ export function roomItems(data: WrappedData): RoomItem[] {
       thing: "The bed",
       ...fromMilestone("grind"),
       stats: [],
-      go: "Follow along on X",
       ink: "var(--magenta)",
       tier: "Common",
     },

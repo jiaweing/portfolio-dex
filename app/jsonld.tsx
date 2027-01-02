@@ -30,7 +30,6 @@ export default function JsonLd() {
       sameAs: [
         "https://github.com/jiaweing",
         "https://www.linkedin.com/in/jiaweing/",
-        "https://x.com/jiaweihq",
         "https://www.instagram.com/jiaweihq",
         "https://www.threads.net/@jiaweihq",
         "https://www.tiktok.com/@jiaweihq",

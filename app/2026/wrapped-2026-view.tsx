@@ -11,6 +11,11 @@ import { SOCIAL_2026 } from "@/lib/wrapped-2026-social";
 
 const YEAR = "2026";
 
+const CHANNEL_LOOKS = {
+  ...PLATFORM_CONFIG,
+  x: { label: "X", logo: "/logos/x.svg", invertOnDark: true },
+};
+
 export async function Wrapped2026View() {
   const allPosts = await getBlogPosts();
 
@@ -34,11 +39,11 @@ export async function Wrapped2026View() {
   );
   const social: SocialSeries[] = CHANNELS.map((key) => ({
     key,
-    label: PLATFORM_CONFIG[key].label,
-    icon: PLATFORM_CONFIG[key].logo,
-    invertDark: PLATFORM_CONFIG[key].invertOnDark,
+    label: CHANNEL_LOOKS[key].label,
+    icon: CHANNEL_LOOKS[key].logo,
+    invertDark: CHANNEL_LOOKS[key].invertOnDark,
     href: SOCIAL_LINKS[key],
-    values: snapshots.map((s) => s[key]),
+    values: snapshots.map((s) => s[key] ?? 0),
   }));
   const first = SOCIAL_2026[0]?.date ?? `${YEAR}-05-04`;
   const socialSince = new Date(`${first}T00:00:00Z`).toLocaleDateString(
