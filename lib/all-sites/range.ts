@@ -112,3 +112,14 @@ export function parseRange(
   }
   return { from, to };
 }
+
+/** The range after a day is picked in the calendar: the second pick closes a
+    range that has one end, in either order, and the next one starts anew.
+    An end that is not there is "". */
+export function pickDay({ from, to }: DayRange, day: string): DayRange {
+  const end = from || to;
+  if (!end || (from && to)) {
+    return { from: day, to: "" };
+  }
+  return day < end ? { from: day, to: end } : { from: end, to: day };
+}

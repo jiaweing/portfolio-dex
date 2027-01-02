@@ -10,6 +10,7 @@ import {
   earliestDay,
   isPreset,
   parseRange,
+  pickDay,
   presetRange,
 } from "./range";
 import { addTop, emptyTop, tallyNumbers, topRows } from "./search-tally";
@@ -51,6 +52,29 @@ describe("ranges", () => {
     expect(parseRange("2025-08-12..2025-08-19", NOW)).toBeNull();
     expect(parseRange("2019-01-01..2019-01-07", NOW)).toBeNull();
     expect(parseRange("0001-01-01..0001-01-02", NOW)).toBeNull();
+  });
+
+  test("two picks in the calendar make a range, in either order", () => {
+    const whole = { from: "2026-10-01", to: "2026-10-31" };
+    const first = pickDay(whole, "2026-11-20");
+    expect(first).toEqual({ from: "2026-11-20", to: "" });
+    expect(parseRange(`${first.from}..${first.to}`, NOW)).toBeNull();
+    expect(pickDay(first, "2026-11-25")).toEqual({
+      from: "2026-11-20",
+      to: "2026-11-25",
+    });
+    expect(pickDay(first, "2026-11-10")).toEqual({
+      from: "2026-11-10",
+      to: "2026-11-20",
+    });
+    expect(pickDay(first, "2026-11-20")).toEqual({
+      from: "2026-11-20",
+      to: "2026-11-20",
+    });
+    expect(pickDay({ from: "", to: "2026-11-25" }, "2026-11-20")).toEqual({
+      from: "2026-11-20",
+      to: "2026-11-25",
+    });
   });
 
   test("presets are told apart from custom ranges", () => {
