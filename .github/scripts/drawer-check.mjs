@@ -3,6 +3,7 @@
 // of this file. PART picks what to look at and the theme, such as long-dark.
 
 import { appendFileSync, writeFileSync } from "node:fs";
+import { calmTabs, tabs, wideTabs } from "./drawer-tabs.mjs";
 import {
   appears,
   browser,
@@ -285,54 +286,14 @@ async function demo() {
 }
 
 async function swipe() {
-  const tools = await open("/projects");
-  const { page } = tools;
-  const tab = () =>
-    page.evaluate(() =>
-      [...document.querySelectorAll('[data-slot="tabs-trigger"]')].findIndex(
-        (el) => el.getAttribute("aria-selected") === "true"
-      )
-    );
-  await drag(tools, { x: 320, y: 420 }, { x: 90, y: 430 }, 220);
-  await pause(1200);
-  check("projects: a swipe left opens the next tab", (await tab()) === 1, await tab());
-  await shot(page, "swipe-projects");
-  await tap(tools, await middleOf(page.locator('[data-slot="tabs-trigger"]').first()));
-  await pause(800);
-  await drag(tools, { x: 200, y: 700 }, { x: 180, y: 400 }, 300);
-  await pause(800);
-  check("projects: scrolling does not change the tab", (await tab()) === 0, await tab());
-  await page.evaluate(() => window.scrollTo(0, 0));
-  await tap(tools, await middleOf(page.locator('[data-slot="tabs-trigger"]').last()));
-  await pause(1500);
-  await drag(tools, { x: 70, y: 260 }, { x: 320, y: 270 }, 220);
-  await pause(1200);
-  check("projects: a swipe right opens the tab before", (await tab()) === 1, await tab());
-  await tools.context.close();
-
+  await tabs();
   const about = await open("/about");
-  const north = about.page.locator('[role="tabpanel"]:visible').first();
-  const picked = () =>
-    about.page.evaluate(
-      () => document.querySelector('.ab-north-tab[aria-selected="true"]')?.textContent
-    );
-  const first = await picked();
-  let at = await middle(north);
-  await drag(about, { x: 320, y: at.y }, { x: 90, y: at.y + 8 }, 220);
-  await pause(700);
-  const second = await picked();
-  check("about: a swipe left reads the next of the three", first !== second, `${first} to ${second}`);
-  await shot(about.page, "swipe-mission");
-  await drag(about, { x: 80, y: at.y }, { x: 320, y: at.y + 8 }, 220);
-  await pause(700);
-  check("about: a swipe right goes back", (await picked()) === first, await picked());
-
   const top = () =>
     about.page.evaluate(
       () => document.querySelector('.ab-card[data-place="0"] .ab-card-name')?.textContent
     );
   const card = await top();
-  at = await middle(about.page.locator('.ab-card[data-place="0"]'));
+  const at = await middle(about.page.locator('.ab-card[data-place="0"]'));
   await drag(about, { x: 300, y: at.y }, { x: 90, y: at.y + 8 }, 220);
   await pause(900);
   const next = await top();
@@ -367,6 +328,7 @@ async function calm() {
   await pause(900);
   check("calm: closes", (await settle(tools.page)) === null);
   await tools.context.close();
+  await calmTabs();
 }
 
 async function wide() {
@@ -396,6 +358,7 @@ async function wide() {
       await tools.context.close();
     }
   }
+  await wideTabs();
 }
 
 const parts = { long, form, short, swipe, calm, wide };

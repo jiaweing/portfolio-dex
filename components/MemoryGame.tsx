@@ -3,6 +3,7 @@
 import { AnimatePresence, motion } from "framer-motion";
 import { Clock, Gamepad2, MousePointerClick } from "lucide-react";
 import { useCallback, useEffect, useRef, useState } from "react";
+import { useCameSliding } from "@/components/ui/tab-slide";
 import type { Project } from "@/lib/content";
 import { findEgg } from "@/lib/easter-eggs";
 import { formatClock } from "@/lib/format";
@@ -31,6 +32,8 @@ interface MemoryGameProps {
 }
 
 export function MemoryGame({ projects }: MemoryGameProps) {
+  // A tab that slides in moves as a whole, so its screen does not rise too
+  const came = useCameSliding();
   // Game state
   const [status, setStatus] = useState<GameStatus>("setup");
   const [cardType, setCardType] = useState<CardType>("cover");
@@ -222,7 +225,7 @@ export function MemoryGame({ projects }: MemoryGameProps) {
 
   return (
     <div className="relative min-h-[60vh] w-full">
-      <AnimatePresence mode="wait">
+      <AnimatePresence initial={!came} mode="wait">
         {status === "setup" && (
           <GameSetup
             availablePairs={availablePairs}

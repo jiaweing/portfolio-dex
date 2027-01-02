@@ -12,6 +12,7 @@ import {
   sortByYearDesc,
 } from "@/components/projects/project-list";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
+import { useCameSliding } from "@/components/ui/tab-slide";
 import type { Project } from "@/lib/content";
 import { cn } from "@/lib/utils";
 import "swiper/css";
@@ -19,7 +20,8 @@ import "swiper/css/effect-cards";
 import { EffectCards, Keyboard, Mousewheel } from "swiper/modules";
 import { Swiper, SwiperSlide } from "swiper/react";
 
-// Both layers fade and rise in the same way on mount
+// Both layers fade and rise in the same way on mount, unless the whole tab
+// slides in
 const RISE_IN = {
   animate: { opacity: 1, y: 0 },
   initial: { opacity: 0, y: 20 },
@@ -36,6 +38,8 @@ async function fetchBodies(): Promise<ProjectBodies> {
 
 export function ProjectsCardStack({ projects }: ProjectListProps) {
   const sortedProjects = sortByYearDesc(projects);
+  const came = useCameSliding();
+  const riseIn = came ? { ...RISE_IN, initial: false } : RISE_IN;
   // The long texts come when the stack is opened; everything else about a
   // project is here from the start
   const { data: bodies } = useQuery({
@@ -73,7 +77,7 @@ export function ProjectsCardStack({ projects }: ProjectListProps) {
     <>
       {/* Desktop Fixed Card Stack - Visible 2xl+ */}
       <motion.div
-        {...RISE_IN}
+        {...riseIn}
         className="pointer-events-none fixed inset-0 z-30 hidden items-center justify-center 2xl:flex"
       >
         <div className="grid h-full w-full max-w-7xl grid-cols-2 gap-24 px-6">
@@ -85,7 +89,7 @@ export function ProjectsCardStack({ projects }: ProjectListProps) {
 
       {/* Main Content & Mobile Stack */}
       <motion.div
-        {...RISE_IN}
+        {...riseIn}
         className="relative z-10 mx-auto w-full max-w-7xl px-6 py-12"
       >
         <div className="grid grid-cols-1 items-start gap-12 2xl:grid-cols-2 2xl:gap-24">
@@ -99,7 +103,7 @@ export function ProjectsCardStack({ projects }: ProjectListProps) {
 
           {/* Right Column: Project Details */}
           <div className="order-2 mx-auto flex w-full max-w-4xl flex-col 2xl:mx-0 2xl:min-h-[50vh] 2xl:max-w-none">
-            <AnimatePresence mode="wait">
+            <AnimatePresence initial={!came} mode="wait">
               <motion.div
                 animate={{ opacity: 1, x: 0 }}
                 exit={{ opacity: 0, x: -20 }}

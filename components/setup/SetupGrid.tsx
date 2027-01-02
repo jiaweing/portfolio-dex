@@ -3,6 +3,8 @@
 import { SearchIcon } from "lucide-react";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { SetupCard } from "@/components/setup/SetupCard";
+import { SlideFrame, SlidePane, TabMark } from "@/components/ui/tab-slide";
+import { useTabSlide } from "@/hooks/use-tab-slide";
 import type { StackItem } from "@/lib/content";
 import { sectionCategories, sortSection } from "@/lib/setup";
 import { replaceQueryParam } from "@/lib/url-query";
@@ -146,9 +148,6 @@ export function SetupGrid({ items }: SetupGridProps) {
         if (needle && visible.length === 0) {
           return null;
         }
-        const pick = (category: string | null) =>
-          pickCategory(section.kind, category);
-
         return (
           <section aria-labelledby={`setup-${section.kind}`} key={section.kind}>
             <div className="mb-5 flex flex-col gap-1">
@@ -164,36 +163,14 @@ export function SetupGrid({ items }: SetupGridProps) {
               <p className="text-muted-foreground text-sm">{section.blurb}</p>
             </div>
 
-            {/* biome-ignore lint/a11y/useSemanticElements: a fieldset would add form semantics to plain filter buttons */}
-            <div
-              aria-label={`${section.title} categories`}
-              className="setup-chips -mx-4 mb-5 flex gap-1.5 overflow-x-auto px-4 sm:mx-0 sm:flex-wrap sm:px-0"
-              role="group"
-            >
-              <Chip active={active === null} onClick={() => pick(null)}>
-                all
-              </Chip>
-              {section.categories.map((category) => (
-                <Chip
-                  active={active === category}
-                  key={category}
-                  onClick={() => pick(active === category ? null : category)}
-                >
-                  {category.toLowerCase()}
-                </Chip>
-              ))}
-            </div>
-
-            <ul className="grid grid-cols-2 gap-2 sm:gap-3 md:grid-cols-3 lg:grid-cols-4 2xl:grid-cols-5">
-              {visible.map((item, index) => (
-                <li key={item.slug}>
-                  <SetupCard
-                    item={item}
-                    priority={sectionIndex === 0 && index < 4}
-                  />
-                </li>
-              ))}
-            </ul>
+            <FilteredItems
+              active={active}
+              categories={section.categories}
+              isFirst={sectionIndex === 0}
+              items={section.items.filter(matches)}
+              onPick={(category) => pickCategory(section.kind, category)}
+              title={section.title}
+            />
           </section>
         );
       })}
@@ -201,28 +178,81 @@ export function SetupGrid({ items }: SetupGridProps) {
   );
 }
 
-function Chip({
+/** The chip that filters nothing out */
+const ALL = "all";
+
+/** A row of chips over the items of the picked category. The list of the next
+    chip slides in beside it on a phone. */
+function FilteredItems({
   active,
-  onClick,
-  children,
+  categories,
+  isFirst,
+  items,
+  onPick,
+  title,
 }: {
-  active: boolean;
-  onClick: () => void;
-  children: React.ReactNode;
+  active: string | null;
+  categories: string[];
+  /** The section at the top of the page */
+  isFirst: boolean;
+  items: StackItem[];
+  onPick: (category: string | null) => void;
+  title: string;
 }) {
+  const tab = active ?? ALL;
+  const tabs = [ALL, ...categories];
+  const slide = useTabSlide({
+    onTab: (next: string) => onPick(next === ALL ? null : next),
+    tab,
+  });
+
   return (
-    <button
-      aria-pressed={active}
-      className={cn(
-        "shrink-0 rounded-full px-3 py-1.5 text-[13px] leading-none outline-none transition-colors focus-visible:ring-2 focus-visible:ring-ring",
-        active
-          ? "bg-foreground text-background"
-          : "bg-[var(--setup-chip)] text-muted-foreground hover:text-foreground"
-      )}
-      onClick={onClick}
-      type="button"
-    >
-      {children}
-    </button>
+    <>
+      {/* biome-ignore lint/a11y/useSemanticElements: a fieldset would add form semantics to plain filter buttons */}
+      <div
+        aria-label={`${title} categories`}
+        className="setup-chips relative isolate -mx-4 mb-5 flex gap-1.5 overflow-x-auto px-4 sm:mx-0 sm:flex-wrap sm:px-0"
+        role="group"
+      >
+        <TabMark className="rounded-full bg-foreground" slide={slide} />
+        {tabs.map((each) => (
+          <button
+            aria-pressed={each === tab}
+            className={cn(
+              "shrink-0 rounded-full in-data-sliding:bg-[var(--setup-chip)]! px-3 py-1.5 text-[13px] leading-none outline-none transition-colors focus-visible:ring-2 focus-visible:ring-ring max-md:transition-none",
+              each === tab
+                ? "bg-foreground text-background"
+                : "bg-[var(--setup-chip)] text-muted-foreground hover:text-foreground"
+            )}
+            data-tab={each}
+            key={each}
+            onClick={() => slide.to(each === tab ? ALL : each)}
+            type="button"
+          >
+            {/* Over the mark, which moves over the chips */}
+            <span className="relative z-10">{each.toLowerCase()}</span>
+          </button>
+        ))}
+      </div>
+
+      <SlideFrame
+        className="max-sm:-mx-4 max-sm:px-4 max-md:scroll-mt-32 sm:max-md:-mx-6 sm:max-md:px-6"
+        slide={slide}
+      >
+        {tabs.filter(slide.shows).map((each) => (
+          <SlidePane key={each} slide={slide} tab={each}>
+            <ul className="grid grid-cols-2 gap-2 sm:gap-3 md:grid-cols-3 lg:grid-cols-4 2xl:grid-cols-5">
+              {items
+                .filter((item) => each === ALL || item.category === each)
+                .map((item, index) => (
+                  <li key={item.slug}>
+                    <SetupCard item={item} priority={isFirst && index < 4} />
+                  </li>
+                ))}
+            </ul>
+          </SlidePane>
+        ))}
+      </SlideFrame>
+    </>
   );
 }

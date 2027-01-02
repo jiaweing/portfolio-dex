@@ -4,7 +4,9 @@ import { ArrowLeft, ArrowRight, Check, Copy, Pause, Play } from "lucide-react";
 import { type ReactNode, useEffect, useRef, useState } from "react";
 import { type Belief, EMAIL, NORTH } from "@/components/about/data";
 import { cue } from "@/components/site-sounds/cue";
+import { SlideFrame, SlidePane, TabMark } from "@/components/ui/tab-slide";
 import { useSwipe } from "@/hooks/use-swipe";
+import { useTabSlide } from "@/hooks/use-tab-slide";
 import { cn } from "@/lib/utils";
 
 /** Mission, vision and purpose: three words to pick from, one read at a time */
@@ -12,12 +14,7 @@ export function NorthStar() {
   const [active, setActive] = useState(NORTH[0].id);
   const tabs = useRef<(HTMLButtonElement | null)[]>([]);
 
-  const swipe = useSwipe((step) =>
-    setActive((now) => {
-      const index = NORTH.findIndex((item) => item.id === now);
-      return NORTH[index + step]?.id ?? now;
-    })
-  );
+  const slide = useTabSlide({ onTab: setActive, tab: active });
 
   /** Arrow keys walk the three, as tabs do */
   const onKeyDown = (e: React.KeyboardEvent, index: number) => {
@@ -29,7 +26,7 @@ export function NorthStar() {
     }
     e.preventDefault();
     const next = (index + step + NORTH.length) % NORTH.length;
-    setActive(NORTH[next].id);
+    slide.to(NORTH[next].id);
     tabs.current[next]?.focus();
   };
 
@@ -41,14 +38,16 @@ export function NorthStar() {
         className="ab-north-tabs flex flex-col items-start gap-2"
         role="tablist"
       >
+        <TabMark className="ab-north-mark" slide={slide} />
         {NORTH.map((item, index) => (
           <button
             aria-controls={`north-${item.id}`}
             aria-selected={active === item.id}
             className="ab-north-tab"
+            data-tab={item.id}
             id={`north-tab-${item.id}`}
             key={item.id}
-            onClick={() => setActive(item.id)}
+            onClick={() => slide.to(item.id)}
             onKeyDown={(e) => onKeyDown(e, index)}
             ref={(el) => {
               tabs.current[index] = el;
@@ -62,18 +61,25 @@ export function NorthStar() {
         ))}
       </div>
       {/* All three share one cell, so the block is as tall as the longest
-          and nothing below it jumps. On a phone a swipe turns them too. */}
-      <div className="grid" {...swipe}>
+          and nothing below it jumps. On a phone they slide, each from its
+          own place in that cell (about-slabs.css). */}
+      <SlideFrame
+        className="min-w-0 max-md:-mx-6 max-md:scroll-mt-72 max-md:px-6"
+        slide={slide}
+        trackClassName="grid grid-cols-[minmax(0,1fr)]"
+      >
         {NORTH.map((item) => (
-          <div
+          <SlidePane
             aria-labelledby={`north-tab-${item.id}`}
             className={cn(
-              "col-start-1 row-start-1 transition-opacity duration-300",
-              active === item.id ? "opacity-100" : "invisible opacity-0"
+              "ab-north-pane col-start-1 row-start-1 transition-opacity duration-300 max-md:transition-none",
+              slide.shows(item.id) ? "opacity-100" : "invisible opacity-0"
             )}
             id={`north-${item.id}`}
             key={item.id}
             role="tabpanel"
+            slide={slide}
+            tab={item.id}
             tabIndex={active === item.id ? 0 : -1}
           >
             <p className="font-bold text-2xl text-foreground leading-tight sm:text-3xl">
@@ -82,9 +88,9 @@ export function NorthStar() {
             <p className="mt-4 text-lg text-muted-foreground leading-relaxed">
               {item.text}
             </p>
-          </div>
+          </SlidePane>
         ))}
-      </div>
+      </SlideFrame>
     </div>
   );
 }

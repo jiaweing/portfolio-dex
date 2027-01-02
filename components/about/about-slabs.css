@@ -37,6 +37,7 @@
 /* ---- Mission, vision, purpose ------------------------------------------- */
 
 .ab-north-tab {
+  position: relative;
   display: block;
   padding: 0.35rem 1rem 0.45rem;
   border: 3px solid transparent;
@@ -54,16 +55,37 @@
     rotate 0.3s var(--ab-spring);
 }
 
-.ab-north-tab:hover {
-  color: var(--foreground);
+@media (hover: hover) {
+  .ab-north-tab:hover {
+    color: var(--foreground);
+  }
 }
 
+/* The mark is the picked tab's card alone, on its way to another tab */
+.ab-north-mark,
 .ab-north-tab[aria-selected="true"] {
-  border-color: var(--ab-ink);
+  border: 3px solid var(--ab-ink);
   background: var(--ab-pink);
   color: var(--ab-ink);
   box-shadow: 5px 5px 0 var(--ab-shade);
   rotate: -1.5deg;
+}
+
+.ab-north-mark {
+  border-radius: 1.1rem;
+}
+
+.ab-north-tabs[data-sliding] .ab-north-tab {
+  border-color: transparent;
+  background: none;
+  box-shadow: none;
+  transition: rotate 0.3s var(--ab-spring);
+}
+
+/* A pane beside the open one is moved from its own place in the cell, so the
+   cell stays as tall as the longest of the three. */
+.ab-north-pane {
+  position: relative !important;
 }
 
 /* ---- Things I believe: the deck ----------------------------------------- */
@@ -128,6 +150,7 @@
 }
 
 .ab-north-tabs {
+  position: relative;
   container-type: inline-size;
 }
 

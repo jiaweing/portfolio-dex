@@ -146,15 +146,21 @@ html[data-style="classic"] .ab .ab-foil a[class*="ab-ink"] {
 
 /* ---- Mission, vision, purpose ------------------------------------------ */
 
+html[data-style="classic"] .ab .ab-north-mark,
 html[data-style="classic"] .ab .ab-north-tab {
   border: 0;
 }
 
+html[data-style="classic"] .ab .ab-north-mark,
 html[data-style="classic"] .ab .ab-north-tab[aria-selected="true"] {
   background: var(--foreground);
   color: var(--background);
   box-shadow: none;
   rotate: 0deg;
+}
+
+html[data-style="classic"] .ab .ab-north-tabs[data-sliding] .ab-north-tab {
+  background: none;
 }
 
 /* ---- The belief deck: flat cards, stacked straight -------------------- */

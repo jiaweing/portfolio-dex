@@ -21,6 +21,11 @@
     var(--fade-delay, 0s) backwards;
 }
 
+/* A tab that slides in moves as a whole (tab-slide.tsx) */
+[data-came] [data-fade-in="load"] {
+  animation: none;
+}
+
 [data-fade-in="wait"] {
   opacity: 0;
   animation: none;

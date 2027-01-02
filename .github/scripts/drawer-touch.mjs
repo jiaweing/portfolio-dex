@@ -21,7 +21,9 @@ export function check(name, ok, detail = "") {
   console.log(`${ok ? "ok  " : "FAIL"} ${name} ${detail}`);
 }
 
-export const browser = await chromium.launch();
+// Letters are smoothed in grey, as on a phone. With colour this browser picks
+// one or the other for a page, and two pictures of the same page differ.
+export const browser = await chromium.launch({ args: ["--disable-lcd-text"] });
 
 export async function open(path, options = {}) {
   const context = await browser.newContext({
@@ -35,10 +37,12 @@ export async function open(path, options = {}) {
   });
   await context.addInitScript((theme) => {
     localStorage.setItem("theme", theme);
+    // Its toast lies over the content, where a finger starts
+    localStorage.setItem("has-seen-open-source-toast", "true");
   }, THEME);
   const page = await context.newPage();
   page.on("pageerror", (error) => console.log("page error:", error.message));
-  await page.goto(SITE + path, { waitUntil: "load" });
+  await page.goto(new URL(path, SITE).href, { waitUntil: "load" });
   await pause(2500);
   const cdp = await context.newCDPSession(page);
   return { page, cdp, context };

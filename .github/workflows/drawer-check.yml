@@ -1,5 +1,5 @@
 # Opens the site's drawers on a phone-sized screen and moves them with real
-# touches: half height, full height, back to half, closed. Also swipes between
+# touches: half height, full height, back to half, closed. Also slides between
 # the tabs, and takes pictures on a phone, an iPad and a desktop. Run it by
 # hand. With no patch it checks the live site; with one (a git diff, gzipped
 # and in base64) it applies that to master, builds it and checks the result,

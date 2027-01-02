@@ -21,7 +21,9 @@ import { RssFeedLink } from "@/components/blog/rss-feed-link";
 import { ScrollProgress } from "@/components/core/scroll-progress";
 import { SeasonalEmoji } from "@/components/SeasonalEmoji";
 import { FadeIn } from "@/components/ui/fade-in";
+import { SlideFrame, SlidePane, TabMark } from "@/components/ui/tab-slide";
 import { Toggle } from "@/components/ui/toggle";
+import { useTabSlide } from "@/hooks/use-tab-slide";
 import {
   DEFAULT_SORT,
   inPeriod,
@@ -33,12 +35,15 @@ import {
 } from "@/lib/blog-list-order";
 import type { BlogPost } from "@/lib/content";
 import {
+  replaceQueryParam,
   toggleListParam,
   UrlQuerySync,
   useListParam,
   useSearchParamInput,
   useUrlQuery,
 } from "@/lib/url-query";
+
+type ViewMode = "list" | "calendar";
 
 const VIEW_MODES = [
   { mode: "list", label: "List view", icon: <List /> },
@@ -59,18 +64,14 @@ export function BlogPostList({ allPosts, ssrGeneratedAt }: BlogPostListProps) {
   } = useSearchParamInput(searchParams, updateQuery);
   const sentinelRef = useRef<HTMLDivElement>(null);
 
-  const viewMode = (
-    searchParams.get("view") === "calendar" ? "calendar" : "list"
-  ) as "list" | "calendar";
-
-  const setViewMode = (mode: "list" | "calendar") =>
-    updateQuery((params) => {
-      if (mode === "calendar") {
-        params.set("view", "calendar");
-      } else {
-        params.delete("view");
-      }
-    });
+  const viewMode: ViewMode =
+    searchParams.get("view") === "calendar" ? "calendar" : "list";
+  const slide = useTabSlide<ViewMode>({
+    onTab: (mode) =>
+      replaceQueryParam("view", mode === "calendar" ? mode : null),
+    tab: viewMode,
+  });
+  const listShown = slide.shows("list");
   const [calendarDate, setCalendarDate] = useState(() =>
     startOfMonth(new Date())
   );
@@ -200,6 +201,7 @@ export function BlogPostList({ allPosts, ssrGeneratedAt }: BlogPostListProps) {
     };
   }, [visiblePosts, posts, showPinned, byDate]);
 
+  // biome-ignore lint/correctness/useExhaustiveDependencies: the list brings a new sentinel each time it is shown
   useEffect(() => {
     const sentinel = sentinelRef.current;
     if (!sentinel) {
@@ -217,7 +219,7 @@ export function BlogPostList({ allPosts, ssrGeneratedAt }: BlogPostListProps) {
 
     observer.observe(sentinel);
     return () => observer.disconnect();
-  }, [hasMore]);
+  }, [hasMore, listShown]);
 
   const {
     postsByDay,
@@ -278,12 +280,15 @@ export function BlogPostList({ allPosts, ssrGeneratedAt }: BlogPostListProps) {
             <SeasonalEmoji size={16} />
           </h3>
           <RssFeedLink />
-          <div className="ml-auto flex shrink-0 items-center">
+          <div className="relative ml-auto flex shrink-0 items-center">
+            <TabMark className="rounded-3xl bg-muted" slide={slide} />
             {VIEW_MODES.map(({ mode, label, icon }) => (
               <Toggle
                 aria-label={label}
+                className="relative in-data-sliding:bg-transparent! max-md:transition-none"
+                data-tab={mode}
                 key={mode}
-                onPressedChange={() => setViewMode(mode)}
+                onPressedChange={() => slide.to(mode)}
                 pressed={viewMode === mode}
                 size="sm"
               >
@@ -312,53 +317,61 @@ export function BlogPostList({ allPosts, ssrGeneratedAt }: BlogPostListProps) {
         updateQuery={updateQuery}
       />
 
-      {viewMode === "list" && (
-        <BlogPostListOrder
-          onPeriodChange={setPeriod}
-          onSortChange={setSort}
-          period={period}
-          periods={periods}
-          shownCount={filteredPosts.length}
-          sort={sort}
-          viewsAvailable={!viewsFailed}
-        />
-      )}
+      {/* The search box stands between the two buttons and this, so they all
+          stay on the screen after a change */}
+      <SlideFrame
+        className="max-md:-mx-6 max-md:scroll-mt-96 max-md:px-6"
+        slide={slide}
+      >
+        {listShown && (
+          <SlidePane className="space-y-6" slide={slide} tab="list">
+            <BlogPostListOrder
+              onPeriodChange={setPeriod}
+              onSortChange={setSort}
+              period={period}
+              periods={periods}
+              shownCount={filteredPosts.length}
+              sort={sort}
+              viewsAvailable={!viewsFailed}
+            />
+            <BlogPostListView
+              flat={!byDate}
+              groups={groups}
+              hasMore={hasMore}
+              pinnedPosts={pinnedPosts}
+              sentinelRef={sentinelRef}
+              setDisplayCount={setDisplayCount}
+              showPinned={showPinned}
+            />
+          </SlidePane>
+        )}
 
-      {viewMode === "calendar" && (
-        <BlogPostCalendar
-          calendarDate={calendarDate}
-          calendarDays={calendarDays}
-          canGoNext={canGoNext}
-          canGoPrev={canGoPrev}
-          currentMonthPostCount={currentMonthPostCount}
-          filteredPostsByDay={filteredPostsByDay}
-          handleDayClick={handleDayClick}
-          handleNextMonth={() => stepMonth(1)}
-          handlePrevMonth={() => stepMonth(-1)}
-          maxMonth={maxMonth}
-          minMonth={minMonth}
-          pickerYear={pickerYear}
-          selectedDay={selectedDay}
-          selectedDayPosts={selectedDayPosts}
-          setCalendarDate={setCalendarDate}
-          setPickerYear={setPickerYear}
-          setSelectedDay={setSelectedDay}
-          setShowMonthPicker={setShowMonthPicker}
-          showMonthPicker={showMonthPicker}
-        />
-      )}
-
-      {viewMode === "list" && (
-        <BlogPostListView
-          flat={!byDate}
-          groups={groups}
-          hasMore={hasMore}
-          pinnedPosts={pinnedPosts}
-          sentinelRef={sentinelRef}
-          setDisplayCount={setDisplayCount}
-          showPinned={showPinned}
-        />
-      )}
+        {slide.shows("calendar") && (
+          <SlidePane slide={slide} tab="calendar">
+            <BlogPostCalendar
+              calendarDate={calendarDate}
+              calendarDays={calendarDays}
+              canGoNext={canGoNext}
+              canGoPrev={canGoPrev}
+              currentMonthPostCount={currentMonthPostCount}
+              filteredPostsByDay={filteredPostsByDay}
+              handleDayClick={handleDayClick}
+              handleNextMonth={() => stepMonth(1)}
+              handlePrevMonth={() => stepMonth(-1)}
+              maxMonth={maxMonth}
+              minMonth={minMonth}
+              pickerYear={pickerYear}
+              selectedDay={selectedDay}
+              selectedDayPosts={selectedDayPosts}
+              setCalendarDate={setCalendarDate}
+              setPickerYear={setPickerYear}
+              setSelectedDay={setSelectedDay}
+              setShowMonthPicker={setShowMonthPicker}
+              showMonthPicker={showMonthPicker}
+            />
+          </SlidePane>
+        )}
+      </SlideFrame>
     </div>
   );
 }
